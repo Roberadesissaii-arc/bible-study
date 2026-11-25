@@ -1,0 +1,62 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Dialog } from "./Dialog";
+import { BOOKS, DEFAULT_EDITION, formatRef, parseRef, refToPath, type Book } from "@/lib/refs";
+import { prefsStore, readingStore, useStore } from "@/lib/store";
+
+export function PassagePicker({ onClose }: { onClose: () => void }) {
+  const nav = useNavigate();
+  const last = useStore(readingStore, (s) => s.last);
+  const ed = useStore(prefsStore, (s) => s.edition);
+  const [text, setText] = useState("");
+  const [book, setBook] = useState<Book | null>((last && BOOKS.find((b) => b.id === last.book)) || BOOKS.find((b) => b.id === "HEB") || BOOKS[0]);
+  const parsed = useMemo(() => (text.trim() ? parseRef(text, ed ?? DEFAULT_EDITION) : null), [text, ed]);
+  const go = (path: string) => { onClose(); nav(path); };
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (parsed?.ok) go(refToPath(parsed.ref));
+  };
+  return (
+    <Dialog title="Choose a passage" onClose={onClose} wide>
+      <form onSubmit={submit} style={{ marginBottom: 14 }}>
+        <label className="lbl" htmlFor="pp-ref">Type a reference</label>
+        <div style={{ display: "flex", gap: 10 }}>
+          <input id="pp-ref" data-autofocus className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Hebrews 11, Heb 11:1–3, Jn 3:16, 1 Cor 13" autoComplete="off" aria-describedby="pp-msg" aria-invalid={parsed ? !parsed.ok : undefined} />
+          <button className="btn primary" type="submit" disabled={!parsed?.ok}>Open</button>
+        </div>
+        <div id="pp-msg" aria-live="polite" className="tiny" style={{ minHeight: 22, marginTop: 6, color: parsed && !parsed.ok ? "var(--danger)" : undefined }}>
+          {parsed?.ok && <>Opens <strong>{formatRef(parsed.ref)}</strong></>}
+          {parsed && !parsed.ok && (
+            <>{parsed.error} {parsed.suggestions.map((b) => <button key={b.id} type="button" className="chip" style={{ marginLeft: 6 }} onClick={() => setText(b.name + " 1")}>{b.name}</button>)}</>
+          )}
+        </div>
+      </form>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, 1fr) minmax(0, 1.6fr)", gap: 18, minHeight: 0 }} className="picker-cols">
+        <div style={{ overflow: "auto", maxHeight: "44vh", paddingRight: 6 }} role="group" aria-label="Books">
+          {(["OT", "NT"] as const).map((t) => (
+            <div key={t}>
+              <div className="eyebrow" style={{ margin: "6px 4px" }}>{t === "OT" ? "Old Testament" : "New Testament"}</div>
+              {BOOKS.filter((b) => b.testament === t).map((b) => (
+                <button key={b.id} className="menu-item" aria-pressed={book?.id === b.id} style={book?.id === b.id ? { background: "var(--accent-soft)", color: "var(--accent-ink)", fontWeight: 600 } : undefined} onClick={() => setBook(b)}>
+                  {b.name}<small>{b.chapters}</small>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{ overflow: "auto", maxHeight: "44vh" }}>
+          {book && (
+            <>
+              <h3 style={{ fontSize: 16, marginBottom: 10 }}>{book.name} <span className="muted" style={{ fontWeight: 400 }}>· {book.chapters} chapter{book.chapters > 1 ? "s" : ""}</span></h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(46px, 1fr))", gap: 8 }}>
+                {Array.from({ length: book.chapters }, (_, i) => i + 1).map((c) => (
+                  <button key={c} className="btn sm" style={{ minHeight: 42, padding: 0 }} aria-label={`${book.name} ${c}`} onClick={() => go(refToPath({ book: book.id, ch: c, ed: ed ?? DEFAULT_EDITION }))}>{c}</button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  );
+}

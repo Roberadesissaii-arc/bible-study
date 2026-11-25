@@ -1,0 +1,292 @@
+// Overview, laid out like LIMN's: a greeting, a dark hero (8) with two matched cards beside it (4),
+// then the books of the Bible (8) with the practice queue (4), and three cards along the bottom.
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, Highlighter, Layers, NotebookPen, Sparkles } from "lucide-react";
+import { BookCover, coverSrc } from "@/components/BookCover";
+import { usePassage } from "@/components/PassageText";
+import { toast } from "@/components/Toast";
+import { ListenButton } from "@/components/ListenButton";
+import { NarrateButton } from "@/components/Narrate";
+import { voiceKind } from "@/content/voices";
+import { useUi } from "@/ui";
+import { planStats } from "@/content/plans";
+import { usePlans } from "@/lib/myPlans";
+import { passageOfTheDay } from "@/content/daily";
+import { SECTIONS, sectionBooks } from "@/content/sections";
+import { CHARACTERS, portrait } from "@/content/characters";
+import { QUESTIONS } from "@/content/practice";
+import { toggleBookmark } from "@/lib/marks";
+import { R, bookAbbr, formatRef, getBook, refKey, refToPath, type Ref } from "@/lib/refs";
+import { libraryStore, plansStore, practiceStore, readingStore, useStore } from "@/lib/store";
+import { activeStudy, studioStore } from "@/lib/studio";
+
+const STARTERS: Ref[] = [R("Hebrews 11"), R("Psalm 23"), R("John 1")];
+const PEOPLE_OF_THE_DAY = ["ruth", "abraham", "david", "mary-magdalene", "moses", "peter", "esther", "paul", "hannah", "joseph", "deborah", "john-baptist", "martha", "elijah"];
+const TRIO = ["ruth", "naomi", "boaz"];
+
+function ago(t: number) {
+  const s = Math.max(1, Math.round((Date.now() - t) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60); if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+  const d = Math.round(h / 24); return d === 1 ? "yesterday" : `${d} days ago`;
+}
+/** the twelve books most people start with, shown on the home page; the Library has all 66 */
+const TOP_BOOKS = ["GEN", "EXO", "PSA", "PRO", "ISA", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "REV"];
+const sectionOf = (id: string) => SECTIONS.findIndex((s) => sectionBooks(s).some((b) => b.id === id));
+
+/** Person of the day: their portrait and story, told in their own voice (made once a day, then saved), with a
+ *  bookmark for their key passage and a way to their page. */
+function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
+  const key = person.keyRefs[0]?.ref ?? person.storyFrom[0];
+  const saved = useStore(libraryStore, (l) => !!key && l.bookmarks.some((b) => refKey(b.ref) === refKey(key)));
+  const pronoun = voiceKind(person.id).startsWith("f") ? "her" : "his";
+  const script = () => person.story.replace(/\bLORD\b/g, "Lord");
+  return (
+    <section className="ov-card ov-person" aria-labelledby="potd-h">
+      <div className="ov-person-top">
+        <span className="ov-muted">Person of the day</span>
+        {key && <button className={`ov-bookmark${saved ? " on" : ""}`} aria-pressed={saved} aria-label={saved ? `Remove ${person.name}’s passage from your saves` : `Save ${person.name}’s key passage (${formatRef(key)})`} title={saved ? "Saved" : `Save ${formatRef(key)}`}
+          onClick={() => toast(toggleBookmark(key) === "added" ? `Saved ${person.name}’s passage, ${formatRef(key)}` : "Removed from your saves")}>{saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}</button>}
+      </div>
+      <div className="ov-person-main">
+        <Link to={`/library/people/${person.id}`} className="ov-person-pic" aria-label={`${person.name}’s page`}><img src={portrait(person.id)} alt="" /></Link>
+        <div className="ov-person-tx">
+          <Link id="potd-h" to={`/library/people/${person.id}`} className="ov-title">{person.name}</Link>
+          <span className="ov-muted sm">{person.title}</span>
+          <p className="ov-clamp3">{person.bio}</p>
+        </div>
+      </div>
+      <div className="ov-person-foot">
+        <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={`${person.name}, ${person.title}`} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" script={script} />
+        <Link className="ov-round" to={`/library/people/${person.id}`} aria-label={`Open ${person.name}’s page`}><ArrowRight size={17} /></Link>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  const nav = useNavigate();
+  const ui = useUi();
+  const last = useStore(readingStore, (s) => s.last);
+  const recents = useStore(readingStore, (s) => s.recents);
+  const lib = useStore(libraryStore);
+  const progress = useStore(plansStore, (s) => s.progress);
+  const attempts = useStore(practiceStore, (s) => s.attempts);
+  const studio = useStore(studioStore);
+  const study = activeStudy(studio);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+  // hero: the last three distinct chapters read (or three places to start), one featured at a time
+  const featured = useMemo(() => {
+    const seen = new Set<string>(), out: { ref: Ref; at?: number }[] = [];
+    for (const r of recents) { const k = `${r.ref.book}.${r.ref.ch}`; if (!seen.has(k)) { seen.add(k); out.push({ ref: r.ref, at: r.at }); } if (out.length === 3) break; }
+    if (!out.length && last) out.push({ ref: last });
+    for (const s of STARTERS) if (out.length < 3 && !seen.has(`${s.book}.${s.ch}`)) out.push({ ref: s });
+    return out;
+  }, [recents, last]);
+  const [fi, setFi] = useState(0);
+  const cur = featured[Math.min(fi, featured.length - 1)];
+  const book = getBook(cur.ref.book)!;
+  const visited = new Set(recents.filter((r) => r.ref.book === book.id).map((r) => r.ref.ch));
+  const section = SECTIONS[sectionOf(book.id)];
+
+  // plan
+  const PLANS = usePlans();
+  const firstOpen = PLANS.map((p) => ({ p, st: planStats(p, progress[p.id]?.completed) })).filter((x) => progress[x.p.id] && !x.st.complete)
+    .sort((a, b) => (progress[b.p.id]?.startedAt ?? 0) - (progress[a.p.id]?.startedAt ?? 0))[0]?.p.id ?? "hebrews-11";
+  const plan = PLANS.find((p) => p.id === firstOpen)!;
+  const pst = planStats(plan, progress[plan.id]?.completed);
+  const sessionsDone = Object.values(progress).reduce((n, p) => n + Object.keys(p.completed).length, 0);
+
+  // person of the day
+  const day = Math.floor(Date.now() / 864e5);
+  const pool = PEOPLE_OF_THE_DAY.map((id) => CHARACTERS.find((c) => c.id === id)).filter((c): c is (typeof CHARACTERS)[number] => !!c);
+  const person = pool[day % pool.length];
+
+  // practice queue: what was missed, otherwise what is new
+  const missed = QUESTIONS.filter((q) => attempts[q.id]?.correct === false);
+  const queue = (missed.length ? missed : QUESTIONS.filter((q) => !attempts[q.id])).slice(0, 5);
+  const attempted = Object.keys(attempts).length, correct = Object.values(attempts).filter((a) => a.correct).length;
+
+  // verse for today
+  const daily = useMemo(() => passageOfTheDay(), []);
+  const { verses } = usePassage(daily);
+  const saved = lib.bookmarks.some((b) => refKey(b.ref) === refKey(daily));
+
+  const readBooks = new Set(recents.map((r) => r.ref.book));
+  const feed = useMemo(() => {
+    const out: { at: number; icon: React.ReactNode; text: React.ReactNode; to: string }[] = [];
+    for (const n of lib.notes) out.push({ at: n.updatedAt, icon: <NotebookPen size={14} />, text: <>Note <b>{n.title || "Untitled"}</b></>, to: `/notes?note=${n.id}` });
+    for (const h of lib.highlights) out.push({ at: h.createdAt, icon: <Highlighter size={14} />, text: <>Highlighted <b>{formatRef(h.ref)}</b></>, to: refToPath(h.ref) });
+    for (const b of lib.bookmarks) out.push({ at: b.createdAt, icon: <Bookmark size={14} />, text: <>Saved <b>{formatRef(b.ref)}</b></>, to: refToPath(b.ref) });
+    for (const p of PLANS) for (const [sid, at] of Object.entries(progress[p.id]?.completed ?? {})) {
+      const s = p.sessions.find((x) => x.id === sid);
+      if (s) out.push({ at, icon: <Check size={14} />, text: <>Finished <b>{s.title}</b></>, to: `/plans/${p.id}?session=${sid}` });
+    }
+    return out.sort((a, b) => b.at - a.at).slice(0, 3);
+  }, [lib, progress, PLANS]);
+
+  return (
+    <div className="page home ov">
+      <header className="ov-head">
+        <div>
+          <h1>{greeting} <span className="serif">ready to read?</span></h1>
+          <p>Bible Study · {plan.title}{pst.done ? ` · ${pst.done} of ${pst.total} sessions complete` : ` · ${pst.total} sessions to begin`}</p>
+        </div>
+        <Link className="ov-pill dark" to="/studio"><Layers size={17} /> Open Study Studio</Link>
+      </header>
+
+      <div className="ov-grid">
+        {/* hero */}
+        <section className="ov-hero hero2 c8" aria-labelledby="hero2-h">
+          <div className="ov-glow" aria-hidden />
+          <div className="ov-hero-text">
+            <span className="glass-chip"><i className="dot" />{last ? "Continue reading" : "Start here"}</span>
+            <h2 id="hero2-h">{book.name}{book.chapters > 1 && <><br /><span className="serif">chapter {cur.ref.ch}</span></>}</h2>
+            <p>{cur.at ? `${formatRef(cur.ref)} · opened ${ago(cur.at)}. ` : ""}{section?.blurb ?? ""}{section ? "." : ""}</p>
+            <div className="ov-hero-actions hero2-actions">
+              <button className="ov-pill accent btn primary" onClick={() => nav(refToPath(cur.ref))}>{last ? "Continue reading" : `Open ${formatRef(cur.ref)}`} <ArrowRight size={17} /></button>
+              <div className="ov-seg" role="radiogroup" aria-label="Featured chapter">
+                {featured.map((f, i) => (
+                  <button key={refKey(f.ref)} role="radio" aria-checked={i === fi} onClick={() => setFi(i)}>{bookAbbr(f.ref.book)}{getBook(f.ref.book)!.chapters > 1 ? ` ${f.ref.ch}` : ""}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="ov-hero-art">
+            <Link to={refToPath(cur.ref)} className="ov-frame" aria-label={`Open ${formatRef(cur.ref)}`}>
+              <BookCover book={book.id} size="full" title={false} />
+              <span className="ov-frame-tag">{book.testament === "OT" ? "Old Testament" : "New Testament"} · {section?.name}</span>
+            </Link>
+            <div className="ov-stats">
+              <div><b>{cur.ref.ch}</b><span><i style={{ background: "var(--accent)" }} />Chapter</span></div>
+              <div><b>{visited.size}</b><span><i style={{ background: "#ff8aa1" }} />Opened</span></div>
+              <div><b>{book.chapters}</b><span><i style={{ background: "#fff" }} />In {bookAbbr(book.id)}</span></div>
+            </div>
+            <div className="ov-caption">
+              <span>{visited.size ? `You have opened ${visited.size} of ${book.chapters} chapter${book.chapters > 1 ? "s" : ""} of ${book.name}.` : `${book.name} has ${book.chapters} chapter${book.chapters > 1 ? "s" : ""}.`}</span>
+              <button onClick={ui.openPicker}>All chapters</button>
+            </div>
+          </div>
+        </section>
+
+        {/* right column, matched to the hero */}
+        <div className="ov-side c4">
+          <section className="ov-card ov-plan">
+            <div className="ov-row"><span className="ov-strong">{pst.done ? "Continue your plan" : "Start a plan"}</span><span className="num">{pst.done}/{pst.total}</span></div>
+            {pst.next ? <>
+              <div className="ov-title">{pst.next.title}</div>
+              <p className="ov-clamp2">{pst.next.objective}</p>
+            </> : <div className="ov-title"><Check size={20} /> {plan.title} complete</div>}
+            <div className="ov-plan-foot">
+              <div className="ov-bars">{plan.sessions.map((s) => <span key={s.id} className={progress[plan.id]?.completed[s.id] ? "done" : s.id === pst.next?.id ? "next" : ""} />)}</div>
+              <Link className="ov-round" to={pst.next ? `/plans/${plan.id}?session=${pst.next.id}` : "/plans"} aria-label={pst.next ? `Open ${pst.next.title}` : "All plans"}><ArrowRight size={17} /></Link>
+            </div>
+          </section>
+          {person && (
+            <PersonOfTheDay person={person} />
+          )}
+        </div>
+
+        {/* books of the Bible, like a periodic table */}
+        <section className="ov-card ov-books c8" aria-labelledby="books-h">
+          <div className="ov-row"><h3 id="books-h" className="ov-h-serif">Books <span className="serif">of the Bible</span></h3><Link className="ov-link" to="/library">Explore all 66 <ArrowUpRight size={15} /></Link></div>
+          <ul className="ov-shelf">
+            {TOP_BOOKS.map((id) => getBook(id)!).map((b) => (
+              <li key={b.id}>
+                <Link to={refToPath({ book: b.id, ch: b.id === book.id ? cur.ref.ch : 1, ed: cur.ref.ed })} aria-label={`${b.name}, ${b.chapters} chapter${b.chapters > 1 ? "s" : ""}`}
+                  className={`ov-book${b.id === book.id ? " on" : ""}`}>
+                  {coverSrc(b.id) && <img src={coverSrc(b.id)!} alt="" decoding="async" draggable={false} />}
+                  {readBooks.has(b.id) && <span className="ov-book-read">{b.id === book.id ? "Reading" : "Opened"}</span>}
+                  <span className="ov-book-tx"><b>{b.name}</b><small>{b.chapters} chapter{b.chapters > 1 ? "s" : ""}</small></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link className="ov-explore" to="/library"><span><b>Explore the Library</b><small>All 66 books · 39 Old Testament · 27 New Testament</small></span><ArrowRight size={18} /></Link>
+        </section>
+
+        <section className="ov-card ov-queue c4" aria-labelledby="queue-h">
+          <div className="ov-row"><h3 id="queue-h">{missed.length ? "Revisit what you missed" : "Practice queue"}</h3><Link className="ov-link" to="/practice">{QUESTIONS.length} questions</Link></div>
+          <ol>
+            {queue.map((q, i) => (
+              <li key={q.id}><Link to="/practice">
+                <span className="ov-n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="ov-q"><b>{q.prompt}</b><small>{q.topic} · {formatRef(q.ref)}</small></span>
+                <ArrowRight size={16} />
+              </Link></li>
+            ))}
+            {!queue.length && <li className="ov-done">Every question answered correctly. Try a new plan for more.</li>}
+          </ol>
+          <div className="ov-queue-foot">
+            <div>
+              <div className="ov-row sm"><span>{attempted ? `${correct} correct of ${attempted} attempted` : "No questions attempted yet"}</span><span className="num">{attempted}/{QUESTIONS.length}</span></div>
+              <div className="ov-track"><i style={{ width: `${(attempted / QUESTIONS.length) * 100}%` }} /></div>
+            </div>
+            <Link className="ov-pill dark sm" to="/practice">Practise <ArrowRight size={15} /></Link>
+          </div>
+        </section>
+
+        {/* bottom row */}
+        <section className="ov-card ov-studio c4">
+          <span className="ov-kicker"><Sparkles size={15} /> Study Studio</span>
+          <h3 className="ov-title">Auto connect</h3>
+          <p>Place people on the canvas, and Studio draws the links between them with the verse behind each one.</p>
+          <div className="ov-studio-foot">
+            <div className="ov-trio">{TRIO.map((id) => <img key={id} src={portrait(id)} alt="" />)}</div>
+            <ArrowRight size={18} className="ov-faint" />
+            <svg className="ov-mini" viewBox="0 0 72 72" aria-hidden>
+              <defs>{[[16, 19], [56, 19], [36, 54]].map(([x, y], i) => <clipPath key={i} id={`ovm${i}`}><circle cx={x} cy={y} r="9" /></clipPath>)}</defs>
+              <g className="ov-mini-links">
+                <path d="M16 19 Q36 6 56 19" /><path d="M16 19 Q20 44 36 54" /><path d="M56 19 Q52 44 36 54" />
+              </g>
+              <g className="ov-mini-pins"><circle cx="36" cy="12.5" r="2.6" /><circle cx="22.5" cy="40" r="2.6" /><circle cx="49.5" cy="40" r="2.6" /></g>
+              {TRIO.map((id, i) => {
+                const [x, y] = [[16, 19], [56, 19], [36, 54]][i];
+                return (
+                  <g key={id} className="ov-mini-node">
+                    <circle cx={x} cy={y} r="11.5" className="ring" />
+                    <image href={portrait(id)} x={x - 9} y={y - 9} width="18" height="18" preserveAspectRatio="xMidYMin slice" clipPath={`url(#ovm${i})`} />
+                  </g>
+                );
+              })}
+            </svg>
+            <Link className="ov-pill line sm" to="/studio">{study ? "Open" : "Try it"} <ArrowRight size={15} /></Link>
+          </div>
+        </section>
+
+        <section className="ov-card ov-verse c4" aria-labelledby="verse-h">
+          <div className="ov-row"><h3>Verse for today</h3><span className="ov-muted sm">World English Bible</span></div>
+          <blockquote id="verse-h" className="ov-quote">{verses ? verses.map((v) => v.text).join(" ") : "…"}</blockquote>
+          <div className="ov-row ov-verse-foot">
+            <strong>{formatRef(daily)}</strong>
+            <div className="ov-verse-actions">
+              <button className="icon-btn sm" aria-pressed={saved} aria-label={saved ? "Remove from review" : "Save verse for review"} onClick={() => toast(toggleBookmark(daily) === "added" ? `Saved ${formatRef(daily)} for review` : `Removed ${formatRef(daily)}`)}>{saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}</button>
+              <ListenButton id="daily" iconOnly className="icon-btn sm" label="Listen to the verse" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
+              <Link className="ov-pill dark sm" to={refToPath(daily)}>Read <ArrowRight size={14} /></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="ov-card ov-recent c4" aria-labelledby="recent-h">
+          <div className="ov-row"><h3 id="recent-h">Your notes &amp; saves</h3><Link className="ov-link" to="/notes">Open <ArrowUpRight size={15} /></Link></div>
+          <div className="glance">
+            <Link to="/notes"><b>{lib.notes.length}</b><span>notes</span></Link>
+            <Link to="/notes?tab=highlights"><b>{lib.highlights.length}</b><span>highlights</span></Link>
+            <Link to="/practice"><b>{lib.bookmarks.length}</b><span>saved</span></Link>
+            <Link to="/plans"><b>{sessionsDone}</b><span>sessions</span></Link>
+          </div>
+          {feed.length ? (
+            <ul className="mini-feed">
+              {feed.map((f, i) => <li key={i}><Link to={f.to}><span className="mf-ic">{f.icon}</span><span className="mf-tx">{f.text}</span><span className="tiny">{ago(f.at)}</span></Link></li>)}
+            </ul>
+          ) : <p className="ov-muted sm ov-empty">Nothing yet. Your notes, highlights, saved verses and finished sessions will show up here.</p>}
+        </section>
+      </div>
+    </div>
+  );
+}
+

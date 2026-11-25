@@ -1,0 +1,42 @@
+/* Design tokens. The single saturated colour is --accent: change it here (or via brand.ts) and the whole UI follows. */
+:root {
+  color-scheme: light;
+  --accent: #fd1843;
+  --accent-ink: #c8002a;          /* pink for text on white (5.6:1) */
+  --focus: #fd1843;               /* focus rings on light surfaces (3.6:1) */
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, #fff);
+  --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);   /* scripture highlight */
+  --accent-contrast: #fff;       /* text on the accent, as on LIMN coral */
+
+  --outer: #e7e7e7;
+  --canvas: #f4f4f4;               /* workspace panel */
+  --surface: #ffffff;              /* cards */
+  --surface-2: #f4f4f4;
+  --surface-3: #ebebeb;
+  --ink: #171717;
+  --ink-2: #5c5c5c;
+  --ink-3: #6e6e6e;
+  --line: #e8e8e8;
+  --line-strong: #d6d6d6;
+  --line-ctl: #8c8c8c;
+  --graphite: #141414;
+  --graphite-2: #1f1f1f;
+  --danger: #b3261e;
+
+  --radius-card: 24px;
+  --radius-ctl: 12px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.06), 0 28px 60px -18px rgba(0, 0, 0, 0.3);
+
+  --font-ui: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-read: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+
+  /* shared layout tracks */
+  --rail-w: 76px;
+  --gutter: 16px;
+  --pad: clamp(16px, 2.2vw, 32px);
+  --gap: clamp(14px, 1.45vw, 22px);
+  --top-h: 76px;
+  --hero-h: clamp(440px, 58vh, 540px);
+}

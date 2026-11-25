@@ -1,0 +1,105 @@
+// A natural narrator voice (Fish Audio, made on the server and cached) for introductions and teaching: plan intros,
+// whole sessions, and the Study Guide's answers. One narrator for the whole app, so only one voice plays at a time.
+import { useSyncExternalStore } from "react";
+import { Headphones, Loader2, Pause, Play } from "lucide-react";
+import { stopSpeaking as stopSpeech } from "@/lib/speech";
+import { toast } from "./Toast";
+export type NarratorRole = "intro" | "session" | "guide" | `person:${string}`;
+
+type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number };
+let st: St = { id: null, status: "idle", t: 0, d: 0 };
+const subs = new Set<() => void>();
+const set = (p: Partial<St>) => { st = { ...st, ...p }; subs.forEach((f) => f()); };
+let audio: HTMLAudioElement | null = null;
+const urls = new Map<string, string>();
+
+function player() {
+  if (audio) return audio;
+  audio = new Audio();
+  audio.preload = "auto";
+  audio.addEventListener("timeupdate", () => set({ t: audio!.currentTime, d: audio!.duration || st.d }));
+  audio.addEventListener("loadedmetadata", () => set({ d: audio!.duration }));
+  audio.addEventListener("play", () => set({ status: "playing" }));
+  audio.addEventListener("pause", () => { if (st.status === "playing") set({ status: "paused" }); });
+  audio.addEventListener("ended", () => set({ status: "idle", t: 0 }));
+  window.addEventListener("bible:speak", () => { if (st.status === "playing") audio?.pause(); });
+  return audio;
+}
+
+/** Text for the narrator: no markdown, links, tags or references in brackets. */
+export function speakable(s: string) {
+  return s.replace(/<suggest>[\s\S]*?<\/suggest>/g, "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`#>]+/g, "").replace(/\s+/g, " ").trim();
+}
+
+export async function narrate(id: string, script: string, role: NarratorRole = "session", persona?: string, mode?: "story" | "says", context?: string) {
+  const a = player();
+  if (st.id === id && st.status === "playing") { a.pause(); return; }
+  if (st.id === id && st.status === "paused") { void a.play(); return; }
+  stopSpeech();
+  a.pause();
+  set({ id, status: "loading", t: 0, d: 0 });
+  let url = urls.get(id + script.length);
+  if (!url) {
+    try {
+      const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: speakable(script).slice(0, 5000), role, persona, mode, context: context?.slice(0, 900) }) });
+      const j = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!r.ok || !j.url) throw new Error(j.error ?? "failed");
+      url = j.url; urls.set(id + script.length, url);
+    } catch (e) {
+      if (st.id === id) set({ status: "idle" });
+      const why = (e as Error).message;
+      toast(why === "not_configured" ? "The narrator isn’t set up on this computer" : why === "daily_cap" ? "The narrator has reached today’s limit" : "Couldn’t get the narration just now — try again");
+      return;
+    }
+  }
+  if (st.id !== id) return; // something else was chosen meanwhile
+  a.src = url;
+  try { await a.play(); } catch { set({ status: "paused" }); }
+}
+export function seekTo(t: number) { if (audio && Number.isFinite(t)) audio.currentTime = Math.max(0, t); }
+/** bar heights for the sound-wave strip (fixed, so it looks the same every time) */
+const WAVE = [38, 62, 48, 80, 56, 92, 70, 44, 66, 86, 52, 74, 40, 60, 90, 58, 72, 46, 82, 64, 50, 78, 42, 68, 88, 54, 36, 62];
+export function stopNarration() { audio?.pause(); set({ id: null, status: "idle", t: 0 }); }
+
+const useNarration = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => st, () => st);
+const mmss = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
+
+/**
+ * The narrator button. `variant`: "hero" (glass, on pictures), "bar" (with progress, in a session), "icon" (small).
+ * `script` is built only when pressed.
+ */
+export function NarrateButton({ id, script, label = "Listen", sub, variant = "bar", role = "session", persona, mode, context, className = "" }: { id: string; script: () => string; label?: string; sub?: string; variant?: "hero" | "bar" | "icon" | "strip"; role?: NarratorRole; persona?: string; mode?: "story" | "says"; context?: string; className?: string }) {
+  const s = useNarration();
+  const mine = s.id === id, playing = mine && s.status === "playing", loading = mine && s.status === "loading";
+  const pct = mine && s.d ? Math.min(100, (s.t / s.d) * 100) : 0;
+  const icon = loading ? <Loader2 size={variant === "icon" ? 14 : 16} className="nr-spin" /> : playing ? <Pause size={variant === "icon" ? 14 : 16} /> : mine && s.status === "paused" ? <Play size={variant === "icon" ? 14 : 16} /> : variant === "icon" ? <Headphones size={14} /> : <Play size={16} />;
+  const aria = loading ? "Preparing the narration" : playing ? `Pause: ${label}` : `${label} (narrated)`;
+  if (variant === "strip") {
+    // a soft panel: play button, title and time, and a sound-wave strip that fills as it plays (click it to seek)
+    const seek = (e: React.MouseEvent<HTMLSpanElement>) => { if (!mine || !s.d) return; e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); seekTo(((e.clientX - r.left) / r.width) * s.d); };
+    return (
+      <div className={`nr-strip${playing ? " on" : ""}${mine && s.status !== "idle" ? " active" : ""} ${className}`}>
+        <button type="button" className="nr-strip-play" aria-label={aria} onClick={() => void narrate(id, script(), role, persona, mode, context)}>{icon}</button>
+        <span className="nr-strip-tx">
+          <strong>{loading ? "Preparing the voice…" : label}</strong>
+          <small>{mine && s.status !== "idle" && s.d ? `${mmss(s.t)} / ${mmss(s.d)}` : sub ?? "In their own voice"}</small>
+        </span>
+        <span className="nr-strip-wave" aria-hidden onClick={seek}>
+          {WAVE.map((h, i) => <i key={i} style={{ height: `${h}%` }} className={i / WAVE.length < pct / 100 ? "done" : ""} />)}
+        </span>
+      </div>
+    );
+  }
+  if (variant === "icon") return <button type="button" className={`nr-icon${playing ? " on" : ""} ${className}`} aria-label={aria} title={aria} onClick={() => void narrate(id, script(), role, persona, mode, context)}>{icon}</button>;
+  return (
+    <button type="button" className={`nr nr-${variant}${playing ? " on" : ""}${mine && s.status !== "idle" ? " active" : ""} ${className}`} aria-label={aria} onClick={() => void narrate(id, script(), role, persona, mode, context)}>
+      <span className="nr-play">{icon}</span>
+      <span className="nr-tx">
+        <strong>{loading ? "Preparing the voice…" : label}</strong>
+        <small>{mine && s.status !== "idle" && s.d ? `${mmss(s.t)} / ${mmss(s.d)}` : "Narrated"}</small>
+      </span>
+      {playing && <span className="nr-wave" aria-hidden><i /><i /><i /><i /></span>}
+      {mine && s.status !== "idle" && <span className="nr-prog" aria-hidden><i style={{ width: `${pct}%` }} /></span>}
+    </button>
+  );
+}

@@ -1,0 +1,319 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, ImageOff, Layers, ListChecks, NotebookPen, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
+import { BookCover } from "@/components/BookCover";
+import { getCharacter, portrait } from "@/content/characters";
+import { PassageText, usePassage } from "@/components/PassageText";
+import { ListenButton } from "@/components/ListenButton";
+import { NarrateButton } from "@/components/Narrate";
+import { toast } from "@/components/Toast";
+import { PLAN_CATEGORIES, planStats, type Plan } from "@/content/plans";
+import { formatRef, refKey, refToPath } from "@/lib/refs";
+import { toggleBookmark } from "@/lib/marks";
+import { addNote, libraryStore, plansStore, resetPlan, setSessionComplete, setSessionReflection, startPlan, useStore } from "@/lib/store";
+import { openPlanInStudio } from "@/lib/planStudy";
+import { MY_CATEGORY, isMyPlan, myPlansStore, paintCover, removeMyPlan, restoreMyPlan, usePlans } from "@/lib/myPlans";
+
+const coverBook = (p: Plan) => p.guide ?? p.sessions[0].ref.book;
+/** A plan’s cover: its picture when it has one, otherwise the book artwork (while a new cover is painted, a shimmer). */
+function PlanCover({ p, size = "thumb", className = "", children }: { p: Plan; size?: "thumb" | "full"; className?: string; children?: ReactNode }) {
+  const painting = isMyPlan(p) && p.imageStatus === "painting";
+  if (!p.image) return <BookCover book={coverBook(p)} size={size} title={false} className={`${className}${painting ? " painting" : ""}`}>{children}{painting && <span className="cover-painting"><Sparkles size={13} /> Painting the cover…</span>}</BookCover>;
+  const src = size === "thumb" ? p.image.replace(/\/(people|scenes)\//, "/$1/thumb/") : p.image;
+  return (
+    <div className={`cover ${className}`}>
+      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: "center 25%" }} />
+      <div className="cover-shade" aria-hidden />
+      {children}
+    </div>
+  );
+}
+const state = (p: Plan, prog: ReturnType<typeof plansStore.get>["progress"]) => {
+  const st = planStats(p, prog[p.id]?.completed);
+  return { ...st, started: !!prog[p.id], label: st.complete ? "Completed" : prog[p.id] ? "In progress" : "Not started" };
+};
+
+export function PlansIndex() {
+  const PLANS = usePlans();
+  const progress = useStore(plansStore, (s) => s.progress);
+  const [filter, setFilter] = useState<"all" | "progress" | "new" | "done">("all");
+  const [cat, setCat] = useState("all");
+  const cats = PLANS.some((p) => p.category === MY_CATEGORY) ? [MY_CATEGORY, ...PLAN_CATEGORIES] : PLAN_CATEGORIES;
+  const rows = PLANS.filter((p) => cat === "all" || p.category === cat).map((p) => ({ p, s: state(p, progress) }));
+  const counts = { all: rows.length, progress: rows.filter((r) => r.s.started && !r.s.complete).length, new: rows.filter((r) => !r.s.started).length, done: rows.filter((r) => r.s.complete).length };
+  const shown = rows.filter(({ s }) => filter === "all" || (filter === "progress" ? s.started && !s.complete : filter === "new" ? !s.started : s.complete));
+  const current = rows.filter((r) => r.s.started && !r.s.complete).sort((x, y) => (progress[y.p.id]?.startedAt ?? 0) - (progress[x.p.id]?.startedAt ?? 0))[0];
+  const totalSessions = PLANS.reduce((n, p) => n + p.sessions.length, 0);
+  const doneSessions = rows.reduce((n, r) => n + r.s.done, 0);
+  return (
+    <div className="page">
+      <div className="page-title">
+        <div><h1>Study Plans <span className="serif">finishable paths</span></h1><p className="muted">{PLANS.length} guided plans · {totalSessions} sessions · {doneSessions} finished · ask the Study Guide to make one for you</p></div>
+      </div>
+
+      {current && (
+        <Link to={`/plans/${current.p.id}`} className="plan-feature">
+          <PlanCover p={current.p} size="full" className="pf-art" />
+          <div className="pf-body">
+            <span className="glass-chip"><i className="dot" />Continue your plan</span>
+            <h2>{current.p.title}</h2>
+            <p>Next: <strong>{current.s.next?.title}</strong> · {current.s.next && formatRef(current.s.next.ref)}</p>
+            <div className="pf-bar"><i style={{ width: `${current.s.pct}%` }} /></div>
+            <span className="tiny" style={{ color: "#ddd" }}>{current.s.done} of {current.s.total} sessions · {current.s.pct}%</span>
+          </div>
+          <span className="pf-go" aria-hidden><ArrowRight size={20} /></span>
+        </Link>
+      )}
+
+      <div className="plans-cats" role="tablist" aria-label="Plan category">
+        {[["all", "All"], ...cats.map((c) => [c, c])].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={cat === k} className={k === MY_CATEGORY ? "mine" : undefined} onClick={() => setCat(k)}>{k === MY_CATEGORY && <Sparkles size={13} />}{l} <span>{k === "all" ? PLANS.length : PLANS.filter((p) => p.category === k).length}</span></button>
+        ))}
+      </div>
+      <div className="plans-filter" role="tablist" aria-label="Filter plans by progress">
+        {([["all", "All plans"], ["progress", "In progress"], ["new", "Not started"], ["done", "Completed"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>{l} <span>{counts[k]}</span></button>
+        ))}
+      </div>
+
+      {shown.length === 0 ? <div className="empty"><h3>No plans here yet</h3><p>Start any plan and it will move to In progress.</p></div> : (
+        <div className="plans-grid2">
+          {shown.map(({ p, s }) => (
+            <Link key={p.id} to={`/plans/${p.id}`} className={`plan-card2 pv${isMyPlan(p) ? " mine" : ""}`}>
+              <PlanCover p={p} className="pc-art">
+                <span className={`pc-status ${s.complete ? "done" : s.started ? "on" : ""}`}>{s.label}</span>
+                {isMyPlan(p) && <span className="pc-mine"><Sparkles size={12} /> Made for you</span>}
+                <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>
+                <span className="pv-title">
+                  {p.category && <small>{p.category}</small>}
+                  <h2>{p.title}</h2>
+                </span>
+              </PlanCover>
+              <div className="pc-body">
+                <p className="muted">{p.blurb}</p>
+                {p.people && p.people.length > 0 && (
+                  <span className="pv-faces" aria-label={`People: ${p.people.map((x) => getCharacter(x)?.name).join(", ")}`}>
+                    {p.people.slice(0, 5).map((x) => <img key={x} src={portrait(x)} alt="" loading="lazy" />)}
+                    <small>{p.people.slice(0, 3).map((x) => getCharacter(x)?.name.replace(/^King /, "")).join(", ")}{p.people.length > 3 ? ` +${p.people.length - 3}` : ""}</small>
+                  </span>
+                )}
+                <div className="pv-meta">
+                  <span><ListChecks size={13} /> {p.sessions.length} sessions</span>
+                  <span><Signal size={13} /> {p.level}</span>
+                  <span className="pv-go">{s.complete ? "Review" : s.started ? "Continue" : "Start"} <ArrowRight size={14} /></span>
+                </div>
+                <div className="progress accent"><i style={{ width: `${s.pct}%` }} /></div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function PlanDetail() {
+  const { planId } = useParams();
+  const nav = useNavigate();
+  const PLANS = usePlans();
+  const plan = PLANS.find((x) => x.id === planId);
+  const progress = useStore(plansStore, (s) => s.progress);
+  const [params, setParams] = useSearchParams();
+  const p = plan ? progress[plan.id] : undefined;
+  const st = plan ? state(plan, progress) : null;
+  const sessionId = params.get("session") ?? st?.next?.id ?? plan?.sessions[0]?.id;
+  const session = plan?.sessions.find((s) => s.id === sessionId);
+  const { verses } = usePassage(session?.ref);
+  // a plan whose cover was still being painted when the page closed: ask again (the server never paints twice)
+  const mine = isMyPlan(plan) ? plan : null;
+  // the line under the title: a real tagline only (older plans the guide made only said "made for you")
+  const tagline = plan ? plan.subtitle.replace(/^\d+ sessions · /, "").replace(/^made for you$/i, "") : "";
+  useEffect(() => { if (mine?.imageStatus === "painting") void paintCover(mine.id); }, [mine?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!plan || !st) {
+    return <div className="page"><div className="empty" style={{ maxWidth: 560, margin: "40px auto" }}><h3>That plan doesn’t exist</h3><p>Choose one of the starter plans.</p><Link className="btn primary" to="/plans" style={{ marginTop: 12 }}>All plans</Link></div></div>;
+  }
+  const idx = session ? plan.sessions.indexOf(session) : -1;
+  const done = !!(session && p?.completed[session.id]);
+  const complete = (v: boolean) => {
+    if (!session) return;
+    setSessionComplete(plan.id, session.id, v);
+    if (v) {
+      const after = planStats(plan, { ...(p?.completed ?? {}), [session.id]: Date.now() });
+      toast(after.complete ? `${plan.title} complete — well done` : `Session ${idx + 1} complete`, after.next ? { label: "Next session", run: () => setParams({ session: after.next!.id }) } : undefined);
+    }
+  };
+  const del = () => {
+    if (!mine) return;
+    const copy = myPlansStore.get().plans.find((x) => x.id === mine.id)!;
+    removeMyPlan(mine.id); nav("/plans");
+    toast(`Deleted “${mine.title}”`, { label: "Undo", run: () => restoreMyPlan(copy) }, 8000);
+  };
+
+  return (
+    <div className="page pd2">
+      {/* hero: the plan's picture, large */}
+      <section className="pd2-hero" aria-labelledby="pd2-h">
+        <PlanCover p={plan} size="full" className="pd2-art" />
+        <div className="pd2-hero-top">
+          <Link to="/plans" className="pd2-back"><ArrowLeft size={14} /> All plans</Link>
+          {mine && (
+            <div className="pd2-tools">
+              {mine.imageStatus === "failed" && <button className="pd2-chip" onClick={() => { void paintCover(mine.id); toast("Painting a new cover…"); }}><RefreshCw size={13} /> Paint the cover again</button>}
+              <button className="pd2-chip" onClick={del} aria-label={`Delete the plan “${plan.title}”`}><Trash2 size={13} /> Delete plan</button>
+            </div>
+          )}
+        </div>
+        <div className="pd2-hero-body">
+          <div className="pd2-kicker">
+            {mine ? <span className="glass-chip"><Sparkles size={12} /> Made for you by the Study Guide</span> : <span className="glass-chip"><i className="dot" />{plan.category ?? "Study plan"}</span>}
+            {mine?.imageStatus === "failed" && <span className="glass-chip"><ImageOff size={12} /> Cover not painted</span>}
+          </div>
+          <h1 id="pd2-h">{plan.title}</h1>
+          {tagline && <p className="pd2-sub serif">{tagline}</p>}
+          <p className="pd2-blurb">{plan.blurb}</p>
+          <NarrateButton variant="hero" role="intro" id={`plan-intro-${plan.id}`} label="Listen to the introduction" className="pd2-listen" script={() => planIntroScript(plan, st)} />
+          <div className="pd2-meta">
+            <span><ListChecks size={14} /> {plan.sessions.length} sessions</span>
+            <span><Signal size={14} /> {plan.level}</span>
+            {plan.people && plan.people.length > 0 && (
+              <span className="pd2-faces">{plan.people.slice(0, 4).map((x) => <img key={x} src={portrait(x)} alt="" />)}<small>{plan.people.slice(0, 3).map((x) => getCharacter(x)?.name.replace(/^King /, "")).filter(Boolean).join(", ")}</small></span>
+            )}
+          </div>
+        </div>
+        {mine?.coverCaption && mine.image && <p className="pd2-cover-note">Cover · <b>{mine.coverCaption}</b></p>}
+        <aside className="pd2-glass" aria-label="Your progress">
+          <div className="pd2-ring" style={{ ["--p" as string]: st.pct }}><b>{st.pct}<small>%</small></b></div>
+          <div className="pd2-glass-tx">
+            <strong data-testid="plan-count">{st.done} of {st.total} complete</strong>
+            <span>{st.complete ? "Plan finished" : st.next ? `Next: ${st.next.title}` : ""}</span>
+          </div>
+        </aside>
+      </section>
+
+      {!st.started && (
+        <div className="card pad plan-banner">
+          <div><h2>Ready to begin?</h2><p className="muted">{plan.sessions.length} sessions, each with a real passage, an objective, a question and an optional reflection. Your progress is saved on this device.</p></div>
+          <button className="btn primary lg" onClick={() => { startPlan(plan.id); toast(`Started ${plan.title}`); }}>Start plan <ArrowRight size={17} /></button>
+        </div>
+      )}
+      {st.complete && (
+        <div className="card pad plan-banner done">
+          <div><h2>Plan complete</h2><p className="muted">You finished all {st.total} sessions. Revisit any session below, or restart the plan.</p></div>
+          <button className="btn" onClick={() => { resetPlan(plan.id); toast("Plan progress reset"); }}><RotateCcw size={15} /> Restart plan</button>
+        </div>
+      )}
+
+      <div className="pd2-layout">
+        {/* the path: every session as a step, with progress */}
+        <aside className="pd2-path" aria-label="Sessions">
+          <div className="pd2-path-head">
+            <span>Your path</span>
+            <b>{st.done}/{st.total}</b>
+          </div>
+          <div className="pd2-bar"><i style={{ width: `${st.pct}%` }} /></div>
+          <ol className="pd2-steps">
+            {plan.sessions.map((s, i) => {
+              const d = !!p?.completed[s.id];
+              const isNext = st.next?.id === s.id && st.started;
+              const cur = s.id === sessionId;
+              return (
+                <li key={s.id} className={`${d ? "done" : ""}${cur ? " cur" : ""}${isNext ? " next" : ""}`}>
+                  <button className="session-item" aria-current={cur ? "step" : undefined} onClick={() => setParams({ session: s.id })}>
+                    <span className="pd2-node">{d ? <Check size={14} strokeWidth={3} /> : i + 1}</span>
+                    <span className="pd2-step-tx">
+                      <strong>{s.title}</strong>
+                      <small>{formatRef(s.ref)}{d ? " · complete" : isNext ? " · up next" : ""}</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+
+        {session && (
+          <section className="card pad session-view pd2-session" aria-labelledby="sess-h">
+            <p className="eyebrow">Session {idx + 1} of {plan.sessions.length}{done ? " · complete" : ""}</p>
+            <h2 id="sess-h">{session.title}</h2>
+            <NarrateButton id={`plan-${plan.id}-${session.id}-all`} label="Listen to this session" className="pd2-narrate" script={() => sessionScript(idx, session, verses)} />
+            <div className="pd2-objective"><Target size={16} /><p><strong>Objective</strong>{session.objective}</p></div>
+            <SessionReading key={`${plan.id}/${session.id}`} plan={plan} session={session} />
+            <div className="prompt-box"><strong>Question.</strong> {session.prompt}</div>
+            {session.reflection && <Reflection key={`r-${plan.id}/${session.id}`} planId={plan.id} sessionId={session.id} prompt={session.reflection} initial={progress[plan.id]?.reflections[session.id] ?? ""} />}
+            <div className="session-foot">
+              {done ? <button className="btn" onClick={() => complete(false)}>Mark as not complete</button> : <button className="btn primary" onClick={() => complete(true)}><Check size={16} /> Mark session complete</button>}
+              {idx < plan.sessions.length - 1 && <button className="btn ghost" onClick={() => setParams({ session: plan.sessions[idx + 1].id })}>Next session <ArrowRight size={15} /></button>}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** What the narrator says when a plan opens: what it is, the sessions, and where to begin. */
+function planIntroScript(plan: Plan, st: ReturnType<typeof state>) {
+  const titles = plan.sessions.map((s, i) => `${i + 1}, ${s.title}`).join(". ");
+  const where = st.complete ? "You have finished every session. You can come back to any of them." : st.started && st.next ? `You are on session ${plan.sessions.indexOf(st.next) + 1}, ${st.next.title}.` : `When you are ready, press Start plan and begin with session one, ${plan.sessions[0].title}.`;
+  return `Welcome to ${plan.title}. ${plan.blurb} This plan has ${plan.sessions.length} sessions. ${titles}. Each one gives you a passage to read slowly, an objective, a question, and a moment to reflect. ${where}`;
+}
+/** What the narrator says for a session: the aim, the passage read aloud, then the question and the reflection. */
+function sessionScript(idx: number, s: Plan["sessions"][number], verses: { v: number; text: string }[] | null | undefined) {
+  const reading = (verses ?? []).map((v) => v.text).join(" ").replace(/\bLORD\b/g, "Lord");
+  return `Session ${idx + 1}. ${s.title}. ${s.objective} Let's read ${formatRef(s.ref).replace(/[–-]/g, " to ")}. ${reading} Here is your question. ${s.prompt}${s.reflection ? ` And something to reflect on. ${s.reflection}` : ""} Take your time, and when you are done, mark the session complete.`;
+}
+
+/** The passage, with what you can do with it underneath: save, write, listen, open. */
+function SessionReading({ plan, session }: { plan: Plan; session: Plan["sessions"][number] }) {
+  const { verses } = usePassage(session.ref);
+  const nav = useNavigate();
+  const saved = useStore(libraryStore, (l) => l.bookmarks.some((b) => refKey(b.ref) === refKey(session.ref)));
+  const [writing, setWriting] = useState(false);
+  const [note, setNote] = useState("");
+  const save = () => {
+    if (!note.trim()) return;
+    addNote({ title: `${plan.title}: ${session.title}`, body: note.trim(), ref: session.ref, tags: ["plan", plan.id] });
+    setNote(""); setWriting(false);
+    toast("Saved to Notes & Saves", { label: "Open", run: () => nav("/notes") });
+  };
+  return (
+    <div className="pd2-reading">
+      <div className="session-passage scripture">
+        <div className="pd2-read-head"><BookOpen size={14} /> {formatRef(session.ref)} <span>· World English Bible</span></div>
+        <PassageText refValue={session.ref} />
+      </div>
+      <div className="pd2-actions" role="toolbar" aria-label="Passage actions">
+        <button className={`pd2-act${saved ? " on" : ""}`} aria-pressed={saved} onClick={() => toast(toggleBookmark(session.ref) === "added" ? `Bookmarked ${formatRef(session.ref)}` : "Bookmark removed")}>
+          {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />} {saved ? "Bookmarked" : "Bookmark"}
+        </button>
+        <button className={`pd2-act${writing ? " on" : ""}`} aria-expanded={writing} onClick={() => setWriting((v) => !v)}><NotebookPen size={16} /> Write a note</button>
+        <ListenButton id={`plan-${plan.id}-${session.id}`} className="pd2-act" label="Listen" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
+        <span className="pd2-act-gap" />
+        <button className="pd2-act" title="Open this whole plan as a study on the canvas: every session’s passage, question and reflection, in order"
+          onClick={() => { const r = openPlanInStudio(plan); toast(r.existed ? `Opened “${r.study.name}” in Study Studio` : `Laid out “${r.study.name}” in Study Studio — ${plan.sessions.length} sessions`); nav(r.existed && r.sessionCard[session.id] ? `/studio?focus=${r.sessionCard[session.id]}` : "/studio"); }}><Layers size={16} /> Open in Studio</button>
+        <Link className="pd2-act dark" to={refToPath(session.ref)}>Read in context <ArrowRight size={15} /></Link>
+      </div>
+      {writing && (
+        <div className="pd2-note">
+          <textarea className="field" autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder={`Your note on ${formatRef(session.ref)}…`} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save(); if (e.key === "Escape") setWriting(false); }} />
+          <div className="pd2-note-foot">
+            <span className="tiny">Saved to Notes & Saves, linked to this passage · Ctrl+Enter to save</span>
+            <button className="btn sm ghost" onClick={() => setWriting(false)}><X size={14} /> Cancel</button>
+            <button className="btn sm primary" disabled={!note.trim()} onClick={save}>Save note</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Reflection({ planId, sessionId, prompt, initial }: { planId: string; sessionId: string; prompt: string; initial: string }) {
+  const [t, setT] = useState(initial);
+  return (
+    <div style={{ marginTop: 14 }}>
+      <label className="lbl" htmlFor="refl">Reflection (optional): {prompt}</label>
+      <textarea id="refl" className="field" value={t} onChange={(e) => { setT(e.target.value); setSessionReflection(planId, sessionId, e.target.value); }} placeholder="Private — saved on this device" />
+    </div>
+  );
+}

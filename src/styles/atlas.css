@@ -1,0 +1,102 @@
+/* ───── Atlas: journeys and timeline ───── */
+.journey-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: var(--gap); }
+.jp-card { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-card); border: 1.5px solid transparent; text-align: left; transition: transform .15s, border-color .15s; }
+.jp-card:hover { transform: translateY(-2px); }
+.jp-card[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow-card); }
+.jp-card img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; flex: none; }
+.jp-tx { display: grid; gap: 1px; min-width: 0; }
+.jp-tx strong { font-size: 15.5px; letter-spacing: -0.02em; }
+.jp-tx span { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp-tx small { font-size: 12px; color: var(--accent-ink); font-weight: 600; }
+
+/* map and detail card always share one height: the map decides, and the passage scrolls inside the card */
+.atlas-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--gap); align-items: stretch; margin-bottom: var(--gap); }
+.map-card { padding: 18px; display: flex; flex-direction: column; }
+.map-wrap { display: grid; gap: 10px; justify-items: center; }
+.map-wrap .legend-row { justify-self: stretch; }
+.imap { margin: 0 auto; }
+.map-zoom { position: absolute; right: 12px; top: 12px; z-index: 4; }
+.place-card2 { contain: size; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 20px; min-height: 0; }
+.pc2-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pc2-step { font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pc2-progress { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; flex: none; }
+.pc2-progress i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .3s; }
+.place-card2 h2 { font-size: 28px; font-weight: 660; letter-spacing: -0.04em; line-height: 1.05; }
+.cert { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 650; background: var(--surface-3); color: var(--ink-2); }
+.cert.identified { background: var(--accent-soft); color: var(--accent-ink); }
+.cert.region { background: transparent; box-shadow: inset 0 0 0 1px var(--line-ctl); }
+.pc2-note { font-size: 14.5px; line-height: 1.55; }
+.pc2-text { flex: 1; min-height: 120px; background: var(--surface-2); border-radius: 16px; }
+.pc2-text .scroll-area-inner { padding: 14px 18px 34px; }
+.pc2-text .scripture { font-size: 16px; line-height: 1.65; }
+.pc2-text.scroll-area::after { background: linear-gradient(rgba(244, 244, 244, 0), var(--surface-2) 80%); border-radius: 0 0 16px 16px; }
+.pc2-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pc2-who { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 600; }
+.pc2-who:hover { text-decoration: none; background: var(--accent-soft); }
+.pc2-who img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+
+/* route trail */
+.stops-trail { background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 22px 24px; margin-bottom: var(--gap); }
+.trail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.trail-head h2 { font-size: 19px; font-weight: 640; letter-spacing: -0.03em; }
+.trail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.trail li { position: relative; }
+.trail button { width: 100%; height: 100%; display: grid; gap: 6px; align-content: start; text-align: left; padding: 14px; border-radius: 18px; background: var(--surface-2); border: 1.5px solid transparent; transition: background .15s, border-color .15s; }
+.trail button:hover { background: var(--surface-3); }
+.trail li.on button { background: var(--accent-soft); border-color: var(--accent); }
+.tr-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--graphite); color: #fff; font-size: 12.5px; font-weight: 700; }
+.trail li.on .tr-n { background: var(--accent); }
+.trail li.past .tr-n { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.tr-name { font-weight: 640; font-size: 15px; letter-spacing: -0.02em; }
+.tr-ref { font-size: 12.5px; color: var(--ink-2); }
+.trail .cert { justify-self: start; }
+.trail-notes { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.trail-notes strong { color: var(--ink); font-size: 13.5px; }
+.trail-notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* timeline v2 */
+.tl-card { padding: 18px; display: flex; flex-direction: column; height: min(78vh, 760px); }
+.tl-scroll { flex: 1; min-height: 0; }
+.tl2 { list-style: none; margin: 0; padding: 4px 0 40px; position: relative; display: grid; gap: 6px; }
+.tl2::before { content: ""; position: absolute; left: 31px; top: 20px; bottom: 50px; width: 2px; background: var(--line-strong); }
+.tl2 button { position: relative; width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px 8px 4px; border-radius: 18px; text-align: left; }
+.tl2 button:hover { background: var(--surface-2); }
+.tl2 li.on button { background: var(--accent-soft); }
+.tl2-av { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--line-strong); margin-left: 4px; font-weight: 700; color: var(--ink-2); }
+.tl2 li.on .tl2-av { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--accent); }
+.tl2-av img { width: 100%; height: 100%; object-fit: cover; }
+.tl2-tx { display: grid; gap: 2px; min-width: 0; }
+.tl2-tx strong { font-size: 15px; }
+.tl2-tx span { font-size: 13px; color: var(--ink-2); }
+.tl2-ref { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.tl-detail { padding: 0 0 20px; gap: 12px; }
+.tl-detail > :not(.tl-hero) { margin-left: 20px; margin-right: 20px; }
+.tl-hero { position: relative; aspect-ratio: 16 / 9; flex: none; overflow: hidden; background: var(--graphite); }
+.tl-hero img { width: 100%; height: 100%; object-fit: cover; }
+.tl-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0, 0, 0, .75)); }
+.tl-hero span { position: absolute; left: 18px; bottom: 12px; z-index: 1; color: #fff; font-size: 24px; font-weight: 680; letter-spacing: -0.03em; display: grid; }
+.tl-hero small { font-size: 13px; font-weight: 500; color: #ddd; letter-spacing: 0; }
+.tl-hero.blank { display: grid; place-items: center; }
+.tl-hero.blank span { position: static; }
+
+@media (max-width: 1100px) {
+  .atlas-grid { grid-template-columns: minmax(0, 1fr); }
+  .place-card2 { contain: none; }
+  .pc2-text { flex: none; max-height: 300px; }
+  .tl-card { height: 520px; }
+}
+.imap .map-zoom { bottom: auto; top: 12px; right: 12px; }
+@media (max-width: 640px) {
+  .imap .map-zoom { top: auto; bottom: 8px; right: 8px; transform: scale(.78); transform-origin: bottom right; }
+  .imap .map-zoom .zoom-pct { display: none; }
+  .jp-card img { width: 48px; height: 48px; }
+}
+.jp-card { min-width: 0; }
+.jp-card img { width: 56px; height: 56px; border-radius: 14px; }
+@media (max-width: 1100px) { .journey-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .journey-pick { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 8px; scrollbar-width: none; }
+  .journey-pick::-webkit-scrollbar { display: none; }
+  .jp-card { flex: 0 0 76%; scroll-snap-align: start; }
+}
+.jp-tx small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

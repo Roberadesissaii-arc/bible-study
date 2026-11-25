@@ -1,0 +1,144 @@
+// Study Guide AI route, served by Vite (dev and preview) at POST /api/guide.
+// One model turn per request via DeepSeek's OpenAI-compatible chat API; the browser runs the tools and sends
+// their results back in the next request. The API key stays on the server (read from .env.local, never sent to the page).
+// Protections: same-origin only, a per-client rate limit, validated and rebuilt messages, tool allowlist.
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { Plugin } from "vite";
+import * as STATIC_SPEC from "../src/lib/guide/spec";
+import { LIMITS, type WireMessage } from "../src/lib/guide/spec";
+/** The tools and system prompt. In dev they are re-read through Vite on every request, so editing spec.ts takes
+ *  effect at once (the page and the server never disagree about which tools exist); `vite preview` uses the build's copy. */
+type Spec = Pick<typeof STATIC_SPEC, "GUIDE_TOOLS" | "TOOL_NAMES" | "systemPrompt">;
+import { mountPlanImages } from "./plan-images";
+import { mountVoice } from "./voice";
+
+const ENDPOINT = "https://api.deepseek.com/chat/completions";
+const hits = new Map<string, number[]>();
+function rateLimited(who: string): number {
+  const now = Date.now(), recent = (hits.get(who) ?? []).filter((t) => now - t < 60_000);
+  if (recent.length >= 20) return Math.ceil((60_000 - (now - recent[0])) / 1000);
+  recent.push(now); hits.set(who, recent); return 0;
+}
+
+/** Rebuilds the conversation from the request so only well-formed messages reach the model. */
+export function checkRequest(raw: string, spec: Spec = STATIC_SPEC): { messages: WireMessage[]; page: string; tools: Set<string> | null } | { error: string } {
+  if (raw.length > 400_000) return { error: "too_large" };
+  let body: { messages?: unknown; page?: unknown; tools?: unknown };
+  try { body = JSON.parse(raw); } catch { return { error: "bad_json" }; }
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > LIMITS.messages) return { error: "bad_messages" };
+  const cut = (s: unknown) => (typeof s === "string" ? s.slice(0, LIMITS.chars) : "");
+  const out: WireMessage[] = [];
+  for (const m of body.messages as Record<string, unknown>[]) {
+    if (m?.role === "user") out.push({ role: "user", content: cut(m.content) });
+    else if (m?.role === "tool" && typeof m.tool_call_id === "string") out.push({ role: "tool", tool_call_id: m.tool_call_id.slice(0, 80), content: cut(m.content) });
+    else if (m?.role === "assistant") {
+      const calls = Array.isArray(m.tool_calls) ? (m.tool_calls as { id?: unknown; function?: { name?: unknown; arguments?: unknown } }[])
+        .filter((c) => typeof c.id === "string" && typeof c.function?.name === "string" && spec.TOOL_NAMES.has(c.function.name as string))
+        .slice(0, LIMITS.toolCalls)
+        .map((c) => ({ id: (c.id as string).slice(0, 80), type: "function" as const, function: { name: c.function!.name as string, arguments: cut(c.function!.arguments) || "{}" } })) : [];
+      out.push({ role: "assistant", content: typeof m.content === "string" ? cut(m.content) : null, ...(calls.length ? { tool_calls: calls } : {}), ...(typeof m.reasoning_content === "string" ? { reasoning_content: cut(m.reasoning_content) } : {}) });
+    } else return { error: "bad_role" };
+  }
+  if (out[0].role !== "user") return { error: "bad_order" };
+  // the tools the page says it can run (an older open tab may not have the newest ones)
+  const tools = Array.isArray(body.tools) ? new Set((body.tools as unknown[]).filter((t): t is string => typeof t === "string" && spec.TOOL_NAMES.has(t)).slice(0, 80)) : null;
+  return { messages: out, page: typeof body.page === "string" ? body.page.slice(0, 200) : "/", tools };
+}
+
+function readBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let s = ""; req.setEncoding("utf8");
+    req.on("data", (c) => { s += c; if (s.length > 500_000) req.destroy(); });
+    req.on("end", () => resolve(s)); req.on("error", reject);
+  });
+}
+const json = (res: ServerResponse, status: number, o: unknown) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
+
+async function handle(req: IncomingMessage, res: ServerResponse, env: Record<string, string>, spec: Spec) {
+  const key = env.DEEPSEEK_API_KEY;
+  if (!key) return json(res, 503, { error: "not_configured" });
+  const origin = req.headers.origin, host = req.headers.host;
+  if (!origin || !host || new URL(origin).host !== host) return json(res, 403, { error: "forbidden" });
+  const wait = rateLimited(req.socket.remoteAddress ?? "local");
+  if (wait) return json(res, 429, { error: "rate_limited", retryAfter: wait });
+  const checked = checkRequest(await readBody(req), spec);
+  const { GUIDE_TOOLS, TOOL_NAMES, systemPrompt } = spec;
+  if ("error" in checked) return json(res, 400, { error: checked.error });
+  // offer only the tools this page can run; a page without the newest tools is told to reload
+  const offered = checked.tools ? GUIDE_TOOLS.filter((t) => checked.tools!.has(t.function.name)) : GUIDE_TOOLS;
+  const stale = !!checked.tools && offered.length < GUIDE_TOOLS.length;
+
+  let up: Response;
+  try {
+    up = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || "deepseek-flash",
+        messages: [{ role: "system", content: systemPrompt(checked.page) }, ...checked.messages],
+        tools: offered, tool_choice: "auto",
+        thinking: { type: "enabled" }, max_tokens: 8000, stream: true,
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch { return json(res, 502, { error: "upstream" }); }
+  if (up.status === 401 || up.status === 403) return json(res, 503, { error: "not_configured" });
+  if (up.status === 402 || up.status === 429) return json(res, 429, { error: "busy" });
+  if (!up.ok || !up.body) { console.error("[guide] upstream", up.status, (await up.text().catch(() => "")).slice(0, 200)); return json(res, 502, { error: "upstream" }); }
+
+  // Re-stream as JSON lines: {type:"reasoning"|"text", delta} … then {type:"done", message}.
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  const send = (o: unknown) => res.write(JSON.stringify(o) + "\n");
+  if (stale) send({ type: "stale" });
+  const reader = up.body.getReader(), dec = new TextDecoder();
+  let buf = "", content = "", reasoning = "";
+  const calls: { id: string; name: string; args: string }[] = [];
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl: number;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        let chunk: { choices?: { delta?: { content?: unknown; reasoning_content?: unknown; tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[] };
+        try { chunk = JSON.parse(data); } catch { continue; }
+        const d = chunk.choices?.[0]?.delta ?? {};
+        if (typeof d.content === "string" && d.content) { content += d.content; send({ type: "text", delta: d.content }); }
+        if (typeof d.reasoning_content === "string" && d.reasoning_content) { reasoning += d.reasoning_content; send({ type: "reasoning", delta: d.reasoning_content }); }
+        for (const tc of d.tool_calls ?? []) {
+          const k = tc.index ?? 0;
+          calls[k] ??= { id: "", name: "", args: "" };
+          if (tc.id) calls[k].id = tc.id;
+          if (tc.function?.name) calls[k].name += tc.function.name;
+          if (tc.function?.arguments) calls[k].args += tc.function.arguments;
+        }
+      }
+    }
+    const kept = calls.filter((c) => c && TOOL_NAMES.has(c.name)).slice(0, LIMITS.toolCalls);
+    const tool_calls = kept.map((c, i) => ({ id: c.id || `call_${i}`, type: "function", function: { name: c.name, arguments: c.args || "{}" } }));
+    send({ type: "done", message: { role: "assistant", content: content || null, ...(tool_calls.length ? { tool_calls } : {}), ...(reasoning ? { reasoning_content: reasoning } : {}) } });
+  } catch { send({ type: "error" }); }
+  res.end();
+}
+
+/** Vite plugin: mounts the route on the dev server and on `vite preview`. */
+type Mw = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
+export function guideApi(env: Record<string, string>): Plugin {
+  const mount = (server: { middlewares: { use: (path: string, fn: Mw) => void }; ssrLoadModule?: (url: string) => Promise<Record<string, unknown>> }) => {
+    // dev: always the current spec.ts; preview: the copy bundled with the config
+    const spec = async (): Promise<Spec> => (server.ssrLoadModule ? ((await server.ssrLoadModule("/src/lib/guide/spec.ts")) as unknown as Spec) : STATIC_SPEC);
+    server.middlewares.use("/api/guide", (req, res, next) => {
+      if (req.method !== "POST") return next();
+      spec().then((sp) => handle(req, res, env, sp)).catch(() => json(res, 500, { error: "server" }));
+    });
+    mountPlanImages((p, fn) => server.middlewares.use(p, fn), env);
+    mountVoice((p, fn) => server.middlewares.use(p, fn), env);
+  };
+  return { name: "guide-api", configureServer: mount, configurePreviewServer: mount };
+}
