@@ -136,14 +136,28 @@ export function DramaPlayer({ drama, root, next }: { drama: Drama; root: RefObje
 export function Wave({ track, at, started, onSeek, describe }: { track: Track; at: number; started: boolean; onSeek: (t: number) => void; describe?: (t: number) => React.ReactNode }) {
   const [hover, setHover] = useState<number | null>(null);
   const [drag, setDrag] = useState(false);
-  const peaks = track.peaks?.length ? track.peaks : Array.from({ length: 120 }, (_, i) => 0.35 + 0.25 * Math.abs(Math.sin(i * 0.7)));
+  // as many bars as fit the width (about one per 3 px), so the bars never overflow and the fill stays under the playhead
+  const box = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(160);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setFit(Math.max(40, Math.floor(el.clientWidth / 3.2))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const source = track.peaks?.length ? track.peaks : Array.from({ length: 120 }, (_, i) => 0.35 + 0.25 * Math.abs(Math.sin(i * 0.7)));
+  const peaks = useMemo(() => {
+    if (source.length <= fit) return source;
+    return Array.from({ length: fit }, (_, b) => { const a = Math.floor((b * source.length) / fit), z = Math.max(a + 1, Math.floor(((b + 1) * source.length) / fit)); return Math.max(...source.slice(a, z)); });
+  }, [source, fit]);
   const frac = Math.min(1, at / track.duration);
   const timeAt = (e: React.PointerEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * track.duration; };
   const part = (t: number) => [...track.scenes].reverse().find((s) => s.t <= t + 0.05) ?? track.scenes[0];
   const shown = hover ?? (drag ? at : null);
   return (
     <div className="dw">
-      <div className="dw-wave" role="slider" tabIndex={0} aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(track.duration)} aria-valuenow={Math.round(at)} aria-valuetext={`${clock(at)} of ${clock(track.duration)}`}
+      <div ref={box} className="dw-wave" role="slider" tabIndex={0} aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(track.duration)} aria-valuenow={Math.round(at)} aria-valuetext={`${clock(at)} of ${clock(track.duration)}`}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); onSeek(timeAt(e)); }}
         onPointerMove={(e) => { const t = timeAt(e); setHover(t); if (drag) onSeek(t); }}
         onPointerUp={() => setDrag(false)} onPointerLeave={() => { setHover(null); }}
