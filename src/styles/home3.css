@@ -261,3 +261,43 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-person-pic { width: 84px; height: 96px; border-radius: 16px; }
 .ov-person-tx p { -webkit-line-clamp: 2; line-clamp: 2; }
 .ov-person .ov-person-voice { flex: 1; }
+
+/* hero: the chapter's place in its book — one glass panel with a tick per chapter */
+.ov-place { width: 100%; max-width: 360px; margin-top: 10px; padding: 14px 16px 12px; border-radius: 20px; color: #fff; background: rgba(20,20,20,.46); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -24px rgba(0,0,0,.7); }
+.ov-place-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ov-place-label { font-size: 12.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+.ov-place-num b { font-family: var(--font-serif, "Instrument Serif", serif); font-style: italic; font-weight: 400; font-size: 34px; line-height: 1; }
+.ov-place-num small { margin-left: 4px; font-size: 13px; color: rgba(255,255,255,.55); }
+.ov-place-ticks { display: flex; gap: 3px; height: 22px; align-items: flex-end; margin-top: 10px; }
+.ov-place-ticks a { flex: 1 1 0; min-width: 0; height: 55%; border-radius: 3px; background: rgba(255,255,255,.2); transition: height .2s, background .2s; }
+.ov-place-ticks a:hover { height: 100%; background: rgba(255,255,255,.55); }
+.ov-place-ticks a.seen { background: #ff8aa1; height: 70%; }
+.ov-place-ticks a.here { background: var(--accent); height: 100%; box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+.ov-place-ticks a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ov-place-ticks.dense { gap: 1px; }
+.ov-place-ticks.dense a { border-radius: 1px; }
+.ov-place-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12.5px; color: rgba(255,255,255,.7); }
+.ov-place-foot button { flex: none; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-size: 12.5px; font-weight: 550; }
+.ov-place-foot button:hover { background: rgba(255,255,255,.2); }
+
+/* plan card: the plan itself (picture, title, length) and the next session */
+.ov-plan-head { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 8px; border-radius: 16px; background: var(--surface-2); color: inherit; text-decoration: none; transition: background .15s; }
+.ov-plan-head:hover { background: color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
+.ov-plan-head img { flex: none; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; }
+.ov-plan-head span { display: grid; min-width: 0; }
+.ov-plan-head b { overflow: hidden; font-size: 14.5px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+.ov-plan-head small { overflow: hidden; font-size: 12.5px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.ov-plan-next { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.ov-plan-step { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ov-plan-ref { font-size: 12.5px; color: var(--ink-3); }
+.ov-plan .ov-plan-next + .ov-title { margin-top: 6px; }
+
+/* hero bottom: the reading actions (button above, recent chapters below) and the chapter panel share one height,
+   so both blocks line up top and bottom */
+.ov-hero { --hero-dock: 132px; }
+.ov-hero .ov-hero-actions.hero2-actions { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 0; height: var(--hero-dock); padding-top: 0; margin-top: auto; }
+.ov-hero .ov-hero-actions .ov-pill { height: 52px; }
+.ov-hero .ov-hero-actions .ov-seg button { height: 44px; }
+.ov-hero .ov-place { height: var(--hero-dock); display: flex; flex-direction: column; justify-content: space-between; padding-block: 12px; }
+.ov-hero .ov-place-ticks, .ov-hero .ov-place-foot { margin-top: 0; }
+.ov-hero .ov-hero-text { padding-bottom: 0; }

@@ -5,7 +5,7 @@ import { Headphones, Loader2, Pause, Play } from "lucide-react";
 import { stopSpeaking as stopSpeech } from "@/lib/speech";
 import { toast } from "./Toast";
 import { track } from "@/lib/usage";
-import { apiFetch, canUsePaid, needAccount } from "@/lib/account";
+import { apiFetch, needAccount } from "@/lib/account";
 export type NarratorRole = "intro" | "session" | "guide" | `person:${string}`;
 
 type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number };
@@ -37,8 +37,8 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "paused") { void a.play(); return; }
-  // voices need an account (so usage can be tracked); guests are asked to create a free one
-  if (!canUsePaid()) { needAccount("voice"); return; }
+  // Anyone can play a clip that has already been made (the Person of the Day, People stories…): the server returns it
+  // without an account. Only making a new clip needs one, and the server answers "account_required" for a guest.
   stopSpeech();
   a.pause();
   set({ id, status: "loading", t: 0, d: 0 });

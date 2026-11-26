@@ -101,9 +101,14 @@ export default function Home() {
   // plan
   const PLANS = usePlans();
   const firstOpen = PLANS.map((p) => ({ p, st: planStats(p, progress[p.id]?.completed) })).filter((x) => progress[x.p.id] && !x.st.complete)
-    .sort((a, b) => (progress[b.p.id]?.startedAt ?? 0) - (progress[a.p.id]?.startedAt ?? 0))[0]?.p.id ?? "hebrews-11";
+    .sort((a, b) => (progress[b.p.id]?.startedAt ?? 0) - (progress[a.p.id]?.startedAt ?? 0))[0]?.p.id
+    // nothing in progress: a different plan each day (the same for everyone that day)
+    ?? PLANS[Math.floor(Date.now() / 864e5) % PLANS.length]?.id ?? "hebrews-11";
   const plan = PLANS.find((p) => p.id === firstOpen)!;
   const pst = planStats(plan, progress[plan.id]?.completed);
+  const planInProgress = !!progress[plan.id];
+  const planImage = plan.image ?? `/covers/thumb/${plan.sessions[0]?.ref.book ?? "HEB"}.webp`;
+  const nextIx = pst.next ? plan.sessions.findIndex((x) => x.id === pst.next!.id) : -1;
   const sessionsDone = Object.values(progress).reduce((n, p) => n + Object.keys(p.completed).length, 0);
 
   // person of the day
@@ -167,14 +172,22 @@ export default function Home() {
           </div>
           <div className="ov-hero-art">
             <Link to={refToPath(cur.ref)} className="ov-hero-tag" aria-label={`Open ${formatRef(cur.ref)}`}>{book.testament === "OT" ? "Old Testament" : "New Testament"} · {section?.name}</Link>
-            <div className="ov-stats">
-              <div><b>{cur.ref.ch}</b><span><i style={{ background: "var(--accent)" }} />Chapter</span></div>
-              <div><b>{visited.size}</b><span><i style={{ background: "#ff8aa1" }} />Opened</span></div>
-              <div><b>{book.chapters}</b><span><i style={{ background: "#fff" }} />In {bookAbbr(book.id)}</span></div>
-            </div>
-            <div className="ov-caption">
-              <span>{visited.size ? `You have opened ${visited.size} of ${book.chapters} chapter${book.chapters > 1 ? "s" : ""} of ${book.name}.` : `${book.name} has ${book.chapters} chapter${book.chapters > 1 ? "s" : ""}.`}</span>
-              <button onClick={ui.openPicker}>All chapters</button>
+            {/* where this chapter sits in its book: one tick per chapter (here, opened, the rest); a tick opens its chapter */}
+            <div className="ov-place">
+              <div className="ov-place-head">
+                <span className="ov-place-label">{book.name}</span>
+                <span className="ov-place-num"><b>{cur.ref.ch}</b><small>/ {book.chapters}</small></span>
+              </div>
+              <div className={`ov-place-ticks${book.chapters > 40 ? " dense" : ""}`} role="list" aria-label={`Chapters of ${book.name}`}>
+                {Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => (
+                  <Link key={n} role="listitem" to={refToPath({ book: book.id, ch: n, ed: cur.ref.ed })} title={`${book.name} ${n}`} aria-label={`${book.name} ${n}${n === cur.ref.ch ? " (this chapter)" : visited.has(n) ? " (opened)" : ""}`}
+                    className={n === cur.ref.ch ? "here" : visited.has(n) ? "seen" : ""} />
+                ))}
+              </div>
+              <div className="ov-place-foot">
+                <span>{visited.size ? `${visited.size} of ${book.chapters} opened` : `${book.chapters} chapter${book.chapters > 1 ? "s" : ""}`}</span>
+                <button onClick={ui.openPicker}>All chapters</button>
+              </div>
             </div>
           </div>
         </section>
@@ -182,8 +195,16 @@ export default function Home() {
         {/* right column, matched to the hero */}
         <div className="ov-side c4">
           <section className="ov-card ov-plan">
-            <div className="ov-row"><span className="ov-strong">{pst.done ? "Continue your plan" : "Start a plan"}</span><span className="num">{pst.done}/{pst.total}</span></div>
+            <div className="ov-row"><span className="ov-strong">{pst.done ? "Continue your plan" : planInProgress ? "Your plan" : "Plan of the day"}</span><span className="num">{pst.done}/{pst.total}</span></div>
+            <Link className="ov-plan-head" to={`/plans/${plan.id}`}>
+              <img src={planImage} alt="" />
+              <span><b>{plan.title}</b><small>{plan.subtitle}</small></span>
+            </Link>
             {pst.next ? <>
+              <div className="ov-plan-next">
+                <span className="ov-plan-step">Session {nextIx + 1}</span>
+                <span className="ov-plan-ref">{formatRef(pst.next.ref)}</span>
+              </div>
               <div className="ov-title">{pst.next.title}</div>
               <p className="ov-clamp2">{pst.next.objective}</p>
             </> : <div className="ov-title"><Check size={20} /> {plan.title} complete</div>}
