@@ -168,9 +168,8 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
         : <Wave track={m} at={at} started={started} onSeek={seek} describe={(t) => { const x = segs[segs.findLastIndex((y) => y.t <= t + 0.05)]; return x ? <>{" · "}{who(x.who)}</> : null; }} />}
 
       <div className="drama-foot cinema-foot">
-        <CastChips cast={m.cast.filter((c) => c.key !== "narrator").map((c) => ({ key: c.key, name: voiceEntry(ep.cast[c.key] ?? "")?.name ?? c.name, img: portraitOf(ep.cast[c.key] ?? "") ?? (c.personId ? `/people/thumb/${c.personId}.webp` : undefined), personId: voiceEntry(ep.cast[c.key] ?? "")?.personId ?? c.personId, bio: voiceEntry(ep.cast[c.key] ?? "")?.bio }))} open={castOpen} setOpen={setCastOpen} />
-        <span className="drama-opts">
-          <ViewSwitch />
+        <span className="cinema-foot-left">
+          <CastChips cast={m.cast.filter((c) => c.key !== "narrator").map((c) => ({ key: c.key, name: voiceEntry(ep.cast[c.key] ?? "")?.name ?? c.name, img: portraitOf(ep.cast[c.key] ?? "") ?? (c.personId ? `/people/thumb/${c.personId}.webp` : undefined), personId: voiceEntry(ep.cast[c.key] ?? "")?.personId ?? c.personId, bio: voiceEntry(ep.cast[c.key] ?? "")?.bio }))} open={castOpen} setOpen={setCastOpen} />
           {m.scenes.length > 1 && (
             <span className="cinema-scenes">
               <button className="drama-next" onClick={() => setList(!list)} aria-expanded={list}><ListVideo size={14} /> Scenes</button>
@@ -186,6 +185,7 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
             </span>
           )}
         </span>
+        <ViewSwitch />
       </div>
     </section>
   );
@@ -236,16 +236,16 @@ function CastHover({ a, className }: { a: Actor; className: string }) {
   );
 }
 
-/** the first three characters, then "+N more" that opens everyone */
+/** the first two characters, then "+N more" that opens everyone */
 function CastChips({ cast, open, setOpen }: { cast: Actor[]; open: boolean; setOpen: (v: boolean) => void }) {
-  const shown = cast.slice(0, 3), rest = cast.length - shown.length;
+  const shown = cast.slice(0, 2), rest = cast.length - shown.length;
   return (
     <span className="cinema-cast" aria-label="Characters">
       {shown.map((a) => <ActorChip key={a.key} a={a} className="cinema-actor" />)}
       {rest > 0 && (
         <span className="cinema-more-wrap">
           <button className="cinema-actor cinema-more" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Show all ${cast.length} characters`}>
-            <span className="cinema-more-faces" aria-hidden>{cast.slice(3, 6).map((a) => <Face key={a.key} a={a} />)}</span>+{rest} more
+            <span className="cinema-more-faces" aria-hidden>{cast.slice(2, 5).map((a) => <Face key={a.key} a={a} />)}</span>+{rest} more
           </button>
           {open && (
             <span className="cinema-cast-list" role="list">

@@ -177,3 +177,11 @@ a.cinema-actor:focus-visible, span.cinema-actor[tabindex]:focus-visible, .cinema
 /* the lists open to their full height: no scrollbar */
 .cinema-cast-list, .cinema-scene-list { max-height: none; overflow: visible; }
 .cast-card-pop .ncp-art img { object-position: 50% 25%; }
+
+/* foot rows: details on the left, the last control always on the right (also when the row wraps) */
+.drama-foot > :last-child { margin-left: auto; }
+.cinema-foot { flex-wrap: nowrap; }
+.cinema-foot-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.cinema-foot .cinema-cast { flex-wrap: nowrap; }
+.cinema-foot .cinema-actor { white-space: nowrap; }
+@media (max-width: 560px) { .cinema-foot { flex-wrap: wrap; } }
