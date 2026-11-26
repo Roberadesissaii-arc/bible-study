@@ -50,7 +50,7 @@ export type Block =
 
 /** The tools this page can run. Sent with every request so the server only offers these to the model: an older open
  *  tab (from before an update) is never offered a tool it does not have. Kept equal to the tools in spec.ts by a test. */
-export const RUNNABLE = ["read_passage", "search_bible", "person_profile", "show_family", "connect_people", "draw_diagram", "open_page", "add_to_study", "create_plan", "point_at", "mark_verses", "draw_arrow", "click_on", "clear_drawings", "save_note", "show_journey", "add_picture"] as const;
+export const RUNNABLE = ["read_passage", "search_bible", "person_profile", "show_family", "connect_people", "draw_diagram", "open_page", "add_to_study", "create_plan", "point_at", "mark_verses", "write_margin_notes", "draw_arrow", "click_on", "clear_drawings", "save_note", "show_journey", "add_picture"] as const;
 
 export interface Outcome { ok: boolean; result: string; block?: Block; label: string }
 export interface RunCtx { navigate: (to: string) => void }
@@ -275,8 +275,29 @@ export async function runTool(name: string, rawArgs: string, ctx: RunCtx): Promi
       spans[0].scrollIntoView({ block: "center", behavior: "smooth" });
       await sleep(120); await settle(spans[0]); await ensureVisible(spans[0]);
       const style = (["circle", "underline", "highlight", "box"] as const).find((x) => x === a.style) ?? "underline";
-      await aiDraw({ targets: () => (style === "circle" || style === "box" ? spans.map((x) => x.getBoundingClientRect()) : spans.flatMap((x) => [...x.getClientRects()])), style, note: s("note") });
+      // "Keep" leaves this drawing on the page: it becomes a note written in the chapter's margin
+      const keep = () => { addNote({ title: s("note") || formatRef(r), body: "", ref: { ...r, v1, v2: v2 === 999 ? undefined : v2 }, tags: ["study-guide"], ink: style }); };
+      await aiDraw({ targets: () => (style === "circle" || style === "box" ? spans.map((x) => x.getBoundingClientRect()) : spans.flatMap((x) => [...x.getClientRects()])), style, note: s("note"), keep });
       return { ok: true, label: `${style === "highlight" ? "Highlighted" : style === "underline" ? "Underlined" : style === "box" ? "Boxed" : "Circled"} ${formatRef(r)}`, result: `Marked ${formatRef(r)} in the Reader (${style})${s("note") ? ` with the note “${s("note")}”` : ""}.` };
+    }
+    case "write_margin_notes": {
+      type MN = { ref?: unknown; style?: unknown; note?: unknown; explanation?: unknown };
+      const list = (Array.isArray(a.notes) ? a.notes : []).slice(0, 10) as MN[];
+      const made: string[] = [];
+      let chapter: string | null = null;
+      for (const n of list) {
+        const p = parseRef(String(n.ref ?? ""));
+        if (!p.ok) continue;
+        const style = (["underline", "circle", "highlight", "box"] as const).find((x) => x === n.style) ?? "underline";
+        const note = String(n.note ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+        if (!note) continue;
+        chapter ??= refToPath({ book: p.ref.book, ch: p.ref.ch, ed: p.ref.ed });
+        addNote({ title: note, body: String(n.explanation ?? "").trim().slice(0, 1200), ref: p.ref, tags: ["study-guide"], ink: style });
+        made.push(`${formatRef(p.ref)}: “${note}”`);
+      }
+      if (!made.length) return { ok: false, label: "Couldn’t write the notes", result: "No valid notes (each needs a reference and a short note)." };
+      if (chapter && !location.pathname.startsWith(chapter)) ctx.navigate(chapter);
+      return { ok: true, label: `Wrote ${made.length} note${made.length > 1 ? "s" : ""} on the page`, result: `Wrote ${made.length} notes in the margin of the chapter (also saved in Notes & Saves): ${made.join("; ")}.` };
     }
     case "draw_arrow": {
       const pair = findPair(s("from"), s("to"));

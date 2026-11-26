@@ -10,7 +10,6 @@ import "./styles/shell.css";
 import "./styles/pages.css";
 import "./styles/more.css";
 import "./styles/home.css";
-import "./styles/home2.css";
 import "./styles/home3.css";
 import "./styles/plans2.css";
 import "./styles/atlas.css";
@@ -18,6 +17,7 @@ import "./styles/atlas2.css";
 import "./styles/scenes.css";
 import "./styles/people.css";
 import "./styles/reader.css";
+import "./styles/drama.css";
 import "./styles/studio.css";
 import "./styles/studio2.css";
 import "./styles/studio3.css";
@@ -31,6 +31,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { startAccount } from "./lib/account";
+import { startSync } from "./lib/sync";
+
+// cloud: sign in (as a guest at first) and keep this device's data in step with Supabase; no-ops when not configured
+startAccount();
+startSync();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

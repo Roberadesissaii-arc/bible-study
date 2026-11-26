@@ -141,3 +141,23 @@ dl.about code { font-size: 12px; background: var(--surface-2); padding: 1px 5px;
 /* the study panel still scrolls (wheel, trackpad, touch, keyboard) but shows no scrollbar */
 .reader-side { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
 .reader-side::-webkit-scrollbar { display: none; }
+.side-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; }
+
+/* notes written on the page (components/InkNotes.tsx): a margin for them, pencil marks, handwritten notes */
+.reader-main { position: relative; }
+.reader-main.has-ink { max-width: calc(var(--read-max, 680px) + 240px); }
+.reader-main.has-ink .scripture { margin-right: 200px; }
+.ink-layer { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; }
+.ink-svg { position: absolute; inset: 0; overflow: visible; }
+.ink-hl { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.ink-note { position: absolute; pointer-events: auto; animation: ink-in .5s ease both; }
+.ink-note p { margin: 0; font-family: "Caveat", "Segoe Print", cursive; font-size: 22px; font-weight: 600; line-height: 24px; color: var(--accent-ink, var(--accent)); transform: rotate(-1.2deg); }
+.ink-x { position: absolute; top: -8px; right: -6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--ink-2); background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.15); opacity: 0; transition: opacity .15s; }
+.ink-note:hover .ink-x, .ink-x:focus-visible { opacity: 1; }
+.ink-pin { position: absolute; pointer-events: auto; }
+.ink-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-family: "Caveat", cursive; font-size: 17px; font-weight: 700; color: #fff; background: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.ink-pop { position: absolute; top: 28px; right: 0; z-index: 5; width: 230px; padding: 10px 12px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-pop); }
+.ink-pop p { margin: 0; font-family: "Caveat", cursive; font-size: 21px; font-weight: 600; line-height: 22px; color: var(--accent-ink, var(--accent)); }
+.ink-pop small { display: block; margin: 6px 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+@keyframes ink-in { from { opacity: 0; transform: translateX(-6px); } }
+@media (prefers-reduced-motion: reduce) { .ink-note { animation: none; } }

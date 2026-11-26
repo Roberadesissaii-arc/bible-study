@@ -1,0 +1,188 @@
+// The narrated-chapter player in the Bible Reader (Scripture Audio): the chapter read word for word by one narrator
+// who performs it. Shows the part and verse being heard, lights up that verse in the text, can follow along by
+// scrolling, seeks on the real waveform, changes speed, resumes where it was left, plays on into the next recorded
+// chapter, and answers the keyboard (Space, ←/→, [ ]) and lock-screen controls. Only appears once the chapter is made.
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { FastForward, Headphones, Pause, Play, Rewind, SkipForward } from "lucide-react";
+import type { Drama } from "@/content/dramas";
+import { stopSpeaking } from "@/lib/speech";
+import { chapterImage } from "@/content/chapter-images";
+import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, setContinuous, takeAutoplay, useContinuous, useProgressView, useSpeed } from "@/lib/listen";
+import { ViewSwitch } from "./ViewSwitch";
+
+/** what the waveform needs: Scripture Audio tracks and Cinema manifests both have this shape */
+export interface Track { duration: number; scenes: { id: string; title: string; t: number }[]; verses?: { v: number; t: number }[]; peaks?: number[] }
+/** the next chapter, for continuous play (offered as autoplay only when it is recorded too) */
+export interface NextChapter { label: string; dramaId?: string; go: () => void }
+
+export function DramaPlayer({ drama, root, next }: { drama: Drama; root: RefObject<HTMLElement | null>; next?: NextChapter }) {
+  const [track, setTrack] = useState<Track | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [at, setAt] = useState(0);
+  const [follow, setFollow] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [resumeAt, setResumeAt] = useState(() => savedPosition(drama.id));
+  const speed = useSpeed(), continuous = useContinuous(), view = useProgressView();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const live = useRef({ next, continuous });
+  live.current = { next, continuous };
+
+  useEffect(() => {
+    let on = true;
+    fetch(`/api/drama/${drama.id}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => on && setTrack(t)).catch(() => {});
+    return () => { on = false; };
+  }, [drama.id]);
+  // stop when leaving the chapter
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed]);
+
+  const scene = useMemo(() => (track ? [...track.scenes].reverse().find((s) => s.t <= at + 0.05) ?? track.scenes[0] : null), [track, at]);
+  const verse = useMemo(() => (track?.verses ? [...track.verses].reverse().find((v) => v.t <= at + 0.05) ?? null : null), [track, at]);
+  const started = at > 0.2 || playing;
+
+  // light up the verse being heard, and keep it in view when following along
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.querySelectorAll(".drama-verse").forEach((x) => x.classList.remove("drama-verse"));
+    if (!verse || !started) return;
+    const nodes = el.querySelectorAll<HTMLElement>(`[data-v="${verse.v}"]`);
+    nodes.forEach((x) => x.classList.add("drama-verse"));
+    if (follow && playing) nodes[0]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [verse, started, follow, playing, root]);
+  useEffect(() => () => { root.current?.querySelectorAll(".drama-verse").forEach((x) => x.classList.remove("drama-verse")); }, [root]);
+
+  function get() {
+    if (!audio.current) {
+      const a = new Audio(`/api/drama/${drama.id}.mp3`);
+      a.preload = "auto";
+      a.playbackRate = speed;
+      a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(drama.id, a.currentTime, a.duration); });
+      a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); });
+      a.addEventListener("pause", () => setPlaying(false));
+      a.addEventListener("ended", () => {
+        setPlaying(false); setAt(0); a.currentTime = 0; savePosition(drama.id, 0, 1);
+        const { next: n, continuous: c } = live.current;
+        if (n?.dramaId && c) { requestAutoplay(n.dramaId); n.go(); }
+      });
+      a.addEventListener("waiting", () => setLoading(true));
+      a.addEventListener("playing", () => setLoading(false));
+      audio.current = a;
+      mediaSession({ title: drama.title, artist: `${drama.narrator.name} · World English Bible`, artwork: chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp` }, {
+        play: () => void a.play(), pause: () => a.pause(), back: () => { a.currentTime = Math.max(0, a.currentTime - 10); }, forward: () => { a.currentTime += 10; },
+        next: live.current.next ? () => live.current.next?.go() : undefined,
+      });
+    }
+    return audio.current;
+  }
+  const play = (a: HTMLAudioElement) => { stopSpeaking(); setLoading(a.readyState < 3); void a.play().catch(() => setLoading(false)); };
+  // continuous play: the previous chapter asked this one to start on its own
+  useEffect(() => { if (track && takeAutoplay(drama.id)) play(get()); }, [track]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!track) return null; // not made yet
+
+  const toggle = () => { const a = get(); if (a.paused) { if (resumeAt && a.currentTime < 1) a.currentTime = resumeAt; play(a); } else a.pause(); };
+  const seek = (t: number) => { const a = get(); a.currentTime = Math.max(0, Math.min(track.duration - 0.1, t)); setAt(a.currentTime); if (a.paused) play(a); };
+  const sceneIx = scene ? track.scenes.indexOf(scene) : 0;
+  const partBy = (d: number) => { const s = track.scenes[Math.max(0, Math.min(track.scenes.length - 1, sceneIx + d))]; if (s) seek(s.t); };
+  const [first, ...rest] = drama.title.split(" ");
+
+  return (
+    <section className={`drama${playing ? " is-playing" : ""}`} aria-label={`Narrated chapter: ${drama.title}`}
+      onKeyDown={(e) => playerKeys(e, { toggle, seekBy: (d) => seek(at + d), prevPart: () => partBy(-1), nextPart: () => partBy(1) })}>
+      <img className={`drama-art${chapterImage(drama.book, drama.ch) ? " own" : ""}`} src={chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp`} alt="" aria-hidden />
+      <div className="drama-shade" aria-hidden />
+      <div className="drama-glow" aria-hidden />
+      <div className="drama-head">
+        <span className="drama-kicker"><Headphones size={14} /> Narrated chapter</span>
+        <h2>{first} <span className="serif">{rest.join(" ")}</span></h2>
+        <p>{drama.blurb}</p>
+      </div>
+
+      <div className="drama-main">
+        <button className="drama-play" onClick={toggle} aria-label={playing ? "Pause" : resumeAt ? `Resume the narration at ${clock(resumeAt)}` : "Play the narration"}>
+          {loading ? <span className="drama-spin" aria-hidden /> : playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
+        </button>
+        <div className="drama-now" aria-live="polite">
+          <b>{started && scene ? scene.title : `${clock(track.duration)} · ${track.scenes.length} parts`}</b>
+          <span>{started && verse ? `Part ${sceneIx + 1} of ${track.scenes.length} · verse ${verse.v}` : resumeAt ? `Resume at ${clock(resumeAt)}` : `Every word, read by ${drama.narrator.name}`}</span>
+        </div>
+        <div className="drama-eq" aria-hidden><i /><i /><i /><i /><i /></div>
+        <div className="drama-skip">
+          <button onClick={() => seek(at - 10)} aria-label="Back 10 seconds"><Rewind size={16} /></button>
+          <button onClick={() => seek(at + 10)} aria-label="Forward 10 seconds"><FastForward size={16} /></button>
+          <button className="drama-speed" onClick={() => nextSpeed(speed)} aria-label={`Playback speed ${speed} times. Change speed`} title="Playback speed">{speed}×</button>
+        </div>
+      </div>
+
+      {view === "bars" && track.verses?.length ? <VerseBars track={track} at={at} started={started} onSeek={seek} />
+        : <Wave track={track} at={at} started={started} onSeek={seek} describe={(t) => { const v = track.verses ? [...track.verses].reverse().find((x) => x.t <= t + 0.05) : null; return v ? ` · verse ${v.v}` : null; }} />}
+
+      <div className="drama-foot">
+        <span className="drama-cast">Read by {drama.narrator.name} · World English Bible, word for word</span>
+        <span className="drama-opts">
+          <ViewSwitch />
+          {next?.dramaId && <label className="drama-follow"><input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} /><i aria-hidden /> Then {next.label}</label>}
+          {next && !next.dramaId && <button className="drama-next" onClick={next.go}><SkipForward size={13} /> {next.label}</button>}
+          <label className="drama-follow"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /><i aria-hidden /> Follow along</label>
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** The progress bar: the recording's real waveform, filling as it plays; part markers you can hover;
+ *  click or drag anywhere to move; the time under the pointer is shown while hovering. */
+export function Wave({ track, at, started, onSeek, describe }: { track: Track; at: number; started: boolean; onSeek: (t: number) => void; describe?: (t: number) => React.ReactNode }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const [drag, setDrag] = useState(false);
+  const peaks = track.peaks?.length ? track.peaks : Array.from({ length: 120 }, (_, i) => 0.35 + 0.25 * Math.abs(Math.sin(i * 0.7)));
+  const frac = Math.min(1, at / track.duration);
+  const timeAt = (e: React.PointerEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * track.duration; };
+  const part = (t: number) => [...track.scenes].reverse().find((s) => s.t <= t + 0.05) ?? track.scenes[0];
+  const shown = hover ?? (drag ? at : null);
+  return (
+    <div className="dw">
+      <div className="dw-wave" role="slider" tabIndex={0} aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(track.duration)} aria-valuenow={Math.round(at)} aria-valuetext={`${clock(at)} of ${clock(track.duration)}`}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(true); onSeek(timeAt(e)); }}
+        onPointerMove={(e) => { const t = timeAt(e); setHover(t); if (drag) onSeek(t); }}
+        onPointerUp={() => setDrag(false)} onPointerLeave={() => { setHover(null); }}
+        onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); onSeek(at + 5); } if (e.key === "ArrowLeft") { e.preventDefault(); onSeek(at - 5); } }}>
+        <div className="dw-bars" aria-hidden>
+          {peaks.map((p, i) => <i key={i} className={(i + 0.5) / peaks.length <= frac ? "on" : ""} style={{ height: `${Math.max(10, p * 100)}%` }} />)}
+        </div>
+        {track.scenes.slice(1).map((s) => <span key={s.id} className="dw-mark" style={{ left: `${(s.t / track.duration) * 100}%` }} />)}
+        <span className="dw-head" style={{ left: `${frac * 100}%`, opacity: started || at > 0 ? 1 : 0 }} />
+        {shown !== null && (
+          <span className="dw-tip" style={{ left: `${(shown / track.duration) * 100}%` }}><b>{clock(shown)}</b> {part(shown)?.title}{describe?.(shown)}</span>
+        )}
+      </div>
+      <div className="drama-times"><span>{clock(at)}</span><span>−{clock(Math.max(0, track.duration - at))}</span></div>
+    </div>
+  );
+}
+
+/** One bar per verse (height by how long it takes to read): lights up as it plays; hover shows the verse and its part;
+ *  click plays from that verse. The other style of the progress bar (see ViewSwitch). */
+function VerseBars({ track, at, started, onSeek }: { track: Track; at: number; started: boolean; onSeek: (t: number) => void }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const vs = track.verses!;
+  const len = (i: number) => (vs[i + 1]?.t ?? track.duration) - vs[i].t;
+  const longest = Math.max(1, ...vs.map((_, i) => len(i)));
+  const cur = vs.findLastIndex((x) => x.t <= at + 0.05);
+  const part = (t: number) => [...track.scenes].reverse().find((s) => s.t <= t + 0.05) ?? track.scenes[0];
+  return (
+    <div className="dw">
+      <div className="dw-wave dw-verses" role="group" aria-label="Verses" onPointerLeave={() => setHover(null)}>
+        <div className={`dw-bars${vs.length > 80 ? " dense" : ""}`}>
+          {vs.map((x, i) => (
+            <i key={x.v} className={started && i <= cur ? "on" : ""} style={{ height: `${Math.max(18, Math.sqrt(len(i) / longest) * 100)}%` }}
+              onPointerEnter={() => setHover(i)} onClick={() => onSeek(x.t)} role="button" tabIndex={-1} aria-label={`Play from verse ${x.v}`} />
+          ))}
+        </div>
+        {hover !== null && <span className="dw-tip" style={{ left: `${((hover + 0.5) / vs.length) * 100}%` }}><b>Verse {vs[hover].v}</b> {part(vs[hover].t)?.title}</span>}
+      </div>
+      <div className="drama-times"><span>{started && cur >= 0 ? `Verse ${vs[cur].v}` : clock(at)}</span><span>−{clock(Math.max(0, track.duration - at))}</span></div>
+    </div>
+  );
+}

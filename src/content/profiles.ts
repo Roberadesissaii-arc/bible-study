@@ -81,7 +81,7 @@ const RAW: Record<string, Raw> = {
     related: ["daniel"], lessons: ["Courage may mean risking position for others.", "God works even where he is not named."] },
   daniel: { meaning: "“God is my judge”", also: "Called Belteshazzar in Babylon", family: "Of the royal family of Judah", era: "Exile in Babylon, 6th century BC", places: "Jerusalem, Babylon",
     life: [["Daniel 1:6-8", "Taken to Babylon; resolves not to defile himself"], ["Daniel 2:47-48", "Interprets the king’s dream"], ["Daniel 5:25-28", "The writing on the wall"], ["Daniel 6:10", "Prays three times a day"], ["Daniel 6:22", "Kept safe among the lions"], ["Daniel 9:3", "Prays for his people"]],
-    related: ["esther", "isaiah"], lessons: ["Faithful habits hold under pressure.", "God rules over kings."] },
+    related: ["nebuchadnezzar", "esther", "isaiah"], lessons: ["Faithful habits hold under pressure.", "God rules over kings."] },
   jonah: { meaning: "“Dove”", family: "Son of Amittai, from Gath Hepher", era: "8th century BC", places: "Joppa, the sea, Nineveh",
     life: [["2 Kings 14:25", "A prophet in Jeroboam’s reign"], ["Jonah 1:3", "Flees toward Tarshish"], ["Jonah 1:15-17", "Thrown into the sea"], ["Jonah 2:10", "Spat out on dry land"], ["Jonah 3:4-5", "Nineveh repents"], ["Jonah 4:10-11", "God’s closing question"]],
     related: ["elijah", "isaiah"], lessons: ["You cannot outrun God.", "God’s mercy is bigger than our grudges."] },

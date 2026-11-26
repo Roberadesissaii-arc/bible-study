@@ -44,9 +44,12 @@ export const SCENES: Scene[] = [
   s("peaceable-kingdom", "prophets", "The wolf and the lamb", "Isaiah 11:6-9", "The wolf lives with the lamb, the leopard lies down with the young goat, and a little child leads them.", 1, ["isaiah"]),
   s("ezekiel-wheels", "prophets", "Ezekiel’s living creatures and wheels", "Ezekiel 1:4-28", "Four living creatures with four faces, and wheels full of eyes, beneath the likeness of the glory of the LORD."),
   s("dry-bones", "prophets", "The valley of dry bones", "Ezekiel 37:1-14", "Ezekiel prophesies, the bones come together, and breath enters them.", 2),
-  s("great-statue", "prophets", "Nebuchadnezzar’s statue", "Daniel 2:31-45", "A stone cut without hands strikes the statue on its feet of iron and clay.", 2, ["daniel"]),
+  s("great-statue", "prophets", "Nebuchadnezzar’s statue", "Daniel 2:31-45", "A stone cut without hands strikes the statue on its feet of iron and clay.", 2, ["daniel", "nebuchadnezzar"]),
+  s("great-tree", "prophets", "The great tree", "Daniel 4:10-17", "A tree reaching to the sky, seen to the ends of the earth, is cut down at a watcher’s word; only its stump remains, bound with iron and bronze.", 1, ["daniel", "nebuchadnezzar"]),
   s("four-beasts", "prophets", "Daniel’s four beasts", "Daniel 7:1-8", "A lion with eagle’s wings, a bear, a four-headed leopard and a terrible beast rise from the sea.", 3, ["daniel"]),
+  s("ancient-of-days", "prophets", "The Ancient of Days", "Daniel 7:9-14", "Thrones are set and the Ancient of Days takes his seat; a stream of fire flows before him, and one like a son of man comes with the clouds of the sky.", 1, ["daniel"]),
   s("ram-and-goat", "prophets", "The ram and the goat", "Daniel 8:1-8", "A goat with one great horn charges the two-horned ram and throws it down.", 2, ["daniel"]),
+  s("awake-and-shine", "prophets", "Those who are wise shall shine", "Daniel 12:1-3", "Michael the great prince stands up; many who sleep in the dust awake, and those who are wise shine like the stars for ever.", 1, ["daniel"]),
   s("lampstand-olive-trees", "prophets", "The lampstand and two olive trees", "Zechariah 4:1-14", "“Not by might, nor by power, but by my Spirit,” says the LORD of Armies."),
   s("prophets-fulfilled", "prophets", "Moses and all the prophets", "Luke 24:25-27", "Beginning from Moses and all the prophets, Jesus explains the things concerning himself in all the Scriptures."),
 

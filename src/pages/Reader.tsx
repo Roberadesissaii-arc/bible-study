@@ -4,6 +4,11 @@ import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Copy, E
 import { Dialog } from "@/components/Dialog";
 import { Select } from "@/components/Select";
 import { ListenButton } from "@/components/ListenButton";
+import { DramaPlayer } from "@/components/DramaPlayer";
+import { ChapterCard } from "@/components/ChapterCard";
+import { ListenModes } from "@/components/ListenModes";
+import { InkNotes } from "@/components/InkNotes";
+import { dramaFor } from "@/content/dramas";
 import { charactersFor, getCharacter, portrait, speakersIn } from "@/content/characters";
 import { authorOf } from "@/content/authors";
 import { namesFor, splitNames } from "@/content/names";
@@ -161,6 +166,8 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
   const speakers = speakersIn(r.book, r.ch);
   const chapterPeople = charactersFor({ book: r.book, ch: r.ch, ed: r.ed });
   const chapterScenes = scenesFor({ book: r.book, ch: r.ch, ed: r.ed });
+  // at most three pictures: spread across the chapter (first, middle, last); the rest are a link away
+  const shownScenes = chapterScenes.length <= 3 ? chapterScenes : [chapterScenes[0], chapterScenes[Math.floor((chapterScenes.length - 1) / 2)], chapterScenes[chapterScenes.length - 1]];
   const nameMatcher = prefs.nameLinks === false ? null : namesFor(r.book, r.ch);
   const author = authorOf(r.book);
   const authorPerson = author?.person ? getCharacter(author.person) : undefined;
@@ -253,6 +260,16 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
             <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation}) · {edition.variant}</button></p>
           </header>
 
+          {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} scripture={(() => {
+            const d = dramaFor(r.book, r.ch);
+            if (d) {
+              const nd = next ? dramaFor(next.book, next.ch) : undefined;
+              const label = next ? `${getBook(next.book)!.name} ${next.ch}` : "";
+              return <DramaPlayer key={d.id} drama={d} root={rootRef} next={next ? { label, dramaId: nd?.id, go: () => nav(chRef(next)) } : undefined} />;
+            }
+            return <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;
+          })()} />}
+
           {error && <div className="empty" role="alert"><h3>Couldn’t load {bk.name}</h3><p>{error}</p><button className="btn" onClick={() => location.reload()}>Try again</button></div>}
           {!error && !chap && <div className="skeleton" aria-busy="true" aria-label="Loading chapter">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ width: `${70 + ((i * 37) % 30)}%` }} />)}</div>}
           {parsed.ok && parsed.ref.ch2 !== undefined && <p className="tiny" style={{ marginBottom: 12 }}>This link continues into chapter {parsed.ref.ch2}. <Link to={refToPath({ book: r.book, ch: parsed.ref.ch2, ed: r.ed, v1: 1, v2: parsed.ref.v2 })}>Open the rest</Link>.</p>}
@@ -264,6 +281,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
                 if (b.k === "s" || b.k === "ms" || b.k === "r") return <h2 key={i} className={`sec ${b.k}`} title="Section heading added by the publisher">{b.t}</h2>;
                 return <p key={i} className={`blk blk-${b.k}`}>{b.s!.map((s, j) => renderSeg(s.v, s.t, `${i}.${j}`))}</p>;
               })}
+              <InkNotes root={rootRef} book={r.book} ch={r.ch} />
               {chap.notes && chap.notes.length > 0 && (
                 <aside className="footnotes" aria-label="Publisher footnotes">
                   <h3>Footnotes <span className="tiny">from the edition’s publisher</span></h3>
@@ -327,13 +345,14 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
               <section>
                 <h2 className="side-h">Picture this</h2>
                 <div className="side-scenes">
-                  {chapterScenes.map((sc) => (
+                  {shownScenes.map((sc) => (
                     <Link key={sc.id} to={`/library/scenes/${sc.id}`} className="side-scene">
                       <img src={sceneImg(sc.id, "thumb")} alt="" loading="lazy" />
                       <span><strong>{sc.title}</strong><small>{formatRef(sc.ref, { abbr: true })}</small></span>
                     </Link>
                   ))}
                 </div>
+                {chapterScenes.length > shownScenes.length && <Link className="tiny-link side-more" to="/library/scenes">{chapterScenes.length - shownScenes.length} more {chapterScenes.length - shownScenes.length === 1 ? "picture" : "pictures"} in Scenes <ArrowRight size={12} /></Link>}
               </section>
             )}
             {chapterPeople.length > 0 && (

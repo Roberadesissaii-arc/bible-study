@@ -24,6 +24,5 @@
 .ce-art span:nth-child(3) { right: 0; top: 0; transform: rotate(5deg); background: var(--graphite); border-color: var(--graphite); }
 .ce-art::before { content: ""; position: absolute; left: 40px; top: 30px; width: 70px; height: 2px; border-top: 2px dashed var(--accent); transform: rotate(12deg); }
 .ce-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.ce-example { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--accent-ink); }
-.ce-example:hover { background: var(--accent-soft); }
+
 @media (max-width: 640px) { .canvas-empty2 { padding: 22px 16px 18px; } .ce-actions .btn { flex: 1 1 100%; justify-content: center; } }

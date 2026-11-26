@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowRight, Quote } from "lucide-react";
@@ -8,7 +8,7 @@ import { getProfile } from "@/content/profiles";
 import { getBook } from "@/lib/refs";
 
 /** A person’s name in the Bible text: hover or focus shows a small profile; click opens their page. */
-export function NameLink({ id, children }: { id: string; children: string }) {
+export function NameLink({ id, children, className = "name-link", label }: { id: string; children: ReactNode; className?: string; label?: string }) {
   const c = getCharacter(id);
   const ref = useRef<HTMLAnchorElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
@@ -29,7 +29,7 @@ export function NameLink({ id, children }: { id: string; children: string }) {
   const p = getProfile(id);
   return (
     <>
-      <Link ref={ref} to={`/library/people/${id}`} className="name-link" aria-describedby={pos ? `nc-${id}` : undefined}
+      <Link ref={ref} to={`/library/people/${id}`} className={className} aria-label={label} aria-describedby={pos ? `nc-${id}` : undefined}
         onMouseEnter={open} onMouseLeave={close} onFocus={open} onBlur={close} onClick={(e) => e.stopPropagation()}>{children}</Link>
       {pos && createPortal(
         <div id={`nc-${id}`} role="tooltip" className={`name-card-pop${pos.up ? " up" : ""}`} style={{ left: pos.left, top: pos.top }}

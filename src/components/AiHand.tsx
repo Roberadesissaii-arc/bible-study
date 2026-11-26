@@ -12,6 +12,8 @@ export interface DrawSpec {
   note?: string;
   /** draw an arrow from this thing to the targets (instead of from the note) */
   from?: () => DOMRect | null;
+  /** when given, the drawing offers "Keep": leave it on the page (saved as a margin note) */
+  keep?: () => void;
 }
 interface Live extends DrawSpec { key: number; off: { x: number; y: number; w: number; h: number } | null; leaving: boolean }
 type Hand = { show: (s: DrawSpec) => void; hide: () => void };
@@ -38,18 +40,18 @@ const noteSize = (note: string) => { const full = note.length * 11.5; const w = 
 const panel = () => { const p = document.querySelector(".ai-panel"); const r = p?.getBoundingClientRect(); return r && r.width && window.innerWidth > 640 ? r : null; };
 
 /* pencil shapes */
-function arrowPath(ax: number, ay: number, bx: number, by: number) {
+export function arrowPath(ax: number, ay: number, bx: number, by: number) {
   const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
   const bow = Math.min(30, len * 0.2), cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
   const tx = bx - cx, ty = by - cy, tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl, s = 12;
   return { line: `M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}`, head: `M${bx - ux * s - uy * s * 0.6} ${by - uy * s + ux * s * 0.6} L${bx} ${by} L${bx - ux * s + uy * s * 0.55} ${by - uy * s - ux * s * 0.55}` };
 }
-function ringPath(r: Rect) {
+export function ringPath(r: Rect) {
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + 14, ry = r.h / 2 + 11, pts: string[] = [];
   for (let i = 0; i <= 40; i++) { const a = -2.2 + (i / 40) * Math.PI * 2.18, wob = 1 + 0.045 * Math.sin(i * 1.7) + (i / 40) * 0.07; pts.push(`${(cx + Math.cos(a) * rx * wob).toFixed(1)} ${(cy + Math.sin(a) * ry * wob).toFixed(1)}`); }
   return `M${pts.join(" L")}`;
 }
-function boxPath(r: Rect) {
+export function boxPath(r: Rect) {
   const pad = 7, x0 = r.x - pad, y0 = r.y - pad, x1 = r.x + r.w + pad, y1 = r.y + r.h + pad, rad = Math.min(14, (y1 - y0) / 2), pts: [number, number][] = [];
   const arc = (cx: number, cy: number, a0: number) => { for (let k = 0; k <= 5; k++) { const a = a0 + (Math.PI / 2) * (k / 5); pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
   const edge = (ax: number, ay: number, bx: number, by: number) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 40)); for (let k = 1; k < n; k++) pts.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]); };
@@ -62,7 +64,7 @@ function boxPath(r: Rect) {
   return `M${pts.map(([x, y], i) => `${(x + Math.sin(i * 2.3) * 0.9).toFixed(1)} ${(y + Math.cos(i * 1.7) * 0.9).toFixed(1)}`).join(" L")}`;
 }
 /** a wavy pencil underline along one line of text */
-const underPath = (r: Rect) => { const y = r.y + r.h + 1, pts: string[] = []; for (let x = r.x; x <= r.x + r.w; x += 8) pts.push(`${x.toFixed(1)} ${(y + Math.sin(x / 9) * 1.4).toFixed(1)}`); return `M${pts.join(" L")}`; };
+export const underPath = (r: Rect) => { const y = r.y + r.h + 1, pts: string[] = []; for (let x = r.x; x <= r.x + r.w; x += 8) pts.push(`${x.toFixed(1)} ${(y + Math.sin(x / 9) * 1.4).toFixed(1)}`); return `M${pts.join(" L")}`; };
 
 const overlap = (p: Rect, q: Rect, pad = 0) => Math.max(0, Math.min(p.x + p.w, q.x + q.w) + pad - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.h, q.y + q.h) + pad - Math.max(p.y, q.y));
 /** how much page text a rectangle would cover (sampled), so notes prefer margins and gaps */
@@ -103,7 +105,7 @@ function placeNote(box: Rect, note: string, others: Rect[]): { x: number; y: num
   return { x: best.x, y: best.y, w, h };
 }
 
-function Mark({ m }: { m: Live }) {
+function Mark({ m, onKeep }: { m: Live; onKeep: () => void }) {
   const rs = m.targets().map(toRect).filter((r) => r.w > 0);
   if (!rs.length) return null;
   const box = union(rs), note = (m.note ?? "").trim(), words = note.split(/\s+/).filter(Boolean);
@@ -132,6 +134,10 @@ function Mark({ m }: { m: Live }) {
         </g>
       </svg>
       {n && <p className="ah-note" style={{ left: n.x, top: n.y, width: n.w + 10 }}>{words.map((w, i) => <span key={i} style={{ animationDelay: `${writeAt + i * WORD_MS}ms` }}>{w} </span>)}</p>}
+      {m.keep && !m.leaving && (
+        <button type="button" className="ah-keep" style={{ left: (n ? n.x : box.x + box.w + 10), top: (n ? n.y + n.h + 4 : box.y - 34), animationDelay: `${writeAt + words.length * WORD_MS + 300}ms` }}
+          onClick={() => { m.keep!(); onKeep(); }} title="Leave this on the page (saved in Notes & Saves)">Keep on page</button>
+      )}
     </div>
   );
 }
@@ -170,18 +176,18 @@ export function AiHand() {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const dismiss = (e: Event) => { if (!(e.target as Element)?.closest?.(".ai-panel")) aiClear(); };
+    const dismiss = (e: Event) => { if (!(e.target as Element)?.closest?.(".ai-panel, .ah-keep")) aiClear(); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") aiClear(); };
     window.addEventListener("pointerdown", dismiss, true); window.addEventListener("keydown", esc);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointerdown", dismiss, true); window.removeEventListener("keydown", esc); };
   }, [newest]);
   if (!marks.length) return null;
   return (
-    <div className="ah" aria-hidden>
+    <div className="ah">
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <defs><filter id="ah-pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="2" /></filter></defs>
       </svg>
-      {marks.map((m) => <Mark key={m.key} m={m} />)}
+      {marks.map((m) => <Mark key={m.key} m={m} onKeep={() => setMarks((ms) => ms.filter((x) => x.key !== m.key))} />)}
       <div className={`ah-cursor${marks.every((m) => m.leaving) ? " leaving" : ""}`} style={{ transform: `translate(${cursor.current.x}px, ${cursor.current.y}px)` }}>
         <svg width="22" height="22" viewBox="0 0 24 24"><path d="M3.2 2.6 C2.6 2.3 2 2.9 2.3 3.5 L9.4 20.9 C9.7 21.6 10.7 21.6 10.9 20.8 L12.9 13.9 C13 13.5 13.3 13.2 13.7 13.1 L20.6 11 C21.4 10.8 21.4 9.8 20.7 9.5 Z" fill="var(--accent)" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" /></svg>
         <span>Guide</span>

@@ -84,7 +84,7 @@ export const TIMELINES: Timeline[] = [
       e("k14", "Jonah in Nineveh", "A whole city repents.", "Jonah 3:1-5", ["jonah"]),
       e("k15", "Isaiah’s vision", "Holy, holy, holy.", "Isaiah 6:1-8", ["isaiah"]),
       e("k16", "Jerusalem falls", "The temple is burned.", "2 Kings 25:8-12"),
-      e("k17", "Daniel in Babylon", "Taken to serve in the king’s palace.", "Daniel 1:1-6", ["daniel"]),
+      e("k17", "Daniel in Babylon", "Taken to serve in the king’s palace.", "Daniel 1:1-6", ["daniel", "nebuchadnezzar"]),
       e("k18", "For such a time", "Esther risks her life for her people.", "Esther 4:12-16", ["esther"]),
     ],
   },

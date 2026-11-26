@@ -91,7 +91,9 @@ export function recordReading(ref: Ref) {
 }
 
 /* ───────── notes, highlights, bookmarks ───────── */
-export interface Note { id: string; title: string; body: string; ref: Ref; tags: string[]; createdAt: number; updatedAt: number }
+/** how a note is drawn on its chapter when it is kept on the page (a handwritten margin note) */
+export type InkStyle = "underline" | "circle" | "highlight" | "box";
+export interface Note { id: string; title: string; body: string; ref: Ref; tags: string[]; createdAt: number; updatedAt: number; ink?: InkStyle }
 export interface Highlight { id: string; ref: Ref; createdAt: number }
 export interface Bookmark { id: string; ref: Ref; createdAt: number }
 export interface Library { notes: Note[]; highlights: Highlight[]; bookmarks: Bookmark[] }
@@ -104,7 +106,7 @@ export function addNote(n: Omit<Note, "id" | "createdAt" | "updatedAt">): Note {
   libraryStore.set((s) => ({ ...s, notes: [note, ...s.notes] }));
   return note;
 }
-export function updateNote(id: string, patch: Partial<Pick<Note, "title" | "body" | "tags" | "ref">>) {
+export function updateNote(id: string, patch: Partial<Pick<Note, "title" | "body" | "tags" | "ref" | "ink">>) {
   libraryStore.set((s) => ({ ...s, notes: s.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)) }));
 }
 export function deleteNote(id: string) { libraryStore.set((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) })); }
@@ -127,6 +129,7 @@ export interface PlanProgress { startedAt: number; completed: Record<string, num
 export interface PlansState { progress: Record<string, PlanProgress> }
 export const plansStore = createStore<PlansState>("plans", () => ({ progress: {} }));
 export function startPlan(planId: string) {
+  void import("./usage").then((u) => u.track("plan_started", { plan: planId.startsWith("my-") ? "my-plan" : planId }));
   plansStore.set((s) => (s.progress[planId] ? s : { progress: { ...s.progress, [planId]: { startedAt: Date.now(), completed: {}, reflections: {} } } }));
 }
 export function setSessionComplete(planId: string, sessionId: string, done: boolean) {
@@ -170,3 +173,5 @@ export function exportData() {
   };
 }
 export function reloadAllStores() { allStores.forEach((s) => s.reload()); }
+/** Clears every store on this device (used when signing out, so the next person starts fresh). */
+export function resetAllStores() { allStores.forEach((s) => s.reset()); }

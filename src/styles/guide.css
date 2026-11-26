@@ -22,22 +22,10 @@
 .guide-starters button svg { color: var(--accent); flex: none; }
 .guide-starters button:hover { background: var(--accent-soft); transform: translateX(2px); }
 
-.g-user { align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: var(--graphite); color: #fff; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
-.g-guide { display: flex; flex-direction: column; gap: 10px; }
-.g-typing { display: flex; gap: 4px; padding: 8px 2px; }
-.g-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: g-dot 1s infinite ease-in-out; }
-.g-typing i:nth-child(2) { animation-delay: .15s; } .g-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes g-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 .g-prose { font-size: 14.5px; line-height: 1.6; color: var(--ink); display: grid; gap: 8px; }
 .g-prose ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .g-ref { font-weight: 650; color: var(--accent-ink); }
-.g-think { font-size: 12.5px; color: var(--ink-3); }
-.g-think summary { cursor: pointer; font-weight: 600; width: fit-content; }
-.g-think p { margin-top: 4px; white-space: pre-wrap; max-height: 160px; overflow: auto; line-height: 1.5; }
-.g-action { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.g-action svg { color: #1a9a5c; flex: none; }
-.g-action .spin { color: var(--accent); animation: orb-spin .8s linear infinite; }
-.g-action.bad, .g-action.bad svg { color: var(--accent-ink); }
 
 .g-passage { margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border-left: 4px solid var(--accent); }
 .g-passage figcaption { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
@@ -57,11 +45,7 @@
 .g-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 
 .g-family { display: grid; gap: 10px; padding: 14px 12px; border-radius: 20px; background: radial-gradient(circle at 1px 1px, rgba(0,0,0,.07) 1px, transparent 0) 0 0 / 16px 16px, var(--surface-2); }
-.g-fhead { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
-.g-frow { display: grid; gap: 6px; justify-items: center; position: relative; }
-.g-frow + .g-frow::before { content: ""; position: absolute; top: -10px; left: 50%; width: 2px; height: 8px; background: var(--line-strong); }
-.g-flabel { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-.g-ftiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
 .g-tile { display: grid; justify-items: center; gap: 2px; width: 84px; padding: 8px 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-align: center; animation: g-pop .35s both cubic-bezier(.3,1.4,.5,1); }
 a.g-tile:hover { text-decoration: none; border-color: var(--accent); }
 .g-tile strong { font-size: 12px; line-height: 1.15; }
@@ -107,9 +91,7 @@ a.g-tile:hover { text-decoration: none; border-color: var(--accent); }
 .guide-input { display: flex; align-items: flex-end; gap: 8px; margin: 8px 12px 4px; padding: 6px 6px 6px 14px; border-radius: 22px; background: var(--surface-2); border: 1.5px solid transparent; transition: border-color .15s; }
 .guide-input:focus-within { border-color: var(--accent); background: #fff; }
 .guide-input textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14.5px; line-height: 1.45; padding: 8px 0; max-height: 140px; field-sizing: content; }
-.g-send { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; flex: none; }
-.g-send:disabled { background: var(--surface-3); color: var(--ink-3); }
-.g-send.stop { background: var(--graphite); }
+
 .guide-foot { padding: 0 16px 12px; font-size: 11px; color: var(--ink-3); text-align: center; }
 
 @media (max-width: 640px) { .guide { top: 72px; right: 8px; bottom: 8px; width: calc(100vw - 16px); border-radius: 24px; } }

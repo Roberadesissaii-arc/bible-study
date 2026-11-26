@@ -36,6 +36,13 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 
 /* hero */
 .ov-hero { position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; min-height: 535px; padding: 32px; border-radius: 30px; background: #161616; color: #f5f3ef; }
+.ov-hero-bg { position: absolute; inset: 0; z-index: -3; background: #161616; }
+.ov-hero-bg img { object-position: 70% 30%; animation: ov-bg-in .6s ease; }
+.ov-hero-bg .cover-shade { display: none; }
+@keyframes ov-bg-in { from { opacity: 0; transform: scale(1.03); } }
+.ov-hero-shade { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(14,14,14,.97) 0%, rgba(14,14,14,.9) 30%, rgba(14,14,14,.55) 52%, rgba(14,14,14,.12) 78%, rgba(14,14,14,0) 100%),
+              linear-gradient(0deg, rgba(14,14,14,.75) 0%, rgba(14,14,14,0) 38%); }
 .ov-glow { position: absolute; right: -128px; top: -128px; z-index: -1; width: 384px; height: 384px; border-radius: 50%; background: var(--accent); opacity: .14; filter: blur(64px); pointer-events: none; }
 .ov-hero-text { display: flex; flex-direction: column; min-width: 0; }
 .ov-hero .glass-chip { width: fit-content; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); border: 0; }
@@ -47,7 +54,11 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-seg button { height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 550; color: rgba(255,255,255,.75); white-space: nowrap; }
 .ov-seg button:hover { color: #fff; }
 .ov-seg button[aria-checked="true"] { background: #fff; color: #151515; }
-.ov-hero-art { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.ov-hero-art { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-width: 0; }
+.ov-hero-tag { align-self: flex-end; margin-bottom: auto; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(20,20,20,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.ov-hero-tag:hover { text-decoration: none; background: rgba(20,20,20,.6); }
+.ov-hero .ov-stats div { background: rgba(20,20,20,.42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.ov-hero .ov-caption { color: rgba(255,255,255,.8); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .ov-frame { position: relative; display: block; width: 100%; max-width: 340px; aspect-ratio: 1; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08); }
 .ov-frame .cover { position: absolute; inset: 0; border-radius: 0; height: 100%; }
 .ov-frame img { transition: transform .6s ease; }
@@ -80,19 +91,9 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-person p { margin-top: 8px; }
 
 /* books table */
-.ov-table { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; margin: auto 0; padding-top: 20px; }
-.ov-bk { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1; padding: 6px 7px; border-radius: 8px; border: 1px solid rgba(0,0,0,.06); color: var(--ink); transition: transform .15s; }
-.ov-bk:hover { z-index: 2; transform: scale(1.15); text-decoration: none; box-shadow: 0 8px 18px -8px rgba(0,0,0,.35); }
-.ov-bk b { font-size: 13px; font-weight: 620; letter-spacing: -0.01em; }
-.ov-bk small { font-size: 10.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.ov-bk.read::after { content: ""; position: absolute; right: 6px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.ov-bk.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
 .s0 { background: #fde3e9; } .s1 { background: #f2ede6; } .s2 { background: #f9d0da; } .s3 { background: #e9e2d8; } .s4 { background: #f6e9ed; }
 .s5 { background: #fec2ce; } .s6 { background: #ead6de; } .s7 { background: #ecebe8; } .s8 { background: #e4dce2; } .s9 { background: #2a2a2a; }
-.ov-bk.s9 b { color: #fff; } .ov-bk.s9 small { color: #bbb; }
-.ov-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--ink-2); }
-.ov-legend li { display: flex; align-items: center; gap: 6px; }
-.ov-sw { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(0,0,0,.08); }
 
 /* practice queue */
 .ov-queue ol { display: flex; flex: 1; flex-direction: column; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
@@ -116,7 +117,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-kicker svg { color: var(--accent); }
 .ov-studio .ov-title { margin-top: 8px; }
 .ov-studio p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
-.ov-studio-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: auto; padding-top: 20px; }
+.ov-studio-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 14px; }
 .ov-trio { display: flex; }
 .ov-trio img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 3px solid var(--surface); background: var(--surface-2); }
 .ov-trio img + img { margin-left: -10px; }
@@ -124,7 +125,24 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-mini { width: 72px; height: 72px; padding: 4px; border-radius: 16px; background: var(--surface-2); }
 .ov-mini circle { fill: var(--ink); }
 .ov-studio-foot .ov-pill { margin-left: auto; }
-.ov-quote { display: grid; flex: 1; place-items: center; margin: 16px 0 0; padding: 22px 20px; border-radius: 18px; background: var(--surface-2); font-family: var(--font-display); font-style: italic; font-size: 21px; line-height: 1.3; text-align: center; color: var(--ink); }
+/* the verse is always shown in full (daily passages are short: one to four verses); longer ones get smaller type */
+.ov-quote { display: flex; flex: 1; flex-direction: column; justify-content: center; margin: 16px 0 0; padding: 22px 20px; border-radius: 18px; background: var(--surface-2); font-family: var(--font-display); font-style: italic; font-size: 21px; line-height: 1.3; text-align: center; color: var(--ink); }
+.ov-quote.long { font-size: 18.5px; line-height: 1.32; padding: 20px 18px; }
+.ov-quote.xlong { font-size: 16.5px; line-height: 1.36; padding: 18px 16px; }
+/* the cards beside it: a few example links (Auto connect) and recent activity (Notes & saves) that fill the height */
+.ov-links { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ov-links li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: var(--surface-2); font-size: 13px; }
+.ov-links .pair { display: flex; }
+.ov-links .pair img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: center 20%; border: 2px solid var(--surface-2); }
+.ov-links .pair img + img { margin-left: -8px; }
+.ov-links li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-links b { font-weight: 600; }
+.ov-links small { color: var(--ink-3); font-size: 11.5px; }
+.ov-links .ref { font-size: 11.5px; font-weight: 600; color: var(--accent-ink, var(--accent)); white-space: nowrap; }
+.ov-starts { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.ov-starts a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; font-size: 13px; color: var(--ink); background: var(--surface-2); }
+.ov-starts a:hover { text-decoration: none; background: var(--surface-3); }
+.ov-starts .mf-ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: var(--accent); background: var(--surface); }
 .ov-verse-foot { margin-top: 12px; }
 .ov-verse-foot strong { font-size: 14.5px; color: var(--accent-ink, var(--accent)); }
 .ov-verse-actions { display: flex; align-items: center; gap: 6px; }
@@ -144,7 +162,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
   .ov-hero { grid-template-columns: 1fr; padding: 28px; }
   .ov-side { grid-template-columns: 1fr; }
   .ov-grid > .ov-studio, .ov-grid > .ov-verse { grid-column: 1 / -1; }
-  .ov-table { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
   .ov-head h1 { font-size: 28px; }
 }
 @media (max-width: 480px) {
@@ -156,28 +174,12 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 @media (prefers-reduced-motion: reduce) { .ov-bk:hover, .ov-frame:hover img { transform: none; } }
 
 /* book tiles with their cover pictures; the section colour stays as the tile's frame */
-.ov-table { gap: 5px; }
-.ov-bk { overflow: hidden; padding: 3px; aspect-ratio: 4 / 5; border: 0; border-radius: 10px; }
-.ov-bk img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 7px; object-fit: cover; transition: transform .4s ease; }
-.ov-bk:hover img { transform: scale(1.06); }
-.ov-bk-label { position: absolute; inset: auto 3px 3px; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; padding: 14px 5px 4px; border-radius: 0 0 7px 7px; background: linear-gradient(0deg, rgba(10,10,10,.82), rgba(10,10,10,0)); }
-.ov-bk b, .ov-bk.s9 b { overflow: hidden; font-size: 11.5px; font-weight: 650; color: #fff; white-space: nowrap; text-overflow: ellipsis; }
-.ov-bk small, .ov-bk.s9 small { font-size: 10px; color: rgba(255,255,255,.72); }
-.ov-bk.read::after { z-index: 2; right: 7px; top: 7px; width: 8px; height: 8px; box-shadow: 0 0 0 2px #fff; }
-.ov-bk.on { box-shadow: 0 0 0 2px var(--ink); }
+
 .s0 { background: #fbb8c6; } .s2 { background: #f58ea4; } .s5 { background: var(--accent); }
 .s1 { background: #d9cdbb; } .s3 { background: #bfae96; } .s7 { background: #c9c4bd; }
 .s4 { background: #f2c9d3; } .s6 { background: #c9a2b2; } .s8 { background: #a89aa5; } .s9 { background: #2a2a2a; }
-@media (max-width: 767px) { .ov-table { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.ov-bk { padding: 4px; border-radius: 11px; }
-.ov-bk img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
-.ov-bk-label { inset: auto 4px 4px; }
-.ov-sw { width: 14px; height: 14px; }
+
 /* tiles back to their original square size and spacing */
-.ov-table { gap: 4px; }
-.ov-bk { aspect-ratio: 1; padding: 3px; border-radius: 8px; }
-.ov-bk img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 6px; }
-.ov-bk-label { inset: auto 3px 3px; padding: 12px 5px 3px; border-radius: 0 0 6px 6px; }
 
 /* Auto connect: three portraits joined by pink curved links, each link pinned by its verse */
 .ov-mini { width: 76px; height: 76px; padding: 4px; border-radius: 18px; background: radial-gradient(80% 80% at 50% 30%, #fff1f4, #fbe3e9); box-shadow: inset 0 0 0 1px rgba(253,24,67,.14); overflow: visible; }

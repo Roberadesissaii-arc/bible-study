@@ -11,6 +11,11 @@ import { LIMITS, type WireMessage } from "../src/lib/guide/spec";
 type Spec = Pick<typeof STATIC_SPEC, "GUIDE_TOOLS" | "TOOL_NAMES" | "systemPrompt">;
 import { mountPlanImages } from "./plan-images";
 import { mountVoice } from "./voice";
+import { mountDrama } from "./drama";
+import { mountNoteAssist } from "./note-assist";
+import { mountCinema } from "./cinema";
+import { admit, localRuntime, readText, setRuntime } from "./runtime";
+import { supabaseRuntime } from "./supabase-runtime";
 
 const ENDPOINT = "https://api.deepseek.com/chat/completions";
 const hits = new Map<string, number[]>();
@@ -45,22 +50,17 @@ export function checkRequest(raw: string, spec: Spec = STATIC_SPEC): { messages:
   return { messages: out, page: typeof body.page === "string" ? body.page.slice(0, 200) : "/", tools };
 }
 
-function readBody(req: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let s = ""; req.setEncoding("utf8");
-    req.on("data", (c) => { s += c; if (s.length > 500_000) req.destroy(); });
-    req.on("end", () => resolve(s)); req.on("error", reject);
-  });
-}
+const readBody = (req: IncomingMessage) => readText(req, 500_000);
 const json = (res: ServerResponse, status: number, o: unknown) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
 
 async function handle(req: IncomingMessage, res: ServerResponse, env: Record<string, string>, spec: Spec) {
   const key = env.DEEPSEEK_API_KEY;
   if (!key) return json(res, 503, { error: "not_configured" });
-  const origin = req.headers.origin, host = req.headers.host;
-  if (!origin || !host || new URL(origin).host !== host) return json(res, 403, { error: "forbidden" });
   const wait = rateLimited(req.socket.remoteAddress ?? "local");
   if (wait) return json(res, 429, { error: "rate_limited", retryAfter: wait });
+  // who is asking (signed in, when hosted) and whether they have room today; each model turn counts once
+  const ok = await admit(req, "guide", 1);
+  if ("error" in ok) return json(res, ok.status, { error: ok.error });
   const checked = checkRequest(await readBody(req), spec);
   const { GUIDE_TOOLS, TOOL_NAMES, systemPrompt } = spec;
   if ("error" in checked) return json(res, 400, { error: checked.error });
@@ -130,6 +130,13 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
 /** Vite plugin: mounts the route on the dev server and on `vite preview`. */
 type Mw = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
 export function guideApi(env: Record<string, string>): Plugin {
+  // On this computer there are no accounts (the owner's limits), but made voices, pictures and the daily counters are
+  // saved to Supabase when it is set up, so what is made here is what the live site plays (and is made only once).
+  const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (env.SUPABASE_URL && secret && env.VITE_CLOUD !== "off") {
+    const cloud = supabaseRuntime(env.SUPABASE_URL, secret);
+    setRuntime({ ...localRuntime, get: cloud.get, put: cloud.put, has: cloud.has, list: cloud.list, record: cloud.record, saveRecord: cloud.saveRecord });
+  }
   const mount = (server: { middlewares: { use: (path: string, fn: Mw) => void }; ssrLoadModule?: (url: string) => Promise<Record<string, unknown>> }) => {
     // dev: always the current spec.ts; preview: the copy bundled with the config
     const spec = async (): Promise<Spec> => (server.ssrLoadModule ? ((await server.ssrLoadModule("/src/lib/guide/spec.ts")) as unknown as Spec) : STATIC_SPEC);
@@ -139,6 +146,34 @@ export function guideApi(env: Record<string, string>): Plugin {
     });
     mountPlanImages((p, fn) => server.middlewares.use(p, fn), env);
     mountVoice((p, fn) => server.middlewares.use(p, fn), env);
+    mountDrama((p, fn) => server.middlewares.use(p, fn));
+    mountNoteAssist((p, fn) => server.middlewares.use(p, fn), env);
+    // local renders can be previewed only on this computer's dev server, never on the hosted site
+    mountCinema((p, fn) => server.middlewares.use(p, fn), { preview: !!server.ssrLoadModule });
   };
   return { name: "guide-api", configureServer: mount, configurePreviewServer: mount };
+}
+
+/** All the /api routes as one request handler, for the hosted server (server/prod.ts).
+ *  Mount paths are stripped from req.url the way Vite's connect server does, so the routes behave the same. */
+export function apiHandler(env: Record<string, string>): (req: IncomingMessage, res: ServerResponse) => void {
+  const routes: [string, Mw][] = [];
+  const add = (path: string, fn: Mw) => routes.push([path, fn]);
+  add("/api/guide", (req, res, next) => { if (req.method !== "POST") return next(); handle(req, res, env, STATIC_SPEC).catch(() => json(res, 500, { error: "server" })); });
+  mountPlanImages(add, env);
+  mountVoice(add, env);
+  mountDrama(add);
+  mountNoteAssist(add, env);
+  mountCinema(add, { preview: false });
+  return (req, res) => {
+    const url = req.url ?? "/";
+    const run = (i: number) => {
+      const r = routes.slice(i).findIndex(([p]) => url === p || url.startsWith(p + "/") || url.startsWith(p + "?"));
+      if (r < 0) { res.statusCode = 404; res.setHeader("Content-Type", "application/json"); res.end('{"error":"not_found"}'); return; }
+      const [path, fn] = routes[i + r];
+      req.url = url.slice(path.length) || "/";
+      fn(req, res, () => { req.url = url; run(i + r + 1); });
+    };
+    run(0);
+  };
 }

@@ -45,8 +45,6 @@
 .lx-tool strong { font-size: 15.5px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
 .lx-tool strong i { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--graphite); color: #fff; letter-spacing: .02em; }
 .lx-tool small { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
-.lx-go { position: absolute; right: 14px; top: 16px; color: var(--ink-3); transition: transform .15s, color .15s; }
-.lx-tool:hover .lx-go { color: var(--accent-ink); transform: translate(2px, -2px); }
 
 /* ---------- tabs and toolbars ---------- */
 .lx-tabs { display: flex; gap: 6px; padding: 6px; margin-bottom: 18px; background: var(--surface); border-radius: 999px; box-shadow: var(--shadow-card); overflow-x: auto; scrollbar-width: none; }
@@ -123,7 +121,6 @@
 .lx-faces img:first-child, .ft-faces img:first-child { margin-left: 0; }
 .lx-gloss dt { display: flex; align-items: center; gap: 10px; }
 .lx-letter { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); font-size: 14px; font-weight: 700; }
-.lx-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--gap); }
 
 /* ---------- family tree page ---------- */
 .fam-trees { list-style: none; margin: 0 0 var(--gap); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -190,7 +187,6 @@
 .rel-group li { display: flex; align-items: center; gap: 6px; }
 .rel-group .rel-who { flex: 1; }
 .rel-ref { flex: none; font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--accent-ink); }
-.fam-person .fam-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 4px 18px; }
 
 /* ---------- tools pages ---------- */
 .tool-switch { display: flex; gap: 6px; flex-wrap: wrap; }

@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import { Headphones, Loader2, Pause, Play } from "lucide-react";
 import { stopSpeaking as stopSpeech } from "@/lib/speech";
 import { toast } from "./Toast";
+import { track } from "@/lib/usage";
+import { apiFetch, canUsePaid, needAccount } from "@/lib/account";
 export type NarratorRole = "intro" | "session" | "guide" | `person:${string}`;
 
 type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number };
@@ -35,20 +37,24 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "paused") { void a.play(); return; }
+  // voices need an account (so usage can be tracked); guests are asked to create a free one
+  if (!canUsePaid()) { needAccount("voice"); return; }
   stopSpeech();
   a.pause();
   set({ id, status: "loading", t: 0, d: 0 });
+  void track("voice_play", { role: role.startsWith("person:") ? (mode === "says" ? "person_says" : "person_story") : role });
   let url = urls.get(id + script.length);
   if (!url) {
     try {
-      const r = await fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: speakable(script).slice(0, 5000), role, persona, mode, context: context?.slice(0, 900) }) });
+      const r = await apiFetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: speakable(script).slice(0, 5000), role, persona, mode, context: context?.slice(0, 900) }) });
       const j = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!r.ok || !j.url) throw new Error(j.error ?? "failed");
       url = j.url; urls.set(id + script.length, url);
     } catch (e) {
       if (st.id === id) set({ status: "idle" });
       const why = (e as Error).message;
-      toast(why === "not_configured" ? "The narrator isn’t set up on this computer" : why === "daily_cap" ? "The narrator has reached today’s limit" : "Couldn’t get the narration just now — try again");
+      if (why === "account_required" || why === "sign_in_required") { needAccount("voice"); return; }
+      toast(why === "too_fast" ? "That’s a lot of listening in a minute — please wait a moment" : why === "not_configured" ? "The narrator isn’t set up on this computer" : why === "daily_cap" || why === "daily_limit" ? "You’ve reached today’s listening limit — it resets tomorrow" : why === "sign_in_required" ? "Still connecting your account — try again in a moment" : "Couldn’t get the narration just now — try again");
       return;
     }
   }

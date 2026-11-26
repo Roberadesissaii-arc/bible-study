@@ -65,6 +65,14 @@ export const GUIDE_TOOLS = [
     style: { type: "string", enum: ["circle", "underline", "highlight", "box"] },
     note: str("Handwritten note, 2 to 6 words, or \"\""),
   }, ["ref", "style"]),
+  fn("write_margin_notes", "Write study notes ON the chapter, like a person annotating their Bible: each note underlines, circles, boxes or highlights verses in pencil and is handwritten in the margin with an arrow, and it STAYS on the page (it is also saved in Notes & Saves). Use it when the user asks you to make, write or add notes on a chapter or passage. 3 to 8 notes on the key verses, in verse order.", {
+    notes: { type: "array", minItems: 1, maxItems: 10, items: { type: "object", properties: {
+      ref: str("The verses this note is about, e.g. \"Daniel 3:17-18\" (all notes in one chapter)"),
+      style: { type: "string", enum: ["underline", "circle", "highlight", "box"] },
+      note: str("The handwritten margin note: 2 to 7 words"),
+      explanation: str("One or two sentences for the saved note, faithful to the text"),
+    }, required: ["ref", "style", "note"], additionalProperties: false } },
+  }, ["notes"]),
   fn("draw_arrow", "Draw a hand-drawn arrow on the page from one visible thing to another (by their visible text), with an optional handwritten note at the end. Use it to show a link between two things on screen.", { from: str("Visible text of the start"), to: str("Visible text of the end"), note: str("2 to 6 words, or \"\"") }, ["from", "to"]),
   fn("click_on", "Press a tab, button or link on the current page by its visible text (e.g. a tab \"People\", a button \"Play the route\").", { text: str("Visible text of the control") }, ["text"]),
   fn("clear_drawings", "Remove your pencil drawings from the page.", {}),
@@ -80,6 +88,7 @@ export function systemPrompt(page: string): string {
     "How to work:",
     "- Before you quote or explain any verse, call read_passage for it. Quote only what the tool returned, word for word, and give the reference (e.g. John 3:16).",
     "- Show, don't only tell. Family questions → show_family. “How are X and Y related?” → connect_people. Something clearer as a picture → draw_diagram. “Take me to…” → open_page. “Put this in my study / on the canvas / connect these” → add_to_study; “add a picture/image to the canvas” → add_picture (it makes a new study; for a family use family_of, e.g. after show_family). “Write this down / save” → save_note. Journeys and maps → show_journey. “Make me a plan / reading plan / course on …” → create_plan (ask one short question first only if the topic is unclear; otherwise just make it, with real passages in a sensible order). A plan is never built with add_to_study: the Study Studio canvas is for laying out people and passages to see how they connect, not for a course of sessions. If create_plan fails, say so plainly and do not make a canvas instead.",
+    "- When the user asks you to make or write notes on a chapter, use write_margin_notes (they stay on the page). mark_verses drawings fade; the user can press Keep on one to leave it.",
     "- Teach on the page like a teacher at a whiteboard. When you explain a verse, open it with mark_verses and mark the words you talk about (circle the key verse, underline a phrase's verse, highlight a promise) with a short handwritten note. When you mention something on screen, point_at it. To link two things on screen, draw_arrow. Press tabs or buttons the user asks for with click_on. Notes are labels of at most 6 words; the explanation stays in the chat.",
     "- Each user message ends with <page> (where they are) and <state> (what is on screen: headings, buttons, the chapter and visible verses). Use it: “this”, “here”, “these verses” refer to it. Never say you cannot see the page. <state> also lists every card and item on the whole page with where it is ([on screen], [further down], [further up], [behind the guide panel]): before saying something is not on the page, check that list; point_at scrolls to things further down. On Study Studio the ready-made example studies are the cards under “Start something new”.",
     "- Make every action a real tool call; never type a tool call into your reply.",

@@ -14,10 +14,13 @@ import { Toasts } from "./Toast";
 import { AiHand } from "./AiHand";
 import { UserInk } from "./UserInk";
 import { AiOrb } from "./AiOrb";
+import { AccountMenu } from "./AccountMenu";
+import { AuthDialog } from "./AuthDialog";
+import { trackPage } from "@/lib/usage";
 import { Wordmark } from "./Wordmark";
 import { stopSpeaking } from "@/lib/speech";
 
-function Rail({ onSettings, onHelp }: { onSettings: () => void; onHelp: () => void }) {
+function Rail({ onHelp }: { onHelp: () => void }) {
   const { pathname } = useLocation();
   return (
     <nav className="rail" aria-label="Primary">
@@ -36,7 +39,7 @@ function Rail({ onSettings, onHelp }: { onSettings: () => void; onHelp: () => vo
       </div>
       <div className="rail-util">
         <button className="rail-btn" aria-label="Keyboard shortcuts" onClick={onHelp}><Keyboard size={18} strokeWidth={1.9} /><span className="tip" aria-hidden>Keyboard shortcuts</span></button>
-        <button className="rail-btn ring" aria-label="Reading settings" onClick={onSettings}><SlidersHorizontal size={18} strokeWidth={1.9} /><span className="tip" aria-hidden>Reading settings</span></button>
+        <AccountMenu where="rail" />
       </div>
     </nav>
   );
@@ -119,6 +122,7 @@ export default function Shell() {
   }, [nav, ui]);
 
   const here = navFor(pathname);
+  useEffect(() => { trackPage(pathname, here.label); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const ctxLabel = last ? formatRef({ ...last, v1: undefined, v2: undefined, ch2: undefined }) : BRAND.context;
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 
@@ -126,7 +130,7 @@ export default function Shell() {
     <UiContext.Provider value={ui}>
       <a href="#main" className="sr-only" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>Skip to content</a>
       <div className="app">
-        <Rail onSettings={ui.openSettings} onHelp={ui.openHelp} />
+        <Rail onHelp={ui.openHelp} />
         <div className="workspace">
           <header className="topbar">
             <button ref={menuBtn} className="top-round menu-btn" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={19} /></button>
@@ -138,6 +142,7 @@ export default function Shell() {
             <div className="crumb crumb-wrap" aria-label="Breadcrumb"><ChevronRight size={16} aria-hidden /><span aria-current="page">{here.label}</span></div>
             <div className="spacer" />
             <RecentsMenu />
+            <button className="top-round" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog" aria-expanded={dlg === "settings"} onClick={ui.openSettings}><SlidersHorizontal size={18} /></button>
             <button className="search-pill" onClick={() => ui.openSearch()} aria-label="Search passages, guides and plans">
               <Search size={18} aria-hidden /><span className="t">Search passages, guides…</span>
               <span className="keys" aria-hidden><span className="kbd">{mac ? "⌘" : "Ctrl"}</span><span className="kbd">K</span></span>
@@ -161,8 +166,8 @@ export default function Shell() {
             </div>
             {NAV.map((n) => { const I = n.icon; return <NavLink key={n.to} to={n.to} aria-current={n.match(pathname) ? "page" : undefined} onClick={() => setDrawer(false)}><I size={20} />{n.label}</NavLink>; })}
             <div className="grow" /><hr />
-            <button className="nav" onClick={() => { setDrawer(false); ui.openSettings(); }}><SlidersHorizontal size={20} />Reading settings</button>
             <button className="nav" onClick={() => { setDrawer(false); ui.openHelp(); }}><Keyboard size={20} />Keyboard help</button>
+            <AccountMenu where="drawer" onDone={() => setDrawer(false)} />
           </nav>
         </>
       )}
@@ -175,6 +180,7 @@ export default function Shell() {
       <Toasts />
       <AiHand />
       <UserInk />
+      <AuthDialog />
     </UiContext.Provider>
   );
 }

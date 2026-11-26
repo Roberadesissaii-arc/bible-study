@@ -1,0 +1,228 @@
+// Bible Cinema — Joshua 2, "The Scarlet Cord". Script v2 (Gate 1 revision): Scenes 4 and 5 rewritten as natural
+// exchanges around the owner-approved reference performances; every invented line and action is classified.
+// Status: draft — script approval, sample (Gate 2), full render (Gate 3) and publication (Gate 4) are separate.
+import type { Episode, Sound } from "./types";
+
+const PACK = "assets/reference/joshua-2-pack";
+
+/** Sound assets. "local" = made here by procedural design (no credits); "reused" = the approved reference pack;
+ *  "elevenlabs" = to be generated only after Gate 2/3 approval (prompt written, nothing generated yet). */
+const SOUNDS: Sound[] = [
+  // approved reference pack (reused as is)
+  { id: "ref-rooftop", layer: "environment", provenance: "reused", file: `${PACK}/stems/05-rooftop-atmosphere.mp3`, model: "eleven_text_to_sound_v2", loop: true, cls: "atmosphere", note: "Reference atmosphere, 25 s; looped with crossfades." },
+  { id: "ref-score", layer: "music", provenance: "reused", file: `${PACK}/stems/06-original-score.mp3`, model: "eleven_music_v2", cls: "atmosphere", note: "Reference score (\"Rahab's Confession\"); M4 motif is cut from it locally." },
+  // local sound design (scripts/cinema/procedural.ts)
+  { id: "loc-wind-night", layer: "environment", provenance: "local", recipe: "wind", seconds: 30, loop: true, cls: "atmosphere" , note: "Night wind." },
+  { id: "loc-wind-gusts", layer: "environment", provenance: "local", recipe: "gusts", seconds: 30, loop: true, cls: "atmosphere" , note: "Gusts of wind." },
+  { id: "loc-flax", layer: "environment", provenance: "local", recipe: "flax", seconds: 30, loop: true, cls: "atmosphere", note: "Dry stalks shifting in the wind (JOS 2:6 states the flax on the roof)." },
+  { id: "loc-city-far", layer: "human", provenance: "local", recipe: "city-far", seconds: 30, loop: true, cls: "atmosphere" , note: "Distant murmur of the sleeping city." },
+  { id: "loc-insects", layer: "environment", provenance: "local", recipe: "insects", seconds: 30, loop: true, cls: "atmosphere" , note: "Night insects." },
+  { id: "loc-roof-steps", layer: "sfx", provenance: "local", recipe: "roof-steps", seconds: 3.2, cls: "action-interpreted" , note: "Footsteps on the flat earthen roof." },
+  { id: "loc-flax-aside", layer: "sfx", provenance: "local", recipe: "flax-aside", seconds: 1.8, cls: "action-interpreted" , note: "Flax stalks pushed aside." },
+  { id: "loc-cloth", layer: "sfx", provenance: "local", recipe: "cloth", seconds: 1.2, cls: "action-interpreted" , note: "Clothing movement." },
+  { id: "loc-cloth-2", layer: "sfx", provenance: "local", recipe: "cloth", seconds: 0.9, cls: "action-interpreted" , note: "Clothing movement." },
+  { id: "loc-room-small", layer: "environment", provenance: "local", recipe: "room-tone", seconds: 20, loop: true, cls: "atmosphere" , note: "Small-room tone." },
+  { id: "loc-shutter", layer: "sfx", provenance: "local", recipe: "shutter", seconds: 1.6, cls: "action-interpreted" , note: "A wooden window shutter opening." },
+  { id: "loc-rope-drop", layer: "sfx", provenance: "local", recipe: "rope-drop", seconds: 3, cls: "action-interpreted" , note: "A heavy rough rope dropped, knotted and pulled taut." },
+  { id: "loc-rope-strain", layer: "sfx", provenance: "local", recipe: "rope-strain", seconds: 7, cls: "action-interpreted" , note: "The rope straining; sandals scraping the stone wall." },
+  { id: "loc-landing", layer: "sfx", provenance: "local", recipe: "landing", seconds: 1.5, cls: "action-interpreted" , note: "Two landings on the earth below." },
+  { id: "loc-steps-away", layer: "sfx", provenance: "local", recipe: "steps-away", seconds: 7, cls: "action-interpreted" , note: "Footsteps fading away over rocky ground." },
+  { id: "loc-rope-in", layer: "sfx", provenance: "local", recipe: "rope-in", seconds: 4, cls: "action-interpreted" , note: "The rope hauled back in." },
+  { id: "loc-thread-tie", layer: "sfx", provenance: "local", recipe: "thread", seconds: 3, cls: "action-interpreted", note: "The scarlet line: fine, soft, cloth-like — never the rope's sound." },
+  { id: "motif-scarlet", layer: "music", provenance: "local", recipe: "cut:ref-score:motif", seconds: 12, cls: "atmosphere", note: "Cut from the reference score, no generation." },
+  // to generate after approval (Gate 2: scene 3 sample; Gate 3: the rest). Prompts are specific on purpose.
+  { id: "gen-camp-night", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "Night wind over a wide desert plain, a low crackling campfire close by, faint goat bells far away, the soft murmur of a large tent camp in the distance. Seamless loop. No music, no clear words." },
+  { id: "gen-tent-approach", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Two men in leather sandals walking quickly over dry packed earth toward the listener at night, then a heavy goat-hair tent flap drawn back. Close, outdoors, light wind. No voices, no music." },
+  { id: "gen-city-dusk", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "An ancient walled town at dusk: traders packing up wooden stalls, a donkey, a creaking cart wheel, scattered distant voices without clear words, a dog barking far off, swallows. Seamless loop. No music." },
+  { id: "gen-door-knock", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Knuckles knocking softly on a heavy old wooden door, a wooden bar sliding back, the door opening a hand's width on stiff hinges. Close, stone street at night. No voices, no music." },
+  { id: "gen-palace", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "A large ancient stone hall at night: a brazier crackling, distant slow footsteps of a guard, deep natural reverberation. Seamless loop. No voices, no music." },
+  { id: "gen-squad", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Several ancient soldiers wearing leather sandals and light armor walking hurriedly across a stone street at night. Their footsteps pass and gradually move into the distance. Subtle armor movement, natural environmental acoustics. No dialogue. No music." },
+  { id: "gen-fists-door", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Heavy fists pounding on a thick wooden door from outside, heard from inside a small stone room, three urgent blows, a pause, then three louder blows. No voices, no music." },
+  { id: "gen-ladder-flax", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Quick bare feet climbing a short wooden ladder, then armfuls of dry flax stalks dragged across a flat earthen roof and piled, rustling, then sudden stillness. Close, night, outdoors. No voices, no music." },
+  { id: "gen-run-off", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "A group of men in sandals running away down a narrow stone street at night, fading into the distance, a wooden door shut close by. No voices, no music." },
+  { id: "gen-gate", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-stated", prompt: "An enormous ancient wooden city gate closing slowly at night. Heavy timber creaks, wooden hinges strain and a solid final impact as a beam drops into its brackets, echoing through distant stone streets. Natural cinematic recording, no voices and no music." },
+  { id: "gen-breath-f", layer: "human", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "A young woman's single shaky exhale of relief, very close, small quiet room. No words, no music." },
+  { id: "gen-mountain-night", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "Night wind moving among rocks high in dry hills, jackals calling far away, small stones shifting. Seamless loop. No music, no voices." },
+  { id: "gen-hills-day", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "Hot still day in rocky hills: cicadas, a hawk crying overhead, faint dry breeze. Seamless loop. No music, no voices." },
+  { id: "gen-searchers", layer: "human", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-interpreted", prompt: "Far below on a valley road, several men walking and talking, their words impossible to make out, passing by and fading away. Very distant, outdoors. No music." },
+  { id: "gen-ford", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", cls: "action-stated", prompt: "Two men wading across a shallow river ford, water around their knees, steady current, splashing steps, climbing out onto gravel. Morning, outdoors. No voices, no music." },
+  { id: "gen-camp-morning", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, cls: "atmosphere", prompt: "A large tent camp in the early morning: birds, goats, cookfires crackling, distant voices without clear words. Seamless loop. No music." },
+  { id: "gen-m1", layer: "music", provenance: "elevenlabs", model: "music_v2_5", seconds: 60, cls: "atmosphere", prompt: "Original cinematic underscore, instrumental only: low sustained drone in D, a distant frame-drum heartbeat, a single breathy reed phrase near the end. Secrecy and purpose. No vocals, no pop drums, not imitating any existing film score." },
+  { id: "gen-m2", layer: "music", provenance: "elevenlabs", model: "music_v2_5", seconds: 75, cls: "atmosphere", prompt: "Original cinematic underscore, instrumental only: low string ostinato, ticking pulse, rising tension, ending in a sudden stop. Danger and pursuit in an ancient city. No vocals, no pop drums, not imitating any existing film score." },
+  { id: "gen-m5", layer: "music", provenance: "elevenlabs", model: "music_v2_5", seconds: 75, cls: "atmosphere", prompt: "Original cinematic underscore, instrumental only: warm strings and a plucked oud-like instrument, restrained hope, a gentle three-note motif, a warm open ending. No vocals, no pop drums, not imitating any existing film score." },
+];
+
+export const JOS_2: Episode = {
+  id: "JOS-2", version: 2, title: "The Scarlet Cord", translation: "WEB", refs: ["JOS 2:1-24"], genre: "historical-narrative", status: "draft",
+  synopsis: "Joshua secretly sends two men to view Jericho. Rahab hides them from the king’s men, confesses that the LORD is God in heaven and on earth, and asks for an oath. They escape down the wall, the scarlet line is tied in her window, and the spies return: “Truly the LORD has delivered all the land into our hands.”",
+  setting: "Late Bronze Age Canaan: the camp of Israel at Shittim, east of the Jordan; the walled city of Jericho; the hill country west of it.",
+  disclaimer: "The Scarlet Cord is a dramatized adaptation inspired by Joshua chapter 2. It is not a word-for-word reading of the Bible.",
+  cast: {
+    narrator: "narrator:george", rahab: "rahab@cinema", spyA: "support:spy-a", spyB: "support:spy-b", joshua: "joshua@conquest",
+    captain: "support:captain", informant: "support:informant", king: "support:king-jericho",
+  },
+  sounds: SOUNDS,
+  scenes: [
+    {
+      id: "s0", title: "Opening", ref: "JOS 2", purpose: "Spoken adaptation disclaimer and title.", preset: "dry",
+      beds: [],
+      beats: [
+        { id: "0.1", kind: "narration", who: "narrator", text: "[quietly] The Scarlet Cord. A dramatized adaptation, inspired by Joshua chapter two.", cls: "dramatized", why: "Required disclaimer (owner, Gate 1).", gap: 1.2 },
+      ],
+    },
+    {
+      id: "s1", title: "Joshua’s secret mission", ref: "JOS 2:1", purpose: "Israel waiting across the river; Joshua’s authority; the secrecy.", preset: "open-plain-night",
+      beds: [
+        { id: "b1-camp", layer: "environment", sound: "gen-camp-night", gain: -22, lead: 1.5, tail: 1.2, fadeIn: 1.5, fadeOut: 1.5, duck: true, loop: true },
+        { id: "b1-m1", layer: "music", sound: "gen-m1", gain: -28, lead: 0.5, fadeIn: 3, fadeOut: 3, duck: true },
+      ],
+      beats: [
+        { id: "1.1", kind: "narration", who: "narrator", text: "[low, unhurried] At Shittim, east of the Jordan, the camp of Israel lay quiet. Across the river… stood Jericho.", cls: "scripture-paraphrase", ref: "JOS 2:1", why: "JOS 2:1 and 3:1 place the camp at Shittim; Jericho lay across the Jordan." },
+        { id: "1.2", kind: "sfx", sound: "gen-tent-approach", cls: "action-interpreted", why: "Staging for JOS 2:1 (the men are sent).", distance: "near" },
+        { id: "1.3", kind: "line", who: "joshua", text: "[low] Come in. Keep your voices down.", cls: "dramatized", why: "JOS 2:1 \"secretly\".", distance: "close" },
+        { id: "1.4", kind: "line", who: "spyB", text: "[a breath] Jericho?", cls: "dramatized", why: "Reaction; no claim.", distance: "close", gap: 0.3 },
+        { id: "1.5", kind: "line", who: "joshua", text: "[deliberate] Go, view the land, including Jericho.", cls: "scripture-exact", ref: "JOS 2:1", distance: "close" },
+        { id: "1.6", kind: "line", who: "joshua", text: "[warm, firm] No one else is to know. See it with your own eyes… then come back to me.", cls: "dramatized", why: "JOS 2:1 \"secretly\"; their return in 2:23.", distance: "close", gap: 1.2 },
+      ],
+    },
+    {
+      id: "s2", title: "Inside Jericho", ref: "JOS 2:1", purpose: "Strangers in a walled city at nightfall; arrival at Rahab’s house.", preset: "city-street-stone",
+      beds: [{ id: "b2-city", layer: "environment", sound: "gen-city-dusk", gain: -20, lead: 1.5, fadeIn: 1.5, fadeOut: 0.8, duck: true, loop: true, to: "2.5" }],
+      beats: [
+        { id: "2.1", kind: "line", who: "spyB", text: "[whispering] They’re all looking at us.", cls: "dramatized", why: "Atmosphere of danger; no claim.", distance: "close", pan: -0.15 },
+        { id: "2.2", kind: "line", who: "spyA", text: "[whispering, steady] No one is looking at us. Walk slowly.", cls: "dramatized", why: "No claim.", distance: "close", pan: 0.15 },
+        { id: "2.3", kind: "sfx", sound: "gen-door-knock", cls: "action-interpreted", why: "Staging of JOS 2:1 (they came into her house).", distance: "near" },
+        { id: "2.4", kind: "line", who: "rahab", text: "[cautious, low] You’re not from Jericho.", cls: "dramatized", why: "By 2:9 she knows they are Israelites; how and when is not stated (flagged).", distance: "near" },
+        { id: "2.5", kind: "line", who: "rahab", text: "[quick] Inside. Quickly.", cls: "dramatized", why: "JOS 2:1 they came into her house.", distance: "close", gap: 0.8 },
+        { id: "2.6", kind: "narration", who: "narrator", text: "They went and came into the house of a prostitute whose name was Rahab, and slept there.", cls: "scripture-exact", ref: "JOS 2:1", gap: 1.2 },
+      ],
+    },
+    {
+      id: "s3", title: "The king’s messengers", ref: "JOS 2:2-7", purpose: "The threat closes in; Rahab’s choice under pressure.", preset: "small-house",
+      beds: [
+        { id: "b3-palace", layer: "environment", sound: "gen-palace", gain: -24, lead: 1, from: "3.1", to: "3.3", fadeOut: 0.6, loop: true },
+        { id: "b3-room", layer: "environment", sound: "loc-room-small", gain: -30, from: "3.4", fadeIn: 0.5, loop: true },
+        { id: "b3-m2", layer: "music", sound: "gen-m2", gain: -26, from: "3.4", to: "3.12", fadeIn: 1, fadeOut: 2.5, duck: true },
+      ],
+      beats: [
+        { id: "3.1", kind: "narration", who: "narrator", text: "The king of Jericho was told,", cls: "scripture-exact", ref: "JOS 2:2", gap: 0.3 },
+        { id: "3.2", kind: "line", who: "informant", text: "[hurried, low] Behold, men of the children of Israel came in here tonight to spy out the land.", cls: "scripture-exact", ref: "JOS 2:2", distance: "near" },
+        { id: "3.3", kind: "line", who: "king", text: "[cold] Send to the woman’s house.", cls: "scripture-paraphrase", ref: "JOS 2:3", why: "\"Jericho’s king sent to Rahab\".", distance: "mid", gap: 0.6 },
+        { id: "3.4", kind: "sfx", sound: "gen-squad", cls: "action-interpreted", why: "The king’s messengers go to Rahab (2:3); armour and pace are staging.", distance: "mid" },
+        { id: "3.5", kind: "sfx", sound: "gen-fists-door", cls: "action-interpreted", why: "Staging of the messengers’ arrival (2:3).", distance: "near" },
+        { id: "3.6", kind: "line", who: "rahab", text: "[urgent whisper] Up. The roof — now.", cls: "dramatized", why: "JOS 2:4, 2:6: she hid them on the roof.", distance: "intimate" },
+        { id: "3.7", kind: "sfx", sound: "gen-ladder-flax", cls: "action-interpreted", why: "2:6 states she hid them under the flax on the roof; ladder, steps and movements are staging." },
+        { id: "3.8", kind: "line", who: "captain", text: "[hard, loud] Bring out the men who have come to you, who have entered into your house; for they have come to spy out all the land.", cls: "scripture-exact", ref: "JOS 2:3", distance: "near", delivery: { intensity: 0.9, shout: true } },
+        { id: "3.9", kind: "line", who: "rahab", text: "[easy, unhurried] Yes, the men came to me, but I didn’t know where they came from.", cls: "scripture-exact", ref: "JOS 2:4", distance: "near" },
+        { id: "3.10", kind: "line", who: "rahab", text: "About the time of the shutting of the gate, when it was dark, the men went out. Where the men went, I don’t know. [urging] Pursue them quickly. You may catch up with them.", cls: "scripture-exact", ref: "JOS 2:5", distance: "near" },
+        { id: "3.11", kind: "line", who: "captain", text: "[barking, turning away] To the fords! Move!", cls: "dramatized", why: "JOS 2:7 they pursued toward the fords of the Jordan.", distance: "mid", delivery: { intensity: 0.95, shout: true } },
+        { id: "3.12", kind: "sfx", sound: "gen-run-off", cls: "action-interpreted", why: "Departure of the pursuers (2:7).", distance: "mid" },
+        { id: "3.13", kind: "sfx", sound: "gen-breath-f", cls: "action-interpreted", why: "Reaction; no claim.", distance: "intimate", gap: 0.6 },
+        { id: "3.14", kind: "narration", who: "narrator", text: "The men pursued them along the way to the fords of the Jordan River. As soon as those who pursued them had gone out, they shut the gate.", cls: "scripture-exact", ref: "JOS 2:7" },
+        { id: "3.15", kind: "sfx", sound: "gen-gate", cls: "action-stated", ref: "JOS 2:7", why: "The gate shutting is stated; its sound is staging.", distance: "distant", gap: 0.6 },
+        { id: "3.16", kind: "narration", who: "narrator", text: "[quieter] But she had brought them up to the roof, and hidden them under the stalks of flax which she had laid in order on the roof.", cls: "scripture-exact", ref: "JOS 2:6", gap: 1.5 },
+      ],
+    },
+    {
+      // v2: built around the four approved reference performances (reused, never regenerated), with short new turns
+      id: "s4", title: "Faith in the darkness", ref: "JOS 2:8-14", purpose: "Rahab’s confession and plea; the two men’s answer. Intimate, close, unhurried.", preset: "rooftop-night",
+      beds: [
+        { id: "b4-roof", layer: "environment", sound: "ref-rooftop", gain: -21, lead: 2, tail: 1, fadeIn: 2, fadeOut: 1.5, duck: true, loop: true },
+        { id: "b4-wind", layer: "environment", sound: "loc-wind-night", gain: -30, lead: 2, fadeIn: 3, fadeOut: 2, loop: true },
+        { id: "b4-flax", layer: "environment", sound: "loc-flax", gain: -33, lead: 1, fadeIn: 2, fadeOut: 2, loop: true, pan: 0.2 },
+        { id: "b4-city", layer: "human", sound: "loc-city-far", gain: -36, fadeIn: 3, fadeOut: 2, loop: true, pan: -0.3 },
+        { id: "b4-score", layer: "music", sound: "ref-score", gain: -25, from: "4.6", fadeIn: 3, fadeOut: 4, duck: true, tail: 2 },
+      ],
+      beats: [
+        { id: "4.1", kind: "narration", who: "narrator", text: "Before they had lain down, she came up to them on the roof.", cls: "scripture-exact", ref: "JOS 2:8", gap: 0.4 },
+        { id: "4.2", kind: "sfx", sound: "loc-roof-steps", cls: "action-interpreted", why: "2:8 states she came up to the roof; the footsteps are staging.", distance: "near", pan: 0.25 },
+        { id: "4.3", kind: "sfx", sound: "loc-flax-aside", cls: "action-interpreted", why: "They were under the flax (2:6); uncovering is staging.", at: "4.2.end", offset: -0.4, distance: "close" },
+        { id: "4.4", kind: "line", who: "spyB", text: "[startled whisper] Who’s there?", cls: "dramatized", why: "Reaction; no claim.", distance: "close", pan: -0.15 },
+        { id: "4.5", kind: "line", who: "rahab", text: "[whisper] Shh. Only me.", cls: "dramatized", why: "No claim.", distance: "close", gap: 0.7 },
+        { id: "4.6", kind: "line", who: "rahab", take: `${PACK}/stems/01-rahab-opening.mp3`, textStatus: "unverified-transcript",
+          text: "The king’s men have gone… I know that the LORD has given you this land. We heard what happened at the sea… and when we heard, our hearts melted.",
+          cls: "scripture-paraphrase", ref: "JOS 2:9-11", why: "Approved reference take: her words of 2:9–11 in conversation. Exact wording to be confirmed from the original script or a verified transcript.", distance: "intimate" },
+        { id: "4.7", kind: "line", who: "spyA", take: `${PACK}/stems/02-spy-question.mp3`, textStatus: "unverified-transcript", text: "(the spy’s question — wording to be confirmed)",
+          cls: "dramatized", why: "Approved reference take; a reaction that leads into her confession.", distance: "close", gap: 1.44 },
+        { id: "4.8", kind: "line", who: "rahab", take: `${PACK}/stems/03-rahab-confession.mp3`, textStatus: "unverified-transcript",
+          text: "…the LORD your God, he is God in heaven above, and on earth beneath. Now swear to me by the LORD… my father and mother, my brothers, my sisters…",
+          cls: "scripture-paraphrase", ref: "JOS 2:11-13", why: "Approved reference take: the confession of 2:11 and the plea of 2:12–13. Exact wording to be confirmed.", distance: "intimate" },
+        { id: "4.9", kind: "sfx", sound: "loc-cloth", cls: "action-interpreted", why: "Movement; no claim.", at: "4.8.end", offset: 0.3, distance: "close", pan: -0.2 },
+        { id: "4.10", kind: "line", who: "spyB", text: "[very low] Brother…", cls: "dramatized", why: "A moment of weighing the oath; no claim about its outcome.", distance: "close", pan: -0.15, gap: 0.5 },
+        { id: "4.11", kind: "line", who: "spyA", text: "[quiet, certain] She hid us.", cls: "dramatized", why: "2:12 \"since I have dealt kindly with you\".", distance: "close", pan: 0.1, gap: 0.6 },
+        { id: "4.12", kind: "line", who: "spyA", take: `${PACK}/stems/04-spy-promise.mp3`, textStatus: "unverified-transcript",
+          text: "Our lives for yours, if you keep our secret… and when the LORD gives us the land, we will deal kindly and truly with you.",
+          cls: "scripture-paraphrase", ref: "JOS 2:14", why: "Approved reference take of the oath (2:14). Exact wording to be confirmed.", distance: "close" },
+        { id: "4.13", kind: "silence", seconds: 1.0, cls: "atmosphere" },
+        { id: "4.14", kind: "line", who: "rahab", text: "[a breath] And the sign?", cls: "dramatized", why: "2:12 she asked for \"a true sign\"; it is given in 2:18.", distance: "intimate", gap: 1.6 },
+      ],
+    },
+    {
+      // v2: the escape and the oath's conditions as short exchanges; biblical sequence kept (2:15 → 2:16 → 2:17–20 → 2:21).
+      // Staging (who stands where) is carried by sound only and never narrated as fact.
+      id: "s5", title: "The cord and the scarlet line", ref: "JOS 2:15-21", purpose: "Escape and covenant sign; the rope and the scarlet line kept distinct in words and sound.", preset: "wall-exterior",
+      beds: [
+        { id: "b5-wind", layer: "environment", sound: "loc-wind-night", gain: -24, lead: 0.5, fadeIn: 1, fadeOut: 2, loop: true },
+        { id: "b5-gusts", layer: "environment", sound: "loc-wind-gusts", gain: -30, fadeIn: 2, fadeOut: 2, loop: true },
+        { id: "b5-insects", layer: "environment", sound: "loc-insects", gain: -38, from: "5.5", fadeIn: 2, fadeOut: 2, loop: true },
+      ],
+      beats: [
+        { id: "5.1", kind: "sfx", sound: "loc-shutter", cls: "action-interpreted", why: "2:15 \"through the window\"; the shutter is staging.", distance: "near" },
+        { id: "5.2", kind: "sfx", sound: "loc-rope-drop", cls: "action-interpreted", why: "2:15 a cord; how it was fixed is staging.", distance: "close", gap: 0.2 },
+        { id: "5.3", kind: "line", who: "rahab", text: "[whisper] Both hands. Feet against the wall.", cls: "dramatized", why: "Staging of 2:15; no claim.", distance: "intimate" },
+        { id: "5.4", kind: "narration", who: "narrator", text: "Then she let them down by a cord through the window; for her house was on the side of the wall, and she lived on the wall.", cls: "scripture-exact", ref: "JOS 2:15" },
+        { id: "5.5", kind: "sfx", sound: "loc-rope-strain", cls: "action-interpreted", why: "The descent (2:15); rope strain and scraping are staging.", at: "5.4.start", offset: 1.0, distance: "near" },
+        { id: "5.6", kind: "sfx", sound: "loc-landing", cls: "action-interpreted", why: "Staging.", distance: "mid", gap: 0.5 },
+        { id: "5.7", kind: "line", who: "rahab", text: "[from above, urgent] Go to the mountain, lest the pursuers find you.", cls: "scripture-exact", ref: "JOS 2:16", distance: "mid" },
+        { id: "5.8", kind: "line", who: "spyB", text: "[low] The mountain?", cls: "dramatized", why: "Reaction; no claim.", distance: "close", gap: 0.3 },
+        { id: "5.9", kind: "line", who: "rahab", text: "Hide yourselves there three days, until the pursuers have returned. Afterward, you may go your way.", cls: "scripture-exact", ref: "JOS 2:16", distance: "mid" },
+        { id: "5.10", kind: "line", who: "spyA", text: "[calling up softly] We will be guiltless of this your oath which you’ve made us to swear—", cls: "scripture-exact", ref: "JOS 2:17", distance: "close" },
+        { id: "5.11", kind: "line", who: "spyB", text: "—unless, when we come into the land, you tie this line of scarlet thread in the window which you used to let us down.", cls: "scripture-paraphrase", ref: "JOS 2:18", why: "2:17–18 joined as a condition (\"unless\"); the sign itself in Scripture’s words.", distance: "close", gap: 0.25 },
+        { id: "5.12", kind: "line", who: "rahab", text: "[quietly] The scarlet thread.", cls: "dramatized", why: "Repeats 2:18; no claim.", distance: "mid" },
+        { id: "5.13", kind: "line", who: "spyA", text: "Gather to yourself into the house your father, your mother, your brothers, and all your father’s household.", cls: "scripture-exact", ref: "JOS 2:18", distance: "close" },
+        { id: "5.14", kind: "line", who: "spyA", text: "Whoever goes out of the doors of your house into the street, his blood will be on his head, and we will be guiltless.", cls: "scripture-exact", ref: "JOS 2:19", distance: "close" },
+        { id: "5.15", kind: "line", who: "spyB", text: "Whoever is with you in the house, his blood shall be on our head, if any hand is on him.", cls: "scripture-exact", ref: "JOS 2:19", distance: "close" },
+        { id: "5.16", kind: "line", who: "spyA", text: "[graver] But if you talk about this business of ours, then we shall be guiltless of your oath which you’ve made us to swear.", cls: "scripture-exact", ref: "JOS 2:20", distance: "close", gap: 1.0 },
+        { id: "5.17", kind: "line", who: "rahab", text: "[firm] Let it be as you have said.", cls: "scripture-exact", ref: "JOS 2:21", distance: "mid", gap: 0.5 },
+        { id: "5.18", kind: "line", who: "rahab", text: "[softer] Go.", cls: "dramatized", why: "2:21 \"She sent them away\".", distance: "mid" },
+        { id: "5.19", kind: "narration", who: "narrator", text: "She sent them away, and they departed.", cls: "scripture-exact", ref: "JOS 2:21" },
+        { id: "5.20", kind: "sfx", sound: "loc-steps-away", cls: "action-interpreted", why: "Their departure is stated (2:21); footsteps over rocks are staging.", at: "5.19.start", offset: 0.4, distance: "mid" },
+        { id: "5.21", kind: "sfx", sound: "loc-rope-in", cls: "action-interpreted", why: "Staging.", distance: "close", gap: 0.3 },
+        { id: "5.22", kind: "sfx", sound: "loc-thread-tie", cls: "action-interpreted", why: "2:21 states she tied the scarlet line in the window; its sound is staging.", distance: "intimate" },
+        { id: "5.23", kind: "narration", who: "narrator", text: "Then she tied the scarlet line in the window.", cls: "scripture-exact", ref: "JOS 2:21" },
+        { id: "5.24", kind: "sfx", sound: "motif-scarlet", cls: "atmosphere", gap: 2.0 },
+      ],
+    },
+    {
+      id: "s6", title: "Three days in the mountains", ref: "JOS 2:22", purpose: "Time passing; danger near but missing them. No invented confrontation.", preset: "mountain",
+      beds: [
+        { id: "b6-night", layer: "environment", sound: "gen-mountain-night", gain: -22, lead: 1, to: "6.2", fadeIn: 2, fadeOut: 2, loop: true },
+        { id: "b6-day", layer: "environment", sound: "gen-hills-day", gain: -24, from: "6.2", to: "6.3", fadeIn: 2, fadeOut: 2, loop: true },
+        { id: "b6-night3", layer: "environment", sound: "gen-mountain-night", gain: -24, from: "6.4", fadeIn: 2, fadeOut: 2, loop: true, skip: 7 },
+      ],
+      beats: [
+        { id: "6.1", kind: "narration", who: "narrator", text: "They went and came to the mountain, and stayed there three days, until the pursuers had returned.", cls: "scripture-exact", ref: "JOS 2:22", gap: 3 },
+        { id: "6.2", kind: "sfx", sound: "gen-searchers", cls: "action-interpreted", why: "2:22 the pursuers sought them along the way; words indistinct on purpose.", distance: "distant", gap: 1.5 },
+        { id: "6.3", kind: "line", who: "spyB", text: "[whisper, weary] How long now?", cls: "dramatized", why: "No claim.", distance: "close" },
+        { id: "6.4", kind: "line", who: "spyA", text: "[whisper] One more night. As she said.", cls: "dramatized", why: "2:16 three days.", distance: "close", gap: 2.5 },
+        { id: "6.5", kind: "narration", who: "narrator", text: "The pursuers sought them all along the way, but didn’t find them.", cls: "scripture-exact", ref: "JOS 2:22", gap: 1.2 },
+      ],
+    },
+    {
+      id: "s7", title: "The report to Joshua", ref: "JOS 2:23-24", purpose: "Return and climax: the LORD has given the land.", preset: "camp-morning",
+      beds: [
+        { id: "b7-camp", layer: "environment", sound: "gen-camp-morning", gain: -22, from: "7.3", lead: 1, fadeIn: 1.5, fadeOut: 3, duck: true, loop: true },
+        { id: "b7-m5", layer: "music", sound: "gen-m5", gain: -26, from: "7.5", fadeIn: 2, fadeOut: 4, tail: 3, duck: true },
+      ],
+      beats: [
+        { id: "7.1", kind: "sfx", sound: "gen-ford", cls: "action-stated", ref: "JOS 2:23", why: "They crossed the river (stated); the wading sound is staging.", distance: "near" },
+        { id: "7.2", kind: "narration", who: "narrator", text: "Then the two men returned, descended from the mountain, crossed the river, and came to Joshua the son of Nun.", cls: "scripture-exact", ref: "JOS 2:23", at: "7.1.start", offset: 1.5 },
+        { id: "7.3", kind: "line", who: "joshua", text: "[intent, quiet] You’re back. Tell me everything.", cls: "dramatized", why: "2:23 they told him all.", distance: "close" },
+        { id: "7.4", kind: "narration", who: "narrator", text: "They told him all that had happened to them.", cls: "scripture-exact", ref: "JOS 2:23", gap: 1.0 },
+        { id: "7.5", kind: "line", who: "spyA", text: "[with conviction] Truly the LORD has delivered all the land into our hands. [quieter] Moreover, all the inhabitants of the land melt away before us.", cls: "scripture-exact", ref: "JOS 2:24", distance: "close" },
+        { id: "7.6", kind: "silence", seconds: 2.5, cls: "atmosphere" },
+        { id: "7.7", kind: "narration", who: "narrator", text: "[softly] And in Jericho, in a window on the wall, the scarlet line was waiting.", cls: "dramatized", why: "Imagery only (owner approved the epilogue): consistent with 2:21 and Joshua 6:22–25.", gap: 3 },
+      ],
+    },
+  ],
+};

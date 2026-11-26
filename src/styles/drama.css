@@ -1,0 +1,179 @@
+/* The audio-drama player in the Bible Reader (components/DramaPlayer.tsx) */
+.drama { position: relative; isolation: isolate; overflow: clip; margin: 4px 0 26px; padding: 24px 24px 18px; border-radius: 26px; color: #f5f3ef; background: #151515; box-shadow: 0 24px 48px -30px rgba(0,0,0,.6); font-family: var(--font-ui, inherit); }
+.drama-glow { position: absolute; right: -110px; top: -120px; z-index: -1; width: 320px; height: 320px; border-radius: 50%; background: var(--accent); opacity: .16; filter: blur(60px); pointer-events: none; transition: opacity .6s; }
+.drama.is-playing .drama-glow { opacity: .3; animation: drama-breathe 3.2s ease-in-out infinite; }
+@keyframes drama-breathe { 50% { transform: scale(1.12); opacity: .22; } }
+.drama-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.drama-kicker svg { color: var(--accent); }
+.drama-head h2 { margin-top: 12px; font-size: clamp(26px, 3vw, 34px); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; color: #fff; }
+.drama-head h2 .serif { font-weight: 400; color: rgba(255,255,255,.75); }
+.drama-head p { max-width: 46ch; margin-top: 8px; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,.65); }
+
+.drama-main { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.drama-play { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%; color: #fff; background: var(--accent); box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform .15s, box-shadow .2s; }
+.drama-play:hover { transform: scale(1.05); }
+.drama-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.drama-spin { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: drama-rot .8s linear infinite; }
+@keyframes drama-rot { to { transform: rotate(360deg); } }
+.drama-now { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
+.drama-now b { overflow: hidden; font-size: 15.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.drama-now span { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,.6); }
+.drama-eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; opacity: .35; transition: opacity .3s; }
+.drama-eq i { width: 3px; height: 30%; border-radius: 2px; background: var(--accent); }
+.drama.is-playing .drama-eq { opacity: 1; }
+.drama.is-playing .drama-eq i { animation: drama-eq 1s ease-in-out infinite; }
+.drama.is-playing .drama-eq i:nth-child(2) { animation-delay: -.3s; } .drama.is-playing .drama-eq i:nth-child(3) { animation-delay: -.6s; }
+.drama.is-playing .drama-eq i:nth-child(4) { animation-delay: -.15s; } .drama.is-playing .drama-eq i:nth-child(5) { animation-delay: -.45s; }
+@keyframes drama-eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+.drama-skip { display: flex; gap: 6px; }
+.drama-skip button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); transition: background .15s; }
+.drama-skip button:hover { color: #fff; background: rgba(255,255,255,.16); }
+
+.drama-times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.5); }
+
+
+.drama-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.drama-cast { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.5); }
+.drama-follow { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 550; color: rgba(255,255,255,.8); cursor: pointer; }
+.drama-follow input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drama-follow i { position: relative; width: 30px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.18); transition: background .2s; }
+.drama-follow i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.drama-follow input:checked + i { background: var(--accent); }
+.drama-follow input:checked + i::after { transform: translateX(12px); }
+.drama-follow input:focus-visible + i { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* the chapter's artwork, fading in from the right behind the card */
+.drama-art { position: absolute; inset: 0 0 0 auto; z-index: -3; width: 62%; height: 100%; object-fit: cover; object-position: 55% 85%; opacity: .55; transition: opacity .6s, transform 8s ease-out; }
+.drama.is-playing .drama-art { opacity: .7; transform: scale(1.04); }
+/* a chapter's own painting (subject right of centre, no lettering): brighter and less cropped than a book cover */
+.drama-art.own { width: 70%; object-position: 70% 40%; opacity: .75; }
+.drama.is-playing .drama-art.own { opacity: .9; }
+.drama-shade { position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(90deg, #151515 0%, #151515 30%, rgba(21,21,21,.86) 55%, rgba(21,21,21,.45) 78%, rgba(21,21,21,.25) 100%), linear-gradient(0deg, rgba(21,21,21,.95) 0%, rgba(21,21,21,0) 55%), linear-gradient(180deg, rgba(21,21,21,.92) 0%, rgba(21,21,21,0) 42%); }
+.drama-head h2 { text-shadow: 0 2px 20px rgba(0,0,0,.5); }
+
+/* the waveform progress bar */
+.dw { margin-top: 20px; }
+.dw-wave { position: relative; height: 46px; cursor: pointer; touch-action: none; border-radius: 10px; }
+.dw-wave:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.dw-bars { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; }
+.dw-bars i { flex: 1; min-width: 1px; border-radius: 2px; background: rgba(255,255,255,.22); transition: background .25s; }
+.dw-bars i.on { background: var(--accent); }
+.dw-wave:hover .dw-bars i:not(.on) { background: rgba(255,255,255,.32); }
+.dw-mark { position: absolute; top: -5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(255,255,255,.55); }
+.dw-head { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 14px rgba(255,255,255,.5); transition: opacity .3s; pointer-events: none; }
+.dw-tip { position: absolute; bottom: calc(100% + 12px); transform: translateX(-50%); padding: 5px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap; color: #fff; background: rgba(0,0,0,.85); box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+.dw-tip b { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* the verse being heard, in the chapter text */
+.vs.drama-verse { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 2px 0 var(--accent); border-radius: 3px; transition: background .3s; }
+
+@media (max-width: 560px) {
+  .drama { padding: 20px 18px 16px; border-radius: 22px; }
+  .drama-art { width: 100%; opacity: .3; }
+  .dw-wave { height: 38px; }
+  .drama-eq { display: none; }
+  .drama-skip button { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .drama.is-playing .drama-glow, .drama.is-playing .drama-eq i { animation: none; } }
+
+/* the card on every chapter (components/ChapterCard.tsx): one bar per verse, sized by its length */
+.dw-verses .dw-bars { gap: 1px; }
+.dw-verses .dw-bars i { min-width: 0; cursor: pointer; }
+.dw-verses .dw-bars.dense { gap: 0; }
+.dw-verses .dw-bars.dense i { border-radius: 0; box-shadow: inset -1px 0 0 rgba(21,21,21,.55); }
+.dw-verses .dw-bars.dense i:first-child { border-radius: 2px 0 0 2px; } .dw-verses .dw-bars.dense i:last-child { border-radius: 0 2px 2px 0; }
+.dw-verses .dw-bars i:hover { background: rgba(255,255,255,.55); }
+.dw-verses .dw-bars i.on:hover { background: color-mix(in srgb, var(--accent) 80%, #fff); }
+.drama-skip button:disabled { opacity: .35; cursor: default; }
+.drama-play:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── listening modes: Scripture Audio | Bible Cinema (components/ListenModes.tsx) ── */
+.listen { margin: 4px 0 26px; }
+.listen > .drama { margin: 0; }
+.listen-switch { display: inline-grid; margin-bottom: 10px; max-width: 100%; }
+.listen-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; white-space: nowrap; }
+.listen-switch button svg { color: var(--ink-3); }
+.listen-switch button[aria-checked="true"] svg { color: var(--accent); }
+.listen-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* speed, next chapter, options row */
+.drama-skip .drama-speed { width: auto; min-width: 46px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.drama-opts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.drama-next { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.drama-next:hover { background: rgba(255,255,255,.16); color: #fff; }
+
+/* ── Bible Cinema (components/CinemaPlayer.tsx) ── */
+.cinema .drama-kicker svg { color: var(--accent); }
+.cinema-disclaimer { display: inline-block; max-width: 60ch; margin-top: 10px !important; padding: 6px 11px; border-radius: 10px; font-size: 12.5px !important; line-height: 1.45; color: rgba(255,255,255,.82) !important; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
+.cinema-preview { margin-top: 8px !important; font-size: 12px !important; font-weight: 600; letter-spacing: .02em; color: color-mix(in srgb, var(--accent) 65%, #fff) !important; }
+.cinema-state { position: relative; max-width: 52ch; margin-top: 18px; font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.75); }
+.cinema.is-unavailable .cinema-disclaimer { margin-top: 12px; }
+.cinema.is-empty { background: radial-gradient(120% 140% at 100% 0%, #2a1016 0%, #151515 55%); }
+.cinema.is-loading { min-height: 180px; }
+.cinema-scene-bar { position: relative; display: block; height: 3px; margin-top: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.cinema-scene-bar > i { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.75); border-radius: 3px; transition: width .25s linear; }
+.cinema-foot { align-items: center; }
+.cinema-cast { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.cinema-actor { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 3px; border-radius: 999px; font-size: 12px; font-weight: 550; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.cinema-actor img, .cinema-actor > i { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.cinema-actor > i { display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: color-mix(in srgb, var(--accent) 55%, #333); }
+.cinema-vol { display: inline-flex; align-items: center; gap: 6px; }
+.cinema-vol button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.cinema-vol input[type="range"] { width: 84px; height: 4px; accent-color: var(--accent); cursor: pointer; }
+.cinema-scenes { position: relative; }
+.cinema-scene-list { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; display: grid; gap: 2px; min-width: 260px; max-height: 300px; overflow: auto; padding: 6px; border-radius: 14px; background: rgba(12,12,12,.96); box-shadow: 0 18px 40px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.1); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.cinema-scene-list button { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; text-align: left; color: #fff; }
+.cinema-scene-list button:hover, .cinema-scene-list button.on { background: rgba(255,255,255,.08); }
+.cinema-scene-list button.on b { color: var(--accent); }
+.cinema-scene-list b { font-size: 13px; font-weight: 600; }
+.cinema-scene-list small { font-size: 11.5px; color: rgba(255,255,255,.55); }
+/* the verses the current scene comes from (a source range, not word-for-word sync) */
+.vs.cinema-range { background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 3px; transition: background .4s; }
+@media (max-width: 560px) {
+  .listen-switch { display: grid; width: 100%; }
+  .listen-switch button { padding: 0 8px; font-size: 12.5px; }
+  .cinema-vol input[type="range"] { width: 64px; }
+  .drama-skip { gap: 4px; }
+  .drama-skip button { width: 32px; height: 32px; }
+}
+@media (max-width: 560px) {
+  /* on a phone the transport buttons get their own row under the title, so nothing is cut off */
+  .drama-main { flex-wrap: wrap; row-gap: 10px; }
+  .drama-main .drama-skip { order: 3; width: 100%; padding-left: 72px; }
+  .drama-foot { gap: 12px; }
+  .cinema-scene-list { right: auto; left: 0; min-width: 240px; }
+}
+/* cast: three faces, then "+N more" with a list of everyone */
+.cinema-more-wrap { position: relative; }
+.cinema-more { cursor: pointer; padding-left: 6px; }
+.cinema-more:hover { background: rgba(255,255,255,.16); }
+.cinema-more-faces { display: inline-flex; }
+.cinema-more-faces img, .cinema-more-faces > i { width: 20px !important; height: 20px !important; margin-left: -7px; border: 2px solid #1d1d1d; border-radius: 50%; object-fit: cover; }
+.cinema-more-faces > :first-child { margin-left: 0; }
+.cinema-more-faces > i { display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 700; color: #fff; background: color-mix(in srgb, var(--accent) 55%, #333); }
+.cinema-cast-list { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; display: grid; gap: 2px; min-width: 230px; max-height: 300px; overflow: auto; padding: 6px; border-radius: 14px; background: rgba(12,12,12,.96); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 18px 40px rgba(0,0,0,.5); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.cinema-cast-row { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 10px; font-size: 13px; color: #fff; }
+.cinema-cast-row:hover { background: rgba(255,255,255,.08); }
+.cinema-cast-row img, .cinema-cast-row > i { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+.cinema-cast-row > i { display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--accent) 55%, #333); }
+/* Bible Cinema: one bar per spoken line (like Scripture Audio's verse bars) */
+.cinema-lines .dw-bars i.now { background: #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cinema-lines .dw-bars i.scene-start { margin-left: 5px; }
+.cinema-tip { display: grid; gap: 3px; max-width: min(340px, 80vw); white-space: normal; text-align: left; }
+.cinema-tip small { font-size: 11.5px; line-height: 1.4; color: rgba(255,255,255,.75); }
+
+/* progress bar style switch (waveform / bars), shared by both players */
+.view-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.view-switch button { display: grid; place-items: center; width: 28px; height: 24px; border-radius: 999px; color: rgba(255,255,255,.55); }
+.view-switch button:hover { color: #fff; }
+.view-switch button[aria-checked="true"] { color: #fff; background: rgba(255,255,255,.16); }
+.view-switch button[aria-checked="true"] svg { color: var(--accent); }
+
+/* characters are links / hover cards now */
+a.cinema-actor, a.cinema-cast-row, span.cinema-actor[tabindex], span.cinema-cast-row[tabindex] { text-decoration: none; color: inherit; cursor: pointer; transition: background .15s; }
+a.cinema-actor:hover, span.cinema-actor[tabindex]:hover { background: rgba(255,255,255,.16); }
+a.cinema-actor:focus-visible, span.cinema-actor[tabindex]:focus-visible, .cinema-cast-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cinema-cast-row { color: #fff; }
+/* the lists open to their full height: no scrollbar */
+.cinema-cast-list, .cinema-scene-list { max-height: none; overflow: visible; }
+.cast-card-pop .ncp-art img { object-position: 50% 25%; }

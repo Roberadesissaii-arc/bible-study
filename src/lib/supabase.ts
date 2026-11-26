@@ -1,0 +1,15 @@
+// Supabase for the web app: sign-in (Auth), the database (Postgres, protected by row-level security) and live updates.
+// The URL and the publishable key (sb_publishable_…) are public by design; row-level security protects the data.
+// They come from VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.local (the older anon key also works,
+// as VITE_SUPABASE_ANON_KEY); without them the app runs exactly as before, saving on this device only.
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
+
+/** true when the project is configured (otherwise everything stays on this device, as before) */
+export const cloudEnabled = !!(url && key) && import.meta.env.MODE !== "test" && import.meta.env.MODE !== "e2e";
+
+export const supabase: SupabaseClient | null = cloudEnabled
+  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } })
+  : null;

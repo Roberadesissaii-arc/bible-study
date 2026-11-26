@@ -1,7 +1,8 @@
 // End-to-end check of the production build: the Hebrews 11 journey, restore after refresh, plans, search, responsive layouts.
-//   npm run build && node scripts/e2e.mjs
+//   node scripts/e2e.mjs   (builds its own copy in dist-e2e/ with the cloud switched off, so tests never touch the
+//                           real Supabase project)
 // Uses a fresh incognito context (disposable data) and writes screenshots to docs/screenshots.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,9 @@ const PORT = 4174;
 const BASE = `http://127.0.0.1:${PORT}`;
 const EDGE = process.env.BROWSER_PATH || "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 
-const server = spawn(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "preview", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { cwd: root, stdio: "ignore" });
+const vite = join(root, "node_modules", "vite", "bin", "vite.js");
+execFileSync(process.execPath, [vite, "build", "--mode", "e2e", "--outDir", "dist-e2e", "--emptyOutDir", "--logLevel", "error"], { cwd: root, stdio: "inherit" });
+const server = spawn(process.execPath, [vite, "preview", "--outDir", "dist-e2e", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { cwd: root, stdio: "ignore" });
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +69,11 @@ try {
   check("start card opens Hebrews 11", page.url().endsWith("/read/hebrews/11"));
   await page.click('.vs[data-v="1"]');
   await page.waitForFunction(() => location.pathname.endsWith("/11/1")); // let the first selection land before extending it
-  await page.keyboard.down("Shift"); await page.click('.vs[data-v="3"] .vn'); // the verse-number button: a fixed target (a wrapped span's centre can fall on a neighbouring verse) await page.keyboard.up("Shift");
+  // the chapter card sits above the text, so the verses may still be scrolling into view: settle first
+  await page.$eval('.vs[data-v="3"]', (e) => e.scrollIntoView({ block: "center" }));
+  await new Promise((ok) => setTimeout(ok, 600));
+  // the verse-number button: a fixed target (a wrapped span's centre can fall on a neighbouring verse)
+  await page.keyboard.down("Shift"); await page.click('.vs[data-v="3"] .vn'); await page.keyboard.up("Shift");
   await page.waitForSelector('[data-testid="sel-label"]');
   check("range selection shows Hebrews 11:1–3 and updates the URL", (await text('[data-testid="sel-label"]')) === "Hebrews 11:1–3" && page.url().endsWith("/read/hebrews/11/1-3"));
   await clickByText(".ab-btn", "Highlight");
@@ -252,6 +259,25 @@ try {
   const drawer = await page.$$eval(".drawer a", (a) => a.map((x) => x.textContent.trim()));
   check("mobile drawer lists all eight destinations with labels", drawer.length === 8 && drawer[3] === "Study Studio", drawer.join(", "));
   await page.keyboard.press("Escape");
+
+  // Reader listening modes: Scripture Audio by default; Bible Cinema shows real availability and never plays what isn't published
+  await page.goto(BASE + "/read/joshua/2", { waitUntil: "networkidle0" });
+  await page.waitForSelector(".listen-switch");
+  const modes = await page.$$eval(".listen-switch [role=radio]", (b) => b.map((x) => [x.textContent.trim(), x.getAttribute("aria-checked")]));
+  check("Reader offers Scripture Audio | Bible Cinema, Scripture Audio first and chosen", modes.length === 2 && /Scripture Audio/.test(modes[0][0]) && modes[0][1] === "true" && !!(await page.$(".chapter-card")), JSON.stringify(modes));
+  await page.click(".listen-switch [role=radio]:nth-child(2)");
+  await page.waitForSelector(".cinema.is-unavailable");
+  const cine = await text(".cinema");
+  check("Bible Cinema for Joshua 2 says it is in production and offers nothing to play", /in production/i.test(cine) && !(await page.$(".cinema .drama-play")), cine.slice(0, 80));
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.waitForSelector(".cinema");
+  check("the chosen listening mode is remembered", (await page.$eval(".listen-switch [role=radio]:nth-child(2)", (b) => b.getAttribute("aria-checked"))) === "true");
+  await page.goto(BASE + "/read/joshua/3", { waitUntil: "networkidle0" });
+  await page.waitForSelector(".cinema.is-empty");
+  check("a chapter without an episode says it is not produced (no fake player)", /not produced/i.test(await text(".cinema.is-empty")) && !(await page.$(".cinema .dw")));
+  await page.click(".listen-switch [role=radio]:nth-child(1)");
+  await page.waitForSelector(".chapter-card");
+  check("switching back shows the chapter's Scripture Audio card", !!(await page.$(".chapter-card")));
 
   check("no uncaught errors or console errors during the run", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {
