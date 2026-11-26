@@ -5,6 +5,7 @@ import { ArrowLeft, Users, ChevronDown, Copy, Download, Eraser, ImagePlus, MoreH
 import { ContextMenu, type MenuEntry } from "@/components/ContextMenu";
 import { Dialog } from "@/components/Dialog";
 import { Inspector, Outline } from "@/components/StudioPanels";
+import { StudyTeam } from "@/components/StudyTeam";
 import { StudioCanvas, type CanvasApi } from "@/components/StudioCanvas";
 import { toast } from "@/components/Toast";
 import { DEFAULT_EDITION, formatRef, parseRef } from "@/lib/refs";
@@ -114,6 +115,7 @@ export default function Studio() {
   const dockRef = useRef<HTMLDivElement>(null);
   const [home, setHome] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [naming, setNaming] = useState(false);
   const toolsRef = useOutside(!!menu, () => setMenu(null), dockRef);
 
   // make sure there is always a valid active study when any exist (never creates or replaces one silently)
@@ -213,11 +215,19 @@ export default function Studio() {
       <div className="studio-bar" role="toolbar" aria-label="Study actions" ref={toolsRef}>
         <div className="sb-name">
           <button className="icon-btn sb-home" aria-label="All studies and examples" title="All studies and examples" onClick={() => setHome(true)}><LayoutGrid size={17} /></button>
-          <label className="name-wrap" title="Rename this study">
-            <span className="sr-only">Study name</span>
-            <input id="study-name" className="name-input" value={study.name} onChange={(e) => renameStudy(study.id, e.target.value)} />
-            <Pencil size={14} className="name-pencil" aria-hidden />
-          </label>
+          {naming ? (
+            <label className="name-wrap editing">
+              <span className="sr-only">Study name</span>
+              <input id="study-name" className="name-input" value={study.name} autoFocus maxLength={80}
+                onChange={(e) => renameStudy(study.id, e.target.value)}
+                onBlur={() => setNaming(false)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") setNaming(false); }} />
+            </label>
+          ) : (
+            <button className="name-title" onClick={() => setNaming(true)} title="Click to rename this study" aria-label={`Study name: ${study.name}. Click to rename`}>
+              <span className="serif">{study.name || "Untitled study"}</span>
+              <Pencil size={13} className="name-pencil" aria-hidden />
+            </button>
+          )}
           <span className="tiny saved" aria-live="polite">Saved on this device · {new Date(study.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         </div>
         <div className="sb-group">
@@ -249,6 +259,7 @@ export default function Studio() {
           </button>
         </div>
         <div className="sb-group">
+          <StudyTeam studyName={study.name} />
           <button className="icon-btn sm" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo(study.id)} onClick={() => undo(study.id)}><Undo2 size={16} /></button>
           <button className="icon-btn sm" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo(study.id)} onClick={() => redo(study.id)}><Redo2 size={16} /></button>
           <div className="seg2 seg-pink" role="group" aria-label="View">
@@ -302,7 +313,12 @@ export default function Studio() {
           {mode === "canvas" ? (
             <StudioCanvas study={study} selectedId={selected} selectedLink={selLink} onSelect={select} onSelectLink={(id) => { setSelLink(id); if (id) setInspOpen(true); }} linkFrom={linkFrom} onPickLinkTarget={pickTarget} apiRef={api} empty={
               <div className="canvas-empty2" onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-                <span className="ce-art" aria-hidden><span /><span /><span /></span>
+                <span className="ce-art2" aria-hidden>
+                  <svg className="ce-links" viewBox="0 0 240 120"><path d="M86 44 C 112 44, 118 70, 146 74" /><path d="M150 40 C 160 30, 176 30, 186 38" /></svg>
+                  <span className="ce-card ce-passage"><b>Hebrews 11:1</b><i /><i /><i className="short" /></span>
+                  <span className="ce-card ce-person"><img src="/people/thumb/abraham.webp" alt="" /><b>Abraham</b><small>By faith</small></span>
+                  <span className="ce-card ce-note"><b>Note</b><i /><i className="short" /></span>
+                </span>
                 <h3>This study is empty</h3>
                 <p>Bring things onto the canvas, then connect them to see how they relate.</p>
                 <div className="ce-actions">

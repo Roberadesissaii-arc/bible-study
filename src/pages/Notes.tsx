@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Download, Search, Trash2 } from "lucide-react";
 import { NoteEditor } from "@/components/NoteEditor";
+import { BookmarksStart, HighlightsStart, NotesStart } from "@/components/NotesStart";
 import { Select } from "@/components/Select";
 import { PassageText } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
@@ -45,12 +46,12 @@ export default function Notes() {
 
       {tab === "notes" && (
         <>
-          <div className="filters">
+          {lib.notes.length > 0 && <div className="filters">
             <div className="search-field"><Search size={16} aria-hidden /><input aria-label="Search notes" placeholder="Search notes, passages, tags" value={q} onChange={(e) => setQ(e.target.value)} /></div>
             <Select label="Filter by tag" value={tag} onChange={setTag} minWidth={180} options={[{ value: "", label: "All tags" }, ...tags.map((t) => ({ value: t, label: `#${t}` }))]} />
-          </div>
+          </div>}
           {lib.notes.length === 0 ? (
-            <div className="empty"><h3>No notes yet</h3><p>Open a chapter, select a verse or range, and choose Add note.</p><Link className="btn primary" style={{ marginTop: 12 }} to="/read/hebrews/11">Open Hebrews 11</Link></div>
+            <NotesStart />
           ) : notes.length === 0 ? <div className="empty"><h3>No matching notes</h3><p>Try a different word or clear the tag filter.</p></div> : (
             <div className="note-grid">
               {notes.map((n) => (
@@ -73,7 +74,7 @@ export default function Notes() {
         </>
       )}
 
-      {tab === "highlights" && (lib.highlights.length === 0 ? <div className="empty"><h3>No highlights yet</h3><p>Select verses in the Reader and choose Highlight.</p></div> : (
+      {tab === "highlights" && (lib.highlights.length === 0 ? <HighlightsStart /> : (
         <div className="note-grid">
           {lib.highlights.map((h) => (
             <article key={h.id} className="card pad note-item">
@@ -85,7 +86,7 @@ export default function Notes() {
         </div>
       ))}
 
-      {tab === "bookmarks" && (lib.bookmarks.length === 0 ? <div className="empty"><h3>No bookmarks yet</h3><p>Select verses in the Reader and choose Bookmark. Bookmarks feed your review queue in Practice &amp; Review.</p></div> : (
+      {tab === "bookmarks" && (lib.bookmarks.length === 0 ? <BookmarksStart /> : (
         <div className="note-grid">
           {lib.bookmarks.map((b) => (
             <article key={b.id} className="card pad note-item">

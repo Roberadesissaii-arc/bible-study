@@ -186,6 +186,10 @@ npm start              # serves dist/ and /api on PORT
 
 Set the server variables from [Configuration](#configuration) on the host. Audio and pictures are served from Supabase Storage, so the server keeps no state of its own.
 
+`npm start` also reads `.env.local` (and `.env`) from the project folder, so the same file works for `npm run dev` and `npm start`; variables set on the host take priority. After changing `.env.local`, restart the server (and run `npm run build` again if you changed a `VITE_` value — those are built into the page).
+
+**Check the setup:** open `/api/health` on the running site (for example http://127.0.0.1:5173/api/health). It shows which services have keys — `true` or `false` only, never a value. If `studyGuideAI` is `false`, the Study Guide falls back to the built-in helper.
+
 ---
 
 ## Known limitations

@@ -82,7 +82,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
       signal: AbortSignal.timeout(120_000),
     });
   } catch { return json(res, 502, { error: "upstream" }); }
-  if (up.status === 401 || up.status === 403) return json(res, 503, { error: "not_configured" });
+  if (up.status === 401 || up.status === 403) return json(res, 503, { error: "key_rejected" });
   if (up.status === 402 || up.status === 429) return json(res, 429, { error: "busy" });
   if (!up.ok || !up.body) { console.error("[guide] upstream", up.status, (await up.text().catch(() => "")).slice(0, 200)); return json(res, 502, { error: "upstream" }); }
 
@@ -127,6 +127,21 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
   res.end();
 }
 
+/** GET /api/health: which services this server has keys for (true/false only, never a value), to diagnose setup. */
+function mountHealth(mount: (path: string, fn: Mw) => void, env: Record<string, string>) {
+  mount("/api/health", (req, res, next) => {
+    if (req.method !== "GET") return next();
+    const has = (k: string) => !!(env[k] ?? "").trim();
+    json(res, 200, {
+      studyGuideAI: has("DEEPSEEK_API_KEY"),
+      voices: has("ELEVENLABS_API_KEY") || (has("FISH_API_KEY") && has("FISH_VOICE_ID")),
+      pictures: has("XAI_API_KEY"),
+      storage: has("SUPABASE_URL") && (has("SUPABASE_SECRET_KEY") || has("SUPABASE_SERVICE_ROLE_KEY")),
+      sharedLimits: has("UPSTASH_REDIS_REST_URL") && has("UPSTASH_REDIS_REST_TOKEN"),
+    });
+  });
+}
+
 /** Vite plugin: mounts the route on the dev server and on `vite preview`. */
 type Mw = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
 export function guideApi(env: Record<string, string>): Plugin {
@@ -148,6 +163,7 @@ export function guideApi(env: Record<string, string>): Plugin {
     mountVoice((p, fn) => server.middlewares.use(p, fn), env);
     mountDrama((p, fn) => server.middlewares.use(p, fn));
     mountNoteAssist((p, fn) => server.middlewares.use(p, fn), env);
+    mountHealth((p, fn) => server.middlewares.use(p, fn), env);
     // local renders can be previewed only on this computer's dev server, never on the hosted site
     mountCinema((p, fn) => server.middlewares.use(p, fn), { preview: !!server.ssrLoadModule });
   };
@@ -164,6 +180,7 @@ export function apiHandler(env: Record<string, string>): (req: IncomingMessage, 
   mountVoice(add, env);
   mountDrama(add);
   mountNoteAssist(add, env);
+  mountHealth(add, env);
   mountCinema(add, { preview: false });
   return (req, res) => {
     const url = req.url ?? "/";

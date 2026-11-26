@@ -191,7 +191,13 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
           const err = res ? (await res.json().catch(() => ({}))) as { error?: string } : { error: "offline" };
           if (err.error === "account_required" || err.error === "sign_in_required") { needAccount("guide"); push({ kind: "note", text: "Create a free account to keep chatting with the Study Guide." }); return; }
           if (err.error === "too_fast") { push({ kind: "note", text: "That’s a lot of questions in a minute — please wait a moment and ask again." }); return; }
-          if (err.error === "not_configured" || !res) { setAi("off"); push({ kind: "note", text: "The AI isn’t connected, so the built-in guide is answering." }); }
+          if (err.error === "not_configured" || err.error === "key_rejected" || !res) {
+            setAi("off");
+            push({ kind: "note", text: err.error === "key_rejected"
+              ? "The AI key was refused by DeepSeek (check DEEPSEEK_API_KEY in .env.local), so the built-in guide is answering."
+              : !res ? "Couldn’t reach this site’s server, so the built-in guide is answering."
+              : "The AI isn’t set up on this server (DEEPSEEK_API_KEY is missing — add it to .env.local and restart), so the built-in guide is answering." });
+          }
           else push({ kind: "note", text: err.error === "daily_limit" ? "You’ve reached today’s limit for the AI guide (it resets tomorrow); the built-in guide is answering." : err.error === "busy" || err.error === "rate_limited" ? "The AI is busy right now; the built-in guide is answering." : "Couldn’t reach the AI just now; the built-in guide is answering." });
           await runLocal(question);
           return;

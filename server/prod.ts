@@ -16,6 +16,18 @@ import { setRuntime } from "./runtime";
 import { supabaseRuntime } from "./supabase-runtime";
 import { makeCounter, setCounter } from "./redis";
 
+// Keys from .env.local / .env in the project folder are loaded too (the dev server does this through Vite), so the
+// same file works for `npm run dev` and `npm start`. Variables already set on the host always win.
+for (const file of [".env.local", ".env"]) {
+  const path = join(process.cwd(), file);
+  if (!existsSync(path)) continue;
+  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    if (!m || line.trimStart().startsWith("#")) continue;
+    const value = m[2].replace(/^(["'])(.*)\1$/, "$2");
+    if (process.env[m[1]] === undefined || process.env[m[1]] === "") process.env[m[1]] = value;
+  }
+}
 const env = process.env as Record<string, string>;
 const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 if (env.SUPABASE_URL && secret) setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));

@@ -35,3 +35,66 @@
 .adm-badge { margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--accent); }
 .adm-num { width: 110px; min-height: 34px; }
 @media (max-width: 1000px) { .adm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-grid { grid-template-columns: 1fr; } }
+
+/* ── Notes & Saves: starting pages (components/NotesStart.tsx) ── */
+.nb-start { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.nb-hero { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: 430px; padding: 30px; border-radius: 28px; color: #f5f3ef; background: #151515; }
+.nb-hero-art { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 70%; height: 100%; object-fit: cover; object-position: 70% 40%; opacity: .8; }
+.nb-hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #151515 0%, #151515 34%, rgba(21,21,21,.82) 58%, rgba(21,21,21,.35) 100%), linear-gradient(0deg, rgba(21,21,21,.9) 0%, rgba(21,21,21,0) 45%); }
+.nb-kicker { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.nb-kicker svg { color: var(--accent); }
+.nb-kicker.dark { color: var(--ink-2); background: var(--surface-2); }
+.nb-hero h2 { margin-top: 14px; font-size: clamp(30px, 3.2vw, 40px); font-weight: 620; line-height: 1.04; letter-spacing: -0.04em; color: #fff; }
+.nb-hero h2 .serif, .nb-mini h3 .serif { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; }
+.nb-hero h2 .serif { color: rgba(255,255,255,.78); }
+.nb-hero > p { max-width: 40ch; margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: rgba(255,255,255,.7); }
+.nb-steps { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; max-width: 46ch; }
+.nb-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(0,0,0,.35); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-size: 13.5px; color: rgba(255,255,255,.75); }
+.nb-steps li i { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; color: #fff; background: var(--accent); font-style: normal; }
+.nb-steps b { color: #fff; font-weight: 600; }
+.nb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 24px; }
+.nb-ghost { color: #fff; background: rgba(255,255,255,.1); border-color: transparent; }
+.nb-ghost:hover { background: rgba(255,255,255,.18); }
+
+.nb-example { position: relative; display: grid; place-items: center; padding: 34px 28px; border-radius: 28px; background: radial-gradient(circle, rgba(0,0,0,.07) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--surface-2); }
+.nb-example-tag { position: absolute; left: 18px; top: 16px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); background: var(--surface); }
+.nb-note { width: min(380px, 100%); padding: 18px 18px 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 26px 50px -30px rgba(0,0,0,.45); transform: rotate(-1.2deg); }
+.nb-note-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nb-note-head h3 { font-size: 18px; font-weight: 650; letter-spacing: -0.03em; }
+.nb-quote { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-size: 15px; line-height: 1.55; }
+.nb-quote .vs, .nb-quote [data-v] { box-shadow: inset 0 -0.55em 0 color-mix(in srgb, var(--accent) 16%, transparent); }
+.nb-note > p { margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.nb-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.nb-ai { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--accent); }
+.nb-margin { position: absolute; right: 18px; top: 26px; display: grid; justify-items: end; gap: 2px; transform: rotate(4deg); pointer-events: none; }
+.nb-margin svg { width: 84px; height: 56px; overflow: visible; }
+.nb-margin path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nb-margin span { order: -1; font-family: "Caveat", cursive; font-size: 21px; font-weight: 600; color: var(--accent); }
+
+.nb-mini { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 26px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+.nb-mini-art { display: grid; place-items: center; min-height: 200px; padding: 24px; border-radius: 22px; background: radial-gradient(circle, rgba(0,0,0,.07) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--surface-2); }
+.nb-mini-art blockquote { margin: 0; max-width: 36ch; font-size: 19px; line-height: 1.6; }
+.nb-mini-art mark { padding: 2px 0; color: inherit; background: color-mix(in srgb, var(--accent) 22%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 4px; }
+.nb-mini-text { display: grid; justify-items: start; gap: 10px; }
+.nb-mini h3 { font-size: 26px; font-weight: 620; line-height: 1.1; letter-spacing: -0.035em; }
+.nb-mini p { max-width: 42ch; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.nb-ribbons { position: relative; }
+.nb-book { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; color: #fff; background: var(--accent); box-shadow: 0 18px 30px -16px color-mix(in srgb, var(--accent) 70%, transparent); }
+.nb-ref { position: absolute; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 20px -14px rgba(0,0,0,.4); }
+.nb-ref.r1 { left: 14%; top: 18%; transform: rotate(-6deg); }
+.nb-ref.r2 { right: 12%; top: 30%; transform: rotate(5deg); }
+.nb-ref.r3 { left: 22%; bottom: 16%; transform: rotate(3deg); }
+@media (max-width: 900px) { .nb-start, .nb-mini { grid-template-columns: 1fr; } .nb-hero { min-height: 0; } }
+.nb-note blockquote.nb-quote.scripture { font-size: 14.5px; line-height: 1.55; }
+.nb-mini-art blockquote.scripture { font-size: 19px; }
+/* the sample highlight: the verse painted with the highlighter colour, a little larger */
+.nb-mini-art blockquote.scripture.nb-hl { font-size: 22px; line-height: 1.7; }
+.nb-hl p span:not(.vn) { padding: 2px 1px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 24%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.nb-hl p { margin: 0; font-size: 22px; line-height: 1.75; }
+/* every Notes & Saves start page has the same height, so switching tabs doesn't jump */
+.nb-start, .nb-mini { min-height: 460px; }
+.nb-start > .nb-hero, .nb-start > .nb-example { min-height: 460px; }
+.nb-mini { align-items: stretch; }
+.nb-mini-art { min-height: 0; height: 100%; }
+.nb-mini-text { align-content: center; padding: 8px 12px; }
+@media (max-width: 900px) { .nb-start, .nb-mini, .nb-start > .nb-hero, .nb-start > .nb-example { min-height: 0; } .nb-mini-art { min-height: 220px; } }
