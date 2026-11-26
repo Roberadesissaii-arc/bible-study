@@ -7,8 +7,7 @@
 // Protections: same-origin only, a length limit, a per-minute rate limit, daily character caps recorded on disk,
 // and one request per text at a time. Audio is cached in .data/voice/ (git-ignored) by a hash of voice+settings+text.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { admit, readText, runtime, today } from "./runtime";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { voiceSlot, type VoiceKind } from "../src/content/voices";
 
@@ -17,8 +16,6 @@ export const FREE_MODEL = "s2.1-pro-free";
 const ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 /** Eleven v4: ElevenLabs' most expressive model; it follows delivery directions in square brackets ([sighs], [softly]…). */
 export const ELEVEN_MODEL = "eleven_v4";
-const DIR = join(process.cwd(), ".data", "voice");
-const LEDGER = join(DIR, "ledger.json");
 /** ElevenLabs Starter is ~44k characters a month, so it is rationed per day; Fish takes over beyond that. */
 const MAX_TEXT = 5000, DAILY_CHARS = 250_000, ELEVEN_DAILY = 12_000;
 const HASH = /^[a-f0-9]{24}\.mp3$/;
@@ -37,13 +34,30 @@ export const NARRATORS: Record<"intro" | "session" | "guide", Narrator> = {
 };
 
 const json = (res: ServerResponse, status: number, o: unknown) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
-const body = (req: IncomingMessage) => new Promise<string>((ok, bad) => { let s = ""; req.setEncoding("utf8"); req.on("data", (c) => { s += c; if (s.length > 40_000) req.destroy(); }); req.on("end", () => ok(s)); req.on("error", bad); });
+const body = (req: IncomingMessage) => readText(req, 40_000);
 const hits = new Map<string, number[]>();
 const limited = (who: string) => { const now = Date.now(), r = (hits.get(who) ?? []).filter((t) => now - t < 60_000); if (r.length >= 12) return true; r.push(now); hits.set(who, r); return false; };
-const today = () => new Date().toISOString().slice(0, 10);
 type Ledger = { day: string; chars: number; eleven?: number; elevenOff?: string };
-const readLedger = (): Ledger => { try { const l = JSON.parse(readFileSync(LEDGER, "utf8")) as Ledger; return l.day === today() ? l : { day: today(), chars: 0, eleven: 0 }; } catch { return { day: today(), chars: 0, eleven: 0 }; } };
-const writeLedger = (l: Ledger) => { mkdirSync(DIR, { recursive: true }); writeFileSync(LEDGER, JSON.stringify(l)); };
+const readLedger = async (): Promise<Ledger> => { const l = await runtime().record<Ledger>("voice-ledger"); return l?.day === today() ? l : { day: today(), chars: 0, eleven: 0 }; };
+const writeLedger = (l: Ledger) => runtime().saveRecord("voice-ledger", l);
+/** clips known to be saved (a clip never changes once made, so a yes is remembered) */
+const known = new Set<string>();
+/** learn every saved clip's name in one go (a list per few minutes), so most checks need no storage request */
+let listed: { at: number; job: Promise<void> } | null = null;
+const learn = () => {
+  if (!listed || Date.now() - listed.at > 5 * 60_000) {
+    listed = { at: Date.now(), job: (runtime().list?.("voice") ?? Promise.resolve([])).then((names) => { for (const n of names) if (HASH.test(n)) known.add(n); }).catch(() => {}) };
+  }
+  return listed.job;
+};
+const stored = async (file: string) => {
+  if (known.has(file)) return true;
+  await learn();
+  if (known.has(file)) return true;
+  const yes = await runtime().has(`voice/${file}`);
+  if (yes) known.add(file);
+  return yes;
+};
 const hashName = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 24) + ".mp3";
 type Out = { status: number; body: unknown };
 const pending = new Map<string, Promise<Out>>();
@@ -77,7 +91,7 @@ export function narratorFor(role: Role): Narrator {
     },
   };
 }
-const isRole = (r: unknown): r is Role => typeof r === "string" && (Object.hasOwn(NARRATORS, r) || /^person:[a-z0-9-]{2,40}$/.test(r));
+const isRole = (r: unknown): r is Role => typeof r === "string" && (Object.hasOwn(NARRATORS, r) || /^person:[a-z0-9-]{2,40}(~[mf]-(young|mid|old|deep))?$/.test(r));
 
 /** The exact request sent to Fish Audio (the model header is always set). */
 export function buildTts(text: string, key: string, voice: string, model: string) {
@@ -94,7 +108,7 @@ export function buildTts(text: string, key: string, voice: string, model: string
 export function buildEleven(text: string, key: string, role: Role) {
   const n = narratorFor(role);
   return {
-    url: `${ELEVEN_URL}/${n.voice}?output_format=mp3_44100_128`,
+    url: `${ELEVEN_URL}/${n.voice}?output_format=mp3_44100_96`,
     init: { method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" }, body: JSON.stringify({ text, model_id: ELEVEN_MODEL, voice_settings: n.settings }) },
   };
 }
@@ -104,8 +118,6 @@ async function speak(req: IncomingMessage, res: ServerResponse, env: Record<stri
   const elevenKey = env.ELEVENLABS_API_KEY?.trim();
   const fishOk = !!(fishKey && fishVoice);
   if (!elevenKey && !fishOk) return json(res, 503, { error: "not_configured" });
-  const origin = req.headers.origin, host = req.headers.host;
-  if (!origin || !host || new URL(origin).host !== host) return json(res, 403, { error: "forbidden" });
   if (limited(req.socket.remoteAddress ?? "local")) return json(res, 429, { error: "rate_limited" });
   let input: { text?: unknown; role?: unknown; persona?: unknown; mode?: unknown; context?: unknown };
   try { input = JSON.parse(await body(req)); } catch { return json(res, 400, { error: "bad_json" }); }
@@ -119,22 +131,24 @@ async function speak(req: IncomingMessage, res: ServerResponse, env: Record<stri
   if (text.length < 2 || text.length > MAX_TEXT) return json(res, 400, { error: "bad_text" });
 
   // the same text in the same voice is made once: an ElevenLabs copy first, then a Fish copy
-  const n = narratorFor(role);
-  const elevenFile = hashName(`eleven|${ELEVEN_MODEL}|${role.startsWith("person:") ? `directed-${mode}|` : ""}${n.voice}|${JSON.stringify(n.settings)}|${text}`);
+  const elevenFile = elevenFileFor(text, role, mode);
   const fishFile = hashName(`${fishModel}|${fishVoice}|${text}`);
-  if (existsSync(join(DIR, elevenFile))) return json(res, 200, { url: `/api/voice/${elevenFile}`, cached: true });
-  const ledger = readLedger();
+  if (await stored(elevenFile)) return json(res, 200, { url: `/api/voice/${elevenFile}`, cached: true });
+  // something new to make: check who is asking and that they have room today
+  const ok = await admit(req, "voiceChars", text.length);
+  if ("error" in ok) return json(res, ok.status, { error: ok.error });
+  const ledger = await readLedger();
   const useEleven = !!elevenKey && ledger.elevenOff !== today() && (ledger.eleven ?? 0) + text.length <= ELEVEN_DAILY;
   // an older Fish copy is used only when ElevenLabs can't make this one now
-  if (!useEleven && existsSync(join(DIR, fishFile))) return json(res, 200, { url: `/api/voice/${fishFile}`, cached: true });
+  if (!useEleven && (await stored(fishFile))) return json(res, 200, { url: `/api/voice/${fishFile}`, cached: true });
   const file = useEleven ? elevenFile : fishFile;
   let job = pending.get(file);
   if (!job) {
     const first: Promise<Out> = useEleven ? makeEleven(text, file, elevenKey!, role, env, persona, mode, context) : fishOk ? makeFish(text, file, fishKey!, fishVoice!, fishModel) : Promise.resolve({ status: 429, body: { error: "daily_cap" } });
-    job = first.then((out) => {
+    job = first.then(async (out) => {
       // ElevenLabs out of allowance or refusing: Fish takes over, so the narrator never goes silent
       if (useEleven && out.status !== 200 && fishOk) {
-        if ((out.body as { error?: string }).error === "quota") writeLedger({ ...readLedger(), elevenOff: today() });
+        if ((out.body as { error?: string }).error === "quota") await writeLedger({ ...(await readLedger()), elevenOff: today() });
         return makeFish(text, fishFile, fishKey!, fishVoice!, fishModel);
       }
       return out;
@@ -143,6 +157,25 @@ async function speak(req: IncomingMessage, res: ServerResponse, env: Record<stri
   }
   const out = await job;
   return json(res, out.status, out.body);
+}
+
+/** the saved file for a text in a role's ElevenLabs voice (the same text in the same voice is made only once) */
+export function elevenFileFor(text: string, role: Role, mode: Mode = "story") {
+  const n = narratorFor(role);
+  return hashName(`eleven|${ELEVEN_MODEL}|${role.startsWith("person:") ? `directed-${mode}|` : ""}${n.voice}|${JSON.stringify(n.settings)}|${text.replace(/\s+/g, " ").trim()}`);
+}
+
+/** Make a clip ahead of time (scripts/voices-pregen.ts), so the first person to press play hears it at once. Uses
+ *  ElevenLabs only and does not count against the day's live allowance. */
+export async function premake(input: { text: string; role: Role; persona?: string; mode?: Mode; context?: string }, env: Record<string, string>): Promise<{ file: string; made: boolean; error?: string }> {
+  const text = input.text.replace(/\s+/g, " ").trim(), mode = input.mode ?? "story";
+  const file = elevenFileFor(text, input.role, mode);
+  if (await stored(file)) return { file, made: false };
+  const key = env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return { file, made: false, error: "not_configured" };
+  const out = await makeEleven(text, file, key, input.role, env, input.persona ?? "", mode, input.context ?? "", false);
+  if (out.status === 200) known.add(file);
+  return out.status === 200 ? { file, made: true } : { file, made: false, error: (out.body as { error?: string }).error ?? "failed" };
 }
 
 /* ── the voice director ── */
@@ -154,10 +187,11 @@ export const wordsOf = (s: string) => (s.replace(/\[[^\]]*\]/g, " ").toLowerCase
 /** Adds delivery cues to a first-person story so it is performed like a memory, not read. Falls back to the plain
  *  story (with one opening direction) if the AI is not set up, fails, or changes any word. Cached per person. */
 export async function direct(text: string, personId: string, env: Record<string, string>, persona = "", mode: Mode = "story", context = ""): Promise<string> {
-  const who = AGE[voiceSlot(personId).kind];
+  const who = AGE[voiceSlot(personId).kind]; // personId may carry an age for the scene ("david~m-young")
   const plain = mode === "says" ? `[${who === AGE["m-deep"] ? "booming, defiant" : "speaking in the moment, heartfelt"}] ${text}` : `[${who === AGE["m-deep"] ? "low, commanding voice" : "warm, unhurried, remembering"}] ${text}`;
-  const cache = join(DIR, "scripts", hashName(`${mode}|${personId}|${text}`).replace(".mp3", ".txt"));
-  if (existsSync(cache)) return readFileSync(cache, "utf8");
+  const cache = `voice/scripts/${hashName(`${mode}|${personId}|${text}`).replace(".mp3", ".txt")}`;
+  const have = await runtime().get(cache);
+  if (have) return have.toString("utf8");
   const key = env.DEEPSEEK_API_KEY?.trim();
   if (!key) return plain;
   const system = mode === "says" ? [
@@ -185,17 +219,15 @@ export async function direct(text: string, personId: string, env: Record<string,
     const j = (await r.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null;
     const out = (j?.choices?.[0]?.message?.content ?? "").replace(/^```\w*|```$/g, "").trim();
     if (!r.ok || !out || wordsOf(out) !== wordsOf(text) || out.length > text.length * 1.6) return plain;
-    mkdirSync(join(DIR, "scripts"), { recursive: true });
-    writeFileSync(cache, out);
+    await runtime().put(cache, out, "text/plain; charset=utf-8");
     return out;
   } catch { return plain; }
 }
 
-async function makeEleven(text: string, file: string, key: string, role: Role, env: Record<string, string>, persona = "", mode: Mode = "story", context = ""): Promise<Out> {
+async function makeEleven(text: string, file: string, key: string, role: Role, env: Record<string, string>, persona = "", mode: Mode = "story", context = "", count = true): Promise<Out> {
   // a person's words are performed, not read: a director adds delivery cues first (the words themselves never change)
   const spoken = role.startsWith("person:") ? await direct(text, role.slice(7), env, persona, mode, context) : text;
-  const ledger = readLedger();
-  writeLedger({ ...ledger, eleven: (ledger.eleven ?? 0) + spoken.length }); // counted before sending
+  if (count) { const ledger = await readLedger(); await writeLedger({ ...ledger, eleven: (ledger.eleven ?? 0) + spoken.length }); } // counted before sending
   const { url, init } = buildEleven(spoken, key, role);
   for (let attempt = 0; ; attempt++) {
     let r: Response;
@@ -203,8 +235,7 @@ async function makeEleven(text: string, file: string, key: string, role: Role, e
     if (r.ok) {
       const bytes = Buffer.from(await r.arrayBuffer());
       if (bytes.length < 200) return { status: 502, body: { error: "empty_audio" } };
-      mkdirSync(DIR, { recursive: true });
-      writeFileSync(join(DIR, file), bytes);
+      await runtime().put(`voice/${file}`, bytes, "audio/mpeg");
       return { status: 200, body: { url: `/api/voice/${file}`, voice: narratorFor(role).name } };
     }
     const detail = (await r.text().catch(() => "")).slice(0, 300);
@@ -217,9 +248,9 @@ async function makeEleven(text: string, file: string, key: string, role: Role, e
 }
 
 async function makeFish(text: string, file: string, key: string, voice: string, model: string): Promise<Out> {
-  const ledger = readLedger();
+  const ledger = await readLedger();
   if (ledger.chars + text.length > DAILY_CHARS) return { status: 429, body: { error: "daily_cap" } };
-  writeLedger({ ...ledger, chars: ledger.chars + text.length });
+  await writeLedger({ ...ledger, chars: ledger.chars + text.length });
   const { url, init } = buildTts(text, key, voice, model);
   for (let attempt = 0; ; attempt++) {
     let r: Response;
@@ -227,8 +258,7 @@ async function makeFish(text: string, file: string, key: string, voice: string, 
     if (r.ok) {
       const bytes = Buffer.from(await r.arrayBuffer());
       if (bytes.length < 200) return { status: 502, body: { error: "empty_audio" } };
-      mkdirSync(DIR, { recursive: true });
-      writeFileSync(join(DIR, file), bytes);
+      await runtime().put(`voice/${file}`, bytes, "audio/mpeg");
       return { status: 200, body: { url: `/api/voice/${file}`, voice: "Fish" } };
     }
     if (r.status === 429 && attempt < 3) { await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt)); continue; }
@@ -238,15 +268,30 @@ async function makeFish(text: string, file: string, key: string, voice: string, 
   }
 }
 
-function serve(req: IncomingMessage, res: ServerResponse) {
+/** Recently played clips kept in memory (up to ~120 MB), so replaying them costs no storage download (Supabase's free
+ *  plan allows 5 GB of downloads a month). Browsers also keep each clip for a year: a clip never changes. */
+const MEM_MAX = 120 * 1024 * 1024;
+const mem = new Map<string, Buffer>();
+let memSize = 0;
+async function clip(name: string): Promise<Buffer | null> {
+  const hit = mem.get(name);
+  if (hit) { mem.delete(name); mem.set(name, hit); return hit; } // most recently used goes last
+  const data = await runtime().get(`voice/${name}`);
+  if (!data) return null;
+  known.add(name);
+  mem.set(name, data); memSize += data.length;
+  for (const [k, v] of mem) { if (memSize <= MEM_MAX) break; mem.delete(k); memSize -= v.length; }
+  return data;
+}
+
+async function serve(req: IncomingMessage, res: ServerResponse) {
   const name = (req.url ?? "").replace(/^\//, "").split("?")[0];
-  const path = join(DIR, name);
-  if (!HASH.test(name) || !existsSync(path)) { res.statusCode = 404; return res.end(); }
-  const size = statSync(path).size, range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? "");
+  const data = HASH.test(name) ? await clip(name) : null;
+  if (!data) { res.statusCode = 404; return res.end(); }
+  const size = data.length, range = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range ?? ""));
   res.setHeader("Content-Type", "audio/mpeg");
   res.setHeader("Accept-Ranges", "bytes");
-  res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
-  const data = readFileSync(path);
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   if (range) {
     // seeking: answer with the part asked for
     const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
@@ -262,7 +307,7 @@ export function mountVoice(mount: (path: string, fn: Mw) => void, env: Record<st
   mount("/api/voice", (req, res, next) => {
     const sub = (req.url ?? "/").split("?")[0];
     if (req.method === "POST" && (sub === "/" || sub === "")) { speak(req, res, env).catch(() => json(res, 500, { error: "server" })); return; }
-    if ((req.method === "GET" || req.method === "HEAD") && sub.length > 1) return serve(req, res);
+    if ((req.method === "GET" || req.method === "HEAD") && sub.length > 1) { serve(req, res).catch(() => { res.statusCode = 500; res.end(); }); return; }
     next();
   });
 }

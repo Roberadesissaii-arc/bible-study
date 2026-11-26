@@ -5,6 +5,7 @@ import { FamilyCard } from "./Family";
 import { ERAS, eraOf } from "@/content/eras";
 import { hasFamily, relativesOf, treeOf } from "@/content/family";
 import { NarrateButton } from "@/components/Narrate";
+import { personaOf, saysRole, saysScript, storyScript } from "@/content/voices";
 import { ScrollArea } from "@/components/ScrollArea";
 import { PassageText, usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
@@ -123,7 +124,7 @@ export function PersonPage() {
           <div className="pp-actions">
             <Link className="btn primary" to={refToPath(c.keyRefs[0].ref)}><BookOpen size={16} /> Start reading</Link>
             {tree && <Link className="btn pp-ghost" to={`/library/family?t=${tree.id}&p=${c.id}`}><GitFork size={16} /> Family tree</Link>}
-            <NarrateButton variant="hero" id={`person-${c.id}`} role={`person:${c.id}`} persona={`${c.name}, ${c.title}`} label={`Hear ${first} tell the story`} className="pp-voice" script={() => c.story.replace(/LORD/g, "Lord")} />
+            <NarrateButton variant="hero" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell the story`} className="pp-voice" script={() => storyScript(c.story)} />
           </div>
         </div>
         <aside className="pp-quote" aria-label={c.speaks.length ? `${first} in the Bible` : "What we can learn"}>
@@ -187,7 +188,7 @@ export function PersonPage() {
             <p className="story-label">Imagined first-person retelling · not Scripture</p>
             <blockquote className="story">{c.story}</blockquote>
             <p className="tiny">Based on {c.storyFrom.map((r, k) => <span key={k}>{k ? ", " : ""}<Link to={refToPath(r)}>{formatRef(r)}</Link></span>)}. Read the passages for the words themselves.</p>
-            <NarrateButton variant="strip" id={`person-${c.id}`} role={`person:${c.id}`} persona={`${c.name}, ${c.title}`} label={`Hear ${first} tell it`} sub="In their own voice" className="story-voice dark" script={() => c.story.replace(/LORD/g, "Lord")} />
+            <NarrateButton variant="strip" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell it`} sub="In their own voice" className="story-voice dark" script={() => storyScript(c.story)} />
           </section>
         );
         const speaks = c.speaks.length > 0 && (
@@ -298,26 +299,14 @@ export function PersonPage() {
   );
 }
 
-/** The words a person says in a passage: only what is inside the quotation marks (the lines with the evidence phrase
- *  first), not the narration around them. Falls back to the verses themselves. */
-export function speechOf(verses: { text: string }[], evidence: string): string {
-  const all = verses.map((v) => v.text).join(" ");
-  const quotes = [...all.matchAll(/“([^”]+)”/g)].map((m) => m[1].replace(/[‘’]/g, "’").trim()).filter(Boolean);
-  if (!quotes.length) return all;
-  const ev = evidence.toLowerCase().replace(/[’']/g, "");
-  const hit = quotes.filter((q) => q.toLowerCase().replace(/[’']/g, "").includes(ev.slice(0, 24)));
-  return (hit.length ? hit : quotes).join(" … ");
-}
-
 /** A person saying their own words, as if we were there: performed in their voice, directed from the scene. */
 function SaysButton({ c, speak, variant }: { c: Character; speak: Character["speaks"][number]; variant: "hero" | "strip" }) {
   const { verses } = usePassage(speak.ref);
   const first = c.name.replace(/^King /, "").split(" ")[0];
   if (!verses?.length) return null;
-  const words = speechOf(verses, speak.evidence).replace(/LORD/g, "Lord");
-  const scene = verses.map((v) => v.text).join(" ");
+  const { words, scene } = saysScript(verses, speak.evidence);
   return (
-    <NarrateButton variant={variant} id={`says-${c.id}-${formatRef(speak.ref)}`} role={`person:${c.id}`} persona={`${c.name}, ${c.title}`} mode="says" context={`${formatRef(speak.ref)}: ${scene}`}
+    <NarrateButton variant={variant} id={`says-${c.id}-${formatRef(speak.ref)}`} role={saysRole(c.id, speak.ref)} persona={personaOf(c)} mode="says" context={`${formatRef(speak.ref)}: ${scene}`}
       label={variant === "hero" ? `Hear ${first} say it` : `${first} says it`} sub={formatRef(speak.ref)} className={variant === "strip" ? "says-voice" : "pp-says"} script={() => words} />
   );
 }

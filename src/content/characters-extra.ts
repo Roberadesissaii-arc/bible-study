@@ -1,4 +1,4 @@
-// Fourteen more people: Esau, Dinah, Asenath, Job, Aaron, Zipporah, Rahab, Gideon, Naomi, Ruth, Boaz,
+// Fourteen more people (and King Nebuchadnezzar): Esau, Dinah, Asenath, Job, Aaron, Zipporah, Rahab, Gideon, Naomi, Ruth, Boaz,
 // Hannah, Samuel and Elisha. Same rules as characters.ts: `bio` is factual, `story` is an IMAGINED
 // first-person retelling (labelled in the UI), `speaks` ranges are checked against the WEB text in tests.
 import { R } from "@/lib/refs";
@@ -93,6 +93,12 @@ export const EXTRA_CHARACTERS: Character[] = [
     speaks: [["2 Kings 2:9", "a double portion of your spirit"], ["2 Kings 6:16", "those who are with us are more than those who are with them"]],
     story: "I was ploughing with twelve yoke of oxen when Elijah threw his mantle on me. I killed the oxen, boiled them with the yoke, fed the people and followed him. On the last day, across the Jordan, he asked what he could do for me, and I said, “Please let a double portion of your spirit be on me.” Chariots of fire came between us and he went up in a whirlwind. I took up his mantle, struck the water and said, “Where is the LORD, the God of Elijah?” The Jordan divided, and I went over.",
     storyFrom: ["1 Kings 19:19-21", "2 Kings 2:9-14"] }),
+  c({ id: "nebuchadnezzar", name: "King Nebuchadnezzar", title: "King of Babylon", testament: "OT", order: 14.2, book: "DAN",
+    bio: "The king of Babylon who besieged Jerusalem and carried Daniel and many others into exile. Daniel told him his dream of the great statue; he threw Shadrach, Meshach and Abednego into the furnace and saw them walk out unharmed; and after his pride drove him from his throne for a time, he blessed the Most High.",
+    keyRefs: [["Daniel 1:1-2", "Jerusalem taken"], ["Daniel 2:31-47", "The dream of the statue"], ["Daniel 3:13-30", "The fiery furnace"], ["Daniel 4:28-37", "Humbled, then restored"]],
+    speaks: [["Daniel 3:14-15", "who is that god who will deliver you out of my hands?"], ["Daniel 3:24-25", "look, i see four men loose"], ["Daniel 4:30", "is not this great babylon"], ["Daniel 4:37", "praise and extol and honor the king of heaven"]],
+    story: "I built Babylon, and I believed it was mine. I took Jerusalem’s treasures and its young men, and one of them, Daniel, told me the dream my wise men could not. I set up an image of gold and commanded every nation to bow. Three young Hebrews would not, so I threw them into the furnace — and saw four men walking in the fire, unharmed. Even then my heart stayed proud, until the day I boasted on my roof and was driven out to live like a beast of the field. When my understanding returned, I lifted my eyes to heaven. Now I praise the King of heaven, for those who walk in pride he is able to abase.",
+    storyFrom: ["Daniel 2:1-47", "Daniel 3:1-30", "Daniel 4:28-37"] }),
 ];
 
 type RawProfile = { meaning?: string; also?: string; family: string; era: string; places: string; life: [string, string][]; related: string[]; lessons: string[] };
@@ -140,4 +146,7 @@ export const EXTRA_PROFILES: Record<string, RawProfile> = {
   elisha: { meaning: "“My God is salvation”", family: "Son of Shaphat, of Abel Meholah", era: "9th century BC", places: "Abel Meholah, the Jordan, Jericho, Shunem, Samaria, Dothan",
     life: [["1 Kings 19:19", "Called at the plough"], ["2 Kings 2:9", "Asks for a double portion"], ["2 Kings 2:14", "Parts the Jordan"], ["2 Kings 2:21", "Heals the spring"], ["2 Kings 4:35", "Raises the Shunammite’s son"], ["2 Kings 5:14", "Naaman healed"], ["2 Kings 6:17", "Chariots of fire"], ["2 Kings 13:20", "Dies and is buried"]],
     related: ["elijah"], lessons: ["Faithful following comes before the mantle.", "Open eyes see God’s unseen help."] },
+  nebuchadnezzar: { meaning: "“Nabu, protect my heir”", family: "Son of Nabopolassar; king of Babylon", era: "Early 6th century BC (reigned c. 605–562 BC)", places: "Babylon, Jerusalem, the plain of Dura",
+    life: [["Daniel 1:1-2", "Besieges Jerusalem"], ["Daniel 1:3-4", "Chooses young captives to serve him"], ["Daniel 2:1", "Troubled by a dream"], ["Daniel 2:46-47", "Honours Daniel’s God"], ["Daniel 3:1", "Sets up the image of gold"], ["Daniel 3:24-25", "Sees four men in the fire"], ["Daniel 4:33", "Driven out to the fields"], ["Daniel 4:36-37", "Restored, and praises God"]],
+    related: ["daniel"], lessons: ["Every throne is lent by God.", "Pride goes before a fall — and God can restore the humbled."] },
 };

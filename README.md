@@ -1,94 +1,197 @@
 # Bible Study
 
-A local-first Bible-study workspace: slow reading, cross-referencing, personal notes, guided plans, and small-group preparation. The interface is the Bible counterpart to the LIMN desktop workspace (floating black rail, framed light workspace, wide hero with a two-card stack). The working name lives in [`src/brand.ts`](src/brand.ts); the single accent colour (pink, `#FD1843`) lives in [`src/styles/tokens.css`](src/styles/tokens.css) (`--accent`).
+A Bible-study workspace for slow reading, listening and study: a Reader with recorded and device narration, **Bible Cinema** (dramatized audio episodes), an AI Study Guide, notes that can be handwritten onto the page, guided plans, a visual Study Studio, people, maps, timelines and practice.
+
+The text is the **World English Bible** (public domain). Everything the app writes itself — summaries, guides, dramatized dialogue — is labelled as such and kept apart from Scripture.
 
 ```powershell
 npm install
 npm run dev          # http://127.0.0.1:5173
 npm run check        # typecheck + lint + unit tests + production build
-npm run preview      # serve the production build on :4173
-npm run e2e          # browser journey against the production build (see below)
-npm run import:web   # re-import the Bible text from eBible.org (repeatable)
 ```
 
-Stack: Vite + React 19 + TypeScript + react-router, plain CSS tokens, Vitest. No server is required; everything is static files plus `localStorage`.
+---
 
-## Routes
+## Contents
 
-| Destination | Route |
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Project layout](#project-layout)
+- [Audio: Scripture Audio and Bible Cinema](#audio-scripture-audio-and-bible-cinema)
+- [Pictures](#pictures)
+- [Accounts, data and limits](#accounts-data-and-limits)
+- [Bible text and provenance](#bible-text-and-provenance)
+- [Testing](#testing)
+- [Deploying](#deploying)
+- [Known limitations](#known-limitations)
+
+---
+
+## Features
+
+**Bible Reader** (`/read/:book/:chapter`)
+- Every chapter opens with a card: the chapter's own painting (Genesis, Joshua, Proverbs, Daniel, Revelation and more), a title and summary, and a player.
+- **Scripture Audio | Bible Cinema** switch above the card (remembered):
+  - *Scripture Audio* reads the chapter word for word — a recorded narration where one exists (Daniel 3), otherwise the device's voice. Verse follow-along, click a verse to play from it, speed, resume, keyboard (Space, ←/→, `[` `]`), lock-screen controls and continuous play into the next recorded chapter.
+  - *Bible Cinema* plays a dramatized episode when one exists (Daniel 1–12 are published). Scenes, characters with hover cards and profile links, and the scene's source verses lightly marked in the text. It is never presented as the Bible text.
+  - The progress bar can be a fine waveform or one bar per verse / spoken line (switch in the player).
+- Range selection, highlights, bookmarks, notes, cross-references, "Picture this" scenes, people in the chapter, linked names with profile cards.
+
+**Study Guide (AI)** — a side panel backed by a server route (`POST /api/guide`, DeepSeek). It reads passages, searches, draws diagrams and family links, opens pages, adds to studies, and can **write margin notes on a chapter** in handwriting. Quotes always come from the installed text; private notes are never sent.
+
+**Notes** — title, note and tags can each be written by the AI (✦) or all at once; a note can be **written on the page**: handwritten in the margin with an arrow to its verse, the verses underlined, circled, boxed or highlighted.
+
+**Study Plans**, **Study Studio** (cards, connections, outline, handouts), **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
+
+**People** — 90+ people with portraits, bios, profiles, the passages where they speak, and a first-person retelling read in their own voice (clearly labelled as not Scripture).
+
+---
+
+## Getting started
+
+Requirements: **Node 22+**, and for audio work **FFmpeg/FFprobe** on the PATH.
+
+```powershell
+npm install
+copy .env.example .env.local   # then fill in what you use (see below)
+npm run dev
+```
+
+The app runs without any keys: the Study Guide falls back to a local helper, narration falls back to the device's voice, and data stays in the browser.
+
+| Command | What it does |
 | --- | --- |
-| Overview | `/` |
-| Bible Reader | `/read` → last position or Hebrews 11 · `/read/:book/:chapter` · `/read/:book/:chapter/:verses` (e.g. `/read/hebrews/11/1-3`; `?to=16:8` for cross-chapter ranges, `?ed=` for non-default editions) |
-| Study Plans | `/plans` · `/plans/:planId?session=` |
-| Study Studio | `/studio` (`?focus=<cardId>` when arriving from the Reader) |
-| Notes & Saves | `/notes?tab=notes|highlights|bookmarks` |
-| Bible Library | `/library?tab=books|people|scenes|family|glossary|topics` · `/library/:book` (guides for Genesis, Psalms, Mark, John, Acts, Romans, Hebrews) · `/library/family?t=<tree>&p=<person>` (8 family trees) · `/library/tools/planner|compare|names` (reading planner, compare people, name meanings) |
-| Maps & Timelines | `/atlas?j=<id>` (10 journeys) · `/atlas?tab=timeline` (Hebrews 11 sequence) |
-| Practice & Review | `/practice` |
+| `npm run dev` | Dev server with the API routes (Vite plugin) |
+| `npm run check` | Typecheck, lint, unit tests, production build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run e2e` | Browser journey against the production build (Edge, see [Testing](#testing)) |
+| `npm run build:server` / `npm start` | Bundle and run the production server (`server/prod.ts`) |
+| `npm run db:migrate` / `db:check` / `db:admin -- <email>` | Supabase migrations, health check, make an admin |
+| `npm run db:test -- <local postgres url>` | Test migrations + rollback on a **local** PostgreSQL |
+| `npm run cinema -- <id> <validate\|estimate\|remix\|generate\|verify\|publish>` | Bible Cinema production engine |
+| `npm run cinema:script -- <id>` | Print an episode's script for review |
+| `npm run drama:make -- DAN-3 --budget N` | Record a Scripture Audio narration |
+| `npm run voices:pregen` | Pre-make People voice clips |
+| `npm run import:web` | Re-import the Bible text from eBible.org |
 
-The Reader is the active rail item for every `/read/...` link. Search is `Ctrl/⌘+K` (or `/`); the passage picker is the Bible pill in the top bar; **Study Guide** (top right) is the local guide described below.
+---
+
+## Configuration
+
+All keys live in `.env.local` (git-ignored). **Server keys are never prefixed with `VITE_`** — anything with that prefix is bundled into the page.
+
+| Variable | Used for |
+| --- | --- |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Sign-in and synced data in the browser (public; RLS protects data) |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL` | Server: storage for audio and pictures, usage records, migrations |
+| `DEEPSEEK_API_KEY` (`DEEPSEEK_MODEL`) | Study Guide, note help, chapter titles |
+| `ELEVENLABS_API_KEY` | Narration, People voices, Bible Cinema production |
+| `FISH_API_KEY`, `FISH_VOICE_ID` | Fallback narration |
+| `XAI_API_KEY` | Painting chapter images, scenes and portraits |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Per-minute limits shared by every server |
+
+Setting up Supabase (project, auth redirect URLs, migrations, admin) is described in [`docs/supabase-setup.md`](docs/supabase-setup.md).
+
+---
+
+## Project layout
+
+```
+src/
+  pages/            routes (Reader, Home, People, Studio, Plans, Notes, Library, Atlas, Practice, Admin)
+  components/       UI (DramaPlayer, ChapterCard, CinemaPlayer, ListenModes, NoteEditor, InkNotes, GuidePanel…)
+  content/          authored data — people, scenes, plans, chapter images, voices
+    cinema/         Bible Cinema episodes (types, Joshua 2, Daniel 1–12, shared Daniel sounds)
+    cast.ts         character voice registry (+ portraits, bios)
+    pronounce.ts    pronunciation registry
+    dramas.ts       Scripture Audio narrations
+  lib/              corpus, references, stores/sync, accounts, guide tools, listening state
+    cinema/         timeline maths, script validation, presets, cost estimates
+  styles/           plain CSS with tokens (accent #FD1843)
+server/             API routes (guide, voice, drama, cinema, note-assist, plan images), runtime (local/Supabase), Redis limits, prod server
+scripts/            importers, painters, narration maker, e2e, db tools
+  cinema/           Bible Cinema engine: assets, ledger, guarded ElevenLabs client, procedural sound, mixer, compare, generate
+supabase/
+  migrations/       applied with npm run db:migrate
+  pending/          written and tested, waiting for approval before production (Cinema records)
+  rollback/         rollbacks for pending migrations
+  tests/            stand-ins used to test migrations on a local PostgreSQL
+tests/              Vitest suites
+public/             Bible text (data/web), chapter paintings, scenes, people, covers
+```
+
+---
+
+## Audio: Scripture Audio and Bible Cinema
+
+Two separate experiences that share only the voice and pronunciation registries and the audio tools.
+
+### Scripture Audio
+Word for word. `scripts/drama-make.ts` records each verse with ElevenLabs (with its neighbours as context), adds a short opening sound, levels to −16 LUFS, transcribes the result and checks it against the text, then saves `drama/<id>.mp3` and its verse timings to storage. `tests/dramas.test.ts` proves every verse's spoken words are the WEB text.
+
+### Bible Cinema
+A dramatized adaptation — dialogue, sound and music — that stays faithful to the passage. Every line and action is classified (*Scripture exact*, *paraphrase*, *dramatized*, *action stated*, *action interpreted*); exact lines are checked word for word against the WEB text, invented lines must say why they are faithful, and the adaptation is labelled in the player.
+
+The engine (`scripts/cinema/`, logic in `src/lib/cinema/`):
+1. **Validate** the script and build a **timeline from measured durations** — lines play one after another; any accidental overlap fails the render.
+2. **Generate** only what is missing (cache keys cover provider, model, voice, text, settings, pronunciation), through a single guarded client: paid calls need `CINEMA_ALLOW_PAID=1` *and* a recorded approval; every request is **reserved in an account-wide ledger** first, settled at its real cost, and a request that may have been charged is never retried.
+3. **Mix** deterministically with FFmpeg: dialogue, narrator, environment, effects and music buses; loudness-matched voices with intentional performance levels; convolution reverb from locally made impulse responses; calculated ducking; local sound design for simple textures.
+4. **Master** to −16 LUFS and check the **encoded MP3's** true peak, mono compatibility and silence; keep lossless stems locally.
+5. **Verify** by transcribing the dialogue and comparing it with the script (spoken stage directions are flagged).
+6. **Publish** (needs a recorded approval) to storage; the player reads `/api/cinema/<id>/manifest.json` and `episode.mp3`.
+
+Changing a level, time, fade or reverb is a free remix — nothing is regenerated. Production is gated (plan → sample → full episode → publication), each with the owner's approval.
+
+---
+
+## Pictures
+
+`scripts/paint-missing.mjs` paints chapter images, scenes and portraits with xAI (`grok-imagine-image-2.0`) and converts them to WebP with thumbnails. Recurring people are described identically in every brief so they look the same across chapters (e.g. Joshua ages from chapter 13). Chapter pictures are registered in `src/content/chapter-images.ts`.
+
+---
+
+## Accounts, data and limits
+
+- **Guests** keep everything in the browser. **Accounts** (Supabase Auth) sync notes, highlights, bookmarks, studies and plans; row-level security means each person reads only their own rows.
+- **Limits:** `server/runtime.ts → admit()` checks same-origin, accounts, per-minute bursts (Upstash Redis, with an in-memory fallback) and daily allowances per plan. Admins manage plans at `/admin`.
+- Made audio and pictures are stored once in the private `media` bucket and reused.
+
+---
 
 ## Bible text and provenance
 
-* **Edition:** World English Bible, 66-book protocanon edition (**WEBP**), eBible.org id `engwebp`, public domain ("World English Bible" is a trademark of eBible.org; the text must not be altered and still called WEB).
-* **Source:** `https://ebible.org/Scriptures/engwebp_usfm.zip` (USFM). The importer ([`scripts/import-webp.mjs`](scripts/import-webp.mjs), parser in [`scripts/usfm.mjs`](scripts/usfm.mjs)) downloads the archive, records its SHA-256, parses every book, and **fails** on a missing book, wrong chapter count, broken chapter sequence, or leftover markup.
-* **Validated result:** 66 books, 1,189 chapters, 31,103 verse numbers, no gaps in verse sequences. A handful of verses carry only a publisher footnote (text-critical omissions such as Acts 8:37); they are preserved as the publisher gives them. Output: `public/data/web/<BOOK>.json` (layout-preserving: prose, poetry, psalm superscriptions, publisher footnotes), `src/data/verse-counts.json`, `src/data/web-manifest.json` (source URL, edition id, hash, counts).
-* Strong's-number markup in the USFM is dropped; the words are untouched. Footnotes are shown as the publisher's, not ours. Section headings and psalm superscriptions render as the publisher supplies them, and are labelled as such.
-* Editions are registered by metadata + data path in [`src/lib/corpus.ts`](src/lib/corpus.ts) (`EDITIONS`); verse counts/book lists are per edition. The compare/edition control appears only when a second edition exists. **No Amharic edition is included**: I could not verify a specific edition and its reuse terms from here, so adding one is left as a deliberate follow-up (it also needs an Ethiopic-capable font and `lang="am"` metadata).
+- **Edition:** World English Bible, 66-book protocanon edition (WEBP), eBible.org `engwebp`, public domain ("World English Bible" is a trademark; the text must not be altered and still called WEB).
+- **Import:** `scripts/import-webp.mjs` downloads the USFM archive, records its SHA-256 and fails on any missing book, chapter or leftover markup: 66 books, 1,189 chapters, 31,103 verses.
+- All Scripture shown anywhere is read from this corpus at display time. Authored material is labelled ("Study aid · not Scripture", "written for this app", "dramatized adaptation").
 
-All quoted Scripture in the UI (cards, search, plans, map, practice, Study Guide) is read from this corpus at display time. Authored material (cross-reference reasons, guides, prompts, glossary) is original prose and is labelled "Study aid · not Scripture", "Close reading", "Interpretive notes" or "Application" so it is distinguishable from the text.
+---
 
-## What is persisted (all on this device, `localStorage` keys `bible-study.v1.*`)
+## Testing
 
-| Key | Contents |
-| --- | --- |
-| `prefs` | text size, verse numbers, focus mode, line length, edition |
-| `reading` | last reading position (chapter or selected range) and recently opened |
-| `library` | notes (title, text, tags, verse range), highlights, bookmarks |
-| `plans` | per-plan start time, completed sessions, reflections (independent of everything else) |
-| `practice` | attempts (correct/incorrect, tries), private reflections, saved-verse review state |
-| `studio` | all studies (cards, links, labels, pan/zoom), the active study, soft-deleted studies |
+- `npm test` — **103 unit tests**: references, corpus, plans, studies and persistence, people and family links, narrations word for word, Bible Cinema scripts (exact-line checks that catch changed, missing, added and reordered words), voice registry, timeline overlap detection, cache keys, the spending ledger and the paid-call guard.
+- `npm run e2e` — **51 browser checks** on the production build in headless Edge (`puppeteer-core`): journeys, refresh recovery, plans, search, deep links, studio interactions, accessibility basics, listening modes, and four screen sizes. Start Edge first:
+  `msedge --headless=new --remote-debugging-port=9333 --user-data-dir=%TEMP%\bs-edge --no-first-run about:blank`
+- `npm run db:test -- postgres://postgres@localhost:<port>/postgres` — applies every migration (plus pending ones) to a **local** database with Supabase stand-ins, checks RLS and grants, then rolls back and re-applies.
 
-Selection and scroll are not stored; a selection lives in the URL. Stores are read synchronously before the first render, so restoring happens before any write and an empty scene can never overwrite a saved one. An unreadable payload is copied to `…corrupt-<timestamp>` instead of being replaced. "Export my data" (Notes & Saves) downloads everything as JSON; studies export to Markdown, a printable view, or a small-group handout (private notes are left out unless included). Undo/redo history is in memory and not persisted.
+---
 
-## Study Studio behaviour
+## Deploying
 
-* Adding from the Reader/Study Guide **appends** to the current study (duplicates are not added). A study is created only if none exists; "New study" and "Hebrews 11 — By Faith" always make a **new** study; deleting is soft ("Recently deleted", restorable). Personal notes are never touched by templates.
-* Personal connections (dashed pink) and published cross-references (solid grey) are visually and textually distinct; labels are readable in the inspector and in the Outline view. The Outline view and arrow keys on a focused card are the mouse-free way to inspect and move cards.
-* Assistant actions are scoped to the study that was current when the command was issued and go through the same store/undo path as manual edits.
+```powershell
+npm run build          # the site → dist/
+npm run build:server   # the API + static server → dist-server/index.mjs
+npm start              # serves dist/ and /api on PORT
+```
 
-## Study Guide (AI)
+Set the server variables from [Configuration](#configuration) on the host. Audio and pictures are served from Supabase Storage, so the server keeps no state of its own.
 
-The header button opens a tall panel on the right. It works like the LIMN assistant: one model turn per request through a server route, and the browser runs the tools.
-
-- **Server:** `server/guide-api.ts` is mounted by Vite (dev and preview) at `POST /api/guide`. It reads `DEEPSEEK_API_KEY` (and optional `DEEPSEEK_MODEL`) from `.env.local`, so the key never reaches the page. It allows same-origin requests only, rate-limits each client, rebuilds and checks every message, and only passes through allowed tools. Replies stream back as JSON lines (thinking, text, then the finished message).
-- **Tools** (`src/lib/guide/spec.ts`, run by `src/lib/guide/run.ts`): read a passage, search the Bible, a person's profile, draw a family, connect two people through the family data, draw a diagram, open a page, add passages and people to the current study (optionally auto-connected), save a note, and show a journey.
-- **Without the AI** (no key, offline or busy), `src/lib/guide/local.ts` understands common requests and runs the same tools.
-- Quotes always come from the installed WEB text; private notes are never sent.
-
-## Tests
-
-* `npm test` — Vitest (28): reference parsing (Hebrews 11, Heb 11:1–3, Jn 3:16, 1 Cor 13, one-chapter books, cross-chapter ranges, invalid input), corpus structure and spot checks against the imported source text, exact verse-range retrieval, every authored reference resolves, practice answers are grounded in the cited wording, plan progress derivation, study persistence/recovery after a simulated refresh, safe appends, undo/redo, soft delete, template, private-note handling.
-* `npm run e2e` — drives the **production build** in headless Edge via `puppeteer-core` with a disposable browser context and writes screenshots to `docs/screenshots/`. Start Edge first so it can attach:
-  `msedge --headless=new --remote-debugging-port=9333 --user-data-dir=%TEMP%\bs-edge --no-first-run about:blank` (or set `BROWSER_URL` / `BROWSER_PATH`). It covers the Hebrews 11 journey, refresh recovery, plans, search, deep links, drag/undo/keyboard/connect/outline/handout/soft-delete, accessibility basics, and 1440×900, 1024×768, 768×1024, 390×844 layouts.
+---
 
 ## Known limitations
 
-* One edition (WEBP). Amharic and comparison are structurally supported but not shipped.
-* The Acts 16 map is a schematic: points use approximate modern positions of the ancient sites, no coastlines are drawn, and route lines are straight connectors in the text's order (the text does not give roads). Region markers are the centre of an area.
-* Search indexes all 66 books in the browser on first use (~5 MB, a few seconds); results fill in as books load.
-* Guides cover seven books; their attribution/date statements cite the biblical text or a named ancient witness, but they have not had an outside scholarly review.
-* Notes are plain text. Data lives in one browser profile; clearing site data removes it (use Export).
-* Print uses the browser print dialog on a plain-text rendering of the study; it was not exercised in headless runs.
-
-## People and journeys
-
-* **People** (`src/content/characters.ts`, `characters-more.ts`, `characters-extra.ts`, `characters-twelve.ts`, `profiles.ts`): 91 people with portraits (`assets/characters` → `node scripts/people.mjs` → `public/people`), a short factual bio, key passages, the verse ranges where they speak (tests confirm each range contains their words), and an imagined first-person retelling that the UI always labels as not Scripture, plus a profile (name meaning, family, era, places, a life timeline with passages, lessons and connected people). To add someone: drop the portrait in `assets/characters`, map its file name in `scripts/people.mjs`, run it, then add entries to both files (tests check passages, speech evidence and links). They appear in Library → People and `/library/people/:id`, as "who is speaking" markers and "People in this chapter" in the Reader, as portraits in the Hebrews 11 timeline and journey picker, and as person cards in Study Studio. In the Reader, names of people with a page are linked (rules in `src/content/names.ts`) and hovering shows a profile card; the side panel also shows who wrote each book (`src/content/authors.ts`).
-* **Scenes** (`src/content/scenes.ts`): 53 illustrated scenes (81 images, some scenes have extra views) in three groups — parables, the prophets’ visions and Revelation. Originals live in `assets/scenes/<id>.png` (`<id>-2.png` = extra view); `node scripts/scenes.mjs` builds `public/scenes`. Unused near-duplicates and montage sheets are kept in `assets/scenes/unused` and not published. Scenes appear in Library → Scenes, `/library/scenes/:id`, the Reader’s “Picture this” panel for matching chapters, and on Isaiah’s and Daniel’s pages.
-* **Journeys** (`src/content/journeys.ts`): Abraham, Jacob, the Exodus, Joshua, Samson, David fleeing Saul, Elijah, Jonah, Peter and Paul to Philippi, each on an illustrated map generated with xAI `grok-imagine-image-2.0` (`node scripts/generate-images.mjs <id>`, key in `.env.local`). Coastlines in the art are artistic, so stops are placed by hand against recognisable features and labelled approximate; debated sites are marked as regions.
-
-## Family trees and tools
-
-- `src/content/family.ts` holds every family link (parent → child, marriage, relative). Each link cites the passage that states it, and `tests/family.test.ts` checks that every passage exists in the corpus. People without a page use ids that start with `x-`. A `gap` link means "generations later", and `CONTINUES` adds a chip that jumps to another tree.
-- `src/lib/familyLayout.ts` positions the cards. A person with one marriage is drawn beside their spouse. A person with several marriages gets a row of spouses, with each spouse's children under them.
-- The reading planner uses per-chapter word counts in `src/data/word-counts.json`. If the text is re-imported, run `node scripts/wordcounts.mjs` to rebuild them.
+- One edition (WEBP); other editions are structurally supported but not shipped.
+- Bible Cinema: Joshua 2 is in production (script and reference remix only); the words of its four approved reference takes still need confirming. Daniel 1–12 are published.
+- Only Daniel 3 has a recorded Scripture Audio narration; other chapters use the device's voice.
+- The Cinema database records migration is in `supabase/pending/` and not yet applied to production.
+- Maps are schematic; guides cover seven books and have not had an outside scholarly review.

@@ -6,12 +6,5 @@ data/source/
 .data/
 # original full-size artwork (web versions live in public/); kept on disk, not in Git
 assets/
-# Firebase local files
-.firebase/
-firebase-debug*.log
-firestore-debug*.log
-ui-debug*.log
-functions/lib/
-functions/node_modules/
-functions/.env*
-.runtimeconfig.json
+dist-server/
+dist-e2e/

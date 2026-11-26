@@ -13,6 +13,8 @@ import { getCharacter } from "@/content/characters";
 import { LIMITS, type WireMessage } from "@/lib/guide/spec";
 import { RUNNABLE, runTool, type Block } from "@/lib/guide/run";
 import { NarrateButton } from "./Narrate";
+import { track } from "@/lib/usage";
+import { apiFetch, canUsePaid, needAccount } from "@/lib/account";
 import { interpretLocal, LOCAL_HELP } from "@/lib/guide/local";
 import { pageState } from "@/lib/guide/page";
 import { introFor } from "@/lib/guide/intro";
@@ -163,6 +165,9 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
     const q = raw.trim();
     const circled = ink.has() ? ink.describe() : null;
     if ((!q && !att && !circled) || busy) return;
+    // the AI guide needs an account (so usage can be tracked); guests are asked to create a free one
+    if (!canUsePaid()) { needAccount("guide"); return; }
+    void track("guide_question", { page: pathRef.current.split("/")[1] || "home", circled: !!circled, attachment: !!att });
     const question = q || (circled ? "What is this?" : "Please read this.");
     const file = att;
     setText(""); setAtt(null);
@@ -181,11 +186,13 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
       memory.wire = [...memory.wire, { role: "user" as const, content: question + attached + context(circled) }].slice(-LIMITS.messages + 6);
       while (memory.wire[0] && memory.wire[0].role !== "user") memory.wire.shift();
       for (let round = 0; round < LIMITS.rounds; round++) {
-        const res = await fetch("/api/guide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: memory.wire, page: pathRef.current, tools: RUNNABLE }), signal: ctl.signal }).catch((e) => { if ((e as Error).name === "AbortError") throw e; return null; });
+        const res = await apiFetch("/api/guide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: memory.wire, page: pathRef.current, tools: RUNNABLE }), signal: ctl.signal }).catch((e) => { if ((e as Error).name === "AbortError") throw e; return null; });
         if (!res || !res.ok || !res.body) {
           const err = res ? (await res.json().catch(() => ({}))) as { error?: string } : { error: "offline" };
+          if (err.error === "account_required" || err.error === "sign_in_required") { needAccount("guide"); push({ kind: "note", text: "Create a free account to keep chatting with the Study Guide." }); return; }
+          if (err.error === "too_fast") { push({ kind: "note", text: "That’s a lot of questions in a minute — please wait a moment and ask again." }); return; }
           if (err.error === "not_configured" || !res) { setAi("off"); push({ kind: "note", text: "The AI isn’t connected, so the built-in guide is answering." }); }
-          else push({ kind: "note", text: err.error === "busy" || err.error === "rate_limited" ? "The AI is busy right now; the built-in guide is answering." : "Couldn’t reach the AI just now; the built-in guide is answering." });
+          else push({ kind: "note", text: err.error === "daily_limit" ? "You’ve reached today’s limit for the AI guide (it resets tomorrow); the built-in guide is answering." : err.error === "busy" || err.error === "rate_limited" ? "The AI is busy right now; the built-in guide is answering." : "Couldn’t reach the AI just now; the built-in guide is answering." });
           await runLocal(question);
           return;
         }

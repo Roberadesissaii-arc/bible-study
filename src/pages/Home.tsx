@@ -8,7 +8,7 @@ import { usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
 import { ListenButton } from "@/components/ListenButton";
 import { NarrateButton } from "@/components/Narrate";
-import { voiceKind } from "@/content/voices";
+import { PEOPLE_OF_THE_DAY, personaOf, storyScript, voiceKind } from "@/content/voices";
 import { useUi } from "@/ui";
 import { planStats } from "@/content/plans";
 import { usePlans } from "@/lib/myPlans";
@@ -22,8 +22,13 @@ import { libraryStore, plansStore, practiceStore, readingStore, useStore } from 
 import { activeStudy, studioStore } from "@/lib/studio";
 
 const STARTERS: Ref[] = [R("Hebrews 11"), R("Psalm 23"), R("John 1")];
-const PEOPLE_OF_THE_DAY = ["ruth", "abraham", "david", "mary-magdalene", "moses", "peter", "esther", "paul", "hannah", "joseph", "deborah", "john-baptist", "martha", "elijah"];
 const TRIO = ["ruth", "naomi", "boaz"];
+/** examples of the links Auto connect draws */
+const LINKS = [
+  { a: "ruth", b: "naomi", label: "Ruth & Naomi", why: "Daughter-in-law", ref: "Ruth 1:16" },
+  { a: "ruth", b: "boaz", label: "Ruth & Boaz", why: "Married", ref: "Ruth 4:13" },
+  { a: "david", b: "ruth", label: "David & Ruth", why: "Great-grandson", ref: "Ruth 4:17" },
+];
 
 function ago(t: number) {
   const s = Math.max(1, Math.round((Date.now() - t) / 1000));
@@ -42,7 +47,7 @@ function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
   const key = person.keyRefs[0]?.ref ?? person.storyFrom[0];
   const saved = useStore(libraryStore, (l) => !!key && l.bookmarks.some((b) => refKey(b.ref) === refKey(key)));
   const pronoun = voiceKind(person.id).startsWith("f") ? "her" : "his";
-  const script = () => person.story.replace(/\bLORD\b/g, "Lord");
+  const script = () => storyScript(person.story);
   return (
     <section className="ov-card ov-person" aria-labelledby="potd-h">
       <div className="ov-person-top">
@@ -59,7 +64,7 @@ function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
         </div>
       </div>
       <div className="ov-person-foot">
-        <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={`${person.name}, ${person.title}`} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" script={script} />
+        <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={personaOf(person)} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" script={script} />
         <Link className="ov-round" to={`/library/people/${person.id}`} aria-label={`Open ${person.name}’s page`}><ArrowRight size={17} /></Link>
       </div>
     </section>
@@ -114,6 +119,7 @@ export default function Home() {
   // verse for today
   const daily = useMemo(() => passageOfTheDay(), []);
   const { verses } = usePassage(daily);
+  const verseText = (verses ?? []).map((v) => v.text).join(" ");
   const saved = lib.bookmarks.some((b) => refKey(b.ref) === refKey(daily));
 
   const readBooks = new Set(recents.map((r) => r.ref.book));
@@ -126,7 +132,7 @@ export default function Home() {
       const s = p.sessions.find((x) => x.id === sid);
       if (s) out.push({ at, icon: <Check size={14} />, text: <>Finished <b>{s.title}</b></>, to: `/plans/${p.id}?session=${sid}` });
     }
-    return out.sort((a, b) => b.at - a.at).slice(0, 3);
+    return out.sort((a, b) => b.at - a.at).slice(0, 4);
   }, [lib, progress, PLANS]);
 
   return (
@@ -142,6 +148,9 @@ export default function Home() {
       <div className="ov-grid">
         {/* hero */}
         <section className="ov-hero hero2 c8" aria-labelledby="hero2-h">
+          {/* the book's picture fills the card: dark on the left behind the text, clear on the right */}
+          <BookCover key={book.id} book={book.id} size="full" title={false} className="ov-hero-bg" />
+          <div className="ov-hero-shade" aria-hidden />
           <div className="ov-glow" aria-hidden />
           <div className="ov-hero-text">
             <span className="glass-chip"><i className="dot" />{last ? "Continue reading" : "Start here"}</span>
@@ -157,10 +166,7 @@ export default function Home() {
             </div>
           </div>
           <div className="ov-hero-art">
-            <Link to={refToPath(cur.ref)} className="ov-frame" aria-label={`Open ${formatRef(cur.ref)}`}>
-              <BookCover book={book.id} size="full" title={false} />
-              <span className="ov-frame-tag">{book.testament === "OT" ? "Old Testament" : "New Testament"} · {section?.name}</span>
-            </Link>
+            <Link to={refToPath(cur.ref)} className="ov-hero-tag" aria-label={`Open ${formatRef(cur.ref)}`}>{book.testament === "OT" ? "Old Testament" : "New Testament"} · {section?.name}</Link>
             <div className="ov-stats">
               <div><b>{cur.ref.ch}</b><span><i style={{ background: "var(--accent)" }} />Chapter</span></div>
               <div><b>{visited.size}</b><span><i style={{ background: "#ff8aa1" }} />Opened</span></div>
@@ -235,9 +241,16 @@ export default function Home() {
           <span className="ov-kicker"><Sparkles size={15} /> Study Studio</span>
           <h3 className="ov-title">Auto connect</h3>
           <p>Place people on the canvas, and Studio draws the links between them with the verse behind each one.</p>
+          <ul className="ov-links" aria-label="Links Studio finds">
+            {LINKS.map((l) => (
+              <li key={l.a + l.b}>
+                <span className="pair">{[l.a, l.b].map((id) => <img key={id} src={portrait(id)} alt="" />)}</span>
+                <span><b>{l.label}</b> <small>{l.why}</small></span>
+                <span className="ref">{l.ref}</span>
+              </li>
+            ))}
+          </ul>
           <div className="ov-studio-foot">
-            <div className="ov-trio">{TRIO.map((id) => <img key={id} src={portrait(id)} alt="" />)}</div>
-            <ArrowRight size={18} className="ov-faint" />
             <svg className="ov-mini" viewBox="0 0 72 72" aria-hidden>
               <defs>{[[16, 19], [56, 19], [36, 54]].map(([x, y], i) => <clipPath key={i} id={`ovm${i}`}><circle cx={x} cy={y} r="9" /></clipPath>)}</defs>
               <g className="ov-mini-links">
@@ -260,7 +273,7 @@ export default function Home() {
 
         <section className="ov-card ov-verse c4" aria-labelledby="verse-h">
           <div className="ov-row"><h3>Verse for today</h3><span className="ov-muted sm">World English Bible</span></div>
-          <blockquote id="verse-h" className="ov-quote">{verses ? verses.map((v) => v.text).join(" ") : "…"}</blockquote>
+          <blockquote id="verse-h" className={`ov-quote${verseText.length > 320 ? " xlong" : verseText.length > 170 ? " long" : ""}`}><span>{verses ? verseText : "…"}</span></blockquote>
           <div className="ov-row ov-verse-foot">
             <strong>{formatRef(daily)}</strong>
             <div className="ov-verse-actions">
@@ -283,7 +296,16 @@ export default function Home() {
             <ul className="mini-feed">
               {feed.map((f, i) => <li key={i}><Link to={f.to}><span className="mf-ic">{f.icon}</span><span className="mf-tx">{f.text}</span><span className="tiny">{ago(f.at)}</span></Link></li>)}
             </ul>
-          ) : <p className="ov-muted sm ov-empty">Nothing yet. Your notes, highlights, saved verses and finished sessions will show up here.</p>}
+          ) : (
+            <>
+              <p className="ov-muted sm ov-empty">Nothing yet — your notes and saves will show up here. Start with one of these:</p>
+              <ul className="ov-starts">
+                <li><Link to={refToPath(daily)}><span className="mf-ic"><Highlighter size={14} /></span>Highlight a line in today’s verse</Link></li>
+                <li><Link to="/notes"><span className="mf-ic"><NotebookPen size={14} /></span>Write your first note</Link></li>
+                <li><Link to="/plans"><span className="mf-ic"><Check size={14} /></span>Finish a plan session</Link></li>
+              </ul>
+            </>
+          )}
         </section>
       </div>
     </div>
