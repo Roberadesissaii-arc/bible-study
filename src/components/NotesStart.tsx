@@ -1,7 +1,7 @@
 // The Notes & Saves starting pages: what a study notebook is for, how to fill it, and an example built from the real
 // text (clearly marked as an example). One for each tab: notes, highlights, bookmarks.
 import { Link } from "react-router-dom";
-import { ArrowRight, Bookmark, BookOpen, Highlighter, MousePointerClick, PenLine, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, Check, BookOpen, Highlighter, MousePointerClick, PenLine, Sparkles } from "lucide-react";
 import { PassageText } from "./PassageText";
 import { R } from "@/lib/refs";
 
@@ -46,11 +46,26 @@ export function NotesStart() {
 export function HighlightsStart() {
   return (
     <section className="nb-mini">
-      <div className="nb-mini-art"><blockquote className="scripture nb-hl"><PassageText refValue={R("Psalm 23:1")} max={1} /></blockquote></div>
+      {/* a page of Psalm 23 with verse 1 marked by a highlighter pen (illustration) */}
+      <div className="nb-mini-art" aria-hidden>
+        <div className="nb-page">
+          <span className="nb-page-head">Psalm 23</span>
+          <blockquote className="scripture nb-hl">
+            <PassageText refValue={R("Psalm 23:1")} className="nb-marked" />
+            <PassageText refValue={R("Psalm 23:2-3")} className="nb-rest" />
+          </blockquote>
+          <span className="nb-page-tag"><Highlighter size={12} /> Highlighted</span>
+        </div>
+      </div>
       <div className="nb-mini-text">
         <span className="nb-kicker dark"><Highlighter size={13} /> Highlights</span>
         <h3>Mark the verses that <span className="serif">stay with you</span></h3>
         <p>Select verses in the Reader and choose <b>Highlight</b>. They gather here, with their words, ready to open again.</p>
+        <ul className="nb-points">
+          <li><Check size={14} /> Saved with the words, not just the reference</li>
+          <li><Check size={14} /> Marked on the page whenever you come back</li>
+          <li><Check size={14} /> Kept on this device, or synced when you sign in</li>
+        </ul>
         <Link className="btn primary" to="/read/psalms/23">Open Psalm 23 <ArrowRight size={16} /></Link>
       </div>
     </section>
@@ -68,6 +83,11 @@ export function BookmarksStart() {
         <span className="nb-kicker dark"><Bookmark size={13} /> Bookmarks</span>
         <h3>Keep the verses you want to <span className="serif">learn</span></h3>
         <p>Select verses in the Reader and choose <b>Bookmark</b>. Bookmarks feed your review queue in Practice &amp; Review.</p>
+        <ul className="nb-points">
+          <li><Check size={14} /> One click back to the verse in the Reader</li>
+          <li><Check size={14} /> Practise them as cards until you know them</li>
+          <li><Check size={14} /> Kept on this device, or synced when you sign in</li>
+        </ul>
         <Link className="btn primary" to="/read/john/3">Open John 3 <ArrowRight size={16} /></Link>
       </div>
     </section>

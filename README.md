@@ -10,10 +10,13 @@ npm run dev          # http://127.0.0.1:5173
 npm run check        # typecheck + lint + unit tests + production build
 ```
 
+> **Continuing this work, or an AI agent picking it up?** Read [`CLAUDE.md`](CLAUDE.md) first. It records the owner's design rules, the current state of every feature, what is waiting for approval, and what lives only on the original computer.
+
 ---
 
 ## Contents
 
+- [Handoff (for people and agents)](CLAUDE.md)
 - [Features](#features)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
@@ -40,9 +43,20 @@ npm run check        # typecheck + lint + unit tests + production build
 
 **Study Guide (AI)** — a side panel backed by a server route (`POST /api/guide`, DeepSeek). It reads passages, searches, draws diagrams and family links, opens pages, adds to studies, and can **write margin notes on a chapter** in handwriting. Quotes always come from the installed text; private notes are never sent.
 
-**Notes** — title, note and tags can each be written by the AI (✦) or all at once; a note can be **written on the page**: handwritten in the margin with an arrow to its verse, the verses underlined, circled, boxed or highlighted.
+**Notes & Saves** (`/notes`)
+- Notes, highlights and bookmarks, saved in the browser or synced to an account.
+- Before anything is saved, each tab opens on a start page of the same height:
+  - Notes: an example note on Daniel 3:17–18 with a handwritten margin remark.
+  - Highlights: a page of Psalm 23 marked with a highlighter.
+  - Bookmarks: reference chips that feed Practice & Review.
+- Note writing: the title, the note and the tags can each be written by the AI (✦), or all at once. A note can be **written on the page**: handwritten in the margin with an arrow to its verse, and the verses underlined, circled, boxed or highlighted.
 
-**Study Plans**, **Study Studio** (cards, connections, outline, handouts), **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
+**Study Studio** (`/studio`)
+- Cards for passages, people and notes, connections between them, an outline and handouts.
+- The study title is plain serif text; click it to rename.
+- **Study together** is a preview only, marked "Coming soon". It shows open seats and sample live cursors, and nothing is shared yet.
+
+**Study Plans**, **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
 
 **People** — 90+ people with portraits, bios, profiles, the passages where they speak, and a first-person retelling read in their own voice (clearly labelled as not Scripture).
 
@@ -198,4 +212,6 @@ Set the server variables from [Configuration](#configuration) on the host. Audio
 - Bible Cinema: Joshua 2 is in production (script and reference remix only); the words of its four approved reference takes still need confirming. Daniel 1–12 are published.
 - Only Daniel 3 has a recorded Scripture Audio narration; other chapters use the device's voice.
 - The Cinema database records migration is in `supabase/pending/` and not yet applied to production.
+- "Study together" in the Studio is a design preview; real-time shared studies are not built.
+- `.data/` (the Cinema ledger, approvals and renders) and `assets/` (original artwork and reference audio) are git-ignored and exist only on the original computer. See `CLAUDE.md` §5 before running any paid generation elsewhere.
 - Maps are schematic; guides cover seven books and have not had an outside scholarly review.
