@@ -73,8 +73,10 @@ The expected results are:
 - 115 unit tests passing;
 - 51 of 51 e2e checks passing.
 - Study together, when it is touched, also has two suites that need a **local** Supabase stack (Docker). They never run against the real project:
-  - `node scripts/together-test.mjs <api> <publishable> <secret>`: 40 security and live-update checks.
-  - `node scripts/together-e2e.mjs <app> <api> <publishable> <secret>`: 26 checks with two accounts in two browsers.
+  - `node scripts/together-test.mjs <api> <publishable> <secret>`: 45 security, live-update and reminder checks.
+  - `node scripts/together-e2e.mjs <app> <api> <publishable> <secret>`: 29 checks with two accounts in two browsers.
+
+  On a freshly started stack, the first run can fail one live-update check while Realtime warms up; run it again.
 
   See §6 for how to start the stack.
 
@@ -231,8 +233,17 @@ On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are 
     - Invite by email, which would need email sending.
 - **Work from another session, committed as is (26 Nov 2026), owner's choice:**
   - **What it is:** Study together notifications (`src/components/StudyNotifications.tsx`, wired into `Shell.tsx`) and drawing on the canvas (`src/components/CanvasInk.tsx`, used by `StudioCanvas.tsx`, `study.strokes`). It also includes the rich man and Lazarus scene pictures and edits to the People and Scenes pages.
-  - **Not applied to production:** its migration `supabase/migrations/20261129000000_study_notifications.sql`, which adds `study_members.reminder_id` and the notify/dismiss functions. Until it is, the notification code queries a column the live database doesn't have. Test it on the local stack, then apply it with `npm run db:migrate` (with the owner's OK).
+  - **Its migration** `supabase/migrations/20261129000000_study_notifications.sql` (adds `study_members.reminder_id` and the notify/dismiss functions) **is applied to production**.
+    - The other session had already applied it. `npm run db:migrate` reported it as already applied on 26 Nov 2026, and the column and functions were then checked read-only on the live project: non-owners get `not_owner`, and visitors who aren't signed in are refused.
+    - It was also re-tested on the local Supabase stack. The notification checks in `scripts/together-test.mjs` and the reminder checks in `scripts/together-e2e.mjs` all pass.
   - **Not reviewed:** this session didn't review that work. At commit time it passed every check, with one ESLint warning in `StudioCanvas.tsx` (an extra `study.strokes` hook dependency).
+- **Practice → Review saved verses, redesigned in the Notes & Saves style (26 Nov 2026)** (`src/components/ReviewSaved.tsx`, `.rv-*` in `src/styles/pages.css`, built on the `.nb-*` start-page classes):
+  - **Nothing saved yet:** a start page like the Notes one. The dark hero (Psalms cover) reads "Hide the word in your *heart*", with three steps (Bookmark a verse, Recall it, Reveal and check) and Start in John 3 / Open the Reader. Next to it, the dotted panel shows an example memory card of John 3:16, marked Example, with a Caveat margin note.
+  - **With saved verses:**
+    - **Flashcard:** a dark card with "Saved verse N of M", New or "Reviewed 2× · yesterday", and the reference large. The words stay hidden behind soft lines until **Reveal**; light serif text, centred. Buttons: **I knew it** (enabled after revealing; records the review), Skip, Open in Reader.
+    - **Queue:** the dotted panel with "Your queue", today's progress bar, and one row per bookmark, never-reviewed first, each marked New or with a count and when. Clicking a row opens that verse. A link goes to all bookmarks in Notes & Saves.
+    - Both sides share the Notes start-page height, and stack below 900 px.
+  - **Checked** at 1440, 1024, 768 and 390: the reveal, I knew it and queue flow work, nothing spills off the screen, and there are no console errors.
 - **Studio canvas: right-click menus, easier-to-follow connections, tidier toolbar (26 Nov 2026).**
   - **Right-click** (or Shift+F10 / the Menu key on a focused card or connection label) opens the shared `ContextMenu`. The menus are built in `Studio.tsx` (`menuFor`); the canvas only reports the target through `onMenu(target, x, y)`.
     - **Cards:** an Edit item that opens the inspector on the right field. Notes: Edit note (yours) or Read note, plus Open in Notes & Saves. Prompts: Edit prompt. Pictures: Edit caption, Open picture, Paint it again. Passages: Open in Reader, Add a note card, Show details. People: Open profile.

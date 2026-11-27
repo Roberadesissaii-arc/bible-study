@@ -143,3 +143,51 @@
   .nf-search { grid-column: 1 / -1; }
 
 }
+
+/* Practice → Review saved verses, in the Notes & Saves style (built on .nb-start / .nb-hero / .nb-example) */
+.rv-sample { width: min(380px, 100%); padding: 18px 18px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 26px 50px -30px rgba(0,0,0,.45); transform: rotate(-1.2deg); }
+.rv-sample-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nb-example blockquote.scripture.rv-sample-text { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-size: 15px; line-height: 1.55; }
+.rv-sample-foot { display: flex; gap: 8px; margin-top: 14px; }
+.rv-pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--graphite); }
+.rv-pill.ghost { color: var(--ink-2); background: var(--surface-2); }
+
+/* the flashcard: a dark card like the Notes hero, with the reference first and the words behind soft lines */
+.rv-card { gap: 0; }
+.rv-card .nb-hero-shade { background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 55%); }
+.rv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rv-meta { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.6); }
+.rv-ref { margin-top: 18px; font-size: clamp(34px, 3.8vw, 52px); font-weight: 650; line-height: 1; letter-spacing: -0.045em; color: #fff; }
+.rv-hint { margin-top: 10px; font-size: 14.5px; color: rgba(255,255,255,.68); }
+.rv-hint .serif { font-family: "Instrument Serif", serif; font-style: italic; font-size: 17px; color: #fff; }
+.rv-reveal { margin-top: 20px; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); flex: 1; min-height: 140px; overflow: auto; scrollbar-width: thin; }
+.rv-reveal blockquote.scripture { margin: 0; padding: 0; border: 0; background: none; color: #f5f3ef; font-size: 19px; line-height: 1.65; }
+.rv-reveal.on { background: rgba(255,255,255,.09); animation: rv-in .25s ease-out; }
+@keyframes rv-in { from { opacity: .4; transform: translateY(4px); } }
+.rv-lines { display: grid; gap: 12px; padding-top: 4px; }
+.rv-lines i { display: block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.07)); }
+.rv-actions { padding-top: 20px; }
+.rv-actions .btn.nb-ghost:disabled { opacity: .45; }
+.rv-actions .rv-open { margin-left: auto; }
+
+/* the queue: the dotted panel, a progress bar and one row per saved verse */
+.rv-side { display: flex; flex-direction: column; place-items: stretch; gap: 12px; padding: 24px; }
+.rv-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rv-side-head b { font-size: 17px; font-weight: 650; letter-spacing: -0.025em; }
+.rv-bar { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+.rv-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s; }
+.rv-queue { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; flex: 1; align-content: start; overflow: auto; scrollbar-width: thin; }
+.rv-queue button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; transition: border-color .15s, box-shadow .15s; }
+.rv-queue button:hover { border-color: var(--line-strong); }
+.rv-queue button.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.rv-q-ref { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+.rv-q-st { flex: none; font-size: 12px; color: var(--ink-3); }
+.rv-q-st.new { padding: 2px 9px; border-radius: 999px; font-weight: 650; color: var(--accent-ink); background: var(--accent-soft); }
+.rv-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.rv-more:hover { color: var(--accent-ink); }
+@media (max-width: 900px) { .rv-reveal { min-height: 110px; } .rv-actions .rv-open { margin-left: 0; } .rv-queue { max-height: 320px; } }
+@media (prefers-reduced-motion: reduce) { .rv-reveal.on { animation: none; } .rv-bar i { transition: none; } }
+/* the words on the dark card: light text, softer verse numbers; hidden lines and text sit in the middle of the box */
+.rv-reveal { display: grid; align-content: center; }
+.rv-reveal blockquote.scripture, .rv-reveal blockquote.scripture * { color: #f5f3ef; }
+.rv-reveal blockquote.scripture sup, .rv-reveal blockquote.scripture .vn, .rv-reveal blockquote.scripture [class*="vnum"] { color: rgba(255,255,255,.5); }

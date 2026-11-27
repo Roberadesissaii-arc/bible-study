@@ -64,6 +64,8 @@ npm run check        # typecheck + lint + unit tests + production build
   - Asking the Study Guide to build a study while a shared one is open fills that shared study, so everyone sees it.
   - It needs an account (not a guest); up to 12 people per study.
 
+**Practice & Review** — passage-linked questions, and *Review saved verses*: your bookmarks as flashcards (say it from the reference, reveal, mark it known), with a queue that puts new and long-unreviewed verses first.
+
 **Study Plans**, **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
 
 **People** — 90+ people with portraits, bios, profiles, the passages where they speak, and a first-person retelling read in their own voice (clearly labelled as not Scripture).

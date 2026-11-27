@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Check, PenLine, X } from "lucide-react";
 import { PassageText } from "@/components/PassageText";
+import { ReviewSaved } from "@/components/ReviewSaved";
 import { Select } from "@/components/Select";
 import { ScrollArea } from "@/components/ScrollArea";
 import { BOOKS } from "@/lib/refs";
 import { toast } from "@/components/Toast";
 import { QUESTIONS, GRADED, shuffled, type Question } from "@/content/practice";
 import { formatRef, refToPath } from "@/lib/refs";
-import { libraryStore, markReviewed, practiceStore, recordAttempt, useStore } from "@/lib/store";
+import { practiceStore, recordAttempt, useStore } from "@/lib/store";
 
 type Result = { ok: boolean | null; detail?: string };
 
@@ -108,33 +109,6 @@ function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index:
   );
 }
 
-function Review() {
-  const bookmarks = useStore(libraryStore, (s) => s.bookmarks);
-  const reviewed = useStore(practiceStore, (s) => s.reviewed);
-  const queue = useMemo(() => [...bookmarks].sort((a, b) => (reviewed[a.id]?.at ?? 0) - (reviewed[b.id]?.at ?? 0)), [bookmarks, reviewed]);
-  const [i, setI] = useState(0);
-  const [shown, setShown] = useState(false);
-  useEffect(() => { if (i >= queue.length) setI(0); }, [queue.length, i]);
-  const cur = queue[Math.min(i, queue.length - 1)];
-  if (!cur) return <div className="empty"><h3>Nothing to review yet</h3><p>Bookmark verses in the Reader and they will appear here as a review queue.</p><Link className="btn primary" style={{ marginTop: 12 }} to="/read/hebrews/11">Open Hebrews 11</Link></div>;
-  const r = reviewed[cur.id];
-  return (
-    <section className="card pad q-card" aria-labelledby="rv-h">
-      <div className="row-between"><span className="chip">Saved verse review</span><span className="tiny">{Math.min(i, queue.length - 1) + 1} of {queue.length}{r ? ` · reviewed ${r.count}×` : " · new"}</span></div>
-      <h2 id="rv-h" className="q-prompt">{formatRef(cur.ref)}</h2>
-      <p className="muted">Recall the verse, then reveal it to check.</p>
-      <div className="reveal scripture" aria-live="polite">{shown ? <PassageText refValue={cur.ref} /> : <span className="muted" style={{ fontFamily: "var(--font-ui)" }}>Hidden</span>}</div>
-      <div className="session-foot">
-        <button className="btn primary" onClick={() => setShown((s) => !s)}>{shown ? "Hide text" : "Reveal text"}</button>
-        <Link className="btn" to={refToPath(cur.ref)}>Return to passage</Link>
-        <span style={{ flex: 1 }} />
-        <button className="btn dark" onClick={() => { markReviewed(cur.id); setShown(false); setI((n) => (n + 1) % queue.length); toast("Marked as reviewed"); }}>Mark reviewed</button>
-        <button className="btn ghost" onClick={() => { setShown(false); setI((n) => (n + 1) % queue.length); }}>Skip</button>
-      </div>
-    </section>
-  );
-}
-
 export default function Practice() {
   const attempts = useStore(practiceStore, (s) => s.attempts);
   const [tab, setTab] = useState<"questions" | "review">("questions");
@@ -159,7 +133,7 @@ export default function Practice() {
         <button role="tab" aria-selected={tab === "review"} aria-pressed={tab === "review"} onClick={() => setTab("review")}>Review saved verses</button>
       </div>
       <div style={{ height: 18 }} />
-      {tab === "review" ? <Review /> : (
+      {tab === "review" ? <ReviewSaved /> : (
         <div className="practice-layout">
           <aside className="card pad q-nav">
             <div className="q-filters">
