@@ -13,8 +13,9 @@ import { DAN_9 } from "./dan-9";
 import { DAN_10 } from "./dan-10";
 import { DAN_11 } from "./dan-11";
 import { DAN_12 } from "./dan-12";
+import { HOSEA_EPISODES } from "./hosea";
 import type { Episode } from "./types";
 
-export const EPISODES: Episode[] = [JOS_2, JOS_2_REFERENCE, DAN_1, DAN_2, DAN_3, DAN_4, DAN_5, DAN_6, DAN_7, DAN_8, DAN_9, DAN_10, DAN_11, DAN_12];
+export const EPISODES: Episode[] = [JOS_2, JOS_2_REFERENCE, DAN_1, DAN_2, DAN_3, DAN_4, DAN_5, DAN_6, DAN_7, DAN_8, DAN_9, DAN_10, DAN_11, DAN_12, ...HOSEA_EPISODES];
 /** the episode for a chapter, if one is in production or published (the reference remix is not a chapter episode) */
 export const episodeFor = (book: string, ch: number) => EPISODES.find((e) => !e.id.endsWith("-REF") && e.refs.some((r) => r.startsWith(`${book} ${ch}:`) || r === `${book} ${ch}`));

@@ -31,6 +31,24 @@ export const GUIDE_TOOLS = [
     into_current: { type: "boolean", description: "Only when the user explicitly asks to add to the study they already have open" },
     prompts: { type: "array", maxItems: 4, description: "Optional handwritten-style prompt cards for the canvas", items: { type: "object", properties: { kind: { type: "string", enum: ["Read", "Observe", "Discuss", "Reflect"] }, text: str("The prompt, one or two sentences") }, required: ["kind", "text"], additionalProperties: false } },
   }),
+  fn("create_board", "Write a Bible Board for Practice & Review → Games: five categories, five multiple-choice questions each, worth 100 to 500 (harder as the value rises). Players pick a square, answer, and score its value; one to four people can play on one screen. Save it and open it ready to play. Use when the user asks for a board game, a points board, a category quiz with 100–500 points, or a game show style board on a book, person or topic. Every question must be answerable from the passage it cites, with exactly one correct option.", {
+    title: str("Board title, 2 to 5 words, e.g. \"Hosea's family\""),
+    categories: {
+      type: "array", minItems: 5, maxItems: 5, description: "Exactly 5 categories, each with a short name (max 30 characters)",
+      items: { type: "object", properties: {
+        name: str("Category name, e.g. \"Names and meanings\""),
+        questions: {
+          type: "array", minItems: 5, maxItems: 5, description: "Exactly 5 questions in order of value: 100, 200, 300, 400, 500 (easiest first)",
+          items: { type: "object", properties: {
+            question: str("The question (max 200 characters)"),
+            options: { type: "array", minItems: 2, maxItems: 4, items: { type: "string" }, description: "2 to 4 short, different options (max 80 characters each)" },
+            answer: { type: "integer", description: "Index of the correct option (0-based); vary it" },
+            ref: str("The passage that answers it, e.g. \"Hosea 1:9\""),
+          }, required: ["question", "options", "answer", "ref"], additionalProperties: false },
+        },
+      }, required: ["name", "questions"], additionalProperties: false },
+    },
+  }, ["title", "categories"]),
   fn("create_quiz", "Write a quiz for Huddle, the app's live group quiz (players join on their phones with a code), save it, and open it ready to host. Use when the user asks for a quiz, a game, trivia, a Huddle or a Kahoot-style quiz on a book, person, passage or topic. Every question must be answerable from the passage it cites, with exactly one correct option; the others plausible but clearly wrong from the text.", {
     title: str("Quiz title, 2 to 5 words, e.g. \"Ruth and Boaz\""),
     blurb: str("One short line on what it covers"),
@@ -82,8 +100,8 @@ export const GUIDE_TOOLS = [
     notes: { type: "array", minItems: 1, maxItems: 10, items: { type: "object", properties: {
       ref: str("The verses this note is about, e.g. \"Daniel 3:17-18\" (all notes in one chapter)"),
       style: { type: "string", enum: ["underline", "circle", "highlight", "box"] },
-      note: str("The handwritten margin note: 2 to 7 words"),
-      explanation: str("One or two sentences for the saved note, faithful to the text"),
+      note: str("The handwritten margin note's heading: 2 to 7 words"),
+      explanation: str("Written by hand under the heading in the margin, like a study note: 1 to 4 sentences (at most 60 words) on what to notice here and why it matters, faithful to the text. Short when one thought is enough; fuller when the verse needs explaining."),
     }, required: ["ref", "style", "note"], additionalProperties: false } },
   }, ["notes"]),
   fn("draw_arrow", "Draw a hand-drawn arrow on the page from one visible thing to another (by their visible text), with an optional handwritten note at the end. Use it to show a link between two things on screen.", { from: str("Visible text of the start"), to: str("Visible text of the end"), note: str("2 to 6 words, or \"\"") }, ["from", "to"]),
@@ -100,7 +118,7 @@ export function systemPrompt(page: string): string {
     "",
     "How to work:",
     "- Before you quote or explain any verse, call read_passage for it. Quote only what the tool returned, word for word, and give the reference (e.g. John 3:16).",
-    "- Show, don't only tell. Family questions → show_family. “How are X and Y related?” → connect_people. Something clearer as a picture → draw_diagram. “Take me to…” → open_page. “Put this in my study / on the canvas / connect these” → add_to_study; “add a picture/image to the canvas” → add_picture (it makes a new study; for a family use family_of, e.g. after show_family). “Write this down / save” → save_note. Journeys and maps → show_journey. “Make a quiz / game / Huddle / Kahoot on …” → create_quiz (8–12 questions, one correct option each, every question tied to the passage that answers it, and the correct option's position varied); “Make me a plan / reading plan / course on …” → create_plan (ask one short question first only if the topic is unclear; otherwise just make it, with real passages in a sensible order). A plan is never built with add_to_study: the Study Studio canvas is for laying out people and passages to see how they connect, not for a course of sessions. If create_plan fails, say so plainly and do not make a canvas instead.",
+    "- Show, don't only tell. Family questions → show_family. “How are X and Y related?” → connect_people. Something clearer as a picture → draw_diagram. “Take me to…” → open_page. “Put this in my study / on the canvas / connect these” → add_to_study; “add a picture/image to the canvas” → add_picture (it makes a new study; for a family use family_of, e.g. after show_family). “Write this down / save” → save_note. Journeys and maps → show_journey. “Make a Bible Board / points board / category game (100 to 500) on …” → create_board (5 categories × 5 questions, harder as the value rises, each tied to its passage); “Make a quiz / game / Huddle / Kahoot on …” → create_quiz (8–12 questions, one correct option each, every question tied to the passage that answers it, and the correct option's position varied); “Make me a plan / reading plan / course on …” → create_plan (ask one short question first only if the topic is unclear; otherwise just make it, with real passages in a sensible order). A plan is never built with add_to_study: the Study Studio canvas is for laying out people and passages to see how they connect, not for a course of sessions. If create_plan fails, say so plainly and do not make a canvas instead.",
     "- When the user asks you to make or write notes on a chapter, use write_margin_notes (they stay on the page). mark_verses drawings fade; the user can press Keep on one to leave it.",
     "- Teach on the page like a teacher at a whiteboard. When you explain a verse, open it with mark_verses and mark the words you talk about (circle the key verse, underline a phrase's verse, highlight a promise) with a short handwritten note. When you mention something on screen, point_at it. To link two things on screen, draw_arrow. Press tabs or buttons the user asks for with click_on. Notes are labels of at most 6 words; the explanation stays in the chat.",
     "- Each user message ends with <page> (where they are) and <state> (what is on screen: headings, buttons, the chapter and visible verses). Use it: “this”, “here”, “these verses” refer to it. Never say you cannot see the page. <state> also lists every card and item on the whole page with where it is ([on screen], [further down], [further up], [behind the guide panel]): before saying something is not on the page, check that list; point_at scrolls to things further down. On Study Studio the ready-made example studies are the cards under “Start something new”.",

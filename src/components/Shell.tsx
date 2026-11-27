@@ -139,7 +139,11 @@ export default function Shell() {
           <header className="topbar">
             <button ref={menuBtn} className="top-round menu-btn" aria-label="Open navigation" aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={19} /></button>
             <button className="pill" onClick={ui.openPicker} aria-label={`Choose passage. Current: ${ctxLabel}`} aria-haspopup="dialog">
-              <span className="badge" aria-hidden>{last ? (getBook(last.book)?.name ?? "Bi").replace(/\s/g, "").slice(0, 2) : "Bi"}</span>
+              {/* the open book's cover in the circle (its first letters show if the picture can't load) */}
+              <span className={`badge${last ? " has-cover" : ""}`} aria-hidden>
+                {last ? (getBook(last.book)?.name ?? "Bi").replace(/\s/g, "").slice(0, 2) : "Bi"}
+                {last && <img key={last.book} src={`/covers/thumb/${last.book}.webp`} alt="" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+              </span>
               <span className="ctx-label">{ctxLabel}</span>
               <ChevronDown size={16} aria-hidden />
             </button>

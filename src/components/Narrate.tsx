@@ -30,7 +30,7 @@ function player() {
 
 /** Text for the narrator: no markdown, links, tags or references in brackets. */
 export function speakable(s: string) {
-  return s.replace(/<suggest>[\s\S]*?<\/suggest>/g, "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`#>]+/g, "").replace(/\s+/g, " ").trim();
+  return s.replace(/<suggest>[\s\S]*?<\/suggest>/gi, "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`#>]+/g, "").replace(/\s+/g, " ").trim();
 }
 
 export async function narrate(id: string, script: string, role: NarratorRole = "session", persona?: string, mode?: "story" | "says", context?: string) {

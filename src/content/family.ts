@@ -14,6 +14,8 @@ export interface FamilyTree { id: string; title: string; blurb: string; roots: s
 const o = (id: string, name: string, note?: string, label = false): Other => ({ id, name, note, label });
 export const OTHERS: Other[] = [
   o("x-seth", "Seth", "Third son of Adam and Eve"),
+  o("x-beeri", "Beeri", "Father of Hosea"),
+  o("x-diblaim", "Diblaim", "Father of Gomer"),
   o("x-lamech", "Lamech", "Father of Noah"),
   o("x-noahs-wife", "Noah’s wife", "Not named in Scripture"),
   o("x-shem", "Shem"), o("x-ham", "Ham"), o("x-japheth", "Japheth"),
@@ -138,6 +140,13 @@ export const CHILDREN: ChildLink[] = [
   kid("x-samuel-sons", "samuel", undefined, "1 Samuel 8:1-2"),
   kid("gideon", "x-joash", undefined, "Judges 6:11"),
   kid("elisha", "x-shaphat", undefined, "1 Kings 19:19"),
+  // Hosea’s family: Hosea 1:3 says Gomer "bore him a son"; for the next two, 1:6 and 1:8 only say "she bore", but Hosea
+  // names them at the LORD’s word and they belong to his household, so (as in most family trees) both are drawn as his
+  kid("hosea", "x-beeri", undefined, "Hosea 1:1"),
+  kid("gomer", "x-diblaim", undefined, "Hosea 1:3"),
+  kid("jezreel", "hosea", "gomer", "Hosea 1:3-4"),
+  kid("lo-ruhamah", "hosea", "gomer", "Hosea 1:6"),
+  kid("lo-ammi", "hosea", "gomer", "Hosea 1:8-9"),
   kid("zipporah", "x-reuel", undefined, "Exodus 2:16-21"),
   kid("amnon", "david", "ahinoam", "2 Samuel 3:2"),
   kid("x-chileab", "david", "abigail", "2 Samuel 3:3"),
@@ -202,6 +211,7 @@ export const MARRIAGES: Marriage[] = [
   wed("solomon", "x-naamah", "1 Kings 14:21"),
   wed("x-salmon", "rahab", "Matthew 1:5"),
   wed("boaz", "ruth", "Ruth 4:13"),
+  wed("hosea", "gomer", "Hosea 1:3"),
   wed("x-elimelech", "naomi", "Ruth 1:2"),
   wed("x-mahlon", "ruth", "Ruth 4:10"),
   wed("x-elkanah", "hannah", "1 Samuel 1:1-2"),
@@ -243,6 +253,7 @@ export const FAMILY_TREES: FamilyTree[] = [
   { id: "jacob", title: "Jacob and the twelve tribes", blurb: "Four mothers, twelve sons, a daughter, and Joseph’s two sons.", roots: ["jacob"] },
   { id: "moses", title: "Moses, Aaron and Miriam", blurb: "A family of Levi that led Israel out of Egypt.", roots: ["x-amram"] },
   { id: "saul", title: "The house of Saul", blurb: "Israel’s first king and his children.", roots: ["x-kish"] },
+  { id: "hosea", title: "Hosea’s family", blurb: "The prophet, his wife Gomer and the three children whose names were God’s message to Israel.", roots: ["x-beeri"] },
   { id: "david", title: "The house of David", blurb: "From Rahab, Ruth and Boaz to David’s wives and children, and the son who built the temple.", roots: ["x-salmon"] },
   { id: "gospels", title: "Families in the Gospels", blurb: "Jesus’ family, John the Baptist’s parents, the household at Bethany, and two pairs of fishermen brothers.", roots: ["x-zechariah", "x-joseph-nazareth", "x-bethany", "x-john-father", "x-zebedee", "x-alphaeus"] },
   { id: "others", title: "More families", blurb: "Naomi’s household, Hannah and Samuel, the judges, the prophets and Job.", roots: ["job", "x-elimelech", "x-elkanah", "x-joash", "x-manoah", "x-nun", "x-lappidoth", "x-beor", "x-shaphat", "x-amoz", "x-amittai", "x-abihail"] },

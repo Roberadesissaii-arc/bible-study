@@ -130,6 +130,12 @@ export const PEOPLE_PINS: Record<string, string> = {
 /** Known People-voice collisions, resolved separately (owner, Gate 1): listed, never auto-fixed. */
 export const KNOWN_PEOPLE_COLLISIONS: [string, string][] = [["caleb", "peter"]];
 
+/* ── Hosea (Bible Cinema, 27 Nov 2026): approved with the episodes (owner: "Publish and make all"). Hosea delivers the LORD's
+   words (owner's choice: no voice is cast as God); "the people" speak Israel's own words where Scripture quotes them. ── */
+CAST.push(
+  cine("hosea@cinema", "Hosea", "nPczCjzI2devNBz1zQrb", "Brian", "a man in his forties", "deep, resonant, warm; tender and stern by turns", { personId: "hosea", status: "approved", settings: { stability: 0.42, similarity_boost: 0.8 }, note: "Hosea (27 Nov 2026): carries both the tender oracles (11:8) and the stern ones. Approved by the owner after hearing Hosea 1 (\"Publish and make all\")." }),
+  cine("support:israel", "The people", "bIHbv24MWmeRgasZH58o", "Will", "young adult", "easy, light, a little too sure of himself", { status: "approved", settings: { stability: 0.4, similarity_boost: 0.8 }, bio: "The people of Israel, in the words Hosea quotes them saying (Hosea 6:1–3, 8:2, 10:3, 12:8, 14:2–3).", portrait: "x-author-hosea", note: "Hosea (27 Nov 2026): a light voice for a people whose love is like a morning cloud (6:4). Approved with the owner's \"make all\"; first heard in Hosea 2, never auditioned on its own." }),
+);
 const BY_ID = new Map(CAST.map((c) => [c.id, c]));
 export const voiceEntry = (id: string) => BY_ID.get(id);
 

@@ -5,20 +5,88 @@
 //                    player's (answer tiles, locked in, right or wrong, rank)
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookOpen, Check, Crown, Flame, LogOut, Play as PlayIcon, Sparkles, Timer, Trophy, Users, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Copy, Crown, Flame, ListChecks, LogOut, Maximize2, Minimize2, Play as PlayIcon, Radio, Shuffle, SkipForward, Sparkles, Timer, Trophy, Users, Volume2, VolumeX, X } from "lucide-react";
 import { UiContext } from "@/ui";
+import { Select } from "@/components/Select";
 import { toast } from "@/components/Toast";
 import { cloudEnabled } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
 import { getAccount } from "@/lib/account";
 import { parseRef, refToPath } from "@/lib/refs";
-import { QUIZ_TEMPLATES, findQuiz, quizzesStore, type QuizSet } from "@/content/quizzes";
-import { advance, answer, endGame, hostGame, huddleError, joinGame, removePlayer, useCountdown, useGame, type Game, type Player } from "@/lib/huddle";
+import { QUIZ_TEMPLATES, bookOf, findQuiz, quizCover, quizzesStore, type QuizSet } from "@/content/quizzes";
+import { bedTo, setMuted, sfx, soundsReady, useMuted } from "@/lib/huddleSound";
+import { advance, answer, endGame, hostGame, huddleError, joinGame, myHostedGames, removePlayer, useCountdown, useGame, type Game, type Hosting, type Player } from "@/lib/huddle";
 
 const LETTERS = ["A", "B", "C", "D"];
+const ASK = "__ask_the_guide__";
+// every player gets an illustrated face from the People portraits: the one they picked when joining, else their own
+// if their name is one ("Ruth"), otherwise one picked from their id, so it is the same on every screen
+const FACES = ["ruth", "david", "miriam", "esther", "peter", "mary", "deborah", "joseph", "moses", "hannah", "john", "andrew", "boaz", "abigail", "daniel", "rebekah", "jacob", "sarah", "elijah", "martha", "naomi", "noah", "samuel", "rahab", "gideon", "paul", "james", "thomas", "philip", "leah", "rachel", "joshua", "jonah", "isaac", "abraham", "solomon", "matthew", "nathanael", "zipporah", "elisha", "isaiah", "lazarus"];
+function faceOf(p: Pick<Player, "user_id" | "nickname" | "avatar">): string {
+  if (p.avatar && FACES.includes(p.avatar)) return p.avatar;
+  const own = p.nickname.trim().split(/\s+/)[0]?.toLowerCase();
+  if (own && FACES.includes(own)) return own;
+  let h = 0;
+  for (const c of p.user_id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return FACES[h % FACES.length];
+}
+function Face({ p, size = 32 }: { p: Pick<Player, "user_id" | "nickname" | "avatar">; size?: number }) {
+  return <span className="hd-face" style={{ width: size, height: size }} aria-hidden><img src={`/people/thumb/${faceOf(p)}.webp`} alt="" loading="lazy" /></span>;
+}
+function MuteButton() {
+  const muted = useMuted();
+  if (!soundsReady()) return null;
+  return <button className="btn sm nb-ghost hd-mute" aria-pressed={muted} onClick={() => setMuted(!muted)}>{muted ? <><VolumeX size={14} /> Sound off</> : <><Volume2 size={14} /> Sound on</>}</button>;
+}
 const spacedPin = (p: string) => `${p.slice(0, 3)} ${p.slice(3)}`;
+/** the host's screen fills the whole display (the browser's own full screen); Esc or the button leaves it */
+function FullScreenButton() {
+  const [on, setOn] = useState(() => !!document.fullscreenElement);
+  useEffect(() => { const f = () => setOn(!!document.fullscreenElement); document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f); }, []);
+  if (!document.fullscreenEnabled) return null;
+  const toggle = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.querySelector(".hd-page")?.requestFullscreen().catch(() => toast("Full screen isn’t available here")); };
+  return <button className="btn sm nb-ghost hd-fs" aria-pressed={on} onClick={toggle} title={on ? "Leave full screen (Esc)" : "Full screen"}>{on ? <><Minimize2 size={14} /> Exit full screen</> : <><Maximize2 size={14} /> Full screen</>}</button>;
+}
+/** ends the game for everyone; once it has started, a second tap confirms */
+function EndGameButton({ game, confirm }: { game: Game; confirm: boolean }) {
+  const nav = useNavigate();
+  const [asking, setAsking] = useState(false);
+  useEffect(() => { if (!asking) return; const t = window.setTimeout(() => setAsking(false), 4000); return () => window.clearTimeout(t); }, [asking]);
+  const end = () => {
+    if (confirm && !asking) { setAsking(true); return; }
+    if (document.fullscreenElement) void document.exitFullscreen();
+    void endGame(game.id).then(() => nav("/practice?tab=huddle")).catch((e) => toast(huddleError((e as Error).message)));
+  };
+  return <button className={`btn sm nb-ghost hd-end${asking ? " asking" : ""}`} onClick={end}><X size={14} /> {asking ? "End for everyone?" : "End game"}</button>;
+}
+/** on the Huddle home: games you're still hosting (left by going to another page), to resume or end */
+function HostingNow() {
+  const nav = useNavigate();
+  const [games, setGames] = useState<Hosting[]>([]);
+  const load = () => { if (cloudEnabled) void myHostedGames().then(setGames).catch(() => setGames([])); };
+  useEffect(load, []);
+  if (!games.length) return null;
+  const where = (g: Hosting) => g.state === "lobby" ? "In the lobby" : g.state === "leaderboard" ? `Leaderboard after question ${g.q_index + 1}` : `Question ${g.q_index + 1} of ${g.q_count}`;
+  return (
+    <div className="hd-hosting" role="region" aria-label="Games you're hosting">
+      <span className="hd-hosting-cap"><Radio size={14} /> {games.length === 1 ? "You’re hosting a game" : `You’re hosting ${games.length} games`}</span>
+      {games.map((g) => (
+        <div key={g.id} className="hd-hosting-row">
+          <span className="hd-hosting-tx"><b>{g.title}</b><small>{where(g)} · code {spacedPin(g.pin)}</small></span>
+          <button className="btn sm primary" onClick={() => nav(`/play/${g.id}`)}><PlayIcon size={14} /> Resume</button>
+          <button className="btn sm nb-ghost hd-hosting-end" onClick={() => void endGame(g.id).then(load).catch((e) => toast(huddleError((e as Error).message)))}><X size={14} /> End</button>
+        </div>
+      ))}
+    </div>
+  );
+}
 const lastName = () => { try { return localStorage.getItem("bible-study.huddle.name") ?? ""; } catch { return ""; } };
 const keepName = (n: string) => { try { localStorage.setItem("bible-study.huddle.name", n); } catch { /* private mode */ } };
+const lastFace = () => { try { const f = localStorage.getItem("bible-study.huddle.face"); return f && FACES.includes(f) ? f : null; } catch { return null; } };
+const keepFace = (f: string | null) => { try { if (f) localStorage.setItem("bible-study.huddle.face", f); else localStorage.removeItem("bible-study.huddle.face"); } catch { /* private mode */ } };
+const faceName = (f: string) => f.charAt(0).toUpperCase() + f.slice(1);
+/** how many faces show before "+N": Auto, 12 faces and the "+N" tile make two rows of seven */
+const FEW = 12;
 const readPath = (ref: string) => { const r = parseRef(ref); return r.ok ? refToPath(r.ref) : "/read"; };
 const hostedSet = (gameId: string) => { try { return sessionStorage.getItem(`bible-study.huddle.set.${gameId}`); } catch { return null; } };
 
@@ -28,12 +96,22 @@ function JoinForm({ pin0 = "", compact = false }: { pin0?: string; compact?: boo
   const [pin, setPin] = useState(pin0.replace(/\D/g, "").slice(0, 6));
   const [name, setName] = useState(lastName() || (getAccount().name ?? ""));
   const [busy, setBusy] = useState(false);
+  // the face is optional: Auto leaves it to the app (the name if it is a portrait, otherwise one from the player's id)
+  const [face, setFace] = useState<string | null>(lastFace);
+  const [allFaces, setAllFaces] = useState(false);
+  // the picked face stays visible in the short list even when it's one of the later ones
+  const few = face && FACES.indexOf(face) >= FEW ? [...FACES.slice(0, FEW - 1), face] : FACES.slice(0, FEW);
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pin.length !== 6) { toast("The code has 6 digits"); return; }
     if (!name.trim()) { toast("Choose a name for the game"); return; }
     setBusy(true);
-    try { const id = await joinGame(pin, name.trim()); keepName(name.trim()); nav(`/play/${id}`); }
+    try {
+      const { id, faceSaved } = await joinGame(pin, name.trim(), face);
+      keepName(name.trim()); keepFace(face);
+      if (face && !faceSaved) toast("You're in. Picking a face isn't switched on yet, so one was picked for you.");
+      nav(`/play/${id}`);
+    }
     catch (err) { toast(huddleError((err as Error).message)); }
     finally { setBusy(false); }
   };
@@ -44,6 +122,16 @@ function JoinForm({ pin0 = "", compact = false }: { pin0?: string; compact?: boo
         onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-describedby="hd-pin-hint" />
       <label className="hd-lbl" htmlFor="hd-name">Your name</label>
       <input id="hd-name" className="field hd-name-in" maxLength={24} placeholder="What should we call you?" value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
+      <span className="hd-lbl" id="hd-face-l">Your face <small>{face ? faceName(face) : "Auto · picked for you"}</small></span>
+      <div className={`hd-face-pick${allFaces ? " all" : ""}`} role="radiogroup" aria-labelledby="hd-face-l">
+        <button type="button" role="radio" aria-checked={!face} className={`hd-face-auto${!face ? " on" : ""}`} onClick={() => setFace(null)} title="Pick one for me"><Shuffle size={16} /><small>Auto</small></button>
+        {(allFaces ? FACES : few).map((f) => (
+          <button key={f} type="button" role="radio" aria-checked={face === f} aria-label={faceName(f)} title={faceName(f)} className={face === f ? "on" : ""} onClick={() => setFace(f)}>
+            <img src={`/people/thumb/${f}.webp`} alt="" loading="lazy" />
+          </button>
+        ))}
+        {!allFaces && <button type="button" className="hd-face-more" onClick={() => setAllFaces(true)} aria-label={`Show all ${FACES.length} faces`}>+{FACES.length - FEW}</button>}
+      </div>
       <button className="btn primary hd-join-btn" disabled={busy || !cloudEnabled}>{busy ? "Joining…" : <>Join the game <ArrowRight size={16} /></>}</button>
       <p id="hd-pin-hint" className="tiny">{cloudEnabled ? "No account needed — just the code from the host’s screen." : "Huddle needs the cloud, which isn’t set up on this site."}</p>
     </form>
@@ -71,25 +159,35 @@ export function HuddleHome({ quizId }: { quizId?: string | null }) {
     finally { setBusy(false); }
   };
   return (
+    <>
+    <HostingNow />
     <section className="nb-start hd-home" aria-label="Huddle live quiz">
       <div className="nb-hero hd-hero">
-        <img className="nb-hero-art" src={`/covers/${set?.cover ?? "MAT"}.webp`} alt="" aria-hidden />
+        <img className="nb-hero-art" src={`/covers/${set ? quizCover(set) : "MAT"}.webp`} alt="" aria-hidden />
         <div className="nb-hero-shade" aria-hidden />
         <span className="nb-kicker"><Users size={13} /> Huddle · live quiz</span>
         <h2>Play the Bible <span className="serif">together</span></h2>
         <p>One person hosts on a big screen, everyone joins on their phone with a code. Every question comes from a passage, and quick right answers score more.</p>
-        <div className="hd-picks" role="listbox" aria-label="Choose a quiz">
-          {sets.map((s) => (
-            <button key={s.id} role="option" aria-selected={s.id === set?.id} className={`hd-pick${s.id === set?.id ? " on" : ""}`} onClick={() => setSel(s.id)}>
-              <b>{s.title}</b><small>{s.questions.length} questions{s.byGuide ? " · Study Guide" : ""}</small>
-              {s.byGuide && <Sparkles size={12} className="hd-pick-ai" aria-hidden />}
-            </button>
-          ))}
-          <button className="hd-pick ask" onClick={ui.openAsk}><b><Sparkles size={13} /> Make one with AI</b><small>Ask the Study Guide for any book or topic</small></button>
-        </div>
-        <div className="nb-actions">
-          <button className="btn primary" onClick={() => void host()} disabled={busy || !set || !cloudEnabled}><PlayIcon size={16} /> {busy ? "Starting…" : `Host “${set?.title ?? ""}”`}</button>
-          {set && <span className="hd-set-blurb">{set.blurb}</span>}
+        {set && (
+          <div className="hd-feature" aria-live="polite">
+            <span className="hd-feature-tag">{set.byGuide ? <><Sparkles size={12} /> Made by the Study Guide</> : "Quiz"}</span>
+            <h3>{set.title}</h3>
+            <p>{set.blurb}</p>
+            <div className="hd-feature-meta"><span><ListChecks size={14} /> {set.questions.length} questions</span><span><Timer size={14} /> {set.questions[0]?.time ?? 20}s each</span><span><BookOpen size={14} /> {new Set(set.questions.map((q) => q.ref.split(" ").slice(0, -1).join(" "))).size} {new Set(set.questions.map((q) => q.ref.split(" ").slice(0, -1).join(" "))).size === 1 ? "book" : "books"}</span></div>
+            {set.questions[0] && <div className="hd-feature-q"><small>First question</small><span>{set.questions[0].text}</span></div>}
+          </div>
+        )}
+        <div className="hd-home-foot">
+          <button className="btn primary hd-host-btn" onClick={() => void host()} disabled={busy || !set || !cloudEnabled}><PlayIcon size={16} /> {busy ? "Starting…" : "Host this quiz"}</button>
+          <div className="hd-choose">
+            <Select label="Choose a quiz" value={set?.id ?? ""} align="end" gap={10} popClassName="nf-pop hd-choose-pop" className="hd-choose-btn" icon={<ListChecks size={16} aria-hidden />}
+              onChange={(v) => { if (v === ASK) ui.openAsk(); else setSel(v); }}
+              options={[
+                ...mine.map((q) => ({ value: q.id, label: q.title, hint: `${q.questions.length} questions`, group: "Made by the Study Guide" })),
+                ...QUIZ_TEMPLATES.map((q) => ({ value: q.id, label: q.title, hint: `${q.questions.length} questions`, group: "Ready-made" })),
+                { value: ASK, label: "✦ Make one with AI…" },
+              ]} />
+          </div>
         </div>
       </div>
       <div className="nb-example hd-join">
@@ -100,6 +198,7 @@ export function HuddleHome({ quizId }: { quizId?: string | null }) {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
@@ -130,7 +229,6 @@ function GameScreen({ id }: { id: string }) {
 }
 
 function Tiles({ options, reveal, pick, chosen, disabled }: { options: string[]; reveal?: Game["reveal"]; pick?: (i: number) => void; chosen?: number; disabled?: boolean }) {
-  const most = reveal ? Math.max(1, ...reveal.counts) : 1;
   return (
     <div className={`hd-tiles n${options.length}${reveal ? " revealed" : ""}`}>
       {options.map((o, i) => {
@@ -139,8 +237,25 @@ function Tiles({ options, reveal, pick, chosen, disabled }: { options: string[];
           <button key={i} className={`hd-tile t${i}${right ? " right" : ""}${reveal && !right ? " wrong" : ""}${chosen === i ? " chosen" : ""}`} onClick={pick ? () => pick(i) : undefined} disabled={disabled || !pick} aria-label={`${LETTERS[i]}: ${o}${right ? " (correct)" : ""}`}>
             <span className="hd-letter">{right ? <Check size={18} strokeWidth={3} /> : LETTERS[i]}</span>
             <span className="hd-tile-tx">{o}</span>
-            {reveal && <span className="hd-count"><i style={{ width: `${(reveal.counts[i] / most) * 100}%` }} /><b>{reveal.counts[i]}</b></span>}
           </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** how many picked each answer: one bar per option in its tile's colour, the right one marked */
+function Chart({ options, reveal }: { options: string[]; reveal: NonNullable<Game["reveal"]> }) {
+  const most = Math.max(1, ...reveal.counts);
+  return (
+    <div className="hd-chart" role="img" aria-label={options.map((o, i) => `${LETTERS[i]} ${o}: ${reveal.counts[i] ?? 0}`).join(", ")}>
+      {options.map((_, i) => {
+        const n = reveal.counts[i] ?? 0, right = reveal.answer === i;
+        return (
+          <div key={i} className={`hd-bar t${i}${right ? " right" : ""}`}>
+            <span className="hd-bar-col"><b className="hd-bar-n">{n}</b><i style={{ "--h": n / most } as React.CSSProperties} /></span>
+            <span className="hd-bar-key">{right ? <Check size={16} strokeWidth={3} /> : LETTERS[i]}</span>
+          </div>
         );
       })}
     </div>
@@ -162,7 +277,7 @@ function Board({ players, top = 5, me }: { players: Player[]; top?: number; me?:
     <ol className="hd-board">
       {players.slice(0, top).map((p, i) => (
         <li key={p.user_id} className={p.user_id === me ? "me" : ""}>
-          <span className="hd-rank">{i + 1}</span><b>{p.nickname}</b>
+          <span className="hd-rank">{i + 1}</span><Face p={p} size={34} /><b>{p.nickname}</b>
           {p.streak >= 2 && <span className="hd-streak"><Flame size={13} /> {p.streak}</span>}
           {p.last_points > 0 && <span className="hd-plus">+{p.last_points}</span>}
           <span className="hd-score">{p.score.toLocaleString()}</span>
@@ -175,7 +290,7 @@ function Board({ players, top = 5, me }: { players: Player[]; top?: number; me?:
 function Podium({ players }: { players: Player[] }) {
   const [first, second, third] = players;
   const col = (p: Player | undefined, place: number) => p && (
-    <div className={`hd-pod p${place}`}><span className="hd-pod-name">{p.nickname}</span><span className="hd-pod-score">{p.score.toLocaleString()}</span><div className="hd-pod-block">{place === 1 ? <Crown size={22} /> : place}</div></div>
+    <div className={`hd-pod p${place}`}><Face p={p} size={place === 1 ? 76 : 60} /><span className="hd-pod-name">{p.nickname}</span><span className="hd-pod-score">{p.score.toLocaleString()}</span><div className="hd-pod-block">{place === 1 ? <Crown size={22} /> : place}</div></div>
   );
   return <div className="hd-podium">{col(second, 2)}{col(first, 1)}{col(third, 3)}</div>;
 }
@@ -187,38 +302,72 @@ function HostView({ game, players, answered }: { game: Game; players: Player[]; 
   const qKey = game.state === "question" ? `${game.id}:${game.q_index}` : null;
   const left = useCountdown(qKey, game.current?.time ?? 20);
   const step = async () => { if (busy) return; setBusy(true); try { await advance(game.id); } catch (e) { toast(huddleError((e as Error).message)); } finally { setBusy(false); } };
-  // close the question when time is up or everyone has answered (once per question)
+  // the question runs to the end of its time, even when everyone has answered (the host can still skip)
   const closed = useRef<string | null>(null);
   useEffect(() => {
     if (game.state !== "question" || !qKey || closed.current === qKey) return;
-    if (left === 0 || (players.length > 0 && answered >= players.length)) { closed.current = qKey; void step(); }
-  }, [left, answered, players.length, game.state, qKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const joinAt = `${window.location.host}/play`;
+    if (left === 0) { closed.current = qKey; sfx("timeup"); void step(); }
+  }, [left, game.state, qKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // sounds: music in the lobby, a countdown bed under each question with ticks in the last five seconds
+  useEffect(() => {
+    bedTo(game.state === "lobby" ? "lobby" : game.state === "question" ? "countdown" : null);
+    if (game.state === "reveal") sfx("reveal");
+    if (game.state === "leaderboard") sfx("board");
+    if (game.state === "ended") sfx("podium");
+  }, [game.state, game.q_index]);
+  useEffect(() => { if (game.state === "question" && left > 0 && left <= 5) sfx("tick"); }, [left, game.state]);
+  useEffect(() => () => bedTo(null), []);
   const again = hostedSet(game.id);
 
   if (game.state === "lobby") {
+    const set = again ? findQuiz(again) : undefined;
+    const copyCode = async () => { try { await navigator.clipboard.writeText(game.pin); toast("Code copied"); } catch { toast(`The code is ${spacedPin(game.pin)}`); } };
     return (
       <section className="hd-stage hd-s-lobby">
-        <div className="hd-stage-top"><span className="nb-kicker"><Users size={13} /> Huddle · {game.title}</span><button className="btn sm nb-ghost" onClick={() => void endGame(game.id).then(() => nav("/practice?tab=huddle"))}><X size={14} /> End</button></div>
-        <div className="hd-code">
-          <span className="hd-code-lbl">Join at <b>{joinAt}</b> with the code</span>
-          <span className="hd-code-pin" aria-label={`Game code ${game.pin.split("").join(" ")}`}>{spacedPin(game.pin)}</span>
+        <div className="hd-stage-top"><span className="nb-kicker"><Users size={13} /> Huddle · lobby</span><span className="hd-top-acts"><MuteButton /><FullScreenButton /><EndGameButton game={game} confirm={players.length > 0} /></span></div>
+        <div className="hd-lobby">
+          <div className="hd-lobby-quiz">
+            <img src={`/covers/${set ? quizCover(set) : "MAT"}.webp`} alt="" aria-hidden />
+            <div className="hd-lobby-quiz-tx">
+              <span className="hd-feature-tag">Tonight’s quiz</span>
+              <h2>{game.title}</h2>
+              <p>{game.q_count} questions · {set?.questions[0]?.time ?? 20} seconds each</p>
+            </div>
+          </div>
+          <div className="hd-lobby-main">
+            <div className="hd-code-card">
+              <span className="hd-code-cap">Game code</span>
+              <div className="hd-digits" aria-label={`Game code ${game.pin.split("").join(" ")}`}>
+                {game.pin.split("").map((d, i) => <span key={i} className={i === 3 ? "gap" : undefined}>{d}</span>)}
+              </div>
+              <button className="hd-copy" onClick={() => void copyCode()}><Copy size={14} /> Copy code</button>
+            </div>
+            <div className="hd-roster">
+              <div className="hd-roster-head"><b>Players</b><span className="hd-roster-n">{players.length}</span></div>
+              {players.length ? (
+                <ul className="hd-faces" aria-label="Players who have joined">
+                  {players.map((p) => (
+                    <li key={p.user_id}>
+                      <Face p={p} size={36} />
+                      <span className="hd-face-name">{p.nickname}</span>
+                      <button className="hd-face-x" aria-label={`Remove ${p.nickname}`} onClick={() => void removePlayer(game.id, p.user_id).catch((e) => toast(huddleError(e.message)))}><X size={12} /></button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="hd-waiting"><span className="hd-dots" aria-hidden><i /><i /><i /></span>Waiting for players — they join from Practice &amp; Review → Huddle with the code</div>
+              )}
+            </div>
+            <button className="btn primary hd-start" disabled={!players.length || busy} onClick={() => void step()}><PlayIcon size={17} /> {players.length ? `Start with ${players.length} ${players.length === 1 ? "player" : "players"}` : "Start the quiz"}</button>
+          </div>
         </div>
-        <div className="hd-lobby-foot">
-          <span className="hd-count-big"><Users size={16} /> {players.length} {players.length === 1 ? "player" : "players"}</span>
-          <button className="btn primary hd-start" disabled={!players.length || busy} onClick={() => void step()}><PlayIcon size={16} /> Start the quiz</button>
-        </div>
-        <ul className="hd-chips" aria-label="Players who have joined">
-          {players.map((p) => <li key={p.user_id}><span>{p.nickname}</span><button aria-label={`Remove ${p.nickname}`} onClick={() => void removePlayer(game.id, p.user_id).catch((e) => toast(huddleError(e.message)))}><X size={12} /></button></li>)}
-          {!players.length && <li className="hd-wait">Waiting for players to join…</li>}
-        </ul>
       </section>
     );
   }
   if (game.state === "ended") {
     return (
       <section className="hd-stage hd-s-ended">
-        <div className="hd-stage-top"><span className="nb-kicker"><Trophy size={13} /> Final results · {game.title}</span></div>
+        <div className="hd-stage-top"><span className="nb-kicker"><Trophy size={13} /> Final results · {game.title}</span><span className="hd-top-acts"><FullScreenButton /></span></div>
         <Podium players={players} />
         {players.length > 3 && <Board players={players.slice(3)} top={20} />}
         <div className="nb-actions hd-end-actions">
@@ -229,11 +378,13 @@ function HostView({ game, players, answered }: { game: Game; players: Player[]; 
     );
   }
   const q = game.current;
+  const all = players.length > 0 && answered >= players.length;
+  const book = q?.ref ? bookOf(q.ref) : null;
   return (
     <section className={`hd-stage hd-s-${game.state}`}>
       <div className="hd-stage-top">
         <span className="nb-kicker">Question {game.q_index + 1} of {game.q_count}{q?.ref ? ` · ${q.ref}` : ""}</span>
-        <span className="hd-code-mini">Code <b>{spacedPin(game.pin)}</b></span>
+        <span className="hd-top-acts"><span className="hd-code-mini">Code <b>{spacedPin(game.pin)}</b></span><MuteButton /><FullScreenButton /><EndGameButton game={game} confirm /></span>
       </div>
       {game.state === "leaderboard" ? (
         <>
@@ -243,14 +394,23 @@ function HostView({ game, players, answered }: { game: Game; players: Player[]; 
         </>
       ) : (
         <>
-          <div className="hd-qrow">
-            <h2 className="hd-q">{q?.text}</h2>
-            {game.state === "question" && <Ring left={left} total={q?.time ?? 20} />}
+          <h2 className="hd-q hd-q-main">{q?.text}</h2>
+          <div className="hd-mid">
+            {game.state === "question" ? (
+              <>
+                <div className="hd-mid-side"><Ring left={left} total={q?.time ?? 20} /><small>seconds</small></div>
+                <div className="hd-mid-card">
+                  {book && <img src={`/covers/${book}.webp`} alt="" aria-hidden />}
+                  <span className="hd-mid-ref"><BookOpen size={14} /> {q?.ref}</span>
+                </div>
+                <div className={`hd-mid-side hd-mid-count${all ? " all" : ""}`}><b>{answered}</b><small>{all ? "everyone’s in" : `of ${players.length} answered`}</small></div>
+              </>
+            ) : game.reveal && q ? <Chart options={q.options} reveal={game.reveal} /> : null}
           </div>
           {q && <Tiles options={q.options} reveal={game.state === "reveal" ? game.reveal : null} />}
           <div className="hd-next">
             {game.state === "question"
-              ? <><span className="hd-answered"><b>{answered}</b> of {players.length} answered</span><button className="btn nb-ghost" disabled={busy} onClick={() => { closed.current = qKey; void step(); }}>Show the answer</button></>
+              ? <><span className="hd-answered">{all ? "Everyone has answered — the timer runs to the end" : "Answers stay open until the timer runs out"}</span><button className="btn nb-ghost" disabled={busy} onClick={() => { closed.current = qKey; void step(); }}><SkipForward size={15} /> Show the answer</button></>
               : <><span className="hd-answered">{game.reveal?.answered ?? 0} of {players.length} answered{q?.ref ? <> · <Link to={readPath(q.ref)} target="_blank" className="hd-ref"><BookOpen size={13} /> Read {q.ref}</Link></> : null}</span>
                 <button className="btn primary" disabled={busy} onClick={() => void step()}>{game.q_index + 1 >= game.q_count ? <>Final results <Trophy size={16} /></> : <>Leaderboard <ArrowRight size={16} /></>}</button></>}
           </div>
@@ -274,9 +434,11 @@ function PlayerView({ game, players, me, mine }: { game: Game; players: Player[]
     setPicked({ idx: game.q_index, choice: i });
     try { await answer(game.id, game.q_index, i); } catch (e) { setPicked(null); toast(huddleError((e as Error).message)); }
   };
+  const result = game.state === "reveal" && mineNow ? (mineNow.correct ? "correct" : "wrong") : null;
+  useEffect(() => { if (result) sfx(result); }, [result, game.q_index]);
   const head = (
     <div className="hd-me-top">
-      <span className="hd-me-name">{self?.nickname ?? "You"}</span>
+      {self && <Face p={self} size={30} />}<span className="hd-me-name">{self?.nickname ?? "You"}</span>
       <span className="hd-me-score">{(self?.score ?? 0).toLocaleString()} pts{rank ? ` · #${rank}` : ""}</span>
       <button className="icon-btn sm hd-leave" aria-label="Leave the game" title="Leave" onClick={() => nav("/play")}><LogOut size={15} /></button>
     </div>

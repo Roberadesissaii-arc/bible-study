@@ -8,11 +8,12 @@ export interface SelectOption { value: string; label: string; group?: string; hi
  * Styled replacement for <select>: a button plus a listbox popover rendered in a portal (so it is never clipped
  * by scrolling panels). Keyboard: ↑/↓, Home/End, PageUp/PageDown, Enter/Space, Escape, Tab, type-ahead.
  */
-export function Select({ value, onChange, options, label, id, placeholder = "Choose…", className = "", size = "md", disabled, minWidth, grid, icon, popClassName = "", align = "start" }: {
+export function Select({ value, onChange, options, label, id, placeholder = "Choose…", className = "", size = "md", disabled, minWidth, grid, icon, popClassName = "", align = "start", gap = 6 }: {
   value: string; onChange: (v: string) => void; options: SelectOption[]; label: string; id?: string; placeholder?: string;
   className?: string; size?: "sm" | "md"; disabled?: boolean; minWidth?: number; grid?: boolean;
   /** shown before the value inside the button */ icon?: ReactNode; /** extra class on the popover, for a page-specific look */ popClassName?: string;
   /** "end" lines the popover up with the button's right edge */ align?: "start" | "end";
+  /** space between the button and the popover, in px */ gap?: number;
 }) {
   const auto = useId();
   const btnId = id ?? `sel-${auto}`;
@@ -30,12 +31,12 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
   const place = useCallback(() => {
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
-    const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+    const below = window.innerHeight - r.bottom - 6 - gap, above = r.top - 6 - gap;
     const up = below < 220 && above > below;
     const width = Math.max(r.width, minWidth ?? 0, grid ? 260 : 180);
     const left = Math.min(Math.max(8, align === "end" ? r.right - width : r.left), window.innerWidth - width - 8);
-    setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, maxH: Math.min(340, (up ? above : below) - 6), up });
-  }, [minWidth, grid, align]);
+    setPos({ left, top: up ? r.top - gap : r.bottom + gap, width, maxH: Math.min(340, (up ? above : below) - 6), up });
+  }, [minWidth, grid, align, gap]);
 
   const openList = () => { if (disabled) return; pointerActive.current = false; setActive(selIndex >= 0 ? selIndex : 0); place(); setOpen(true); };
   const close = useCallback((refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); }, []);

@@ -2,7 +2,7 @@
 // who performs it. Shows the part and verse being heard, lights up that verse in the text, can follow along by
 // scrolling, seeks on the real waveform, changes speed, resumes where it was left, plays on into the next recorded
 // chapter, and answers the keyboard (Space, ←/→, [ ]) and lock-screen controls. Only appears once the chapter is made.
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject, type ReactNode } from "react";
 import { FastForward, Headphones, Pause, Play, Rewind, SkipForward } from "lucide-react";
 import type { Drama } from "@/content/dramas";
 import { stopSpeaking } from "@/lib/speech";
@@ -15,8 +15,10 @@ export interface Track { duration: number; scenes: { id: string; title: string; 
 /** the next chapter, for continuous play (offered as autoplay only when it is recorded too) */
 export interface NextChapter { label: string; dramaId?: string; go: () => void }
 
-export function DramaPlayer({ drama, root, next }: { drama: Drama; root: RefObject<HTMLElement | null>; next?: NextChapter }) {
+/** `fallback` shows while a chapter's narration isn't recorded yet (its .json isn't in storage), e.g. the device voice card */
+export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; root: RefObject<HTMLElement | null>; next?: NextChapter; fallback?: ReactNode }) {
   const [track, setTrack] = useState<Track | null>(null);
+  const [missing, setMissing] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
   const [follow, setFollow] = useState(true);
@@ -29,7 +31,8 @@ export function DramaPlayer({ drama, root, next }: { drama: Drama; root: RefObje
 
   useEffect(() => {
     let on = true;
-    fetch(`/api/drama/${drama.id}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => on && setTrack(t)).catch(() => {});
+    setMissing(false);
+    fetch(`/api/drama/${drama.id}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => { if (!on) return; setTrack(t); setMissing(!t); }).catch(() => { if (on) setMissing(true); });
     return () => { on = false; };
   }, [drama.id]);
   // stop when leaving the chapter
@@ -79,7 +82,7 @@ export function DramaPlayer({ drama, root, next }: { drama: Drama; root: RefObje
   // continuous play: the previous chapter asked this one to start on its own
   useEffect(() => { if (track && takeAutoplay(drama.id)) play(get()); }, [track]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!track) return null; // not made yet
+  if (!track) return missing ? <>{fallback}</> : null; // not made yet: the ordinary listening card instead
 
   const toggle = () => { const a = get(); if (a.paused) { if (resumeAt && a.currentTime < 1) a.currentTime = resumeAt; play(a); } else a.pause(); };
   const seek = (t: number) => { const a = get(); a.currentTime = Math.max(0, Math.min(track.duration - 0.1, t)); setAt(a.currentTime); if (a.paused) play(a); };

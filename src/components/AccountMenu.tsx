@@ -65,7 +65,7 @@ export function AccountMenu({ where, onDone }: { where: "rail" | "drawer"; onDon
               <Meter label="Study Guide messages" used={usage.used.guide} limit={usage.limits.guide} />
               <Meter label="Listening" used={usage.used.voice_chars} limit={usage.limits.voice_chars} unit={minutes} />
               <Meter label="Pictures" used={usage.used.pictures} limit={usage.limits.pictures} />
-              <p className="tiny">Resets at midnight (UTC).</p>
+              <p className="tiny">{usage.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}</p>
             </div>
           )}
           {usage?.role === "admin" && <Link role="menuitem" className="menu-item" to="/admin" onClick={done}><span><BarChart3 size={14} style={{ verticalAlign: -2 }} /> Usage dashboard</span></Link>}

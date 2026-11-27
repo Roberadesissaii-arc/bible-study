@@ -262,12 +262,13 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
 
           {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} scripture={(() => {
             const d = dramaFor(r.book, r.ch);
+            const card = <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;
             if (d) {
               const nd = next ? dramaFor(next.book, next.ch) : undefined;
               const label = next ? `${getBook(next.book)!.name} ${next.ch}` : "";
-              return <DramaPlayer key={d.id} drama={d} root={rootRef} next={next ? { label, dramaId: nd?.id, go: () => nav(chRef(next)) } : undefined} />;
+              return <DramaPlayer key={d.id} drama={d} root={rootRef} next={next ? { label, dramaId: nd?.id, go: () => nav(chRef(next)) } : undefined} fallback={card} />;
             }
-            return <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;
+            return card;
           })()} />}
 
           {error && <div className="empty" role="alert"><h3>Couldn’t load {bk.name}</h3><p>{error}</p><button className="btn" onClick={() => location.reload()}>Try again</button></div>}

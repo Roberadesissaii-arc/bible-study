@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/pages.css";
 import "./styles/huddle.css";
+import "./styles/games.css";
 import "./styles/more.css";
 import "./styles/home.css";
 import "./styles/home3.css";

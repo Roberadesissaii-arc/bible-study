@@ -12,7 +12,8 @@ export interface Game {
   reveal: { answer: number; counts: number[]; answered: number } | null;
   started_at: string | null;
 }
-export interface Player { user_id: string; nickname: string; score: number; streak: number; last_points: number }
+/** `avatar` is the face the player picked (a People portrait id); it exists once the avatar migration is applied */
+export interface Player { user_id: string; nickname: string; score: number; streak: number; last_points: number; avatar?: string | null }
 export interface MyAnswer { idx: number; choice: number; correct: boolean; points: number }
 
 const db = () => { if (!supabase) throw new Error("no_cloud"); return supabase; };
@@ -24,7 +25,24 @@ export async function hostGame(set: QuizSet): Promise<{ id: string; pin: string 
   fail(error);
   return (data as { id: string; pin: string }[])[0];
 }
-export async function joinGame(pin: string, nickname: string): Promise<string> { const { data, error } = await db().rpc("huddle_join", { p_pin: pin.replace(/\D/g, ""), p_nick: nickname }); fail(error); return data as string; }
+/** joins with an optional face; where the database doesn't have faces yet (PGRST202: no such function), it joins without one */
+export async function joinGame(pin: string, nickname: string, avatar?: string | null): Promise<{ id: string; faceSaved: boolean }> {
+  const args = { p_pin: pin.replace(/\D/g, ""), p_nick: nickname };
+  let { data, error } = await db().rpc("huddle_join", avatar ? { ...args, p_avatar: avatar } : args);
+  let faceSaved = !!avatar;
+  if (error && avatar && error.code === "PGRST202") { ({ data, error } = await db().rpc("huddle_join", args)); faceSaved = false; }
+  fail(error);
+  return { id: data as string, faceSaved };
+}
+/** games this person is hosting that haven't ended (idle games end after 6 hours), newest first */
+export interface Hosting { id: string; pin: string; title: string; state: GameState; q_index: number; q_count: number }
+export async function myHostedGames(): Promise<Hosting[]> {
+  const uid = await myId();
+  if (!uid) return [];
+  const since = new Date(Date.now() - 6 * 3600_000).toISOString();
+  const { data } = await db().from("huddle_games").select("id, pin, title, state, q_index, q_count").eq("host_id", uid).neq("state", "ended").gt("updated_at", since).order("updated_at", { ascending: false });
+  return (data ?? []) as Hosting[];
+}
 export async function advance(id: string): Promise<GameState> { const { data, error } = await db().rpc("huddle_advance", { p_game: id }); fail(error); return data as GameState; }
 export async function endGame(id: string) { fail((await db().rpc("huddle_end", { p_game: id })).error); }
 export async function removePlayer(id: string, user: string) { fail((await db().rpc("huddle_remove_player", { p_game: id, p_user: user })).error); }
@@ -39,7 +57,7 @@ export const huddleError = (m: string) =>
   /too_late/.test(m) ? "Time was up for that one." :
   /already_answered/.test(m) ? "You’ve already answered this one." :
   /question_closed/.test(m) ? "That question has closed." :
-  /too_many_games/.test(m) ? "You’re already hosting 3 games — end one first." :
+  /too_many_games/.test(m) ? "You’re already hosting 3 games — resume or end one from the list above." :
   /not_host/.test(m) ? "Only the host can do that." :
   /no_cloud/.test(m) ? "Huddle needs the cloud, which isn’t set up on this site." :
   /Could not find the (function|table)|schema cache|does not exist/i.test(m) ? "Huddle isn’t set up on this site’s database yet — its database update still needs to be applied." :
@@ -72,7 +90,7 @@ export function useGame(id: string | null): { game: Game | null; players: Player
       }
     };
     const loadPlayers = async () => {
-      const { data } = await c.from("huddle_players").select("user_id, nickname, score, streak, last_points").eq("game_id", id).order("score", { ascending: false }).order("joined_at");
+      const { data } = await c.from("huddle_players").select("*").eq("game_id", id).order("score", { ascending: false }).order("joined_at");
       if (live) setPlayers((data ?? []) as Player[]);
     };
     const loadMine = async () => {

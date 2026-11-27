@@ -7,12 +7,23 @@ export interface MyUsage {
   plan: string; plan_name: string; role: "user" | "admin"; guest: boolean;
   limits: { guide: number; voice_chars: number; pictures: number };
   used: { guide: number; voice_chars: number; pictures: number };
+  /** true on the dev server: `used` is this computer's own count (nothing is limited there), not the database's */
+  local?: boolean;
 }
 
 export async function fetchMyUsage(): Promise<MyUsage | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("my_usage");
-  return error ? null : (data as MyUsage);
+  if (error) return null;
+  const u = data as MyUsage;
+  // the dev server counts use on this computer, not in the database, so its own count is the true one here
+  if (import.meta.env.DEV) {
+    try {
+      const r = await fetch("/api/usage-local");
+      if (r.ok) return { ...u, used: (await r.json()) as MyUsage["used"], local: true };
+    } catch { /* keep the database's numbers */ }
+  }
+  return u;
 }
 
 /** Today's usage, refreshed whenever `active` turns true (e.g. when the account menu opens) and when the account changes. */

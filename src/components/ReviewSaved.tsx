@@ -4,10 +4,10 @@
 // The queue puts verses never reviewed first, then the ones reviewed longest ago. "I knew it" records the review.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bookmark, BookOpen, Brain, Check, Eye, EyeOff, RotateCcw, SkipForward } from "lucide-react";
+import { ArrowRight, Bookmark, BookOpen, Brain, Check, Eye, EyeOff, ListChecks, RotateCcw, SkipForward } from "lucide-react";
 import { PassageText } from "./PassageText";
 import { toast } from "./Toast";
-import { R, formatRef, refToPath } from "@/lib/refs";
+import { R, formatRef, getBook, refToPath } from "@/lib/refs";
 import { libraryStore, markReviewed, practiceStore, useStore } from "@/lib/store";
 
 const DAY = 864e5;
@@ -72,6 +72,8 @@ export function ReviewSaved() {
   const next = () => { const n = queue[(pos + 1) % queue.length]; setCurId(n?.id ?? null); };
   const r = reviewed[cur.id];
   const today = queue.filter((b) => (reviewed[b.id]?.at ?? 0) >= startOfToday()).length;
+  const fresh = queue.filter((b) => !reviewed[b.id]).length;
+  const ring = 2 * Math.PI * 22;
   const verses = Math.min(4, Math.max(1, (cur.ref.v2 ?? cur.ref.v1 ?? 1) - (cur.ref.v1 ?? 1) + 1));
 
   return (
@@ -99,23 +101,44 @@ export function ReviewSaved() {
 
       <div className="nb-example rv-side">
         <div className="rv-side-head">
-          <b>Your queue</b>
-          <span className="tiny">{today} of {queue.length} reviewed today</span>
+          <div>
+            <span className="rv-eyebrow"><ListChecks size={13} /> Memory queue</span>
+            <h3>Your <span className="serif">queue</span></h3>
+          </div>
+          <span className="rv-ring" role="img" aria-label={`${today} of ${queue.length} reviewed today`}>
+            <svg viewBox="0 0 52 52" aria-hidden><circle cx="26" cy="26" r="22" className="bg" /><circle cx="26" cy="26" r="22" className="fg" style={{ strokeDasharray: ring, strokeDashoffset: ring * (1 - today / queue.length) }} /></svg>
+            <b>{today}<small>/{queue.length}</small></b>
+          </span>
         </div>
-        <div className="rv-bar" aria-hidden><i style={{ width: `${(today / queue.length) * 100}%` }} /></div>
+        <div className="rv-stats">
+          <span><b>{fresh}</b> New</span>
+          <span><b>{today}</b> Done today</span>
+          <span><b>{queue.length}</b> Saved</span>
+        </div>
         <ul className="rv-queue" aria-label="Saved verses to review">
           {queue.map((b) => {
-            const rv = reviewed[b.id];
+            const rv = reviewed[b.id], on = b.id === cur.id;
             return (
               <li key={b.id}>
-                <button className={b.id === cur.id ? "on" : ""} aria-current={b.id === cur.id ? "true" : undefined} onClick={() => setCurId(b.id)}>
-                  <span className="rv-q-ref">{formatRef(b.ref)}</span>
-                  <span className={`rv-q-st${rv ? "" : " new"}`}>{rv ? `${rv.count}× · ${when(rv.at)}` : "New"}</span>
+                <button className={on ? "on" : ""} aria-current={on ? "true" : undefined} onClick={() => setCurId(b.id)}>
+                  <img className="rv-q-cover" src={`/covers/thumb/${b.ref.book}.webp`} alt="" aria-hidden loading="lazy" />
+                  <span className="rv-q-tx">
+                    <span className="rv-q-ref">{formatRef(b.ref)}</span>
+                    <small>{on ? "Up now" : getBook(b.ref.book)?.name ?? ""} · saved {when(b.createdAt)}</small>
+                  </span>
+                  <span className={`rv-q-st${rv ? "" : " new"}`}>{rv ? <><Check size={12} /> {rv.count}× · {when(rv.at)}</> : "New"}</span>
                 </button>
               </li>
             );
           })}
         </ul>
+        {queue.length < 4 && (
+          <div className="rv-tip">
+            <span className="rv-tip-ic"><Bookmark size={15} /></span>
+            <span>Bookmark more verses in the Reader and they join your queue here.</span>
+            <Link to="/read" className="rv-tip-go">Open the Reader <ArrowRight size={13} /></Link>
+          </div>
+        )}
         <Link className="rv-more" to="/notes?tab=bookmarks"><Bookmark size={14} /> All bookmarks in Notes &amp; Saves <ArrowRight size={14} /></Link>
       </div>
     </section>

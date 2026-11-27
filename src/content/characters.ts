@@ -6,6 +6,7 @@ import { R, overlaps, type Ref } from "@/lib/refs";
 import { MORE_CHARACTERS } from "./characters-more";
 import { EXTRA_CHARACTERS } from "./characters-extra";
 import { TWELVE_CHARACTERS } from "./characters-twelve";
+import { HOSEA_CHARACTERS } from "./characters-hosea";
 
 export interface Character {
   id: string; name: string; title: string; testament: "OT" | "NT"; order: number; book: string;
@@ -211,7 +212,7 @@ const BASE: Character[] = [
     story: "Scripture records no words of mine. My sisters sent word to Jesus: “He for whom you have great affection is sick.” By the time he came, I had been in the tomb four days. He wept. They rolled away the stone, and he cried with a loud voice, “Lazarus, come out!” And I came out, still bound in the grave cloths. Six days before the Passover I sat at the table with him while Martha served, and many believed because of what he had done.",
     storyFrom: ["John 11:1-44", "John 12:1-11"] }),
 ];
-export const CHARACTERS: Character[] = [...BASE, ...MORE_CHARACTERS, ...EXTRA_CHARACTERS, ...TWELVE_CHARACTERS];
+export const CHARACTERS: Character[] = [...BASE, ...MORE_CHARACTERS, ...EXTRA_CHARACTERS, ...TWELVE_CHARACTERS, ...HOSEA_CHARACTERS];
 
 export const getCharacter = (id: string) => CHARACTERS.find((x) => x.id === id);
 export const portrait = (id: string, size: "thumb" | "full" = "thumb") => (size === "thumb" ? `/people/thumb/${id}.webp` : `/people/${id}.webp`);

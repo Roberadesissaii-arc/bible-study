@@ -43,8 +43,9 @@ function clampPos(p: { x: number; y: number; h: number }) {
 }
 /** the <suggest>a|b|c</suggest> line at the end of a reply, split off */
 export function splitSuggest(t: string): { body: string; suggestions: string[] } {
-  const m = t.match(/<suggest>([\s\S]*?)(?:<\/suggest>|$)/);
-  return { body: t.replace(/<suggest>[\s\S]*?(?:<\/suggest>|$)/g, "").trim(), suggestions: m ? m[1].split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3) : [] };
+  // any case: the model sometimes writes <Suggest> or <SUGGEST>
+  const m = t.match(/<suggest>([\s\S]*?)(?:<\/suggest>|$)/i);
+  return { body: t.replace(/<suggest>[\s\S]*?(?:<\/suggest>|$)/gi, "").trim(), suggestions: m ? m[1].split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3) : [] };
 }
 
 export function GuidePanel({ onClose }: { onClose: () => void }) {

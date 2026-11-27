@@ -33,7 +33,7 @@ export function introFor(path: string): Intro {
     ["Write a note on Psalm 23", "Saved to your notes"], ["Explain Romans 8:28", "Opens it and marks it"],
     ["What should I read next?", "A suggestion"], ["Draw Abraham’s family", "A family tree"]], "Ask or write a note…");
   if (path.startsWith("/practice")) return I("Practice & Review", "Questions and memory work on what you have read.", [
-    ["Make a Huddle quiz on Ruth", "A live quiz for your group"], ["Make a Huddle quiz on the parables", "10 questions, each from a passage"],
+    ["Make a Huddle quiz on Ruth", "A live quiz for your group"], ["Make a Bible Board on Hosea", "5 categories, 100 to 500 points"],
     ["Explain this question", "With the verses behind it"], ["Give me a hint", "A small nudge"]]);
   return I("Overview", "Your reading, your path, the verse for today and the books of the Bible.", [
     ["Draw Abraham’s family", "Opens a family tree, one by one"], ["How are Ruth and David related?", "Draws the chain with verses"],

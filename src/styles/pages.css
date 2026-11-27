@@ -172,22 +172,50 @@
 
 /* the queue: the dotted panel, a progress bar and one row per saved verse */
 .rv-side { display: flex; flex-direction: column; place-items: stretch; gap: 12px; padding: 24px; }
-.rv-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.rv-side-head b { font-size: 17px; font-weight: 650; letter-spacing: -0.025em; }
-.rv-bar { height: 6px; border-radius: 999px; background: var(--surface); overflow: hidden; }
-.rv-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s; }
 .rv-queue { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; flex: 1; align-content: start; overflow: auto; scrollbar-width: thin; }
-.rv-queue button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; transition: border-color .15s, box-shadow .15s; }
-.rv-queue button:hover { border-color: var(--line-strong); }
-.rv-queue button.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
-.rv-q-ref { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
-.rv-q-st { flex: none; font-size: 12px; color: var(--ink-3); }
-.rv-q-st.new { padding: 2px 9px; border-radius: 999px; font-weight: 650; color: var(--accent-ink); background: var(--accent-soft); }
-.rv-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.rv-more:hover { color: var(--accent-ink); }
 @media (max-width: 900px) { .rv-reveal { min-height: 110px; } .rv-actions .rv-open { margin-left: 0; } .rv-queue { max-height: 320px; } }
-@media (prefers-reduced-motion: reduce) { .rv-reveal.on { animation: none; } .rv-bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rv-reveal.on { animation: none; } .rv-ring .fg { transition: none; } }
 /* the words on the dark card: light text, softer verse numbers; hidden lines and text sit in the middle of the box */
 .rv-reveal { display: grid; align-content: center; }
 .rv-reveal blockquote.scripture, .rv-reveal blockquote.scripture * { color: #f5f3ef; }
 .rv-reveal blockquote.scripture sup, .rv-reveal blockquote.scripture .vn, .rv-reveal blockquote.scripture [class*="vnum"] { color: rgba(255,255,255,.5); }
+
+/* ── Review: the queue panel ── */
+.rv-side-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rv-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+.rv-side-head h3 { margin-top: 4px; font-size: 24px; font-weight: 640; letter-spacing: -0.035em; line-height: 1.05; }
+.rv-side-head h3 .serif { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; color: var(--ink-2); }
+.rv-ring { position: relative; flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--surface); box-shadow: 0 10px 24px -16px rgba(0,0,0,.4); }
+.rv-ring svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+.rv-ring circle { fill: none; stroke-width: 4; }
+.rv-ring .bg { stroke: var(--surface-2); }
+.rv-ring .fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s; }
+.rv-ring b { position: relative; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.rv-ring small { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rv-stats span { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.rv-stats b { font-size: 20px; font-weight: 720; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rv-queue button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: left; color: var(--ink); transition: border-color .15s, box-shadow .15s, transform .12s; }
+.rv-queue button:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.rv-queue button.on { background: #1b1b1b; border-color: #1b1b1b; color: #fff; box-shadow: 0 16px 30px -18px rgba(0,0,0,.6); }
+.rv-q-cover { flex: none; width: 42px; height: 42px; border-radius: 11px; object-fit: cover; background: var(--surface-2); }
+.rv-q-tx { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.rv-q-ref { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-q-tx small { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-queue button.on .rv-q-tx small { color: #ff6b8a; font-weight: 600; }
+.rv-q-st { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--ink-2); background: var(--surface-2); }
+.rv-q-st svg { color: var(--accent); }
+.rv-q-st.new { color: var(--accent-ink); background: var(--accent-soft); }
+.rv-queue button.on .rv-q-st { color: #fff; background: rgba(255,255,255,.12); }
+.rv-queue button.on .rv-q-st.new { background: var(--accent); }
+.rv-tip { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 14px; border-radius: 16px; border: 1.5px dashed var(--line-strong); background: color-mix(in srgb, var(--surface) 60%, transparent); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.rv-tip-ic { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
+.rv-tip-go { display: inline-flex; align-items: center; gap: 4px; font-weight: 650; color: var(--ink); }
+.rv-tip-go:hover { color: var(--accent-ink); }
+.rv-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: auto; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); }
+.rv-more:hover { color: var(--accent-ink); border-color: var(--line-strong); }
+@media (max-width: 560px) { .rv-side { padding: 18px; } .rv-stats b { font-size: 18px; } }
+/* the queue keeps the shared start-page height (tabs never jump) and scrolls inside when it is long */
+@media (min-width: 901px) { .rv-wrap > .rv-side { max-height: clamp(460px, calc(100vh - 340px), 620px); } .rv-queue { min-height: 0; } }
+.rv-queue { scrollbar-width: none; padding-bottom: 6px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
+.rv-queue::-webkit-scrollbar { display: none; }

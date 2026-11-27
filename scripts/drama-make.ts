@@ -12,6 +12,9 @@ import { join } from "node:path";
 import { setRuntime, runtime } from "../server/runtime";
 import { supabaseRuntime } from "../server/supabase-runtime";
 import { DRAMAS, spokenText, type DramaTrack } from "../src/content/dramas";
+// FFmpeg 7 replaced -filter_complex_script with "-/filter_complex <file>"; FFmpeg 9 removed the old option entirely
+const FF_MAJOR = Number(/ffmpeg version (\d+)/.exec(execFileSync("ffmpeg", ["-version"]).toString())?.[1] ?? 99); // "N-…" development builds are new
+const filterFile = (f: string) => (FF_MAJOR >= 7 ? ["-/filter_complex", f] : ["-filter_complex_script", f]);
 
 const args = process.argv.slice(2), dry = args.includes("--dry");
 const opt = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
@@ -100,7 +103,7 @@ async function post(url: string, body: unknown): Promise<Response> {
   const tag = SAMPLE ? `${drama.id}.sample` : drama.id;
   const gf = join(OUT, `${tag}.filter.txt`), raw = join(OUT, `${tag}.wav`), mp3 = join(OUT, `${tag}.mp3`);
   writeFileSync(gf, graph);
-  ff([...inputs, "-filter_complex_script", gf, "-map", "[out]", "-c:a", "pcm_f32le", raw]);
+  ff([...inputs, ...filterFile(gf), "-map", "[out]", "-c:a", "pcm_f32le", raw]);
   // level to −16 LUFS in two passes (measure, then apply exactly) and encode once
   const j = JSON.parse(/\{[\s\S]*\}/.exec(stderrOf(["-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"]))?.[0] ?? "{}") as Record<string, string>;
   ff(["-i", raw, "-af", `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "160k", mp3]);

@@ -50,6 +50,15 @@ try {
   expect(/nickname_taken/.test(errOf(await P2.c.rpc("huddle_join", { p_pin: pin, p_nick: "ann" }))), "a nickname already in the game is refused (any capitals)");
   expect((await P2.c.rpc("huddle_join", { p_pin: pin, p_nick: "Ben" })).data === gid, "a second player joins");
   expect((await P1.c.rpc("huddle_join", { p_pin: pin, p_nick: "Ann" })).data === gid, "joining again is harmless");
+  // faces (supabase/migrations/20261201000000_huddle_avatar.sql): run these once that migration is in the local stack
+  if (process.env.HUDDLE_AVATAR) {
+    expect(/bad_avatar/.test(errOf(await P1.c.rpc("huddle_join", { p_pin: pin, p_nick: "Ann", p_avatar: "Ruth; drop" }))), "a face that isn't a portrait id is refused");
+    expect((await P1.c.rpc("huddle_join", { p_pin: pin, p_nick: "Ann", p_avatar: "ruth" })).data === gid, "a player can pick a face when joining");
+    const row = (await H.c.from("huddle_players").select("avatar").eq("game_id", gid).eq("user_id", P1.id).single()).data;
+    expect(row?.avatar === "ruth", "the host sees the face the player picked");
+    await P1.c.rpc("huddle_join", { p_pin: pin, p_nick: "Ann" });
+    expect((await H.c.from("huddle_players").select("avatar").eq("game_id", gid).eq("user_id", P1.id).single()).data?.avatar === null, "joining again with Auto clears it");
+  }
   const seenPlayers = (await H.c.from("huddle_players").select("nickname").eq("game_id", gid)).data ?? [];
   expect(seenPlayers.length === 2, "the host sees both players");
   expect(((await P1.c.from("huddle_questions").select("data").eq("game_id", gid)).data ?? []).length === 0, "a player can never read the answer key");

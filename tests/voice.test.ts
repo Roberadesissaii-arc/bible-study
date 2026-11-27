@@ -32,5 +32,7 @@ describe("narrator voice", () => {
   });
   it("reads plain words, not markdown, links or tags", () => {
     expect(speakable("**Read** [John 3:16](/read/john/3/16) now <suggest>a|b</suggest>")).toBe("Read John 3:16 now");
+    // the model sometimes capitalises the tag; it must still never be read out
+    expect(speakable("Ruth 4 ends with a genealogy. <Suggest>Why?|Make a plan</Suggest>")).toBe("Ruth 4 ends with a genealogy.");
   });
 });

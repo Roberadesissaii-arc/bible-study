@@ -10,7 +10,7 @@
 // Everything is a remix of existing audio: changing a gain, a time, a reverb or a fade regenerates nothing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { duration, ff, hash, loudness } from "./audio";
+import { duration, ff, filterFile, hash, loudness } from "./audio";
 import { presetIR } from "./procedural";
 import type { Clip, Timeline } from "../../src/lib/cinema/timeline";
 
@@ -115,7 +115,7 @@ function renderBus(name: string, clips: Clip[], files: (asset: string) => string
   const sum = `${labels.join("")}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,aresample=async=1:first_pts=0,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)}${duck ? `,volume='${duck}':eval=frame` : ""}[out]`;
   const gf = join(dir, `bus-${name}.filter.txt`);
   writeFileSync(gf, `${chains.join(";\n")};\n${sum}`);
-  ff([...inputs, "-filter_complex_script", gf, "-map", "[out]", "-c:a", "pcm_f32le", out]);
+  ff([...inputs, ...filterFile(gf), "-map", "[out]", "-c:a", "pcm_f32le", out]);
   return out;
 }
 

@@ -3,6 +3,9 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 20);
+// FFmpeg 7 replaced -filter_complex_script with "-/filter_complex <file>"; FFmpeg 9 removed the old option entirely
+const FF_MAJOR = Number(/ffmpeg version (\d+)/.exec(execFileSync("ffmpeg", ["-version"]).toString())?.[1] ?? 99); // "N-…" development builds are new
+export const filterFile = (f: string) => (FF_MAJOR >= 7 ? ["-/filter_complex", f] : ["-filter_complex_script", f]);
 export const ff = (args: string[]) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: ["ignore", "inherit", "inherit"], maxBuffer: 1 << 26 });
 const stderrOf = (args: string[]) => spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...args], { encoding: "utf8", maxBuffer: 1 << 27 }).stderr ?? "";
 

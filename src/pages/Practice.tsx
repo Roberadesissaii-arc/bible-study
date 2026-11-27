@@ -4,6 +4,9 @@ import { ArrowDown, ArrowUp, Check, PenLine, X } from "lucide-react";
 import { PassageText } from "@/components/PassageText";
 import { ReviewSaved } from "@/components/ReviewSaved";
 import { HuddleHome } from "@/pages/Huddle";
+import { GamePlay, GamesHub } from "@/components/Games";
+import { BoardGame } from "@/components/BoardGame";
+import { GAME_IDS, type GameId } from "@/lib/games";
 import { Select } from "@/components/Select";
 import { ScrollArea } from "@/components/ScrollArea";
 import { BOOKS } from "@/lib/refs";
@@ -113,8 +116,10 @@ function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index:
 export default function Practice() {
   const attempts = useStore(practiceStore, (s) => s.attempts);
   const [params, setParams] = useSearchParams();
-  const tab = (["questions", "review", "huddle"] as const).find((t) => t === params.get("tab")) ?? "questions";
-  const setTab = (t: "questions" | "review" | "huddle") => setParams(t === "questions" ? {} : { tab: t });
+  const tab = (["questions", "review", "games", "huddle"] as const).find((t) => t === params.get("tab")) ?? "questions";
+  const setTab = (t: "questions" | "review" | "games" | "huddle") => setParams(t === "questions" ? {} : { tab: t });
+  const game = GAME_IDS.find((g) => g === params.get("game"));
+  const openGame = (g: GameId | null) => setParams(g ? { tab: "games", game: g } : { tab: "games" });
   // on a phone the tabs scroll sideways: keep the chosen one in view
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
@@ -137,10 +142,12 @@ export default function Practice() {
       <div ref={tabsRef} className="seg2 big practice-tabs" role="tablist" aria-label="Practice modes">
         <button role="tab" aria-selected={tab === "questions"} aria-pressed={tab === "questions"} onClick={() => setTab("questions")}>Questions</button>
         <button role="tab" aria-selected={tab === "review"} aria-pressed={tab === "review"} onClick={() => setTab("review")}>Review saved verses</button>
+        <button role="tab" aria-selected={tab === "games"} aria-pressed={tab === "games"} onClick={() => setTab("games")}>Games</button>
         <button role="tab" aria-selected={tab === "huddle"} aria-pressed={tab === "huddle"} onClick={() => setTab("huddle")}>Huddle <span className="hd-tab-live">Live</span></button>
       </div>
       <div style={{ height: 18 }} />
-      {tab === "huddle" ? <HuddleHome quizId={params.get("quiz")} /> : tab === "review" ? <ReviewSaved /> : (
+      {tab === "huddle" ? <HuddleHome quizId={params.get("quiz")} /> : tab === "review" ? <ReviewSaved />
+        : tab === "games" ? (game === "board" ? <BoardGame back={() => openGame(null)} /> : game ? <GamePlay key={game} id={game} back={() => openGame(null)} /> : <GamesHub open={openGame} />) : (
         <div className="practice-layout">
           <aside className="card pad q-nav">
             <div className="q-filters">

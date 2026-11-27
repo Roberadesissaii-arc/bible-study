@@ -5,6 +5,7 @@ import { R, type Ref } from "@/lib/refs";
 import { MORE_PROFILES } from "./characters-more";
 import { EXTRA_PROFILES } from "./characters-extra";
 import { TWELVE_PROFILES } from "./characters-twelve";
+import { HOSEA_PROFILES } from "./characters-hosea";
 
 export interface Profile {
   meaning?: string; also?: string; family: string; era: string; places: string;
@@ -112,6 +113,6 @@ const RAW: Record<string, Raw> = {
 };
 
 export const PROFILES: Record<string, Profile> = Object.fromEntries(
-  Object.entries({ ...RAW, ...MORE_PROFILES, ...EXTRA_PROFILES, ...TWELVE_PROFILES }).map(([id, p]) => [id, { ...p, life: p.life.map(([r, what]) => ({ ref: R(r), what })) }]),
+  Object.entries({ ...RAW, ...MORE_PROFILES, ...EXTRA_PROFILES, ...TWELVE_PROFILES, ...HOSEA_PROFILES }).map(([id, p]) => [id, { ...p, life: p.life.map(([r, what]) => ({ ref: R(r), what })) }]),
 );
 export const getProfile = (id: string): Profile | undefined => PROFILES[id];

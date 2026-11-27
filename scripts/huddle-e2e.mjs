@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import puppeteer from "puppeteer-core";
 
 const [BASE = "http://127.0.0.1:5176", api, publishable, secret, shots] = process.argv.slice(2);
+const FACES_ON = !!process.env.HUDDLE_AVATAR; // faces at join: only once the avatar migration is in the local stack
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(BASE) || !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(api ?? "") || !publishable || !secret) {
   console.error("Give the LOCAL app url, the LOCAL api url and the local publishable and secret keys."); process.exit(1);
 }
@@ -37,15 +38,20 @@ try {
 
   // the host picks a quiz and hosts it
   await H.page.goto(BASE + "/practice?tab=huddle", { waitUntil: "networkidle2" });
-  await H.page.waitForSelector(".hd-pick");
+  await H.page.waitForSelector(".hd-choose-btn");
   await shot(H.page, "1-huddle-home");
-  const picks = await H.page.$$eval(".hd-pick:not(.ask) b", (e) => e.map((x) => x.textContent));
-  check("Huddle shows the ready-made quizzes", picks.length >= 5, picks.join(" | "));
-  await H.page.evaluate(() => [...document.querySelectorAll(".hd-pick")].find((b) => b.textContent.includes("By faith"))?.click());
-  await H.page.evaluate(() => [...document.querySelectorAll(".nb-actions .btn.primary")].find((b) => /Host/.test(b.textContent))?.click());
-  await H.page.waitForSelector(".hd-code-pin", { timeout: 15000 });
-  const pin = (await text(H.page, ".hd-code-pin")).replace(/\D/g, "");
-  check("hosting shows a 6-digit code on a big lobby screen", /^\d{6}$/.test(pin), pin);
+  // the quiz is chosen from the dropdown in the hero's bottom-right corner
+  await H.page.click(".hd-choose-btn");
+  await H.page.waitForSelector(".hd-choose-pop .select-opt");
+  const picks = await H.page.$$eval(".hd-choose-pop .select-opt span", (e) => e.map((x) => x.textContent));
+  check("the quiz dropdown lists the ready-made quizzes and Make one with AI", picks.length >= 6 && /Make one with AI/.test(picks.at(-1)), picks.join(" | "));
+  await H.page.evaluate(() => [...document.querySelectorAll(".hd-choose-pop .select-opt")].find((b) => b.textContent.includes("By faith"))?.click());
+  const featured = await until(() => H.page.evaluate(() => (document.querySelector(".hd-feature h3")?.textContent === "By faith" ? "By faith" : null)));
+  check("choosing a quiz shows it as the featured quiz", !!featured);
+  await H.page.click(".hd-host-btn");
+  await H.page.waitForSelector(".hd-digits", { timeout: 15000 });
+  const pin = (await text(H.page, ".hd-digits")).replace(/\D/g, "");
+  check("hosting shows a 6-digit code on a big lobby screen, without a link", /^\d{6}$/.test(pin) && !/\/play/.test(await text(H.page, ".hd-stage")), pin);
   const gameId = H.page.url().split("/play/")[1];
   const { data: game } = await admin.from("huddle_games").select("host_id").eq("id", gameId).single();
   uids.add(game.host_id);
@@ -57,16 +63,24 @@ try {
     await P.page.goto(`${BASE}/play?pin=${pin}`, { waitUntil: "networkidle2" });
     await P.page.waitForSelector("#hd-name");
     await P.page.click("#hd-name", { clickCount: 3 }); await P.page.type("#hd-name", nick);
+    // Ann picks a face (needs supabase/migrations/20261201000000_huddle_avatar.sql); Ben leaves it on Auto
+    if (FACES_ON && nick === "Ann") await P.page.click('.hd-face-pick button[aria-label="Esther"]');
     await P.page.click(".hd-join-btn");
     await until(() => P.page.evaluate(() => /You’re/.test(document.querySelector(".hd-me h2")?.textContent ?? "")));
   }
   check("two players join with the code from their phones", /You’re/.test(await text(A.page, ".hd-me h2")) && /You’re/.test(await text(B.page, ".hd-me h2")));
   await shot(A.page, "2-player-lobby");
-  const chips = await until(async () => { const c = await H.page.$$eval(".hd-chips li:not(.hd-wait) span", (e) => e.map((x) => x.textContent)); return c.length === 2 ? c : null; });
+  const chips = await until(async () => { const c = await H.page.$$eval(".hd-faces .hd-face-name", (e) => e.map((x) => x.textContent)); return c.length === 2 ? c : null; });
   check("the host sees both names appear live", !!chips, chips?.join(", "));
+  check("every player in the lobby has an illustrated face", (await H.page.$$(".hd-faces .hd-face img")).length === 2);
+  if (FACES_ON) {
+    const faces = await H.page.$$eval(".hd-faces > *", (els) => els.map((e) => [e.textContent.trim(), e.querySelector(".hd-face img")?.getAttribute("src") ?? ""]));
+    const ann = faces.find(([t]) => /Ann/.test(t))?.[1] ?? "", ben = faces.find(([t]) => /Ben/.test(t))?.[1] ?? "";
+    check("the host sees the face Ann picked; Ben on Auto gets one picked for him", /\/esther\.webp$/.test(ann) && /\/people\/thumb\/[a-z-]+\.webp$/.test(ben), `Ann ${ann} · Ben ${ben}`);
+  }
   await shot(H.page, "3-host-lobby");
 
-  // question 1: Ann right, Ben wrong → the host reveals as soon as both have answered
+  // question 1: Ann right, Ben wrong → the question stays open until its time is up, then the host's screen reveals
   await H.page.click(".hd-start");
   await until(() => H.page.$(".hd-tiles"));
   check("starting shows the first question with a timer", !!(await H.page.$(".hd-ring")));
@@ -80,8 +94,11 @@ try {
   check("after answering, the player sees Locked in", true);
   await until(() => B.page.$(".hd-tile"));
   await B.page.click(`.hd-tile.t${(key[0] + 1) % 4 < (await B.page.$$(".hd-tile")).length ? (key[0] + 1) % 4 : 0}`);
-  const revealed = await until(() => H.page.$(".hd-tiles.revealed"), 8000);
-  check("when everyone has answered, the host's screen reveals the answer and the counts", !!revealed && !!(await H.page.$(".hd-tile.right")));
+  await until(() => H.page.evaluate(() => /Everyone has answered/.test(document.querySelector(".hd-answered")?.textContent ?? "")), 8000);
+  await sleep(1500);
+  check("when everyone has answered, the timer keeps running (no early close)", !!(await H.page.$(".hd-ring")) && !(await H.page.$(".hd-tiles.revealed")));
+  const revealed = await until(() => H.page.$(".hd-tiles.revealed"), 26000);
+  check("when the time is up, the host's screen reveals the answer and a chart of the counts", !!revealed && !!(await H.page.$(".hd-tile.right")) && (await H.page.$$(".hd-chart .hd-bar")).length >= 2 && !!(await H.page.$(".hd-chart .hd-bar.right")));
   await shot(H.page, "6-host-reveal");
   const aRes = await until(() => A.page.evaluate(() => document.querySelector(".hd-result")?.className.includes("right") && document.querySelector(".hd-result p")?.textContent));
   const bRes = await until(() => B.page.evaluate(() => document.querySelector(".hd-result")?.className.includes("wrong") && document.querySelector(".hd-result h2")?.textContent));

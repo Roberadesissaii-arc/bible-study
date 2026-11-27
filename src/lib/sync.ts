@@ -1,6 +1,6 @@
 // Cloud sync with Supabase: every store the app keeps on the device is mirrored to the person's rows in Postgres.
 //   tables, one row per item:   notes, highlights, bookmarks, studies, my_plans   (id, data, updated_at)
-//   user_state, one row each:   prefs, reading, plans, practice, studio           (name, data, at)
+//   user_state, one row each:   prefs, reading, plans, practice, studio, boards   (name, data, at)
 // The device stays the first copy (instant, works offline); changes are batched to the database a moment later, and
 // changes made on another device arrive live (Supabase Realtime). On sign-in the two sides are merged item by item,
 // and the newer copy wins. Row-level security makes sure a person only ever reaches their own rows.
@@ -11,10 +11,14 @@ import { getAccount, subscribeAccount } from "./account";
 import { libraryStore, plansStore, practiceStore, prefsStore, readingStore, type Store } from "./store";
 import { studioStore } from "./studio";
 import { myPlansStore } from "./myPlans";
+import { boardsStore, mergeBoards } from "./board";
 
 type Item = { id: string } & Record<string, unknown>;
 interface Coll { table: string; store: Store<unknown>; items: (s: never) => Item[]; stamp: (i: Item) => number; apply: (s: never, items: Item[]) => unknown }
-interface Single { name: "prefs" | "reading" | "plans" | "practice"; store: Store<unknown> }
+// `merge`: on sign-in the two copies are combined instead of the newer one replacing the other (saved boards: a board
+// made on this device before signing in must not be lost). `optional`: sent in its own request, and if the database
+// doesn't accept the name yet (23514, a check constraint: its migration isn't applied), syncing it simply stops
+interface Single { name: "prefs" | "reading" | "plans" | "practice" | "boards"; store: Store<unknown>; merge?: (local: unknown, remote: unknown) => unknown; optional?: boolean }
 
 const C = <S,>(table: string, store: Store<S>, items: (s: S) => Item[], stamp: (i: Item) => number, apply: (s: S, items: Item[]) => S): Coll =>
   ({ table, store: store as Store<unknown>, items: items as (s: never) => Item[], stamp, apply: apply as (s: never, items: Item[]) => unknown });
@@ -36,6 +40,8 @@ const SINGLES: Single[] = [
   { name: "reading", store: readingStore as Store<unknown> },
   { name: "plans", store: plansStore as Store<unknown> },
   { name: "practice", store: practiceStore as Store<unknown> },
+  // needs supabase/migrations/20261202000000_boards_sync.sql (applied 27 Nov 2026); without it boards stay on the device
+  { name: "boards", store: boardsStore as Store<unknown>, merge: mergeBoards as (l: unknown, r: unknown) => unknown, optional: true },
 ];
 
 /* ── status, for the account menu ── */
@@ -78,6 +84,7 @@ async function connect(uid: string): Promise<() => void> {
   const remoteColl = new Map<string, Map<string, string>>();
   const remoteSingle = new Map<string, string>();
   const upserts = new Map<string, Map<string, Record<string, unknown>>>(), deletes = new Map<string, Set<string>>();
+  const refused = new Set<string>(); // optional documents the database doesn't accept yet
   let timer = 0;
   const flush = async () => {
     timer = 0;
@@ -86,10 +93,13 @@ async function connect(uid: string): Promise<() => void> {
     if (!work.length && !gone.length) return;
     setSync({ status: "syncing" });
     try {
-      for (const [table, rows] of work) {
+      for (const [bucket, rows] of work) {
+        // "user_state:boards" is an optional document: its own request, so a refusal can't hold up the rest
+        const [table, optional] = bucket.split(":");
         const list = [...rows.values()];
         for (let i = 0; i < list.length; i += 200) {
           const { error } = await db.from(table).upsert(list.slice(i, i + 200), { onConflict: table === "user_state" ? "user_id,name" : "user_id,id" });
+          if (error && optional && error.code === "23514") { refused.add(optional); break; }
           if (error) throw error;
         }
       }
@@ -126,7 +136,8 @@ async function connect(uid: string): Promise<() => void> {
       const r = states?.find((x) => x.name === s.name);
       if (!r) continue;
       remoteSingle.set(s.name, key(r.data));
-      if (Number(r.at) > localAt(uid, s.name)) { markLocal(uid, s.name, Number(r.at)); s.store.set(() => r.data); }
+      if (s.merge) { s.store.set((cur) => s.merge!(cur, r.data)); markLocal(uid, s.name, Math.max(Number(r.at), localAt(uid, s.name))); }
+      else if (Number(r.at) > localAt(uid, s.name)) { markLocal(uid, s.name, Number(r.at)); s.store.set(() => r.data); }
     }
 
     // 4. this device → the database (only what differs from what the database holds)
@@ -137,11 +148,12 @@ async function connect(uid: string): Promise<() => void> {
       for (const id of [...seen.keys()]) if (!now.has(id)) { seen.delete(id); remove(c.table, id); }
     };
     const pushSingle = (s: Single) => {
+      if (refused.has(s.name)) return;
       const k = key(s.store.get());
       if (remoteSingle.get(s.name) === k) return;
       remoteSingle.set(s.name, k);
       const at = Date.now(); markLocal(uid, s.name, at);
-      upsert("user_state", s.name, { user_id: uid, name: s.name, data: clean(s.store.get()), at });
+      upsert(s.optional ? `user_state:${s.name}` : "user_state", s.name, { user_id: uid, name: s.name, data: clean(s.store.get()), at });
     };
     const byStore = new Map<Store<unknown>, Coll[]>();
     for (const c of COLLS) byStore.set(c.store, [...(byStore.get(c.store) ?? []), c]);

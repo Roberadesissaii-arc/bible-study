@@ -21,6 +21,7 @@
     "voices:pregen": "tsx --tsconfig tsconfig.app.json scripts/voices-pregen.ts",
     "drama:make": "tsx --tsconfig tsconfig.app.json scripts/drama-make.ts",
     "cinema": "tsx --tsconfig tsconfig.app.json scripts/cinema/run.ts",
+    "huddle:sounds": "tsx --tsconfig tsconfig.app.json scripts/huddle-sounds.ts",
     "db:test": "node scripts/db-test.mjs",
     "cinema:script": "tsx --tsconfig tsconfig.app.json scripts/cinema/script-doc.ts"
   },

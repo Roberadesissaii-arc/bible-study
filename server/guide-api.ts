@@ -14,7 +14,7 @@ import { mountVoice } from "./voice";
 import { mountDrama } from "./drama";
 import { mountNoteAssist } from "./note-assist";
 import { mountCinema } from "./cinema";
-import { admit, localRuntime, readText, setRuntime } from "./runtime";
+import { admit, localRuntime, readText, runtime, setRuntime, today } from "./runtime";
 import { supabaseRuntime } from "./supabase-runtime";
 
 const ENDPOINT = "https://api.deepseek.com/chat/completions";
@@ -127,6 +127,18 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
   res.end();
 }
 
+/** GET /api/usage-local: today's use as this computer counts it, only where nobody signs in to the server (the dev
+ *  server, where everyone is "owner" and use goes to .data/records instead of the database). The hosted server
+ *  answers 404, because there the account menu's numbers come from the database. */
+function mountUsageLocal(mount: (path: string, fn: Mw) => void) {
+  mount("/api/usage-local", (req, res, next) => {
+    if (req.method !== "GET") return next();
+    const rt = runtime();
+    if (rt.requireUser) return json(res, 404, { error: "not_here" });
+    void rt.usage("owner", today()).then((u) => json(res, 200, { guide: u.guide ?? 0, voice_chars: u.voiceChars ?? 0, pictures: u.pictures ?? 0 }));
+  });
+}
+
 /** GET /api/health: which services this server has keys for (true/false only, never a value), to diagnose setup. */
 function mountHealth(mount: (path: string, fn: Mw) => void, env: Record<string, string>) {
   mount("/api/health", (req, res, next) => {
@@ -164,6 +176,7 @@ export function guideApi(env: Record<string, string>): Plugin {
     mountDrama((p, fn) => server.middlewares.use(p, fn));
     mountNoteAssist((p, fn) => server.middlewares.use(p, fn), env);
     mountHealth((p, fn) => server.middlewares.use(p, fn), env);
+    mountUsageLocal((p, fn) => server.middlewares.use(p, fn));
     // local renders can be previewed only on this computer's dev server, never on the hosted site
     mountCinema((p, fn) => server.middlewares.use(p, fn), { preview: !!server.ssrLoadModule });
   };

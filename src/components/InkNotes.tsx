@@ -1,9 +1,9 @@
 // Notes kept on the page: every note on this chapter that is marked to be written on the page is drawn like a
 // study Bible — the verses underlined, circled, boxed or highlighted in pencil, and the note handwritten in the
-// margin with an arrow to its verse. Notes come from the Add note dialog ("Write it on the page"), from the
+// margin with an arrow to its verse: the heading in pink, and under it the explanation in pencil, like a study note. Notes come from the Add note dialog ("Write it on the page"), from the
 // Study Guide's drawings ("Keep"), or from asking the guide to make notes on a chapter.
 // On narrow screens there is no margin: the verses are still marked, and a small pencil number opens the note.
-import { useEffect, useLayoutEffect, useMemo, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { X } from "lucide-react";
 import { arrowPath, boxPath, ringPath, underPath } from "./AiHand";
 import { libraryStore, updateNote, useStore, type Note } from "@/lib/store";
@@ -18,7 +18,8 @@ function bracketPath(lines: Rect[]) {
   pts.push(`${x + 1} ${y1 - 3}`, `${x + 8} ${y1}`);
   return `M${pts.join(" L")}`;
 }
-const GUTTER = 200, MIN_TEXT = 420;
+// the margin is 280 px wide (reader.css keeps the same number), and a long explanation shows its first lines until clicked
+const GUTTER = 280, MIN_TEXT = 420, LONG = 220;
 
 export function InkNotes({ root, book, ch }: { root: RefObject<HTMLElement | null>; book: string; ch: number }) {
   const notes = useStore(libraryStore, (s) => s.notes);
@@ -26,6 +27,10 @@ export function InkNotes({ root, book, ch }: { root: RefObject<HTMLElement | nul
   const [layout, setLayout] = useState<{ w: number; h: number; wide: boolean; items: { n: Note; lines: Rect[]; box: Rect; note: Rect | null }[] } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  // the notes' real heights, measured after they're drawn, so a long note pushes the next one down by exactly its size
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const [full, setFull] = useState<Set<string>>(new Set());
+  const boxes = useRef(new Map<string, HTMLDivElement>());
 
   // the margin is made room for while this chapter has notes on the page
   useLayoutEffect(() => {
@@ -52,8 +57,9 @@ export function InkNotes({ root, book, ch }: { root: RefObject<HTMLElement | nul
       let note: Rect | null = null;
       if (wide) {
         // in the margin, level with the verse, below any note already placed
-        const text = n.title || n.body.slice(0, 60);
-        const h = Math.ceil(Math.max(1, text.length * 9.2) / (GUTTER - 26)) * 24 + 8;
+        const head = n.title || n.body.slice(0, 60), body = n.title ? n.body : "";
+        const guess = Math.ceil(Math.max(1, head.length * 9.2) / (GUTTER - 26)) * 24 + (body ? Math.min(7, Math.ceil((body.length * 7.4) / (GUTTER - 26))) * 20 + 6 : 0) + 8;
+        const h = heights[n.id] ?? guess;
         let y = box.y;
         for (const p of placed) if (y < p.y + p.h + 10) y = p.y + p.h + 10;
         note = { x: el.clientWidth - GUTTER + 22, y, w: GUTTER - 26, h };
@@ -62,7 +68,21 @@ export function InkNotes({ root, book, ch }: { root: RefObject<HTMLElement | nul
       return { n, lines, box, note };
     }).filter((x): x is NonNullable<typeof x> => !!x);
     setLayout({ w: el.scrollWidth, h: el.scrollHeight, wide, items });
-  }, [root, mine, tick]);
+  }, [root, mine, tick, heights]);
+
+  // after drawing, read each margin note's real height; place them again if any differs from what was assumed
+  useLayoutEffect(() => {
+    if (!layout?.wide) return;
+    const next: Record<string, number> = {};
+    let changed = false;
+    for (const { n, note } of layout.items) {
+      const el = boxes.current.get(n.id);
+      if (!el || !note) continue;
+      next[n.id] = el.offsetHeight + 4;
+      if (Math.abs(next[n.id] - note.h) > 2) changed = true;
+    }
+    if (changed) setHeights((h) => ({ ...h, ...next }));
+  }, [layout, full]);
 
   // measure again when the page reflows (fonts, text size, window, chapter text arriving)
   useEffect(() => {
@@ -100,8 +120,15 @@ export function InkNotes({ root, book, ch }: { root: RefObject<HTMLElement | nul
         })}
       </svg>
       {layout.items.map(({ n, box, note }, i) => note ? (
-        <div key={n.id} className="ink-note" style={{ left: note.x, top: note.y, width: note.w }}>
+        <div key={n.id} ref={(el) => { if (el) boxes.current.set(n.id, el); else boxes.current.delete(n.id); }} className="ink-note" style={{ left: note.x, top: note.y, width: note.w }}>
           <p>{n.title || n.body.slice(0, 80)}</p>
+          {n.title && n.body && (() => {
+            const long = n.body.length > LONG, shown = full.has(n.id);
+            const toggle = () => setFull((s) => { const x = new Set(s); if (x.has(n.id)) x.delete(n.id); else x.add(n.id); return x; });
+            return long
+              ? <button className={`ink-body${shown ? " full" : ""}`} onClick={toggle} aria-expanded={shown} title={shown ? "Show less" : "Read the whole note"}>{n.body}</button>
+              : <span className="ink-body">{n.body}</span>;
+          })()}
           <button className="ink-x" onClick={() => remove(n)} aria-label={`Take “${n.title || "this note"}” off the page`} title="Take off the page"><X size={12} /></button>
         </div>
       ) : (

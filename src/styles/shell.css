@@ -103,6 +103,9 @@
 @media (max-width: 420px) {
   .pill { padding: 0 10px; }
   .pill .badge { display: none; }
+  /* …but the open book's cover stays, a little smaller, with a tighter left edge */
+  .pill:has(.badge.has-cover) { padding-left: 5px; gap: 7px; }
+  .pill .badge.has-cover { display: grid; width: 28px; height: 28px; }
 }
 
 /* wordmark: capital B, dotless i with a pink tittle */
@@ -277,3 +280,7 @@
 .ne-ink input:focus-visible + .ne-ink-box { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ne-ink b { display: block; font-size: 13.5px; }
 .ne-ink small { display: block; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+
+/* the passage pill: the open book's cover fills the circle, with a thin pink ring */
+.pill .badge.has-cover { position: relative; overflow: hidden; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); }
+.pill .badge.has-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
