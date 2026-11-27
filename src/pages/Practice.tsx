@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Check, PenLine, X } from "lucide-react";
 import { PassageText } from "@/components/PassageText";
 import { ReviewSaved } from "@/components/ReviewSaved";
+import { HuddleHome } from "@/pages/Huddle";
 import { Select } from "@/components/Select";
 import { ScrollArea } from "@/components/ScrollArea";
 import { BOOKS } from "@/lib/refs";
@@ -111,7 +112,12 @@ function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index:
 
 export default function Practice() {
   const attempts = useStore(practiceStore, (s) => s.attempts);
-  const [tab, setTab] = useState<"questions" | "review">("questions");
+  const [params, setParams] = useSearchParams();
+  const tab = (["questions", "review", "huddle"] as const).find((t) => t === params.get("tab")) ?? "questions";
+  const setTab = (t: "questions" | "review" | "huddle") => setParams(t === "questions" ? {} : { tab: t });
+  // on a phone the tabs scroll sideways: keep the chosen one in view
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
   const [topic, setTopic] = useState("All");
   const [kind, setKind] = useState("All");
   // books in canonical order, then the mixed "Matching" set
@@ -128,12 +134,13 @@ export default function Practice() {
         <div><h1>Practice &amp; Review <span className="serif">test what you read</span></h1><p className="muted">{QUESTIONS.length} passage-linked questions · reflections are private and never scored</p></div>
         <div className="stat-row"><span className="chip accent" data-testid="practice-stat">{answered}/{GRADED.length} attempted · {correct} correct</span></div>
       </div>
-      <div className="seg2 big" role="tablist" aria-label="Practice modes">
+      <div ref={tabsRef} className="seg2 big practice-tabs" role="tablist" aria-label="Practice modes">
         <button role="tab" aria-selected={tab === "questions"} aria-pressed={tab === "questions"} onClick={() => setTab("questions")}>Questions</button>
         <button role="tab" aria-selected={tab === "review"} aria-pressed={tab === "review"} onClick={() => setTab("review")}>Review saved verses</button>
+        <button role="tab" aria-selected={tab === "huddle"} aria-pressed={tab === "huddle"} onClick={() => setTab("huddle")}>Huddle <span className="hd-tab-live">Live</span></button>
       </div>
       <div style={{ height: 18 }} />
-      {tab === "review" ? <ReviewSaved /> : (
+      {tab === "huddle" ? <HuddleHome quizId={params.get("quiz")} /> : tab === "review" ? <ReviewSaved /> : (
         <div className="practice-layout">
           <aside className="card pad q-nav">
             <div className="q-filters">

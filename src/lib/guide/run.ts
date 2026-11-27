@@ -12,6 +12,7 @@ import { addNote } from "@/lib/store";
 import { activeStudy, addImageCard, addLink, addPassageCard, addPersonCard, addPromptCard, ensureActiveStudy, paintImageCard, newStudy, openStudy, renameStudy, studioStore, type PromptKind } from "@/lib/studio";
 import { arrangeStudy, fitStudio, pruneLinks } from "@/lib/arrange";
 import { addMyPlan, paintCover } from "@/lib/myPlans";
+import { quizzesStore, type QuizQuestion } from "@/content/quizzes";
 import { aiClear, aiDraw } from "@/components/AiHand";
 import { findOnPage, findPair, settle, verseSpans, waitFor } from "./page";
 
@@ -50,7 +51,7 @@ export type Block =
 
 /** The tools this page can run. Sent with every request so the server only offers these to the model: an older open
  *  tab (from before an update) is never offered a tool it does not have. Kept equal to the tools in spec.ts by a test. */
-export const RUNNABLE = ["read_passage", "search_bible", "person_profile", "show_family", "connect_people", "draw_diagram", "open_page", "add_to_study", "create_plan", "point_at", "mark_verses", "write_margin_notes", "draw_arrow", "click_on", "clear_drawings", "save_note", "show_journey", "add_picture"] as const;
+export const RUNNABLE = ["create_quiz", "read_passage", "search_bible", "person_profile", "show_family", "connect_people", "draw_diagram", "open_page", "add_to_study", "create_plan", "point_at", "mark_verses", "write_margin_notes", "draw_arrow", "click_on", "clear_drawings", "save_note", "show_journey", "add_picture"] as const;
 
 export interface Outcome { ok: boolean; result: string; block?: Block; label: string }
 export interface RunCtx { navigate: (to: string) => void }
@@ -213,6 +214,25 @@ export async function runTool(name: string, rawArgs: string, ctx: RunCtx): Promi
       ctx.navigate("/studio");
       if (!into) fitStudio();
       return { ok: cards > 0, label: `Added ${cards} card${cards === 1 ? "" : "s"} to “${name}”${links ? `, ${links} connections` : ""}`, block: { kind: "added", studyId: study.id, name, cards, links }, result: `Added ${cards} cards and ${links} connections to ${into ? "the open study" : "a new study"} “${name}”, laid out as a tree, and opened Study Studio.${missed.length ? ` Not recognised: ${missed.join(", ")}.` : ""}` };
+    }
+    case "create_quiz": {
+      const title = s("title").trim().slice(0, 60), blurb = s("blurb").trim().slice(0, 160);
+      if (!title) return { ok: false, label: "Couldn’t make the quiz", result: "A quiz needs a title." };
+      const bad: string[] = [];
+      const questions: QuizQuestion[] = (Array.isArray(a.questions) ? a.questions : []).slice(0, 15).flatMap((x, i) => {
+        const o = (x ?? {}) as Record<string, unknown>;
+        const text = typeof o.question === "string" ? o.question.trim().slice(0, 200) : "";
+        const options = (Array.isArray(o.options) ? o.options : []).filter((v): v is string => typeof v === "string" && !!v.trim()).map((v) => v.trim().slice(0, 80)).slice(0, 4);
+        const answer = typeof o.answer === "number" ? Math.round(o.answer) : -1;
+        const r = parseRef(typeof o.ref === "string" ? o.ref : "");
+        if (!text || options.length < 2 || answer < 0 || answer >= options.length || new Set(options.map((v) => v.toLowerCase())).size !== options.length || !r.ok) { bad.push(`${i + 1}${r.ok ? "" : ` (reference “${String(o.ref ?? "")}”)`}`); return []; }
+        return [{ text, options, answer, ref: formatRef(r.ref), time: 20 }];
+      });
+      if (questions.length < 3) return { ok: false, label: "Couldn’t make the quiz", result: `Not enough valid questions.${bad.length ? ` Problems with question ${bad.join(", ")}.` : ""} Each needs a question, 3–4 different options, the index of the correct one and a passage like "Ruth 1:16".` };
+      const id = `quiz_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      quizzesStore.set((st) => ({ quizzes: [{ id, title, blurb: blurb || `${questions.length} questions by the Study Guide`, cover: "MAT", questions, byGuide: true, createdAt: Date.now() }, ...st.quizzes].slice(0, 30) }));
+      ctx.navigate(`/practice?tab=huddle&quiz=${id}`);
+      return { ok: true, label: `Made the quiz “${title}”`, result: `Created the Huddle quiz “${title}” with ${questions.length} questions (${questions.map((q, i) => `${i + 1}. ${q.text} — ${q.ref}`).join("; ")}). It is saved on this device under My quizzes and open in Practice & Review → Huddle, ready to host: the host presses Host this quiz and players join with the code.${bad.length ? ` Skipped question ${bad.join(", ")} (invalid).` : ""}` };
     }
     case "create_plan": {
       const title = s("title").trim().slice(0, 70), blurb = s("blurb").trim().slice(0, 400), scene = s("scene").trim().slice(0, 900);

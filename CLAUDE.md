@@ -70,7 +70,7 @@ npm run e2e
 
 The expected results are:
 - tsc and eslint clean;
-- 115 unit tests passing;
+- 121 unit tests passing;
 - 51 of 51 e2e checks passing.
 - Study together, when it is touched, also has two suites that need a **local** Supabase stack (Docker). They never run against the real project:
   - `node scripts/together-test.mjs <api> <publishable> <secret>`: 45 security, live-update and reminder checks.
@@ -237,6 +237,36 @@ On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are 
     - The other session had already applied it. `npm run db:migrate` reported it as already applied on 26 Nov 2026, and the column and functions were then checked read-only on the live project: non-owners get `not_owner`, and visitors who aren't signed in are refused.
     - It was also re-tested on the local Supabase stack. The notification checks in `scripts/together-test.mjs` and the reminder checks in `scripts/together-e2e.mjs` all pass.
   - **Not reviewed:** this session didn't review that work. At commit time it passed every check, with one ESLint warning in `StudioCanvas.tsx` (an extra `study.strokes` hook dependency).
+- **Huddle: a live Bible quiz (26 Nov 2026).** Our own game; Kahoot was the owner's reference, but the name, look and colours are ours. One person hosts on a big screen, and players join on their phones with a 6-digit code. No account is needed, because guests (anonymous Supabase users) can host and play.
+  - **Where:**
+    - Practice & Review → **Huddle** tab (`?tab=huddle`): `HuddleHome` in `src/pages/Huddle.tsx`.
+    - `/play` is the join page (`/play?pin=123456` pre-fills the code).
+    - `/play/:gameId` is the game: the host's stage or a player's phone screen, depending on `host_id`.
+    - `nav.ts` counts `/play` as Practice & Review.
+  - **Quizzes** (`src/content/quizzes.ts`):
+    - **Ready-made sets** come from the multiple-choice practice questions: By faith, In the beginning, The Gospels, Psalms & wisdom, The early church, Old Testament tour, Mixed bag. The question bank lists the right option first, so options are shuffled deterministically (`shuffled(…, q.id)`), and a unit test proves every answer still points at the right option.
+    - **The Study Guide's tool `create_quiz`** (spec in `src/lib/guide/spec.ts`, runner in `run.ts`) writes 4–15 questions. Each needs 2–4 distinct options, a valid answer index and a passage that parses; invalid ones are skipped and reported.
+    - **Saving:** Guide quizzes go in `quizzesStore` (this device only, `bible-study.v1.quizzes`, up to 30), shown first with a "Study Guide" mark, and the Guide opens `/practice?tab=huddle&quiz=<id>`.
+    - **Starters:** the Practice page's Guide starters include "Make a Huddle quiz on Ruth".
+    - **Restart needed:** the Vite plugin loads the server's tool list at start, so the dev server must be restarted to offer `create_quiz`.
+  - **Database** (`supabase/migrations/20261130000000_huddle.sql`, **applied to production on 26 Nov 2026** with the owner's OK; afterwards a temporary guest hosted and ended a live test game, the host could read the answer key, a visitor who isn't signed in was refused, and the guest was deleted):
+    - **Tables:** `huddle_games` (code, state lobby → question → reveal → leaderboard → ended, and the open question without its answer), `huddle_questions` (the answer key; host only), `huddle_players` (nicknames unique per game, case-insensitive, and scores) and `huddle_answers` (one per player per question).
+    - **Functions:** `huddle_create`, `huddle_join`, `huddle_advance`, `huddle_answer`, `huddle_remove_player` and `huddle_end` check who is asking. Nobody writes to the tables directly.
+    - **Scoring** happens in `huddle_answer` from the server clock: a correct answer earns 500–1000 by speed, plus 100 per streak (up to 500). Answers more than 1.5 s past the time limit are refused.
+    - **Limits:** up to 30 questions, 100 players, 3 games per host at once. Games idle for 6 hours count as ended.
+  - **Client** (`src/lib/huddle.ts`):
+    - `useGame` keeps a live view through Realtime (game row, players, answers), with a 4-second safety refresh.
+    - `useCountdown` counts each question from when the screen saw it. The host closes the question when time is up or everyone has answered.
+    - **Bug found by the three-browser test and fixed:** a stale answer count once closed the next question instantly. The count is now tied to its question number, and a new question's countdown starts full on the first render. A regression check is in the e2e test.
+  - **Design** (`src/styles/huddle.css`, pink and charcoal only):
+    - The host's screen is a dark stage, with the code in a huge white card, players appearing as chips, a timer ring and lettered A–D tiles (pink, charcoal, deep rose, grey; not Kahoot's shapes or colours).
+    - The reveal shows counts with the right tile ringed; then the leaderboard, and a podium at the end.
+    - Phones get big tiles (letter above the words), Locked in, Correct with +points, Not this time with the answer and its passage, and the final place.
+    - The Practice tabs scroll sideways on phones. State classes are `hd-s-*`, because the app already has a global `.reveal` style.
+  - **Tested on a local Supabase stack:**
+    - `node scripts/huddle-test.mjs <api> <publishable> <secret>`: 41 security and scoring checks with four guests.
+    - `node scripts/huddle-e2e.mjs <app> <api> <publishable> <secret>`: a whole game in three browsers, a host at 1440 and two phones at 390; 19 checks.
+    - `tests/huddle.test.ts`: 5 unit tests.
 - **Practice → Review saved verses, redesigned in the Notes & Saves style (26 Nov 2026)** (`src/components/ReviewSaved.tsx`, `.rv-*` in `src/styles/pages.css`, built on the `.nb-*` start-page classes):
   - **Nothing saved yet:** a start page like the Notes one. The dark hero (Psalms cover) reads "Hide the word in your *heart*", with three steps (Bookmark a verse, Recall it, Reveal and check) and Start in John 3 / Open the Reader. Next to it, the dotted panel shows an example memory card of John 3:16, marked Example, with a Caveat margin note.
   - **With saved verses:**

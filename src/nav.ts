@@ -10,6 +10,6 @@ export const NAV: NavItem[] = [
   { to: "/notes", label: "Notes & Saves", icon: NotebookPen, match: (p) => p.startsWith("/notes") },
   { to: "/library", label: "Bible Library", icon: Library, match: (p) => p.startsWith("/library") },
   { to: "/atlas", label: "Maps & Timelines", icon: MapIcon, match: (p) => p.startsWith("/atlas") },
-  { to: "/practice", label: "Practice & Review", icon: GraduationCap, match: (p) => p.startsWith("/practice") },
+  { to: "/practice", label: "Practice & Review", icon: GraduationCap, match: (p) => p.startsWith("/practice") || p.startsWith("/play") },
 ];
 export const navFor = (path: string) => NAV.find((n) => n.match(path)) ?? NAV[0];

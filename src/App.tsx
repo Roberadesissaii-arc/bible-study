@@ -12,6 +12,7 @@ import { ScenePage } from "@/pages/Scenes";
 import { FamilyPage } from "@/pages/Family";
 import { ToolPage } from "@/pages/Tools";
 import Practice from "@/pages/Practice";
+import Play from "@/pages/Huddle";
 import Admin from "@/pages/Admin";
 
 export default function App() {
@@ -36,6 +37,8 @@ export default function App() {
         <Route path="library/:book" element={<GuidePage />} />
         <Route path="atlas" element={<Atlas />} />
         <Route path="practice" element={<Practice />} />
+        <Route path="play" element={<Play />} />
+        <Route path="play/:gameId" element={<Play />} />
         <Route path="admin" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

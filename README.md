@@ -64,6 +64,8 @@ npm run check        # typecheck + lint + unit tests + production build
   - Asking the Study Guide to build a study while a shared one is open fills that shared study, so everyone sees it.
   - It needs an account (not a guest); up to 12 people per study.
 
+**Huddle** — a live Bible quiz for groups. One person hosts on a big screen (Practice & Review → Huddle), and everyone joins at `/play` with a 6-digit code on their phone, no account needed. Pick a ready-made quiz or ask the Study Guide to write one ("Make a Huddle quiz on Ruth"). Every question comes from a passage; quick right answers score more, scored by the server.
+
 **Practice & Review** — passage-linked questions, and *Review saved verses*: your bookmarks as flashcards (say it from the reference, reveal, mark it known), with a queue that puts new and long-unreviewed verses first.
 
 **Study Plans**, **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
@@ -193,13 +195,14 @@ Changing a level, time, fade or reverb is a free remix — nothing is regenerate
 
 ## Testing
 
-- `npm test` — **115 unit tests**: references, corpus, plans, studies and persistence, people and family links, narrations word for word, Bible Cinema scripts (exact-line checks that catch changed, missing, added and reordered words), voice registry, timeline overlap detection, cache keys, the spending ledger and the paid-call guard.
+- `npm test` — **121 unit tests**: references, corpus, plans, studies and persistence, people and family links, narrations word for word, Bible Cinema scripts (exact-line checks that catch changed, missing, added and reordered words), voice registry, timeline overlap detection, cache keys, the spending ledger and the paid-call guard.
 - `npm run e2e` — **51 browser checks** on the production build in headless Edge (`puppeteer-core`): journeys, refresh recovery, plans, search, deep links, studio interactions, accessibility basics, listening modes, and four screen sizes. Start Edge first:
   `msedge --headless=new --remote-debugging-port=9333 --user-data-dir=%TEMP%\bs-edge --no-first-run about:blank`
   If `npm run e2e` can't launch Edge itself, start it this way first. Steps that read the Reader selection must wait for its label, which updates a frame after the URL (see `CLAUDE.md` §4).
 - Study together has two extra suites that run only against a **local** Supabase stack (Docker; see `CLAUDE.md` §6):
   - `node scripts/together-test.mjs` covers the security rules and live updates.
   - `node scripts/together-e2e.mjs` runs two accounts in two browsers.
+- Huddle has the same kind of local-only suites: `node scripts/huddle-test.mjs` (security and scoring) and `node scripts/huddle-e2e.mjs` (a whole game, a host and two phones).
 - `npm run db:test -- postgres://postgres@localhost:<port>/postgres` — applies every migration (plus pending ones) to a **local** database with Supabase stand-ins, checks RLS and grants, then rolls back and re-applies.
 
 ---
