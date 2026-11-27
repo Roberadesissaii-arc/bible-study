@@ -48,13 +48,13 @@ The text is the World English Bible (public domain). Authored material is always
 | Area | Where |
 | --- | --- |
 | Routes / pages | `src/pages/` — Home, Reader, People, Studio, Plans, Notes, Library, Atlas, Practice, Admin |
-| Shared UI | `src/components/` — `DramaPlayer` (Scripture Audio), `CinemaPlayer`, `ListenModes`, `ChapterCard`, `GuidePanel`, `NoteEditor`, `InkNotes`, `NameLink` (hover card for a person), `Select`, `NotesStart` (Notes & Saves start pages), `StudyTeam` ("Study together" preview) |
+| Shared UI | `src/components/` — `DramaPlayer` (Scripture Audio), `CinemaPlayer`, `ListenModes`, `ChapterCard`, `GuidePanel`, `NoteEditor`, `InkNotes`, `NameLink` (hover card for a person), `Select`, `NotesStart` (Notes & Saves start pages), `StudyTeam` (the Study together panel) |
 | Styles | `src/styles/` — `tokens.css` (colours, fonts), `pages.css` (Notes & Saves: `.nb-*`), `studio2.css` (Studio: `.ce-*`, `.st-*`), `home3.css` (Home), `reader.css` |
 | Authored data | `src/content/` — people, scenes, plans, `chapter-images.ts`, `cast.ts` (voices, portraits and bios), `pronounce.ts`, `dramas.ts`, `cinema/` (episodes) |
-| Logic | `src/lib/` — corpus and refs, `store.ts` / `sync.ts` (local and Supabase sync), `account.ts`, `cinema/` (timeline, validation, estimates) |
+| Logic | `src/lib/` — corpus and refs, `store.ts` / `sync.ts` (local and Supabase sync), `account.ts`, `share.ts` (Study together: shared studies, live saving and merging, presence), `cinema/` (timeline, validation, estimates) |
 | Server | `server/` — `guide-api.ts` (all `/api/*` routes and health), `cinema.ts`, `drama.ts`, `voice.ts`, `runtime.ts` (`admit()` limits), `prod.ts` |
 | Scripts | `scripts/` — `paint-missing.mjs` (xAI pictures: `chapters`, `people` and `covers` kinds), `covers.mjs`, `drama-make.ts`, `cinema/*` (engine), `e2e.mjs` |
-| Database | `supabase/migrations` (applied), `supabase/pending` (written and tested, **not** applied: the Cinema records), `supabase/rollback` |
+| Database | `supabase/migrations` (applied, including `20261128000000_study_together.sql`), `supabase/pending` (written and tested, **not** applied: the Cinema records), `supabase/rollback` |
 | Covers | `public/covers/<BOOK>.webp` plus a thumbnail; mapping in `src/data/covers.json` |
 
 ## 4. Checks (run all of them before any commit)
@@ -70,10 +70,21 @@ npm run e2e
 
 The expected results are:
 - tsc and eslint clean;
-- 103 unit tests passing;
+- 115 unit tests passing;
 - 51 of 51 e2e checks passing.
+- Study together, when it is touched, also has two suites that need a **local** Supabase stack (Docker). They never run against the real project:
+  - `node scripts/together-test.mjs <api> <publishable> <secret>`: 40 security and live-update checks.
+  - `node scripts/together-e2e.mjs <app> <api> <publishable> <secret>`: 26 checks with two accounts in two browsers.
+
+  See §6 for how to start the stack.
+
+**Timing note (fixed 26 Nov 2026):** the Reader's selection is read from the URL, and react-router 7 applies navigation in a React transition. After a click the URL changes at once, but the action-bar label (`sel-label`) updates 10–25 ms later. The e2e range step used to read the label straight after the Shift-click, so it failed 3 checks on the second computer. It now waits for the label (`scripts/e2e.mjs`). Any new e2e step that reads the selection must wait for the DOM the same way, not just for the URL. The John 3:16 search step had the same race (the chapter text loads separately), and it now waits for the verse text too.
+
+On the second computer `npm run e2e` can't launch Edge by itself, so start headless Edge first (README, Testing).
 
 The e2e run refreshes `docs/screenshots/*`, which is expected, so commit them.
+
+To try things with sample data without touching the live Supabase project, start `bible-dev-local` from `.claude/launch.json`. It runs `npm run dev -- --mode e2e --port 5175`, so cloud sync and server storage are off and everything stays in that browser. The normal dev server syncs guests to production.
 
 For quick visual checks of a fresh, empty profile, see `.data/shots/shot.mjs` on the original computer (puppeteer-core and Edge). Or use any headless browser against the dev server.
 
@@ -109,6 +120,10 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
 
 **Important when moving computers:** `.data/` (the ledger, approvals, renders, stems, logs) and `assets/` (original full-size art, the reference pack) are **git-ignored**, so they live only on the original computer. On a new computer, published episodes still play, because they're served from Supabase. But **don't run paid generation there** until the owner copies `.data/cinema/ledger.json` and `approvals.json` over. Without them, the spending guard can't see what was already spent this month.
 
+On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are **missing**, and `.data/` holds only `records/`. Keys, FFmpeg 9 and Edge are present.
+
+**Dev-server caution:** on `npm run dev`, a request from localhost *without* a sign-in token counts as the owner (`admit()` in `server/runtime.ts`). That means `POST /api/voice` can make new paid ElevenLabs clips outside the Cinema guard. A signed-in guest gets `account_required` instead. When testing in a browser, block `POST /api/voice` and `/api/plan-image`, or play only clips that return `cached: true`.
+
 ## 6. Recent work (26 Nov 2026)
 
 - **Notes & Saves** (`/notes`)
@@ -123,7 +138,7 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
 - **Study Studio**
   - **Title:** the study title is plain serif italic text; it becomes an input only after a click (Enter, Escape or blur leaves it).
   - **Empty canvas:** a picture of a passage, a person and a note, joined by dashed links.
-  - **"Study together":** a **preview only** (Coming soon). It shows faces with open seats and a pop-up with sample cursors ("Miriam · typing…") and a disabled invite link. Real-time collaboration isn't built; it would need Supabase Realtime and shared-study tables.
+  - **"Study together":** this was a preview at first; it is **working now** (see the Study together entry below). The original preview: It shows faces with open seats and a pop-up with sample cursors ("Miriam · typing…") and a disabled invite link. Real-time collaboration isn't built; it would need Supabase Realtime and shared-study tables.
 - **Home**
   - **Hero:** "Continue reading" and the recent chapters sit side by side.
   - **Chapter panel:** a tick per chapter.
@@ -143,7 +158,114 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
   - **Cast:** shows 2 faces plus "+N more".
   - **Controls:** back 10, forward 10 and speed in both players.
 
+### Second computer: onboarding check and phone top bar (26 Nov 2026, later)
+
+- **Phone top bar** (`src/styles/shell.css`): at 390 px the bar needed 404 px but had 374, so the Study Guide button was cut off at the right edge on every page. The fix applies only to phones and keeps every button at 42 px:
+  - **≤ 480 px:** gaps go to 6 px and side padding to 10 px, the pill's chevron is hidden, and the passage pill may shrink (its label gets an ellipsis).
+  - **≤ 420 px:** the two-letter book badge is hidden, since the label repeats it.
+
+  Measured on six pages at 320–1440 px: nothing overflows, and Study Guide is always fully on screen. At 360–390 px "Daniel 3" shows in full and "Revelation 1" shows in full from 390 px; at 320 px the label is only a few letters wide. 768 px and up are unchanged.
+- **Notes & Saves filters and cards** (`src/pages/Notes.tsx`, `.nf-*` in `src/styles/pages.css`, card styles in `src/styles/more.css`). This session made a first version; the owner then **chose the version from an outside edit at 15:14**, which is what's in the code now:
+  - **Panel:** every tab with saved items gets one white bordered panel, holding a grey search field, a filter `Select` and a black **Export my data** button. Below them, behind a hairline, is a status line reading "7 notes", or "3 of 7 notes" with **Clear filters ×** on the right.
+    - **Notes** filter by tag: "All tags" with the total, **Tags** sorted by use with counts, and **Untagged**.
+    - **Highlights and Bookmarks** search by passage reference and filter by book.
+  - **Phone:** the search field takes its own row.
+  - **Cards:** an icon tile, the title and a reference chip in a `saved-head`. Each card has the passage in a grey reading box, and a `saved-foot` with tags or the date and the actions ("Open passage" in black). The tags on a note are chips that filter by that tag.
+  - **`Select`** gained three optional, backward-compatible props: `icon`, `popClassName` and `align="end"`. It also tracks whether the pointer or the keyboard is moving the highlight.
+  - **Known side effect:** **Export my data** now appears only when the open tab has saved items (it used to sit in the page title). A profile with only bookmarks can't export from the empty Notes tab.
+  - **Small oddity:** the tag button centres its label far from its icon.
+  - **Checked** at 1440 and 390 with sample notes on `bible-dev-local`. No console errors; all checks pass.
+- **New covers for 1 Chronicles and Philemon** (2 xAI calls, approved by the owner in chat). Briefs are in `scripts/paint-missing.mjs` under covers. Output: `public/covers/` at 1600 px, thumbnails at 640 px. Originals are in `assets/generated/covers-1CH.jpg` and `covers-PHM.jpg` (git-ignored, this computer only).
+  - **1 Chronicles:** the ark brought up to Jerusalem with music (1 Chr 15–16). It uses the shared `ARK` description, with David in a linen ephod dancing. The cherubim came out looking like baby cupids; repainting it is another paid call if the owner wants that.
+  - **Philemon:** Paul, in chains and drawn to match his portrait, hands the sealed letter to Onesimus, who matches the `PHM-1` chapter picture.
+
+  To replace a cover, move the old `.webp` and thumbnail out first, because the painter skips files that already exist. Then run `node scripts/paint-missing.mjs --dry-run --only <ID>`, and run it again without `--dry-run`.
+- **Study Guide "not working": solved (26 Nov 2026).**
+  - **Real cause:** a **Windows User environment variable** `DEEPSEEK_API_KEY` held an old, revoked key ending `368c`. Vite's `loadEnv` and `server/prod.ts` both let process/host variables win over `.env.local`, so the new key in `.env.local` (ending `0c2e`) was never used.
+  - **Correction:** an earlier note here blamed the key in `.env.local`. That was wrong, because the test had read the key the way Vite does and so picked up the Windows variable.
+  - **Fix:** with the owner's approval, the Windows variable was deleted. With it gone, Vite loads `…0c2e`.
+  - **Verified:** DeepSeek `/models` returns 200 and lists `deepseek-flash` (DeepSeek-V4.1-Flash); the balance was USD 6.01. A streamed chat request in the Guide's format (thinking on, tools included) returned 200 with an answer.
+  - **Restart rule:** programs started before the deletion still hold the old key. The owner's dev server on 5173 was started from Windows Terminal, so close Windows Terminal completely, reopen it and run `npm run dev`. `$env:DEEPSEEK_API_KEY` should then print nothing.
+  - **Checking a key in future:** test the value the server actually uses, and also check `[Environment]::GetEnvironmentVariable('<NAME>','User')` and `'Machine'`. `/api/health` only says whether a key is *present*.
+- **New covers for Revelation, Colossians and 1 Thessalonians** (3 xAI calls, approved by the owner in chat). Briefs are in `scripts/paint-missing.mjs`. Originals are in `assets/generated/`.
+  - **Revelation:** uses `REV_STYLE`, to match its chapter pictures. The new Jerusalem comes down over the glassy sea while the aged John kneels on Patmos.
+  - **Colossians:** Tychicus reads the letter at Colossae, with Onesimus (described as on the Philemon cover), under stars circling one light (Col 1:17).
+  - **1 Thessalonians:** mourners above Thessalonica's harbour at dawn look up as an angel raises a trumpet (1 Thess 4:13–18). The tomb came out open, echoing Easter.
+  - **Crop focus:** `BookCover` now has a small `FOCUS` map (`COL`, `1TH`), so tall Library and Home cards crop toward the people rather than the middle. Add a book there when its subject sits far right.
+  - **Painter note:** the first run stopped with "XAI_API_KEY is not set" because `.env.local` was briefly unreadable (same size and save time a moment later, probably another program holding the file). The retry worked, and nothing was charged for the failed run.
+- **Study together is working (26 Nov 2026).** Two or more accounts share a study and edit it live. The migration is applied to production (owner approved), verified read-only there afterwards.
+  - **How it works:**
+    - **Database** (`supabase/migrations/20261128000000_study_together.sql`): `shared_studies` holds the canvas JSON plus a `version`; `study_members` has an owner or editor role and a display name; `study_invites` holds 64-character random codes. Security-definer functions handle sharing, joining, leaving, removing someone, replacing the link and stopping sharing.
+    - **Who can do what:** guests (anonymous accounts) can't share or join. Members may update only `data` and `updated_at`, and a trigger bumps `version` and records `updated_by`. Studies are capped at 12 people.
+    - **Engine** (`src/lib/share.ts`): shared studies sit in `studioStore` with `study.shared = { role, ownerId }`, so every Studio feature works on them, and `sync.ts` leaves them out of the private `studies` table.
+    - **Saving** is "update … where version = base". If someone else saved first, their version is fetched, merged with `merge3` in `studio.ts` (card by card, field by field; when both changed the same field, this side wins) and saved again. Realtime announces each save, and the receiver fetches and merges the same way.
+    - **Undo and redo** are merge-based too, so undoing your own change never removes a collaborator's work.
+    - **Each person keeps their own view.** Presence (who is here, which card they are on), cursors and live dragging go over the Realtime channel `study-live:<id>` and are never stored.
+    - **Note cards** in a shared study carry `noteTitle`, `noteBody`, `noteBy` and `noteByName`. The author's edits update the copy; others see it read-only as "<name>'s note". Exports and handouts still include only your own notes.
+    - **On sign-out**, shared studies leave the device and come back on the next sign-in.
+    - **Study Guide** (`add_to_study` in `src/lib/guide/run.ts`): in the Studio, when the open study is shared or empty, the Guide fills it instead of making a new private study. (The first version made a new one, which took the owner off the shared canvas, so the partner saw nothing.)
+      - An empty study with a default name ("My study", "Untitled study") takes the topic's name and is arranged and fitted.
+      - A shared study that already has cards gets new cards without re-arranging what people placed, unless the Guide is building that study in the same conversation.
+      - A private study with cards still gets a fresh canvas, as before.
+  - **UI** (`StudyTeam.tsx`, `.st-*` in `studio2.css`, cursors and the peer outline in `StudioCanvas.tsx`):
+    - **Not shared yet:** the panel explains it and offers "Share and copy invite link". Guests get the sign-up dialog with a new "Study together" reason.
+    - **Owner:** the link with Copy, **New link** (the old one stops working), members with "here now", removing someone, and **Stop sharing** (with a confirm step; the owner keeps the study).
+    - **Editor:** the members list and **Leave**.
+    - **The button:** a plain white pill ("Study together", like Export) until the study is shared. Then it becomes a charcoal **Live** pill with real faces (softly ringed), a pink live dot that pulses while saving (grey when offline) and the number of people here now.
+    - **Everywhere:** the header says "Shared · saves for everyone"; the studies list has a "Shared" badge.
+    - **Joining:** `/studio?join=<code>` joins, asking guests to sign in first, then tidies the address bar.
+  - **Tested:**
+    - 12 new unit tests (`tests/together.test.ts`).
+    - 40 security and live-update checks against a local Supabase, with 4 accounts including a guest and an outsider.
+    - 26 end-to-end checks with two accounts in two browsers: share, join, live move and add, simultaneous edits, the Study Guide filling the shared study (no new private one; the partner sees it), cursor, peer card, note copy, refresh, phone panel, leave, stop sharing, no console errors.
+    - All the normal checks.
+  - **Running the local stack again:**
+    - Start Docker Desktop.
+    - Install the CLI into any scratch folder with `npm i supabase@2.122.1`, run `npx supabase init`, set `enable_anonymous_sign_ins = true`, and copy `supabase/migrations/*.sql` into its `supabase/migrations`.
+    - Run `npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta`, then `npx supabase status` for the keys.
+    - For the two-browser test, run the app with `VITE_SUPABASE_URL=http://127.0.0.1:54321`, the local `VITE_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_URL` and `SUPABASE_SECRET_KEY` pointing at the local stack, on port 5176. Process variables override `.env.local`.
+  - **Not built (possible next steps):**
+    - Typing indicators.
+    - Per-person colours beyond the pink and charcoal shades.
+    - An activity history.
+    - Invite by email, which would need email sending.
+- **Work from another session, committed as is (26 Nov 2026), owner's choice:**
+  - **What it is:** Study together notifications (`src/components/StudyNotifications.tsx`, wired into `Shell.tsx`) and drawing on the canvas (`src/components/CanvasInk.tsx`, used by `StudioCanvas.tsx`, `study.strokes`). It also includes the rich man and Lazarus scene pictures and edits to the People and Scenes pages.
+  - **Not applied to production:** its migration `supabase/migrations/20261129000000_study_notifications.sql`, which adds `study_members.reminder_id` and the notify/dismiss functions. Until it is, the notification code queries a column the live database doesn't have. Test it on the local stack, then apply it with `npm run db:migrate` (with the owner's OK).
+  - **Not reviewed:** this session didn't review that work. At commit time it passed every check, with one ESLint warning in `StudioCanvas.tsx` (an extra `study.strokes` hook dependency).
+- **Studio canvas: right-click menus, easier-to-follow connections, tidier toolbar (26 Nov 2026).**
+  - **Right-click** (or Shift+F10 / the Menu key on a focused card or connection label) opens the shared `ContextMenu`. The menus are built in `Studio.tsx` (`menuFor`); the canvas only reports the target through `onMenu(target, x, y)`.
+    - **Cards:** an Edit item that opens the inspector on the right field. Notes: Edit note (yours) or Read note, plus Open in Notes & Saves. Prompts: Edit prompt. Pictures: Edit caption, Open picture, Paint it again. Passages: Open in Reader, Add a note card, Show details. People: Open profile.
+    - **Every card also has:** Connect to another card, Duplicate (not note cards), Center on screen, and Delete card with Undo.
+    - **Connections:** Edit label, Reverse direction, Delete connection.
+    - **Empty canvas:** Add a passage, Add a note card here, Add a prompt here, Add a picture, Fit to screen, Auto-connect.
+    - **New helper:** `duplicateCard` in `studio.ts`.
+  - **Following connections:**
+    - Hovering a card, or selecting one, lights up only its connections: solid pink, thicker, with an arrowhead, and the labels become solid pink chips. Every other connection fades to 10%.
+    - While hovering, unrelated cards fade to 38% and connected cards get a pink-tinted border.
+    - Hovering a connection or its label lights up that one connection and its two cards.
+    - Arrowheads use SVG markers (`arr-published`, `arr-personal`, `arr-hot`). The classes are `.canvas.focusing`, `.canvas.hovering`, `.hot` and `.near` (`studio3.css`).
+  - **Toolbar:**
+    - Auto-connect and Clear moved out of the top bar into a pill at the canvas's bottom-left (`.canvas-actions`, the same pill as the zoom controls bottom-right). Auto-connect there is solid pink. In Outline view they are hidden, and Auto-connect is still in the canvas right-click menu.
+    - `.sb-name` keeps `min-width: min(100%, 520px)`, so the toolbar wraps to two rows instead of cutting the study title.
+  - **Study together, redesigned in white** (owner's references), in the house colours only:
+    - **Button:** a face stack plus two lines. Before sharing it shows three illustrated placeholder faces (Ruth, David, Miriam), a "+", and "Study together / Invite your group". Once shared, the real faces, "+N", and "Study team · N members · N here" with a pink live dot. Hovering a face shows the name.
+    - **Panel:** "Active members" with a count, a Live chip, and a + button (copy invite link). A search box appears with more than 3 members. Rows show a face with a pink online dot, the name, "Here now" or "Away", and an OWNER or CAN EDIT badge; for the owner, Remove replaces the badge on hover.
+    - **Bottom tile:** the invite link with Copy (owner), or the study with its faces (editor). The status line, New link, and Stop sharing or Leave stay.
+    - **Photos:** a member's account photo (https only) is passed through presence and never stored; everyone else gets a coloured initial.
+- **e2e back to 51 of 51:** the Hebrews 11 range step now waits for the selection label instead of reading it before React renders (see §4). The app itself was fine; selecting by hand always worked.
+- **Open findings from the page-by-page check** (not fixed; waiting for the owner's choice):
+  1. At 1440 the Study Guide panel covers the right side of the sign-up dialog it opens for guests.
+  2. Covers with painted-in text show their title twice: Exodus, John, Acts ("HOIY SPIROST"), Isaiah, Mark, 1 Kings, 2 Kings. Regenerating them is paid. (1 Chronicles, Philemon, Revelation, Colossians and 1 Thessalonians are done.)
+  3. The round "more" scroll arrow covers the last row in Practice (question numbers), Rahab's key passages and the Scene text.
+  4. Smaller items:
+     - the phone Reader toolbar wraps into three rows;
+     - the device-voice player has no speed control, and previous/next stay dimmed until play;
+     - the chapter ticks merge into a line on long books;
+     - Practice says "0/87" while Home says "0/93";
+     - `/admin` shows "Loading…" for about a second.
+- **Test data left in production Supabase** by the check (the dev server syncs): a few anonymous guest profiles, plus one note ("Test note (agent check)"), a highlight and a bookmark on Psalm 23:1. Remove them only if the owner asks.
+
 ## 7. Ideas the owner has mentioned but not started
 
-- Real "Study together" collaboration, building on the placeholder in `StudyTeam.tsx`.
 - More Bible Cinema books after Joshua 2's gates.

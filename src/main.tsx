@@ -33,10 +33,12 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { startAccount } from "./lib/account";
 import { startSync } from "./lib/sync";
+import { startShare } from "./lib/share";
 
 // cloud: sign in (as a guest at first) and keep this device's data in step with Supabase; no-ops when not configured
 startAccount();
 startSync();
+startShare(); // Study together: shared studies for signed-in accounts
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

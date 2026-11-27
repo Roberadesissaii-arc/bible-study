@@ -24,7 +24,11 @@ const COLLS: Coll[] = [
   C("notes", libraryStore, (s) => s.notes as unknown as Item[], (i) => num(i.updatedAt) || num(i.createdAt), (s, items) => ({ ...s, notes: items as never })),
   C("highlights", libraryStore, (s) => s.highlights as unknown as Item[], (i) => num(i.createdAt), (s, items) => ({ ...s, highlights: items as never })),
   C("bookmarks", libraryStore, (s) => s.bookmarks as unknown as Item[], (i) => num(i.createdAt), (s, items) => ({ ...s, bookmarks: items as never })),
-  C("studies", studioStore, (s) => s.studies as unknown as Item[], (i) => num(i.updatedAt), (s, items) => ({ ...s, studies: items as never })),
+  // shared studies (Study together) are saved by share.ts in their own table, so they are left out here and kept as they are
+  C("studies", studioStore, (s) => s.studies.filter((x) => !x.shared) as unknown as Item[], (i) => num(i.updatedAt), (s, items) => {
+    const shared = s.studies.filter((x) => x.shared), ids = new Set(shared.map((x) => x.id));
+    return { ...s, studies: [...(items as never[]).filter((x: Item) => !ids.has(x.id)), ...shared] };
+  }),
   C("my_plans", myPlansStore, (s) => s.plans as unknown as Item[], (i) => num(i.updatedAt) || num(i.createdAt), (s, items) => ({ ...s, plans: items as never })),
 ];
 const SINGLES: Single[] = [

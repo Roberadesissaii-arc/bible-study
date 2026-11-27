@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -8,9 +8,11 @@ export interface SelectOption { value: string; label: string; group?: string; hi
  * Styled replacement for <select>: a button plus a listbox popover rendered in a portal (so it is never clipped
  * by scrolling panels). Keyboard: ↑/↓, Home/End, PageUp/PageDown, Enter/Space, Escape, Tab, type-ahead.
  */
-export function Select({ value, onChange, options, label, id, placeholder = "Choose…", className = "", size = "md", disabled, minWidth, grid }: {
+export function Select({ value, onChange, options, label, id, placeholder = "Choose…", className = "", size = "md", disabled, minWidth, grid, icon, popClassName = "", align = "start" }: {
   value: string; onChange: (v: string) => void; options: SelectOption[]; label: string; id?: string; placeholder?: string;
   className?: string; size?: "sm" | "md"; disabled?: boolean; minWidth?: number; grid?: boolean;
+  /** shown before the value inside the button */ icon?: ReactNode; /** extra class on the popover, for a page-specific look */ popClassName?: string;
+  /** "end" lines the popover up with the button's right edge */ align?: "start" | "end";
 }) {
   const auto = useId();
   const btnId = id ?? `sel-${auto}`;
@@ -20,6 +22,7 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
   const [pos, setPos] = useState<{ left: number; top: number; width: number; maxH: number; up: boolean } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const pointerActive = useRef(false);
   const typed = useRef({ s: "", t: 0 });
   const selIndex = options.findIndex((o) => o.value === value);
   const current = options[selIndex];
@@ -30,16 +33,16 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
     const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
     const up = below < 220 && above > below;
     const width = Math.max(r.width, minWidth ?? 0, grid ? 260 : 180);
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
+    const left = Math.min(Math.max(8, align === "end" ? r.right - width : r.left), window.innerWidth - width - 8);
     setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, maxH: Math.min(340, (up ? above : below) - 6), up });
-  }, [minWidth, grid]);
+  }, [minWidth, grid, align]);
 
-  const openList = () => { if (disabled) return; setActive(selIndex >= 0 ? selIndex : 0); place(); setOpen(true); };
+  const openList = () => { if (disabled) return; pointerActive.current = false; setActive(selIndex >= 0 ? selIndex : 0); place(); setOpen(true); };
   const close = useCallback((refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); }, []);
   const choose = (i: number) => { const o = options[i]; if (o) onChange(o.value); close(); };
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || pointerActive.current) return;
     const el = list.current?.querySelector<HTMLElement>(`[data-i="${active}"]`);
     el?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
@@ -59,6 +62,7 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openList(); }
       return;
     }
+    pointerActive.current = false;
     const last = options.length - 1;
     const move = (n: number) => { e.preventDefault(); setActive((a) => Math.max(0, Math.min(last, a + n))); };
     switch (e.key) {
@@ -98,11 +102,12 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
       <button ref={btn} id={btnId} type="button" className={`select-btn ${size} ${className}`} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
         aria-label={`${label}: ${current?.label ?? placeholder}`} aria-activedescendant={open ? `${listId}-${active}` : undefined}
         disabled={disabled} onClick={() => (open ? close() : openList())} onKeyDown={onKey}>
+        {icon}
         <span className={current ? "sv" : "sv ph"}>{current?.label ?? placeholder}</span>
         <ChevronDown size={15} aria-hidden className={open ? "chev up" : "chev"} />
       </button>
       {open && pos && createPortal(
-        <div ref={list} id={listId} role="listbox" aria-label={label} className={`select-pop${pos.up ? " up" : ""}${grid ? " grid" : ""}`}
+        <div ref={list} id={listId} role="listbox" aria-label={label} className={`select-pop${pos.up ? " up" : ""}${grid ? " grid" : ""}${popClassName ? ` ${popClassName}` : ""}`}
           style={{ left: pos.left, top: pos.up ? undefined : pos.top, bottom: pos.up ? window.innerHeight - pos.top : undefined, width: pos.width, maxHeight: pos.maxH }}
           onMouseDown={(e) => e.preventDefault()}>
           {groups.map((g, gi) => (
@@ -112,7 +117,7 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
                 {g.items.map(({ o, i }) => (
                   <div key={o.value} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === value}
                     className={`select-opt${i === active ? " active" : ""}${o.value === value ? " sel" : ""}`}
-                    onMouseEnter={() => setActive(i)} onClick={() => choose(i)}>
+                    onMouseEnter={() => { pointerActive.current = true; setActive(i); }} onClick={() => choose(i)}>
                     <span>{o.label}</span>
                     {o.hint && <small>{o.hint}</small>}
                     {!grid && o.value === value && <Check size={15} aria-hidden />}

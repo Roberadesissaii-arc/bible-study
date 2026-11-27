@@ -74,7 +74,9 @@ try {
   await new Promise((ok) => setTimeout(ok, 600));
   // the verse-number button: a fixed target (a wrapped span's centre can fall on a neighbouring verse)
   await page.keyboard.down("Shift"); await page.click('.vs[data-v="3"] .vn'); await page.keyboard.up("Shift");
-  await page.waitForSelector('[data-testid="sel-label"]');
+  // the selection is read from the URL, which the router applies in a transition: the label catches up a frame
+  // after the click, so wait for it (a real failure still fails the check below after 3 s)
+  await page.waitForFunction(() => document.querySelector('[data-testid="sel-label"]')?.textContent === "Hebrews 11:1–3", { timeout: 3000 }).catch(() => {});
   check("range selection shows Hebrews 11:1–3 and updates the URL", (await text('[data-testid="sel-label"]')) === "Hebrews 11:1–3" && page.url().endsWith("/read/hebrews/11/1-3"));
   await clickByText(".ab-btn", "Highlight");
   await clickByText(".ab-btn", "Add note");
@@ -194,6 +196,8 @@ try {
   await page.waitForFunction(() => location.pathname === "/read/john/3/16");
   check("Search opens a cited verse (Jn 3:16)", true);
   await page.waitForSelector('[data-testid="sel-label"]');
+  // the label follows the URL at once, but the chapter text loads on its own: wait for the selected verse to render
+  await page.waitForFunction(() => /For God so loved/.test([...document.querySelectorAll(".vs.sel")].map((x) => x.textContent).join("")), { timeout: 5000 }).catch(() => {});
   const jn = await page.$$eval(".vs.sel", (e) => e.map((x) => x.textContent).join(""));
   check("selected verse is the faithful source text", /For God so loved the world, that he gave his only born/.test(jn));
   await page.goto(BASE + "/atlas?j=acts16", { waitUntil: "networkidle0" });

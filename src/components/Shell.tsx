@@ -10,6 +10,8 @@ import { PassagePicker } from "./PassagePicker";
 import { SearchDialog } from "./SearchDialog";
 import { GuidePanel } from "./GuidePanel";
 import { HelpDialog, SettingsDialog } from "./SettingsDialogs";
+import { useAccount } from "@/lib/account";
+import { StudyNotifications, useStudyNotifications } from "./StudyNotifications";
 import { Toasts } from "./Toast";
 import { AiHand } from "./AiHand";
 import { UserInk } from "./UserInk";
@@ -76,6 +78,8 @@ function RecentsMenu() {
 }
 
 export default function Shell() {
+  const account = useAccount();
+  const inbox = useStudyNotifications(account.status === "signed-in" ? account.uid : null);
   const { pathname } = useLocation();
   const nav = useNavigate();
   const last = useStore(readingStore, (s) => s.last);
@@ -151,7 +155,7 @@ export default function Shell() {
           </header>
           <main id="main" ref={mainRef} tabIndex={-1} style={{ outline: "none", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "clip" }}>
             {saveErr && <div role="alert" className="tiny" style={{ margin: "0 var(--pad) 8px", color: "var(--danger)" }}>This device could not save your latest changes ({saveErr}). Export your data from Notes &amp; Saves to keep a copy.</div>}
-            <Outlet />
+            <Outlet context={inbox} />
           </main>
         </div>
       </div>
@@ -177,6 +181,7 @@ export default function Shell() {
       {dlg === "ask" && <GuidePanel onClose={close} />}
       {dlg === "settings" && <SettingsDialog onClose={close} />}
       {dlg === "help" && <HelpDialog onClose={close} />}
+      <StudyNotifications key={account.uid} inbox={inbox} />
       <Toasts />
       <AiHand />
       <UserInk />

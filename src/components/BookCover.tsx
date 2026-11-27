@@ -3,6 +3,8 @@ import covers from "@/data/covers.json";
 import { getBook } from "@/lib/refs";
 
 const MAP = covers as Record<string, string>;
+// where to aim the crop in tall cards, for covers whose people sit well right of centre (default: the middle)
+const FOCUS: Record<string, string> = { COL: "76% 50%", "1TH": "74% 50%" };
 export const coverSrc = (book: string, size: "thumb" | "full" = "thumb") => {
   const id = MAP[book];
   return id ? (size === "thumb" ? `/covers/thumb/${id}.webp` : `/covers/${id}.webp`) : null;
@@ -14,7 +16,7 @@ export function BookCover({ book, size = "thumb", title = true, className = "", 
   const src = coverSrc(book, size);
   return (
     <div className={`cover ${className}`}>
-      {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : <div className="cover-blank" />}
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={FOCUS[MAP[book]] ? { objectPosition: FOCUS[MAP[book]] } : undefined} /> : <div className="cover-blank" />}
       <div className="cover-shade" aria-hidden />
       {title && b && (
         <div className="cover-title">

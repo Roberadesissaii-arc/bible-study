@@ -13,13 +13,22 @@ export interface Card {
   ref?: Ref; noteId?: string; promptKind?: PromptKind; text?: string; personId?: string;
   /** picture cards: the image, its caption (in `text`), and while a new one is being painted, the scene being painted */
   src?: string; paint?: "painting" | "failed"; scene?: string;
+  /** note cards in a shared study: a copy of the note (it lives in its author's own library) and who wrote it */
+  noteTitle?: string; noteBody?: string; noteBy?: string; noteByName?: string;
 }
 export type LinkType = "personal" | "published";
 export interface Link { id: string; from: string; to: string; label?: string; type: LinkType; reason?: string; xref?: string }
 export interface View { x: number; y: number; k: number }
+export type InkTool = "pen" | "highlighter" | "eraser";
+// Older shapes store their finished geometry as points and still render and erase like other marks.
+type SavedInk = "pen" | "highlighter" | "underline" | "line" | "dashed" | "arrow" | "box" | "oval" | "triangle" | "check";
+export interface Stroke { id: string; tool: SavedInk; points: [number, number][]; cardId?: string }
 export interface Study {
+  strokes?: Stroke[];
   id: string; name: string; createdAt: number; updatedAt: number;
   cards: Card[]; links: Link[]; view: View; template?: string; deletedAt?: number;
+  /** Study together: this study is shared between accounts (the view stays each person's own) */
+  shared?: { role: "owner" | "editor"; ownerId: string };
 }
 export interface StudioState { studies: Study[]; activeId: string | null }
 
@@ -33,10 +42,51 @@ export const liveStudies = (s: StudioState) => s.studies.filter((x) => !x.delete
 export const trashedStudies = (s: StudioState) => s.studies.filter((x) => x.deletedAt);
 export const activeStudy = (s: StudioState): Study | null => liveStudies(s).find((x) => x.id === s.activeId) ?? null;
 
-/* ───────── history (in memory, per study; viewport is deliberately not part of it) ───────── */
-type Doc = Pick<Study, "cards" | "links" | "name">;
-const past = new Map<string, Doc[]>();
-const future = new Map<string, Doc[]>();
+/* ───────── merging (Study together: two people can change the same study at once) ───────── */
+export type Doc = Pick<Study, "cards" | "links" | "name" | "strokes">;
+const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+/** field by field: a field this side didn't change takes the other side's value */
+function mergeObj<T extends object>(b: T, l: T, r: T): T {
+  const B = b as Record<string, unknown>, L = l as Record<string, unknown>, R = r as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const k of new Set([...Object.keys(B), ...Object.keys(L), ...Object.keys(R)])) {
+    const v = same(L[k], B[k]) ? R[k] : L[k];
+    if (v !== undefined) out[k] = v;
+  }
+  return out as T;
+}
+function mergeList<T extends { id: string }>(base: T[], local: T[], remote: T[]): T[] {
+  const B = new Map(base.map((x) => [x.id, x])), L = new Map(local.map((x) => [x.id, x])), R = new Map(remote.map((x) => [x.id, x]));
+  const pick = (id: string): T | null => {
+    const b = B.get(id), l = L.get(id), r = R.get(id);
+    if (!b) return l && r ? mergeObj(l, l, r) : l ?? r ?? null; // added (on one side, or both)
+    if (!l && !r) return null;                                 // removed on both sides
+    if (!l) return r && !same(r, b) ? r : null;                // removed here: kept only if the other side changed it
+    if (!r) return !same(l, b) ? l : null;                     // removed there: kept only if changed here
+    return mergeObj(b, l, r);
+  };
+  const out: T[] = [], seen = new Set<string>();
+  for (const x of [...remote, ...local]) { if (seen.has(x.id)) continue; seen.add(x.id); const v = pick(x.id); if (v) out.push(v); }
+  return out;
+}
+/** Three-way merge: `base` is what both sides started from; changes on either side are kept, and when both changed
+ *  the same field of the same card, `local` wins. Connections to a card that no longer exists are dropped. */
+export function merge3(base: Doc, local: Doc, remote: Doc): Doc {
+  const cards = mergeList(base.cards, local.cards, remote.cards);
+  const ids = new Set(cards.map((c) => c.id));
+  const links = mergeList(base.links, local.links, remote.links).filter((l) => ids.has(l.from) && ids.has(l.to));
+  const strokes = mergeList(base.strokes ?? [], local.strokes ?? [], remote.strokes ?? []).filter((s) => !s.cardId || ids.has(s.cardId));
+  return { strokes: strokes.length ? strokes : undefined, name: same(local.name, base.name) ? remote.name : local.name, cards, links };
+}
+export const docOf = (s: Study): Doc => ({ cards: s.cards, links: s.links, name: s.name, strokes: s.strokes });
+export const sameDoc = (a: Doc, b: Doc) => same(a.name, b.name) && same(a.cards, b.cards) && same(a.links, b.links) && same(a.strokes ?? [], b.strokes ?? []);
+
+/* ───────── history (in memory, per study; viewport is deliberately not part of it) ─────────
+ * Each step records the change as `from` → `to`, and undo/redo re-apply it as a merge onto the current study, so
+ * undoing your own change never throws away what someone else added in a shared study meanwhile. */
+type Step = { from: Doc; to: Doc };
+const past = new Map<string, Step[]>();
+const future = new Map<string, Step[]>();
 const histListeners = new Set<() => void>();
 export const subscribeHistory = (fn: () => void) => { histListeners.add(fn); return () => { histListeners.delete(fn); }; };
 let histVersion = 0;
@@ -44,7 +94,7 @@ export const historyVersion = () => histVersion;
 const bump = () => { histVersion++; histListeners.forEach((l) => l()); };
 export const canUndo = (id: string | null) => !!id && (past.get(id)?.length ?? 0) > 0;
 export const canRedo = (id: string | null) => !!id && (future.get(id)?.length ?? 0) > 0;
-const snap = (s: Study): Doc => ({ cards: s.cards, links: s.links, name: s.name });
+const snap = docOf;
 
 function patchStudy(id: string, fn: (s: Study) => Study) {
   studioStore.set((st) => ({ ...st, studies: st.studies.map((s) => (s.id === id ? { ...fn(s), updatedAt: Date.now() } : s)) }));
@@ -55,38 +105,36 @@ export function edit(id: string, fn: (d: Doc) => Doc, coalesce?: string) {
   const cur = studioStore.get().studies.find((s) => s.id === id);
   if (!cur) return;
   const next = fn(snap(cur));
-  if (next.cards === cur.cards && next.links === cur.links && next.name === cur.name) return;
-  const merge = coalesce && lastCoalesce && lastCoalesce.id === id && lastCoalesce.key === coalesce && Date.now() - lastCoalesce.at < 900;
-  if (!merge) {
-    const p = past.get(id) ?? [];
-    p.push(snap(cur));
+  if (next.cards === cur.cards && next.links === cur.links && next.name === cur.name && next.strokes === cur.strokes) return;
+  const p = past.get(id) ?? [];
+  const merge = coalesce && lastCoalesce && lastCoalesce.id === id && lastCoalesce.key === coalesce && Date.now() - lastCoalesce.at < 900 && p.length;
+  if (merge) p[p.length - 1] = { ...p[p.length - 1], from: next };
+  else {
+    p.push({ from: next, to: snap(cur) });
     if (p.length > 100) p.shift();
-    past.set(id, p);
   }
+  past.set(id, p);
   lastCoalesce = coalesce ? { id, key: coalesce, at: Date.now() } : null;
   future.set(id, []);
   patchStudy(id, (s) => ({ ...s, ...next }));
   bump();
 }
-export function undo(id: string) {
-  const p = past.get(id);
+function replay(id: string, take: Map<string, Step[]>, give: Map<string, Step[]>) {
+  const steps = take.get(id);
   const cur = studioStore.get().studies.find((s) => s.id === id);
-  if (!p?.length || !cur) return;
-  const prev = p.pop()!;
-  future.set(id, [...(future.get(id) ?? []), snap(cur)]);
+  if (!steps?.length || !cur) return;
+  const step = steps.pop()!;
+  const now = snap(cur), target = merge3(step.from, step.to, now);
+  give.set(id, [...(give.get(id) ?? []), { from: target, to: now }]);
   lastCoalesce = null;
-  patchStudy(id, (s) => ({ ...s, ...prev }));
+  patchStudy(id, (s) => ({ ...s, ...target }));
   bump();
 }
-export function redo(id: string) {
-  const f = future.get(id);
-  const cur = studioStore.get().studies.find((s) => s.id === id);
-  if (!f?.length || !cur) return;
-  const nxt = f.pop()!;
-  past.set(id, [...(past.get(id) ?? []), snap(cur)]);
-  lastCoalesce = null;
-  patchStudy(id, (s) => ({ ...s, ...nxt }));
-  bump();
+export const undo = (id: string) => replay(id, past, future);
+export const redo = (id: string) => replay(id, future, past);
+/** A change that arrived from someone else (Study together): applied as is, outside the undo history. */
+export function applyRemoteDoc(id: string, doc: Doc) {
+  patchStudy(id, (s) => ({ ...s, ...doc, strokes: doc.strokes }));
 }
 export const setView = (id: string, view: View) => patchStudy(id, (s) => ({ ...s, view }));
 
@@ -100,7 +148,7 @@ export function newStudy(name = "Untitled study", opts: { template?: string; car
 export const openStudy = (id: string) => studioStore.set((st) => (st.activeId === id ? st : { ...st, activeId: id }));
 export const renameStudy = (id: string, name: string) => edit(id, (d) => ({ ...d, name: name.trim() || "Untitled study" }), "rename");
 /** Empty the canvas: every card and connection removed in one undoable step (notes themselves stay in Notes). */
-export const clearStudy = (id: string) => edit(id, (d) => ({ ...d, cards: [], links: [] }));
+export const clearStudy = (id: string) => edit(id, (d) => ({ ...d, cards: [], links: [], strokes: undefined }));
 /** A full copy of a study (new ids, same layout and links), opened. */
 export function duplicateStudy(id: string): Study | null {
   const src = studioStore.get().studies.find((s) => s.id === id);
@@ -109,7 +157,7 @@ export function duplicateStudy(id: string): Study | null {
   const cards = src.cards.map((c) => { const nid = uid("card"); idMap.set(c.id, nid); return { ...c, id: nid }; });
   const links = src.links.filter((l) => idMap.has(l.from) && idMap.has(l.to)).map((l) => ({ ...l, id: uid("link"), from: idMap.get(l.from)!, to: idMap.get(l.to)! }));
   const copy = newStudy(`${src.name} (copy)`, { template: src.template, cards, links });
-  patchStudy(copy.id, (s) => ({ ...s, view: src.view }));
+  patchStudy(copy.id, (s) => ({ ...s, strokes: src.strokes?.map((stroke) => ({ ...stroke, id: uid("ink"), cardId: idMap.get(stroke.cardId ?? "") })), view: src.view }));
   return copy;
 }
 /** Soft delete: the study moves to “Recently deleted” and can be restored. */
@@ -213,8 +261,16 @@ export function moveCard(studyId: string, cardId: string, x: number, y: number) 
 export function updateCard(studyId: string, cardId: string, patch: Partial<Card>, coalesce?: string) {
   edit(studyId, (d) => ({ ...d, cards: d.cards.map((c) => (c.id === cardId ? { ...c, ...patch } : c)) }), coalesce);
 }
+/** A copy of a card, a little below and to the right (not note cards: a copy would point at the same note). */
+export function duplicateCard(studyId: string, cardId: string): Card | null {
+  const c = studioStore.get().studies.find((x) => x.id === studyId)?.cards.find((x) => x.id === cardId);
+  if (!c || c.kind === "note") return null;
+  const copy: Card = { ...c, id: uid("card"), x: c.x + 32, y: c.y + 32 };
+  edit(studyId, (d) => ({ ...d, cards: [...d.cards, copy] }));
+  return copy;
+}
 export function removeCard(studyId: string, cardId: string) {
-  edit(studyId, (d) => ({ ...d, cards: d.cards.filter((c) => c.id !== cardId), links: d.links.filter((l) => l.from !== cardId && l.to !== cardId) }));
+  edit(studyId, (d) => ({ ...d, strokes: d.strokes?.filter((s) => s.cardId !== cardId), cards: d.cards.filter((c) => c.id !== cardId), links: d.links.filter((l) => l.from !== cardId && l.to !== cardId) }));
 }
 export function addLink(studyId: string, l: Omit<Link, "id">): Link | null {
   const study = studioStore.get().studies.find((s) => s.id === studyId);

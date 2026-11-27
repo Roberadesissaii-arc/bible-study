@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, GitFork, Layers, ListChecks, Map as MapIcon, MapPin, Quote, Search, Sparkles, Tag, Users } from "lucide-react";
+import { Select } from "@/components/Select";
 import { FamilyCard } from "./Family";
 import { ERAS, eraOf } from "@/content/eras";
 import { hasFamily, relativesOf, treeOf } from "@/content/family";
@@ -45,26 +46,28 @@ export function PeopleGrid() {
   const eras = ERAS.map((e) => ({ e, people: list.filter((c) => eraOf(c) === e) })).filter((x) => x.people.length);
   return (
     <>
-      <div className="lx-toolbar">
-        <div className="search-field" style={{ maxWidth: 300 }}><Search size={16} /><input aria-label="Find a person" placeholder="Find a person" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <div className="seg2" role="group" aria-label="Testament">
-          {([["all", "Everyone"], ["OT", "Old Testament"], ["NT", "New Testament"]] as const).map(([k, l]) => (
-            <button key={k} aria-pressed={t === k} onClick={() => setT(k)}>{l} <span className="seg-n">{k === "all" ? CHARACTERS.length : CHARACTERS.filter((c) => c.testament === k).length}</span></button>
-          ))}
-        </div>
-        <div className="seg2" role="group" aria-label="Arrange">
-          <button aria-pressed={view === "era"} onClick={() => setView("era")}>By era</button>
-          <button aria-pressed={view === "az"} onClick={() => setView("az")}>A–Z</button>
-        </div>
-        <Link className="btn sm" to="/library/family"><GitFork size={14} /> Family trees</Link>
+      <div className="people-tools" role="search" aria-label="People directory">
+        <label className="people-find"><Search size={17} aria-hidden /><input type="search" aria-label="Find a person" placeholder="Find a person" value={q} onChange={(event) => setQ(event.target.value)} /></label>
+        <Select label="Testament" value={t} icon={<Users size={15} aria-hidden />} popClassName="people-menu"
+          options={([["all", "Everyone"], ["OT", "Old Testament"], ["NT", "New Testament"]] as const).map(([value, label]) => ({
+            value, label, hint: String(value === "all" ? CHARACTERS.length : CHARACTERS.filter((person) => person.testament === value).length),
+          }))}
+          onChange={(value) => setT(value === "OT" || value === "NT" ? value : "all")} />
+        <Select label="Browse people" value={view} icon={<Layers size={15} aria-hidden />} align="end" popClassName="people-menu" minWidth={210}
+          options={[
+            { value: "era", label: "By era", group: "Arrange" },
+            { value: "az", label: "A–Z", group: "Arrange" },
+            ...(view === "era" ? eras.map(({ e, people }) => ({ value: `era-${e.id}`, label: e.title, hint: String(people.length), group: "Jump to era" })) : []),
+          ]}
+          onChange={(value) => {
+            if (value === "era" || value === "az") setView(value);
+            else window.location.hash = value;
+          }} />
       </div>
       {list.length === 0 ? <div className="empty"><h3>No one matches “{q}”</h3><p>Try a shorter name.</p></div> : view === "az" ? (
         <ul className="px-grid">{[...list].sort((a, b) => a.name.replace(/^King /, "").localeCompare(b.name.replace(/^King /, ""))).map(card)}</ul>
       ) : (
         <>
-          <nav className="px-eras" aria-label="Eras">
-            {eras.map(({ e, people }, i) => <a key={e.id} href={`#era-${e.id}`}><b>{String(i + 1).padStart(2, "0")}</b>{e.title}<span>{people.length}</span></a>)}
-          </nav>
           {eras.map(({ e, people }, i) => (
             <section key={e.id} className="px-era" aria-labelledby={`era-${e.id}`}>
               <header className="px-era-head">

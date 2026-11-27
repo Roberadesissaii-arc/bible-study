@@ -49,12 +49,20 @@ npm run check        # typecheck + lint + unit tests + production build
   - Notes: an example note on Daniel 3:17–18 with a handwritten margin remark.
   - Highlights: a page of Psalm 23 marked with a highlighter.
   - Bookmarks: reference chips that feed Practice & Review.
+- Finding saved items: each tab has one filter panel with search, a filter and Export. Notes filter by tag (sorted by use, with counts, plus "Untagged"); highlights and bookmarks filter by book. A status line shows "3 of 7 notes" with Clear filters, and the tags on each note filter when clicked.
 - Note writing: the title, the note and the tags can each be written by the AI (✦), or all at once. A note can be **written on the page**: handwritten in the margin with an arrow to its verse, and the verses underlined, circled, boxed or highlighted.
 
 **Study Studio** (`/studio`)
 - Cards for passages, people and notes, connections between them, an outline and handouts.
 - The study title is plain serif text; click it to rename.
-- **Study together** is a preview only, marked "Coming soon". It shows open seats and sample live cursors, and nothing is shared yet.
+- Right-click a card, a connection or the empty canvas for actions: edit, open, add a note, connect, duplicate, delete and more. Hovering a card highlights its connections and fades the rest.
+- Auto-connect and Clear sit in the canvas's bottom-left corner.
+- **Study together:**
+  - Share a study with other accounts through an invite link, and everyone edits the same canvas live: changes save for everyone, and edits made at the same moment are merged card by card.
+  - You see who is here, their cursors and the card each person is on, and each person keeps their own pan and zoom.
+  - The owner can copy or replace the link, remove people or stop sharing; others can leave.
+  - Asking the Study Guide to build a study while a shared one is open fills that shared study, so everyone sees it.
+  - It needs an account (not a guest); up to 12 people per study.
 
 **Study Plans**, **Bible Library** (books, people, scenes, family trees, glossary, topics, planner, compare, name meanings), **Maps & Timelines**, **Practice & Review**.
 
@@ -183,9 +191,13 @@ Changing a level, time, fade or reverb is a free remix — nothing is regenerate
 
 ## Testing
 
-- `npm test` — **103 unit tests**: references, corpus, plans, studies and persistence, people and family links, narrations word for word, Bible Cinema scripts (exact-line checks that catch changed, missing, added and reordered words), voice registry, timeline overlap detection, cache keys, the spending ledger and the paid-call guard.
+- `npm test` — **115 unit tests**: references, corpus, plans, studies and persistence, people and family links, narrations word for word, Bible Cinema scripts (exact-line checks that catch changed, missing, added and reordered words), voice registry, timeline overlap detection, cache keys, the spending ledger and the paid-call guard.
 - `npm run e2e` — **51 browser checks** on the production build in headless Edge (`puppeteer-core`): journeys, refresh recovery, plans, search, deep links, studio interactions, accessibility basics, listening modes, and four screen sizes. Start Edge first:
   `msedge --headless=new --remote-debugging-port=9333 --user-data-dir=%TEMP%\bs-edge --no-first-run about:blank`
+  If `npm run e2e` can't launch Edge itself, start it this way first. Steps that read the Reader selection must wait for its label, which updates a frame after the URL (see `CLAUDE.md` §4).
+- Study together has two extra suites that run only against a **local** Supabase stack (Docker; see `CLAUDE.md` §6):
+  - `node scripts/together-test.mjs` covers the security rules and live updates.
+  - `node scripts/together-e2e.mjs` runs two accounts in two browsers.
 - `npm run db:test -- postgres://postgres@localhost:<port>/postgres` — applies every migration (plus pending ones) to a **local** database with Supabase stand-ins, checks RLS and grants, then rolls back and re-applies.
 
 ---
@@ -202,6 +214,8 @@ Set the server variables from [Configuration](#configuration) on the host. Audio
 
 `npm start` also reads `.env.local` (and `.env`) from the project folder, so the same file works for `npm run dev` and `npm start`; variables set on the host take priority. After changing `.env.local`, restart the server (and run `npm run build` again if you changed a `VITE_` value — those are built into the page).
 
+`/api/health` shows whether each key is *present*, not whether the provider accepts it. If the Study Guide says "The AI key was refused by DeepSeek", either the key is invalid or disabled, or an old key is set as a Windows (or host) environment variable, which wins over `.env.local`. Check with `[Environment]::GetEnvironmentVariable('DEEPSEEK_API_KEY','User')`, remove any stale value, and restart from a fresh terminal.
+
 **Check the setup:** open `/api/health` on the running site (for example http://127.0.0.1:5173/api/health). It shows which services have keys — `true` or `false` only, never a value. If `studyGuideAI` is `false`, the Study Guide falls back to the built-in helper.
 
 ---
@@ -212,6 +226,5 @@ Set the server variables from [Configuration](#configuration) on the host. Audio
 - Bible Cinema: Joshua 2 is in production (script and reference remix only); the words of its four approved reference takes still need confirming. Daniel 1–12 are published.
 - Only Daniel 3 has a recorded Scripture Audio narration; other chapters use the device's voice.
 - The Cinema database records migration is in `supabase/pending/` and not yet applied to production.
-- "Study together" in the Studio is a design preview; real-time shared studies are not built.
 - `.data/` (the Cinema ledger, approvals and renders) and `assets/` (original artwork and reference audio) are git-ignored and exist only on the original computer. See `CLAUDE.md` §5 before running any paid generation elsewhere.
 - Maps are schematic; guides cover seven books and have not had an outside scholarly review.

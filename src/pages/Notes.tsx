@@ -1,29 +1,58 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Download, Search, Trash2 } from "lucide-react";
+import { Bookmark, BookOpen, Highlighter, NotebookPen, Download, Search, Tag, Trash2, X } from "lucide-react";
 import { NoteEditor } from "@/components/NoteEditor";
 import { BookmarksStart, HighlightsStart, NotesStart } from "@/components/NotesStart";
 import { Select } from "@/components/Select";
 import { PassageText } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
-import { formatRef, refToPath } from "@/lib/refs";
+import { BOOKS, formatRef, refToPath } from "@/lib/refs";
 import { deleteNote, exportData, libraryStore, removeBookmark, removeHighlight, restoreNote, useStore, type Note } from "@/lib/store";
 import { studioStore } from "@/lib/studio";
 
 type Tab = "notes" | "highlights" | "bookmarks";
+const UNTAGGED = "__untagged__";
 
 export default function Notes() {
-  const lib = useStore(libraryStore);
   const [params, setParams] = useSearchParams();
-  const tab = (params.get("tab") as Tab) || "notes";
-  const focusNote = params.get("note");
+  const requested = params.get("tab");
+  const tab = requested === "highlights" || requested === "bookmarks" ? requested : "notes";
+  return <SavedItems key={tab} tab={tab} focusNote={params.get("note")} setTab={(t) => setParams({ tab: t })} />;
+}
+
+function SavedItems({ tab, focusNote, setTab }: { tab: Tab; focusNote: string | null; setTab: (tab: Tab) => void }) {
+  const lib = useStore(libraryStore);
+  const [book, setBook] = useState("");
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
   const [edit, setEdit] = useState<Note | null>(null);
-  const setTab = (t: Tab) => setParams({ tab: t });
 
-  const tags = useMemo(() => [...new Set(lib.notes.flatMap((n) => n.tags))].sort(), [lib.notes]);
-  const notes = lib.notes.filter((n) => (!tag || n.tags.includes(tag)) && (!q.trim() || (n.title + " " + n.body + " " + formatRef(n.ref) + " " + n.tags.join(" ")).toLowerCase().includes(q.trim().toLowerCase())));
+
+  const tagCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    lib.notes.forEach((n) => n.tags.forEach((t) => m.set(t, (m.get(t) ?? 0) + 1)));
+    return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); // most used first
+  }, [lib.notes]);
+  const untagged = lib.notes.filter((n) => n.tags.length === 0).length;
+  // a chosen tag can disappear when its last note is edited or deleted: fall back to all notes
+  const activeTag = tag === UNTAGGED ? (untagged ? tag : "") : tagCounts.some(([t]) => t === tag) ? tag : "";
+  const query = q.trim().toLowerCase();
+  const notes = lib.notes.filter((n) => (!activeTag || (activeTag === UNTAGGED ? n.tags.length === 0 : n.tags.includes(activeTag))) && (!query || (n.title + " " + n.body + " " + formatRef(n.ref) + " " + n.tags.join(" ")).toLowerCase().includes(query)));
+  const saved = lib[tab];
+  const bookCounts = new Map<string, number>();
+  for (const { ref } of saved) bookCounts.set(ref.book, (bookCounts.get(ref.book) ?? 0) + 1);
+  const activeBook = bookCounts.has(book) ? book : "";
+  const books = [{ value: "", label: "All books", hint: String(saved.length) }, ...BOOKS.filter((b) => bookCounts.has(b.id)).map((b) => ({ value: b.id, label: b.name, hint: String(bookCounts.get(b.id)) }))];
+  const passages = tab === "notes" ? [] : lib[tab].filter(({ ref }) =>
+    (!activeBook || ref.book === activeBook) && formatRef(ref).toLowerCase().includes(query));
+  const count = tab === "notes" ? notes.length : passages.length;
+  const filtered = !!activeTag || !!activeBook || !!query;
+  const clearFilters = () => { setQ(""); setTag(""); setBook(""); };
+  const tagOptions = [
+    { value: "", label: "All tags", hint: String(lib.notes.length) },
+    ...tagCounts.map(([t, n]) => ({ value: t, label: t, hint: String(n), group: "Tags" })),
+    ...(untagged ? [{ value: UNTAGGED, label: "Untagged", hint: String(untagged), group: "Without a tag" }] : []),
+  ];
 
   const doExport = () => {
     const data = { ...exportData(), studio: studioStore.get() };
@@ -37,31 +66,43 @@ export default function Notes() {
     <div className="page">
       <div className="page-title">
         <div><h1>Notes &amp; Saves <span className="serif">yours, on this device</span></h1><p className="muted">{lib.notes.length} notes · {lib.highlights.length} highlights · {lib.bookmarks.length} bookmarks</p></div>
-        <button className="btn" onClick={doExport}><Download size={16} /> Export my data</button>
+
       </div>
       <div className="seg2 big" role="tablist" aria-label="Saved items">
         {(["notes", "highlights", "bookmarks"] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)} <span className="tiny">{lib[t].length}</span></button>)}
       </div>
       <p className="tiny" style={{ margin: "10px 2px 16px" }}>Saved on this device only. Clearing your browser data removes them, so export now and then.</p>
 
+      {saved.length > 0 && <section className="nf-panel" aria-label="Collection filters">
+        <div className="nf" role="search">
+          <label className="nf-search"><Search size={18} aria-hidden />
+            <input aria-label={`Search ${tab}`} placeholder={tab === "notes" ? "Search notes, passages or tags" : "Search by passage reference"} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setQ(""); } }} />
+          </label>
+          <Select label={tab === "notes" ? "Filter by tag" : "Filter by book"} value={tab === "notes" ? activeTag : activeBook} onChange={tab === "notes" ? setTag : setBook} options={tab === "notes" ? tagOptions : books} icon={tab === "notes" ? <Tag size={16} /> : <BookOpen size={16} />} className="nf-tag" popClassName="nf-pop" align="end" />
+          <button className="btn nf-export" onClick={doExport}><Download size={16} /> Export my data</button>
+        </div>
+        <div className="nf-status"><span aria-live="polite"><b>{count}</b>{filtered && ` of ${saved.length}`} {count === 1 && !filtered ? tab.slice(0, -1) : tab}</span>
+          {filtered && <button className="nf-clear" onClick={clearFilters}>Clear filters <X size={13} /></button>}
+        </div>
+      </section>}
+      {saved.length > 0 && count === 0 && <div className="empty"><h3>No matching {tab}</h3><p>Try another search or clear your filters.</p></div>}
       {tab === "notes" && (
         <>
-          {lib.notes.length > 0 && <div className="filters">
-            <div className="search-field"><Search size={16} aria-hidden /><input aria-label="Search notes" placeholder="Search notes, passages, tags" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-            <Select label="Filter by tag" value={tag} onChange={setTag} minWidth={180} options={[{ value: "", label: "All tags" }, ...tags.map((t) => ({ value: t, label: `#${t}` }))]} />
-          </div>}
           {lib.notes.length === 0 ? (
             <NotesStart />
-          ) : notes.length === 0 ? <div className="empty"><h3>No matching notes</h3><p>Try a different word or clear the tag filter.</p></div> : (
+          ) : (
             <div className="note-grid">
               {notes.map((n) => (
                 <article key={n.id} className={`card pad note-item${focusNote === n.id ? " focus" : ""}`} aria-labelledby={`nt-${n.id}`}>
-                  <div className="row-between"><h2 id={`nt-${n.id}`}>{n.title || "Untitled note"}</h2><Link to={refToPath(n.ref)} className="chip accent">{formatRef(n.ref)}</Link></div>
+                  <header className="saved-head"><NotebookPen aria-hidden size={18} /><h2 id={`nt-${n.id}`}>{n.title || "Untitled note"}</h2><Link to={refToPath(n.ref)} className="chip accent">{formatRef(n.ref)}</Link></header>
                   <blockquote className="scripture note-quote"><PassageText refValue={n.ref} max={3} /></blockquote>
                   <p style={{ whiteSpace: "pre-wrap" }}>{n.body || <span className="muted">No text yet.</span>}</p>
-                  <div className="row-between" style={{ marginTop: 12 }}>
-                    <span className="tiny">{n.tags.map((t) => `#${t}`).join(" ")} · {new Date(n.updatedAt).toLocaleDateString()}</span>
-                    <span style={{ display: "flex", gap: 6 }}>
+                  <div className="saved-foot">
+                    <span className="nf-meta">
+                      {n.tags.map((t) => <button key={t} type="button" className={`nf-tagchip${activeTag === t ? " on" : ""}`} aria-pressed={activeTag === t} aria-label={`Show notes tagged ${t}`} onClick={() => setTag(activeTag === t ? "" : t)}>{t}</button>)}
+                      <span className="tiny">{new Date(n.updatedAt).toLocaleDateString()}</span>
+                    </span>
+                    <span className="saved-actions">
                       <Link className="btn sm" to={refToPath(n.ref)}>Open passage</Link>
                       <button className="btn sm" onClick={() => setEdit(n)}>Edit</button>
                       <button className="btn sm danger" onClick={() => { deleteNote(n.id); toast("Note deleted", { label: "Undo", run: () => restoreNote(n) }); }}><Trash2 size={13} /> Delete</button>
@@ -76,11 +117,11 @@ export default function Notes() {
 
       {tab === "highlights" && (lib.highlights.length === 0 ? <HighlightsStart /> : (
         <div className="note-grid">
-          {lib.highlights.map((h) => (
+          {passages.map((h) => (
             <article key={h.id} className="card pad note-item">
-              <div className="row-between"><h2>{formatRef(h.ref)}</h2><span className="tiny">{new Date(h.createdAt).toLocaleDateString()}</span></div>
+              <header className="saved-head"><Highlighter aria-hidden size={18} /><h2>{formatRef(h.ref)}</h2><span className="tiny">{new Date(h.createdAt).toLocaleDateString()}</span></header>
               <blockquote className="scripture note-quote hl-quote"><PassageText refValue={h.ref} max={6} /></blockquote>
-              <div style={{ display: "flex", gap: 6 }}><Link className="btn sm" to={refToPath(h.ref)}>Open passage</Link><button className="btn sm danger" onClick={() => { removeHighlight(h.id); toast("Highlight removed", { label: "Undo", run: () => libraryStore.set((s) => ({ ...s, highlights: [...s.highlights, h] })) }); }}>Remove</button></div>
+              <div className="saved-foot saved-actions"><Link className="btn sm" to={refToPath(h.ref)}>Open passage</Link><button className="btn sm danger" onClick={() => { removeHighlight(h.id); toast("Highlight removed", { label: "Undo", run: () => libraryStore.set((s) => ({ ...s, highlights: [...s.highlights, h] })) }); }}>Remove</button></div>
             </article>
           ))}
         </div>
@@ -88,11 +129,11 @@ export default function Notes() {
 
       {tab === "bookmarks" && (lib.bookmarks.length === 0 ? <BookmarksStart /> : (
         <div className="note-grid">
-          {lib.bookmarks.map((b) => (
+          {passages.map((b) => (
             <article key={b.id} className="card pad note-item">
-              <div className="row-between"><h2>{formatRef(b.ref)}</h2><span className="tiny">{new Date(b.createdAt).toLocaleDateString()}</span></div>
+              <header className="saved-head"><Bookmark aria-hidden size={18} /><h2>{formatRef(b.ref)}</h2><span className="tiny">{new Date(b.createdAt).toLocaleDateString()}</span></header>
               <blockquote className="scripture note-quote"><PassageText refValue={b.ref} max={4} /></blockquote>
-              <div style={{ display: "flex", gap: 6 }}><Link className="btn sm" to={refToPath(b.ref)}>Open passage</Link><button className="btn sm danger" onClick={() => { removeBookmark(b.id); toast("Bookmark removed", { label: "Undo", run: () => libraryStore.set((s) => ({ ...s, bookmarks: [b, ...s.bookmarks] })) }); }}>Remove</button></div>
+              <div className="saved-foot saved-actions"><Link className="btn sm" to={refToPath(b.ref)}>Open passage</Link><button className="btn sm danger" onClick={() => { removeBookmark(b.id); toast("Bookmark removed", { label: "Undo", run: () => libraryStore.set((s) => ({ ...s, bookmarks: [b, ...s.bookmarks] })) }); }}>Remove</button></div>
             </article>
           ))}
         </div>

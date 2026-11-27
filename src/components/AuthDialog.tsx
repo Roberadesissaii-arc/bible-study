@@ -3,19 +3,20 @@
 // "check your email" screens share the sign-in look. It opens from the account menu, and by itself when a guest tries
 // the AI guide, voices or pictures (which need an account so usage can be tracked and limited).
 import { useEffect, useState } from "react";
-import { Check, Eye, EyeOff, Headphones, ImageIcon, Lock, Mail, RefreshCw, Sparkles, X } from "lucide-react";
+import { Check, Eye, EyeOff, Headphones, ImageIcon, Lock, Mail, RefreshCw, Sparkles, Users, X } from "lucide-react";
 import { Dialog } from "./Dialog";
 import { toast } from "./Toast";
 import { Wordmark } from "./Wordmark";
 import { resetPassword, setNewPassword, signInWithEmail, signUpWithEmail, useAccount } from "@/lib/account";
 
 type Mode = "signup" | "signin" | "forgot" | "recover" | "sent";
-type Reason = "guide" | "voice" | "pictures" | "limit" | "menu" | "recover";
+type Reason = "guide" | "voice" | "pictures" | "limit" | "menu" | "recover" | "together";
 
 const WHY: Partial<Record<Reason, { title: string; text: string; icon: React.ReactNode }>> = {
   guide: { title: "Ask the Study Guide", text: "A free account lets you chat with the AI guide.", icon: <Sparkles size={16} /> },
   voice: { title: "Hear it read aloud", text: "A free account lets you listen to narrations and people’s voices.", icon: <Headphones size={16} /> },
   pictures: { title: "Paint a picture", text: "A free account lets you paint pictures for your plans and studies.", icon: <ImageIcon size={16} /> },
+  together: { title: "Study together", text: "A free account lets you share a study and work on it live with your group.", icon: <Users size={16} /> },
 };
 const PERKS = [
   { icon: <Sparkles size={15} />, text: "Chat with the Study Guide every day" },

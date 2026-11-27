@@ -1,23 +1,32 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Users, ChevronDown, Copy, Download, Eraser, ImagePlus, MoreHorizontal, Sparkles, Focus, FolderOpen, Hand, Link2, List, MessageSquareText, Network, NotebookPen, Plus, PlusSquare, LayoutGrid, Pencil, Printer, Redo2, Trash2, Undo2, Wand2, X } from "lucide-react";
+import { useLocation, useOutletContext, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Highlighter, BookOpen, ExternalLink, LocateFixed, Maximize2, RefreshCw, Share2, Users, ChevronDown, Copy, Download, Eraser, ImagePlus, MoreHorizontal, Sparkles, Focus, FolderOpen, Hand, Link2, List, MessageSquareText, Network, NotebookPen, Plus, PlusSquare, LayoutGrid, Pencil, Printer, Redo2, Trash2, Undo2, Wand2, X } from "lucide-react";
 import { ContextMenu, type MenuEntry } from "@/components/ContextMenu";
 import { Dialog } from "@/components/Dialog";
 import { Inspector, Outline } from "@/components/StudioPanels";
-import { StudyTeam } from "@/components/StudyTeam";
-import { StudioCanvas, type CanvasApi } from "@/components/StudioCanvas";
+import type { StudyInbox } from "@/components/StudyNotifications";
+import { StudyProfileTile, StudyTeam } from "@/components/StudyTeam";
+import { StudioCanvas, cardTitle, type CanvasApi, type CanvasTarget } from "@/components/StudioCanvas";
 import { toast } from "@/components/Toast";
-import { DEFAULT_EDITION, formatRef, parseRef } from "@/lib/refs";
-import { useStore } from "@/lib/store";
+import { DEFAULT_EDITION, formatRef, parseRef, refToPath } from "@/lib/refs";
+import { libraryStore, useStore } from "@/lib/store";
+import { needAccount, useAccount } from "@/lib/account";
+import { cloudEnabled } from "@/lib/supabase";
+import { joinStudy, sendFocus, togetherError } from "@/lib/share";
 import { CHARACTERS, portrait } from "@/content/characters";
 import { TEMPLATES, type StudyTemplate } from "@/content/studio-template";
 import { SCENES, sceneImg } from "@/content/scenes";
 import { autoConnect } from "@/lib/autoconnect";
 import {
-  activeStudy, addPersonCard, addLink, addNoteCard, addPassageCard, addPromptCard, addImageCard, canRedo, canUndo, clearStudy, deleteStudy, duplicateStudy, paintImageCard, groupHandout, historyVersion, liveStudies, newStudy, openStudy, purgeStudy, redo, renameStudy,
-  restoreStudy, startFromTemplate, studioStore, studyToMarkdown, subscribeHistory, trashedStudies, undo, type PromptKind, type Study,
+  updateLink, removeLink, removeCard, moveCard, duplicateCard, activeStudy, addPersonCard, addLink, addNoteCard, addPassageCard, addPromptCard, addImageCard, canRedo, canUndo, clearStudy, deleteStudy, duplicateStudy, paintImageCard, groupHandout, historyVersion, liveStudies, newStudy, openStudy, purgeStudy, redo, renameStudy, restoreStudy, startFromTemplate, studioStore, studyToMarkdown, subscribeHistory, trashedStudies, undo, type PromptKind, type InkTool, type Study,
 } from "@/lib/studio";
+
+const DRAWING_TOOLS = [
+  { tool: "highlighter", label: "Highlighter", icon: Highlighter },
+  { tool: "pen", label: "Black pencil", icon: Pencil },
+  { tool: "eraser", label: "Eraser", icon: Eraser },
+] as const;
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
@@ -29,7 +38,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 
 /** “Your studies”: open with a click; right-click (or the ⋯ button, or Shift+F10) for Open, Rename, Duplicate,
  *  Export and Delete. Rename edits the name in place; Delete is recoverable (Undo, or Recently deleted). */
-function YourStudies({ live, currentId, onOpen }: { live: Study[]; currentId?: string; onOpen: (id: string) => void }) {
+function YourStudies({ live, currentId, inbox, onOpen }: { live: Study[]; inbox: StudyInbox; currentId?: string; onOpen: (id: string) => void }) {
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const close = useCallback(() => setMenu(null), []);
@@ -53,7 +62,10 @@ function YourStudies({ live, currentId, onOpen }: { live: Study[]; currentId?: s
         {[...live].sort((a, b) => b.updatedAt - a.updatedAt).map((x) => {
           const faces = x.cards.filter((c) => c.kind === "person" && c.personId).slice(0, 3);
           const meta = `${x.cards.length} cards · ${x.links.length} connections · ${new Date(x.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
-          const art = <span className="sy-faces">{faces.length ? faces.map((c) => <img key={c.id} src={portrait(c.personId!)} alt="" />) : <Network size={18} />}</span>;
+          const unread = x.shared && inbox.notices.some((n) => n.study_id === x.id);
+          const art = !x.shared && faces.length
+            ? <span className="sy-faces">{faces.map((c) => <img key={c.id} src={portrait(c.personId!)} alt="" />)}</span>
+            : <StudyProfileTile study={x} unread={!!unread} />;
           return (
             <li key={x.id} className={menu?.id === x.id ? "menu-open" : undefined} onContextMenu={(e) => { e.preventDefault(); setRenaming(null); at(e, x.id); }}>
               {renaming === x.id ? (
@@ -68,7 +80,7 @@ function YourStudies({ live, currentId, onOpen }: { live: Study[]; currentId?: s
                 <button className={`sy-card${x.id === currentId ? " current" : ""}`} onClick={() => onOpen(x.id)}
                   onKeyDown={(e) => { if (e.key === "F2") { e.preventDefault(); setRenaming(x.id); } else if ((e.shiftKey && e.key === "F10") || e.key === "ContextMenu") { e.preventDefault(); at(e, x.id); } else if (e.key === "Delete") { e.preventDefault(); remove(x); } }}>
                   {art}
-                  <span className="sy-tx"><strong>{x.name}</strong><small>{meta}</small></span>
+                  <span className="sy-tx"><strong>{x.shared && <Share2 className="sy-shared" size={14} aria-label="Shared study" role="img" />}{x.name}</strong><small>{meta}</small></span>
                   <span className="sy-go">Open</span>
                 </button>
               )}
@@ -105,18 +117,44 @@ export default function Studio() {
   const [selLink, setSelLink] = useState<string | null>(null);
   const [mode, setMode] = useState<"canvas" | "outline">("canvas");
   const [focus, setFocus] = useState(false);
+  const [ink, setInk] = useState<InkTool | null>(null);
+  const InkIcon = DRAWING_TOOLS.find((item) => item.tool === ink)?.icon ?? Pencil;
   const [linkMode, setLinkMode] = useState(false);
   const [linkFrom, setLinkFrom] = useState<string | null>(null);
-  const [menu, setMenu] = useState<null | "studies" | "export" | "prompt" | "person">(null);
+  const [menu, setMenu] = useState<null | "studies" | "export" | "prompt" | "person" | "ink">(null);
   const [dlg, setDlg] = useState<null | "passage" | "new" | "handout" | "picture">(null);
   const [printText, setPrintText] = useState<string | null>(null);
   const [inspOpen, setInspOpen] = useState(false);
+  const [ctx, setCtx] = useState<{ t: CanvasTarget; x: number; y: number } | null>(null);
+  const closeCtx = useCallback(() => setCtx(null), []);
+  const nav = useNavigate();
   const api = useRef<CanvasApi | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [home, setHome] = useState(false);
+  const location = useLocation();
+  const inbox = useOutletContext<StudyInbox>();
+  useEffect(() => { if (location.state?.openShared) setHome(false); }, [location.key, location.state]);
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState(false);
   const toolsRef = useOutside(!!menu, () => setMenu(null), dockRef);
+
+  // Study together: an invite link (/studio?join=<code>) joins the study once there is an account to join with
+  const acc = useAccount();
+  const joinCode = params.get("join");
+  const joining = useRef<string | null>(null);
+  useEffect(() => {
+    if (!joinCode || !cloudEnabled || acc.status === "loading") return;
+    if (acc.status !== "signed-in") { needAccount("together"); return; } // the link stays; this runs again after sign-in
+    if (joining.current === joinCode) return;
+    joining.current = joinCode;
+    void joinStudy(joinCode)
+      .then((id) => toast(`You joined “${studioStore.get().studies.find((x) => x.id === id)?.name ?? "the study"}” — changes now save for everyone`))
+      .catch((e) => toast(togetherError((e as Error).message)))
+      .finally(() => { const p = new URLSearchParams(window.location.search); p.delete("join"); setParams(p, { replace: true }); });
+  }, [joinCode, acc.status, setParams]);
+  // tell the others which card you're on
+  const sharedOpen = study?.shared ? study.id : null;
+  useEffect(() => { if (sharedOpen) sendFocus(sharedOpen, selected); }, [sharedOpen, selected]);
 
   // make sure there is always a valid active study when any exist (never creates or replaces one silently)
   useEffect(() => { if (!study && live.length) openStudy(live[live.length - 1].id); }, [study, live]);
@@ -155,6 +193,7 @@ export default function Studio() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      if (e.key === "Escape") setInk(null);
       if (e.key === "Escape" && (linkMode || linkFrom) && !document.querySelector('[role="dialog"]')) { cancelLink(); return; }
       if (typing || !sid) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) redo(sid); else undo(sid); }
@@ -180,7 +219,12 @@ export default function Studio() {
         {live.length > 0 && (
           <section className="studio-yours" aria-labelledby="yours-h">
             <div className="sy-head"><h2 id="yours-h">Your studies</h2><span className="tiny">Saved on this device · right-click a study for more</span></div>
-            <YourStudies live={live} currentId={study?.id} onOpen={(id) => { openStudy(id); setHome(false); }} />
+            <YourStudies live={live} currentId={study?.id} inbox={inbox} onOpen={(id) => {
+              openStudy(id);
+              setHome(false);
+              const notice = inbox.notices.find((n) => n.study_id === id);
+              if (notice) void inbox.act(notice, false);
+            }} />
           </section>
         )}
         <div className="sy-head"><h2>Start something new</h2><span className="tiny">A blank canvas or a ready-made example — every example opens as your own copy</span></div>
@@ -207,6 +251,65 @@ export default function Studio() {
     cancelLink();
     if (l) { setSelLink(l.id); setSelected(null); setInspOpen(true); toast("Connected — give it a label in the inspector"); }
   };
+  const doAuto = async () => { setBusy(true); const n = await autoConnect(study.id); setBusy(false); toast(n ? `Auto-connect added ${n} connection${n > 1 ? "s" : ""}` : "No new connections found", n ? { label: "Undo", run: () => undo(study.id) } : undefined); };
+  const doClear = () => { clearStudy(study.id); setSelected(null); setSelLink(null); toast("Canvas cleared", { label: "Undo", run: () => undo(study.id) }, 8000); };
+  // right-click menus on the canvas: open the inspector on a field, or act on the card / connection directly
+  const editIn = (id: string, field?: string, link = false) => {
+    if (link) { setSelLink(id); setSelected(null); } else { setSelected(id); setSelLink(null); }
+    setInspOpen(true); setMode("canvas");
+    if (field) window.setTimeout(() => document.querySelector<HTMLElement>(field)?.focus(), 90);
+  };
+  const menuFor = (t: CanvasTarget): { title: string; items: MenuEntry[] } => {
+    if (t.kind === "link") {
+      const l = t.link;
+      return { title: l.label ? `Connection · ${l.label}` : "Connection", items: [
+        { label: "Edit label", icon: <Pencil size={15} />, run: () => editIn(l.id, "#il-label", true) },
+        { label: "Reverse direction", icon: <RefreshCw size={15} />, run: () => updateLink(study.id, l.id, { from: l.to, to: l.from }) },
+        "sep",
+        { label: "Delete connection", icon: <Trash2 size={15} />, danger: true, run: () => { removeLink(study.id, l.id); setSelLink(null); toast("Connection deleted", { label: "Undo", run: () => undo(study.id) }); } },
+      ] };
+    }
+    if (t.kind === "canvas") {
+      const place = (id: string) => moveCard(study.id, id, t.at.x, t.at.y);
+      return { title: "Canvas", items: [
+        { label: "Add a passage", icon: <PlusSquare size={15} />, run: () => setDlg("passage") },
+        { label: "Add a note card here", icon: <NotebookPen size={15} />, run: () => { const c = addNoteCard(study.id); place(c.id); editIn(c.id, "#in-title"); } },
+        { label: "Add a prompt here", icon: <MessageSquareText size={15} />, run: () => { const c = addPromptCard(study.id, "Discuss", ""); place(c.id); editIn(c.id, "#ip-text"); } },
+        { label: "Add a picture", icon: <ImagePlus size={15} />, run: () => setDlg("picture") },
+        "sep",
+        { label: "Fit to screen", icon: <Maximize2 size={15} />, hint: "0", run: () => api.current?.fit() },
+        ...(study.cards.length > 1 ? [{ label: "Auto-connect", icon: <Wand2 size={15} />, run: () => void doAuto() }] : []),
+      ] };
+    }
+    const c = t.card;
+    const items: MenuEntry[] = [];
+    if (c.kind === "note") {
+      const mine = libraryStore.get().notes.some((n) => n.id === c.noteId);
+      items.push(mine ? { label: "Edit note", icon: <Pencil size={15} />, run: () => editIn(c.id, "#in-body") } : { label: "Read note", icon: <NotebookPen size={15} />, run: () => editIn(c.id) });
+      if (mine) items.push({ label: "Open in Notes & Saves", icon: <ExternalLink size={15} />, run: () => nav(`/notes?note=${encodeURIComponent(c.noteId!)}`) });
+    } else if (c.kind === "prompt") {
+      items.push({ label: "Edit prompt", icon: <Pencil size={15} />, run: () => editIn(c.id, "#ip-text") });
+    } else if (c.kind === "image") {
+      items.push({ label: "Edit caption", icon: <Pencil size={15} />, run: () => editIn(c.id, "#ip-cap") });
+      if (c.src) items.push({ label: "Open picture", icon: <ExternalLink size={15} />, run: () => window.open(c.src, "_blank", "noopener") });
+      if (c.scene && c.paint !== "painting") items.push({ label: c.paint === "failed" ? "Try painting again" : "Paint it again", icon: <RefreshCw size={15} />, run: () => { void paintImageCard(study.id, c.id); toast("Painting a new picture…"); } });
+    } else if (c.kind === "passage" && c.ref) {
+      items.push({ label: "Open in Reader", icon: <BookOpen size={15} />, run: () => nav(refToPath(c.ref!)) });
+      items.push({ label: "Add a note card", icon: <NotebookPen size={15} />, run: () => { const n = addNoteCard(study.id, undefined, c.ref); editIn(n.id, "#in-title"); } });
+      items.push({ label: "Show details", icon: <Pencil size={15} />, run: () => editIn(c.id) });
+    } else if (c.kind === "person" && c.personId) {
+      items.push({ label: "Open profile", icon: <ExternalLink size={15} />, run: () => nav(`/library/people/${c.personId}`) });
+      items.push({ label: "Show details", icon: <Pencil size={15} />, run: () => editIn(c.id) });
+    }
+    items.push("sep",
+      { label: "Connect to another card", icon: <Link2 size={15} />, run: () => { setMode("canvas"); setLinkMode(true); setLinkFrom(c.id); toast("Now select the card to connect it to — Esc to cancel"); } },
+      ...(c.kind !== "note" ? [{ label: "Duplicate", icon: <Copy size={15} />, run: () => { const d = duplicateCard(study.id, c.id); if (d) editIn(d.id); } }] : []),
+      { label: "Center on screen", icon: <LocateFixed size={15} />, run: () => api.current?.centerOn(c.id) },
+      "sep",
+      { label: "Delete card", icon: <Trash2 size={15} />, hint: "Del", danger: true, run: () => { removeCard(study.id, c.id); setSelected(null); toast(`Deleted “${cardTitle(c)}”`, { label: "Undo", run: () => undo(study.id) }); } });
+    return { title: cardTitle(c, c.kind === "note" ? libraryStore.get().notes.find((n) => n.id === c.noteId)?.title : undefined), items };
+  };
+  const ctxMenu = ctx ? menuFor(ctx.t) : null;
   const doExport = async () => { download(`${slug(study.name)}.md`, await studyToMarkdown(study, { includePrivate: true })); setMenu(null); toast("Exported Markdown"); };
   const doPrint = async () => { setMenu(null); setPrintText(await studyToMarkdown(study, { includePrivate: true })); };
 
@@ -228,7 +331,7 @@ export default function Studio() {
               <Pencil size={13} className="name-pencil" aria-hidden />
             </button>
           )}
-          <span className="tiny saved" aria-live="polite">Saved on this device · {new Date(study.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+          <span className="tiny saved" aria-live="polite">{study.shared ? "Shared · saves for everyone" : "Saved on this device"} · {new Date(study.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         </div>
         <div className="sb-group">
           <div style={{ position: "relative" }}>
@@ -238,7 +341,7 @@ export default function Studio() {
                 <div className="eyebrow menu-title">Resume a study</div>
                 {live.map((s) => (
                   <button key={s.id} role="menuitemradio" aria-checked={s.id === study.id} className="menu-item" onClick={() => { openStudy(s.id); setMenu(null); }}>
-                    <span style={{ fontWeight: s.id === study.id ? 650 : 500 }}>{s.name}</span><small>{s.cards.length} cards · {new Date(s.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small>
+                    <span style={{ fontWeight: s.id === study.id ? 650 : 500 }}>{s.name}{s.shared && <span className="st-badge"><Share2 size={11} /> Shared</span>}</span><small>{s.cards.length} cards · {new Date(s.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small>
                   </button>
                 ))}
                 <hr style={{ border: 0, borderTop: "1px solid var(--line)", margin: "6px 0" }} />
@@ -249,17 +352,9 @@ export default function Studio() {
             )}
           </div>
           <button className="btn sm" aria-label="New study" onClick={() => setDlg("new")}><Plus size={15} /><span className="bt">New study</span></button>
-          <button className="btn sm auto-btn" aria-label="Auto-connect cards" title="Find and draw the connections between the cards" disabled={busy || study.cards.length < 2}
-            onClick={async () => { setBusy(true); const n = await autoConnect(study.id); setBusy(false); toast(n ? `Auto-connect added ${n} connection${n > 1 ? "s" : ""}` : "No new connections found", n ? { label: "Undo", run: () => undo(study.id) } : undefined); }}>
-            <Wand2 size={15} /><span className="bt">{busy ? "Connecting…" : "Auto-connect"}</span>
-          </button>
-          <button className="btn sm clear-btn" aria-label="Clear the canvas" title="Remove every card and connection from this study (you can undo)" disabled={!study.cards.length}
-            onClick={() => { const n = study.cards.length; clearStudy(study.id); setSelected(null); setSelLink(null); toast(`Cleared ${n} card${n === 1 ? "" : "s"} — the canvas is empty`, { label: "Undo", run: () => undo(study.id) }, 8000); }}>
-            <Eraser size={15} /><span className="bt">Clear</span>
-          </button>
         </div>
         <div className="sb-group">
-          <StudyTeam studyName={study.name} />
+          <StudyTeam study={study} />
           <button className="icon-btn sm" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo(study.id)} onClick={() => undo(study.id)}><Undo2 size={16} /></button>
           <button className="icon-btn sm" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo(study.id)} onClick={() => redo(study.id)}><Redo2 size={16} /></button>
           <div className="seg2 seg-pink" role="group" aria-label="View">
@@ -283,7 +378,18 @@ export default function Studio() {
       <div className={`studio-main${focus ? " focus" : ""}`}>
         <div className="studio-stage">
           <div className="dock" ref={dockRef} role="toolbar" aria-label="Study tools" aria-orientation="vertical">
-            <button className="dock-btn" aria-pressed={!linkMode} aria-label="Select and move" onClick={cancelLink}><Hand size={18} /><span className="tip" aria-hidden>Select &amp; move</span></button>
+            <button className="dock-btn" aria-pressed={!linkMode && !ink} aria-label="Select and move" onClick={() => { cancelLink(); setInk(null); setMenu(null); }}><Hand size={18} /><span className="tip" aria-hidden>Select &amp; move</span></button>
+            <div className="ink-tool">
+              <button className="dock-btn" aria-label="Drawing tools" title="Drawing tools" aria-expanded={menu === "ink"} aria-pressed={!!ink} onClick={() => {
+                if (menu === "ink") { setMenu(null); return; }
+                cancelLink(); setInk("highlighter"); setMode("canvas"); setMenu("ink");
+              }}><InkIcon size={18} /></button>
+              {menu === "ink" && <div className="popover ink-menu" role="group" aria-label="Drawing tools">
+                {DRAWING_TOOLS.map(({ tool, label, icon: Icon }) => <button key={tool} className="menu-item" aria-pressed={ink === tool} onClick={() => { cancelLink(); setInk(tool); setMode("canvas"); setMenu(null); }}>
+                  <Icon size={16} />{label}
+                </button>)}
+              </div>}
+            </div>
             <button className="dock-btn" aria-label="Add a passage" onClick={() => setDlg("passage")}><PlusSquare size={18} /><span className="tip" aria-hidden>Add passage</span></button>
             <button className="dock-btn" aria-label="Add a note card" onClick={() => { const c = addNoteCard(study.id); select(c.id); setMode("canvas"); toast("Note card added — write in the inspector"); }}><NotebookPen size={18} /><span className="tip" aria-hidden>Add note card</span></button>
             <div style={{ position: "relative" }}>
@@ -308,10 +414,20 @@ export default function Studio() {
               )}
             </div>
             <button className="dock-btn" aria-label="Add a picture" onClick={() => setDlg("picture")}><ImagePlus size={18} /><span className="tip" aria-hidden>Add picture</span></button>
-            <button className="dock-btn" aria-pressed={linkMode} aria-label="Connect two cards" onClick={() => (linkMode ? cancelLink() : setLinkMode(true))}><Link2 size={18} /><span className="tip" aria-hidden>Connect cards</span></button>
+            <button className="dock-btn" aria-pressed={linkMode} aria-label="Connect two cards" onClick={() => { setInk(null); if (linkMode) cancelLink(); else setLinkMode(true); }}><Link2 size={18} /><span className="tip" aria-hidden>Connect cards</span></button>
           </div>
           {mode === "canvas" ? (
-            <StudioCanvas study={study} selectedId={selected} selectedLink={selLink} onSelect={select} onSelectLink={(id) => { setSelLink(id); if (id) setInspOpen(true); }} linkFrom={linkFrom} onPickLinkTarget={pickTarget} apiRef={api} empty={
+            <StudioCanvas study={study} ink={ink} selectedId={selected} selectedLink={selLink} onSelect={select} onSelectLink={(id) => { setSelLink(id); if (id) setInspOpen(true); }} linkFrom={linkFrom} onPickLinkTarget={pickTarget} apiRef={api}
+              onMenu={(t, x, y) => setCtx({ t, x, y })}
+              corner={<>
+                <button className="btn sm auto-btn" aria-label="Auto-connect cards" title="Find and draw the connections between the cards" disabled={busy || study.cards.length < 2} onClick={() => void doAuto()}>
+                  <Wand2 size={15} /><span className="bt">{busy ? "Connecting…" : "Auto-connect"}</span>
+                </button>
+                <button className="btn sm clear-btn" aria-label="Clear the canvas" title="Clear cards, connections and drawings (you can undo)" disabled={!study.cards.length && !study.strokes?.length} onClick={doClear}>
+                  <Eraser size={15} /><span className="bt">Clear</span>
+                </button>
+              </>}
+              empty={
               <div className="canvas-empty2" onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
                 <span className="ce-art2" aria-hidden>
                   <svg className="ce-links" viewBox="0 0 240 120"><path d="M86 44 C 112 44, 118 70, 146 74" /><path d="M150 40 C 160 30, 176 30, 186 38" /></svg>
@@ -339,6 +455,7 @@ export default function Studio() {
         )}
       </div>
 
+      {ctx && ctxMenu && <ContextMenu x={ctx.x} y={ctx.y} title={ctxMenu.title} items={ctxMenu.items} onClose={closeCtx} />}
       {dlg === "passage" && <AddPassageDialog study={study} onClose={() => setDlg(null)} onAdded={(id) => { select(id); setTimeout(() => api.current?.centerOn(id), 60); }} />}
       {dlg === "new" && <NewStudyDialog onClose={() => setDlg(null)} />}
       {dlg === "picture" && <AddPictureDialog study={study} onClose={() => setDlg(null)} onAdded={(id) => { select(id); setTimeout(() => api.current?.centerOn(id), 60); }} />}

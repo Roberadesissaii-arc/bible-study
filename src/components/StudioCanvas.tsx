@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Link2, NotebookPen, PenLine, Quote, Users } from "lucide-react";
+import { BookOpen, Link2, MousePointer2, NotebookPen, PenLine, Quote, Users } from "lucide-react";
 import { getCharacter, portrait } from "@/content/characters";
+import { CanvasInk } from "./CanvasInk";
 import { PassageText } from "./PassageText";
 import { formatRef, refToPath } from "@/lib/refs";
 import { getEdition } from "@/lib/corpus";
 import { libraryStore, useStore } from "@/lib/store";
-import { moveCard, removeCard, setView, type Card, type Link as LinkT, type Study, type View } from "@/lib/studio";
+import { moveCard, removeCard, setView, type Card, type Link as LinkT, type Study, type InkTool, type View } from "@/lib/studio";
+import { sendCursor, sendDrag, useTogether } from "@/lib/share";
 
 export interface CanvasApi { fit: () => void; zoomBy: (f: number) => void; centerOn: (id: string) => void; zoom: number }
+/** what was right-clicked: a card, a connection, or empty canvas (with the spot, in canvas coordinates) */
+export type CanvasTarget = { kind: "card"; card: Card } | { kind: "link"; link: LinkT } | { kind: "canvas"; at: { x: number; y: number } };
 const MIN_K = 0.3, MAX_K = 2;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
 export function cardTitle(c: Card, noteTitle?: string): string {
   if (c.kind === "passage" && c.ref) return formatRef(c.ref);
-  if (c.kind === "note") return noteTitle || "Note";
+  if (c.kind === "note") return noteTitle || c.noteTitle || "Note";
   if (c.kind === "person") return getCharacter(c.personId ?? "")?.name ?? "Person";
   if (c.kind === "image") return c.text || "Picture";
   return `${c.promptKind ?? "Prompt"} prompt`;
@@ -51,6 +55,15 @@ function CardBody({ c }: { c: Card }) {
     );
   }
   if (c.kind === "note") {
+    // in a shared study, someone else's note arrives as a copy on the card (the note itself is in their Notes)
+    if (!note && c.noteBody !== undefined) {
+      return (
+        <>
+          <div className="cc-head"><NotebookPen size={14} aria-hidden /><strong>{c.noteTitle || "Note"}</strong><span className="chip" style={{ minHeight: 22, fontSize: 11 }}>{c.noteByName ? `${c.noteByName}’s note` : "Shared note"}</span></div>
+          <div className="cc-text ui">{c.noteBody || <em className="muted">Empty so far.</em>}</div>
+        </>
+      );
+    }
     return (
       <>
         <div className="cc-head"><NotebookPen size={14} aria-hidden /><strong>{note?.title || "Note"}</strong><span className="chip accent" style={{ minHeight: 22, fontSize: 11 }}>My note</span></div>
@@ -66,8 +79,11 @@ function CardBody({ c }: { c: Card }) {
   );
 }
 
-export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSelectLink, linkFrom, onPickLinkTarget, apiRef, cardRefs, empty }: {
+export function StudioCanvas({ study, ink, selectedId, selectedLink, onSelect, onSelectLink, linkFrom, onPickLinkTarget, apiRef, cardRefs, empty, corner, onMenu }: {
+  ink: InkTool | null;
   empty?: React.ReactNode;
+  /** canvas actions shown in the bottom-left corner */ corner?: React.ReactNode;
+  /** right-click, Shift+F10 or the Menu key: open a menu for what is under the pointer */ onMenu?: (t: CanvasTarget, x: number, y: number) => void;
   study: Study; selectedId: string | null; selectedLink: string | null; onSelect: (id: string | null) => void; onSelectLink: (id: string | null) => void;
   linkFrom: string | null; onPickLinkTarget: (id: string) => void; apiRef: React.MutableRefObject<CanvasApi | null>; cardRefs?: React.MutableRefObject<Map<string, HTMLElement>>;
 }) {
@@ -79,6 +95,14 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null);
   const els = useRef(new Map<string, HTMLElement>());
   const persist = useRef<number | null>(null);
+  // Study together: other people's cursors, the cards they are dragging and the card each one is on
+  const shareOn = !!study.shared;
+  const together = useTogether(shareOn ? study.id : null);
+  const sent = useRef({ cursor: 0, drag: 0 });
+  const every = (k: "cursor" | "drag", fn: () => void) => { const now = performance.now(); if (now - sent.current[k] < 50) return; sent.current[k] = now; fn(); };
+  const toWorld = (e: React.PointerEvent) => { const r = wrap.current!.getBoundingClientRect(), v = viewRef.current; return { x: Math.round((e.clientX - r.left - v.x) / v.k), y: Math.round((e.clientY - r.top - v.y) / v.k) }; };
+  const onShareMove = (e: React.PointerEvent) => { if (!shareOn) return; const w = toWorld(e); every("cursor", () => sendCursor(study.id, w.x, w.y)); };
+  const peers = useMemo(() => new Map(together.members.filter((m) => !m.me && m.online && m.card).map((m) => [m.card!, m])), [together.members]);
 
   // adopt the saved view when a different study is opened
   const studyId = study.id;
@@ -121,15 +145,23 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
     return () => ro.disconnect();
   }, [study.cards.length, studyId]);
 
-  const pos = useCallback((c: Card) => (drag && drag.id === c.id ? { x: drag.x, y: drag.y } : { x: c.x, y: c.y }), [drag]);
+  const pos = useCallback((c: Card) => (drag && drag.id === c.id ? { x: drag.x, y: drag.y } : together.drags[c.id] ? { x: together.drags[c.id].x, y: together.drags[c.id].y } : { x: c.x, y: c.y }), [drag, together.drags]);
   const box = useCallback((c: Card) => { const p = pos(c); const s = sizes[c.id] ?? { w: c.w, h: 150 }; return { x: p.x, y: p.y, w: s.w, h: s.h }; }, [pos, sizes]);
 
   const fit = useCallback(() => {
     const el = wrap.current;
-    if (!el || !study.cards.length) return commitView({ x: 60, y: 60, k: 1 });
+    if (!el || (!study.cards.length && !study.strokes?.length)) return commitView({ x: 60, y: 60, k: 1 });
     const bs = study.cards.map(box);
-    const minX = Math.min(...bs.map((b) => b.x)), minY = Math.min(...bs.map((b) => b.y));
-    const maxX = Math.max(...bs.map((b) => b.x + b.w)), maxY = Math.max(...bs.map((b) => b.y + b.h));
+    let minX = Math.min(...bs.map((b) => b.x)), minY = Math.min(...bs.map((b) => b.y));
+    let maxX = Math.max(...bs.map((b) => b.x + b.w)), maxY = Math.max(...bs.map((b) => b.y + b.h));
+    for (const stroke of study.strokes ?? []) {
+      const anchor = study.cards.find((card) => card.id === stroke.cardId);
+      for (const [px, py] of stroke.points) {
+        const x = px + (anchor?.x ?? 0), y = py + (anchor?.y ?? 0);
+        minX = Math.min(minX, x - 8); maxX = Math.max(maxX, x + 8);
+        minY = Math.min(minY, y - 8); maxY = Math.max(maxY, y + 8);
+      }
+    }
     const L = 96, T = 40, B = 72; // keep clear of the tool dock and zoom controls
     // …and of the Study Guide panel when it is open over the canvas
     const wr = el.getBoundingClientRect(), gp = document.querySelector(".ai-panel")?.getBoundingClientRect();
@@ -137,7 +169,7 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
     const aw = el.clientWidth - L - R, ah = el.clientHeight - T - B;
     const k = clamp(Math.min(aw / (maxX - minX), ah / (maxY - minY)), MIN_K, 1.1);
     commitView({ k, x: L + (aw - (maxX - minX) * k) / 2 - minX * k, y: T + (ah - (maxY - minY) * k) / 2 - minY * k });
-  }, [study.cards, box, commitView]);
+  }, [study.cards, study.strokes, box, commitView]);
   const zoomAt = useCallback((f: number, cx?: number, cy?: number) => {
     const el = wrap.current; const v = viewRef.current;
     const px = cx ?? (el ? el.clientWidth / 2 : 0), py = cy ?? (el ? el.clientHeight / 2 : 0);
@@ -149,7 +181,7 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
     if (!el || !c) return;
     const b = box(c); const v = viewRef.current;
     commitView({ k: v.k, x: el.clientWidth / 2 - (b.x + b.w / 2) * v.k, y: el.clientHeight / 2 - (b.y + b.h / 2) * v.k });
-  }, [study.cards, box, commitView]);
+  }, [study.cards, study.strokes, box, commitView]);
   useEffect(() => { apiRef.current = { fit, zoomBy: (f) => zoomAt(f), centerOn, zoom: view.k }; });
 
   // wheel: ctrl/⌘ zooms around the pointer, otherwise pans
@@ -197,12 +229,16 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
     const d = dragging.current; if (!d) return;
     const dx = (e.clientX - d.sx) / viewRef.current.k, dy = (e.clientY - d.sy) / viewRef.current.k;
     if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
-    if (d.moved) setDrag({ id: d.id, x: Math.round(d.ox + dx), y: Math.round(d.oy + dy) });
+    if (!d.moved) return;
+    const x = Math.round(d.ox + dx), y = Math.round(d.oy + dy);
+    setDrag({ id: d.id, x, y });
+    if (shareOn) every("drag", () => sendDrag(study.id, d.id, x, y));
   };
   const onCardUp = (_e: React.PointerEvent, c: Card) => {
     const d = dragging.current; dragging.current = null;
     if (!d) return;
     if (d.moved && drag) moveCard(studyId, d.id, drag.x, drag.y);
+    if (d.moved && shareOn) sendDrag(studyId, d.id, null, null);
     setDrag(null);
     if (linkFrom && linkFrom !== c.id) onPickLinkTarget(c.id); else { onSelect(c.id); onSelectLink(null); }
   };
@@ -213,46 +249,83 @@ export function StudioCanvas({ study, selectedId, selectedLink, onSelect, onSele
     if (mv[e.key]) { e.preventDefault(); moveCard(studyId, c.id, c.x + mv[e.key][0], c.y + mv[e.key][1]); }
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeCard(studyId, c.id); onSelect(null); }
     else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (linkFrom && linkFrom !== c.id) onPickLinkTarget(c.id); else onSelect(c.id); }
+    else if (onMenu && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))) { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); onSelect(c.id); onMenu({ kind: "card", card: c }, r.left + 24, r.top + 24); }
   };
 
   const geom = useMemo(() => study.links.map((l) => linkGeom(l, study.cards, box)).filter(Boolean) as LinkGeom[], [study.links, study.cards, box]);
   const sel = study.cards.find((c) => c.id === selectedId);
+  // following connections: the card under the pointer (or the selected one, or the connection under the pointer) lights
+  // up its own connections and their cards; everything else steps back
+  const [hoverCard, setHoverCard] = useState<string | null>(null);
+  const [hoverLink, setHoverLink] = useState<string | null>(null);
+  const focusCard = drag ? null : hoverCard ?? (selectedId && !hoverLink ? selectedId : null);
+  const focusLink = hoverLink ?? (!focusCard ? selectedLink : null);
+  const hot = useMemo(() => {
+    const links = new Set<string>(), cards = new Set<string>();
+    for (const l of study.links) if ((focusCard && (l.from === focusCard || l.to === focusCard)) || l.id === focusLink) { links.add(l.id); cards.add(l.from); cards.add(l.to); }
+    if (focusCard) cards.add(focusCard);
+    return { links, cards };
+  }, [study.links, focusCard, focusLink]);
+  const focusing = !linkFrom && (!!focusCard || !!focusLink) && study.links.length > 0;
+  const hovering = focusing && (!!hoverCard || !!hoverLink);
   const gridSize = 28 * view.k;
 
   return (
-    <div ref={wrap} className="canvas" style={{ backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${view.x}px ${view.y}px`, cursor: linkFrom ? "crosshair" : undefined }}
-      onPointerDown={onBgDown} onPointerMove={onBgMove} onPointerUp={onBgUp} data-testid="canvas" role="application" aria-label={`Study canvas for ${study.name}. ${study.cards.length} cards. Use the Outline view for a list.`}
+    <div ref={wrap} className={`canvas${focusing ? " focusing" : ""}${hovering ? " hovering" : ""}`} style={{ backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${view.x}px ${view.y}px`, cursor: linkFrom ? "crosshair" : undefined }}
+      onContextMenu={(e) => { if (!onMenu || (e.target as HTMLElement).closest(".zoom-box, .canvas-actions, .canvas-empty2, input, textarea")) return; e.preventDefault(); const r = wrap.current!.getBoundingClientRect(), v = viewRef.current; onMenu({ kind: "canvas", at: { x: Math.round((e.clientX - r.left - v.x) / v.k), y: Math.round((e.clientY - r.top - v.y) / v.k) } }, e.clientX, e.clientY); }}
+      onPointerDown={onBgDown} onPointerMove={(e) => { onBgMove(e); onShareMove(e); }} onPointerUp={onBgUp} onPointerLeave={() => { if (shareOn) sendCursor(study.id, null, null); }} data-testid="canvas" role="application" aria-label={`Study canvas for ${study.name}. ${study.cards.length} cards. Use the Outline view for a list.`}
       tabIndex={0} onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === "+" || e.key === "=") zoomAt(1.15); else if (e.key === "-") zoomAt(1 / 1.15); else if (e.key === "0") fit(); }}>
       <div className="stage" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
         <svg className="links" width="1" height="1" style={{ overflow: "visible" }} aria-hidden="true">
+          <defs>
+            {[["arr-published", "#6b6b68"], ["arr-personal", "var(--accent)"], ["arr-hot", "var(--accent)"]].map(([id, c]) => (
+              <marker key={id} id={id} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M0,0 L10,5 L0,10 z" fill={c} />
+              </marker>
+            ))}
+          </defs>
           {geom.map((g) => (
             <g key={g.id}>
-              <path d={g.d} className={`link-path ${g.link.type}${selectedLink === g.id ? " on" : ""}`} />
-              <path d={g.d} className="link-hit" onPointerDown={(e) => { e.stopPropagation(); onSelectLink(g.id); onSelect(null); }} />
+              <path d={g.d} className={`link-path ${g.link.type}${selectedLink === g.id ? " on" : ""}${hot.links.has(g.id) ? " hot" : ""}`} markerEnd={`url(#${hot.links.has(g.id) && focusing ? "arr-hot" : `arr-${g.link.type}`})`} />
+              <path d={g.d} className="link-hit" onPointerEnter={() => setHoverLink(g.id)} onPointerLeave={() => setHoverLink((h) => (h === g.id ? null : h))} onPointerDown={(e) => { if (e.button !== 0) return; e.stopPropagation(); onSelectLink(g.id); onSelect(null); }}
+                onContextMenu={(e) => { if (!onMenu) return; e.preventDefault(); e.stopPropagation(); onSelectLink(g.id); onSelect(null); onMenu({ kind: "link", link: g.link }, e.clientX, e.clientY); }} />
             </g>
           ))}
         </svg>
         {geom.map((g) => (
-          <button key={"c" + g.id} className={`link-chip ${g.link.type}${selectedLink === g.id ? " on" : ""}`} style={{ left: g.mx, top: g.my }} title={g.link.type === "published" ? "Published cross-reference" : "Your connection"}
-            onClick={() => { onSelectLink(g.id); onSelect(null); }} aria-label={`${g.link.type === "published" ? "Published cross-reference" : "Personal connection"}: ${g.link.label || "no label"}`}>
+          <button key={"c" + g.id} className={`link-chip ${g.link.type}${selectedLink === g.id ? " on" : ""}${hot.links.has(g.id) ? " hot" : ""}`} style={{ left: g.mx, top: g.my }}
+            onPointerEnter={() => setHoverLink(g.id)} onPointerLeave={() => setHoverLink((h) => (h === g.id ? null : h))} title={g.link.type === "published" ? "Published cross-reference" : "Your connection"}
+            onClick={() => { onSelectLink(g.id); onSelect(null); }} onContextMenu={(e) => { if (!onMenu) return; e.preventDefault(); e.stopPropagation(); onSelectLink(g.id); onSelect(null); onMenu({ kind: "link", link: g.link }, e.clientX, e.clientY); }}
+            onKeyDown={(e) => { if (onMenu && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))) { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); onSelectLink(g.id); onMenu({ kind: "link", link: g.link }, r.left + 12, r.bottom + 6); } }}
+            aria-label={`${g.link.type === "published" ? "Published cross-reference" : "Personal connection"}: ${g.link.label || "no label"}`}>
             {g.link.type === "published" ? <BookOpen size={11} aria-hidden /> : <Link2 size={11} aria-hidden />}{g.link.label || "link"}
           </button>
         ))}
         {study.cards.map((c) => {
-          const p = pos(c);
+          const p = pos(c), peer = peers.get(c.id), moving = !!together.drags[c.id];
           return (
             <div key={c.id} ref={(el) => { if (el) { els.current.set(c.id, el); cardRefs?.current.set(c.id, el); } else { els.current.delete(c.id); cardRefs?.current.delete(c.id); } }}
-              className={`cc cc-${c.kind}${selectedId === c.id ? " sel" : ""}${linkFrom === c.id ? " from" : ""}${linkFrom && linkFrom !== c.id ? " target" : ""}${drag?.id === c.id ? " dragging" : ""}`}
-              style={{ left: p.x, top: p.y, width: c.w }} tabIndex={0} role="group" aria-roledescription="study card" aria-label={`${cardTitle(c)}${selectedId === c.id ? ", selected" : ""}`}
-              onPointerDown={(e) => onCardDown(e, c)} onPointerMove={onCardMove} onPointerUp={(e) => onCardUp(e, c)} onKeyDown={(e) => onCardKey(e, c)} data-card-id={c.id}>
+              className={`cc cc-${c.kind}${selectedId === c.id ? " sel" : ""}${linkFrom === c.id ? " from" : ""}${linkFrom && linkFrom !== c.id ? " target" : ""}${drag?.id === c.id || moving ? " dragging" : ""}${peer ? " peer" : ""}${hot.cards.has(c.id) ? " near" : ""}`}
+              style={{ left: p.x, top: p.y, width: c.w, ...(peer ? { "--peer": peer.color } as React.CSSProperties : {}) }} tabIndex={0} role="group" aria-roledescription="study card" aria-label={`${cardTitle(c)}${selectedId === c.id ? ", selected" : ""}`}
+              onPointerDown={(e) => onCardDown(e, c)} onPointerMove={onCardMove} onPointerUp={(e) => onCardUp(e, c)} onKeyDown={(e) => onCardKey(e, c)} data-card-id={c.id}
+              onPointerEnter={() => { if (!dragging.current) setHoverCard(c.id); }} onPointerLeave={() => setHoverCard((h) => (h === c.id ? null : h))}
+              onContextMenu={(e) => { if (!onMenu || (e.target as HTMLElement).closest("input, textarea")) return; e.preventDefault(); e.stopPropagation(); onSelect(c.id); onSelectLink(null); onMenu({ kind: "card", card: c }, e.clientX, e.clientY); }}>
+              {peer && <span className="cc-peer" style={{ background: peer.color }} aria-hidden>{peer.name}</span>}
               <CardBody c={c} />
               {c.kind === "passage" && c.ref && <Link to={refToPath(c.ref)} className="cc-open" onPointerDown={(e) => e.stopPropagation()}>Read in context →</Link>}
             </div>
           );
         })}
+        {together.cursors.map((cu) => (
+          <span key={cu.uid} className="cv-cursor" style={{ left: cu.x, top: cu.y, color: cu.color, transform: `scale(${1 / view.k})` }} aria-hidden>
+            <MousePointer2 size={18} /><em style={{ background: cu.color }}>{cu.name}</em>
+          </span>
+        ))}
       </div>
-      {study.cards.length === 0 && <div className="canvas-empty">{empty ?? <div className="empty"><h3>This study is empty</h3></div>}</div>}
+      <CanvasInk key={study.id + (ink ?? "")} study={study} tool={ink} view={view} positions={new Map(study.cards.map((c) => [c.id, pos(c)]))} />
+      {study.cards.length === 0 && !ink && !study.strokes?.length && <div className="canvas-empty">{empty ?? <div className="empty"><h3>This study is empty</h3></div>}</div>}
       {linkFrom && <div className="mode-banner" role="status">Select a second card to connect it. <span className="tiny">Esc to cancel</span></div>}
+      {corner && <div className="canvas-actions" role="group" aria-label="Canvas actions" onPointerDown={(e) => e.stopPropagation()}>{corner}</div>}
       <div className="zoom-box" role="group" aria-label="Zoom">
         <button className="icon-btn sm" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.2)}>−</button>
         <button className="zoom-pct" aria-label={`Zoom ${Math.round(view.k * 100)} percent. Reset to 100 percent`} onClick={() => commitView({ ...view, k: 1 })}>{Math.round(view.k * 100)}%</button>

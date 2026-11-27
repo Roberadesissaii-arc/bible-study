@@ -92,6 +92,18 @@
   .pill { padding-right: 10px; gap: 8px; }
   .pill .ctx-label { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
 }
+/* phones: every button keeps its size; the passage pill gives way so Study Guide always fits */
+@media (max-width: 480px) {
+  .topbar { gap: 6px; padding: 0 10px; }
+  .pill { flex: 0 1 auto; min-width: 0; }
+  .pill > svg { display: none; }
+  .pill .ctx-label { min-width: 0; }
+}
+/* small phones: the two-letter badge repeats the label, so it goes and the passage name keeps the room */
+@media (max-width: 420px) {
+  .pill { padding: 0 10px; }
+  .pill .badge { display: none; }
+}
 
 /* wordmark: capital B, dotless i with a pink tittle */
 .wordmark { display: inline-block; font-weight: 680; letter-spacing: -0.045em; line-height: 1; color: #151515; white-space: nowrap; }

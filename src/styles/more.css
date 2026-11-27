@@ -33,10 +33,22 @@
 
 /* notes */
 .note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: var(--gap); }
-.note-item h2 { font-size: 18px; font-weight: 620; letter-spacing: -0.02em; }
+.note-item.card { min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: clamp(16px, 2vw, 26px); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.saved-head { display: flex; align-items: center; gap: 10px; }
+.saved-head > svg { flex: none; box-sizing: content-box; padding: 9px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
+.saved-head h2 { flex: 1; min-width: 0; margin: 0; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.18; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.saved-head .chip { font-size: 12px; }
 .note-item.focus { box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow-card); border-color: var(--accent); }
-.note-quote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--line-strong); font-size: 15px; color: var(--ink-2); }
-.hl-quote { background: var(--accent-tint); border-left-color: var(--accent); border-radius: 0 10px 10px 0; }
+.note-item .note-quote { margin: 0; border: 0; border-radius: 3px 14px 14px 3px; border-inline-start: 3px solid var(--line-strong); background: var(--surface-2); padding: 14px 16px; color: var(--ink); font-family: var(--font-read); font-size: 17px; line-height: 1.6; }
+.note-item .hl-quote { background: var(--accent-soft); border-inline-start-color: var(--accent); }
+.note-item > p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.saved-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.saved-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.saved-actions .btn:first-child { color: var(--surface); background: var(--ink); border-color: var(--ink); }
+.saved-actions .btn.danger { background: transparent; color: var(--ink-2); }
+.saved-actions .btn.danger:hover { color: var(--accent-ink); background: var(--accent-soft); }
+.note-item .nf-tagchip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 
 /* library */
 

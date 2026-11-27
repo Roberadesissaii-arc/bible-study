@@ -179,6 +179,11 @@ export function Inspector({ study, card, linkId, onSelect, startLink, onRemoved 
             <PassageLink refVal={note.ref} onChange={(r) => updateNote(note.id, { ref: r })} />
             <p className="tiny">This is one of your notes, so it also appears in Notes &amp; Saves. Saved on this device.</p>
           </div>
+        ) : card.noteBody !== undefined ? (
+          <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+            <div className="insp-text ui" style={{ whiteSpace: "pre-wrap" }}>{card.noteBody || <em className="muted">Empty so far.</em>}</div>
+            <p className="tiny">{card.noteByName ? `${card.noteByName} wrote this note` : "Someone in this study wrote this note"}; only they can change it. It updates here when they do.</p>
+          </div>
         ) : <p className="tiny">This note no longer exists. Remove the card.</p>
       )}
 

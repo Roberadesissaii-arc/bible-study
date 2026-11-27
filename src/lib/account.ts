@@ -80,7 +80,7 @@ let recovering = false;
 export const isRecovering = () => recovering;
 
 /** The AI guide, voices and pictures need an account: ask a guest to create one (the account dialog listens). */
-export function needAccount(reason: "guide" | "voice" | "pictures" | "limit" = "guide") {
+export function needAccount(reason: "guide" | "voice" | "pictures" | "limit" | "together" = "guide") {
   window.dispatchEvent(new CustomEvent("bible:need-account", { detail: reason }));
 }
 /** true when this person may use the AI guide, voices and pictures (an account, or no cloud at all) */

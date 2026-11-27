@@ -5,7 +5,7 @@
 import { R, overlaps, type Ref } from "@/lib/refs";
 
 export type SceneGroup = "exodus" | "parables" | "prophets" | "revelation";
-export interface Scene { id: string; title: string; group: SceneGroup; ref: Ref; caption: string; views: number; people?: string[] }
+export interface Scene { id: string; title: string; group: SceneGroup; ref: Ref; caption: string; views: number; viewCaptions?: string[]; people?: string[] }
 
 export const SCENE_GROUPS: { id: SceneGroup; title: string; blurb: string }[] = [
   { id: "exodus", title: "The exodus", blurb: "The plagues on Egypt and the way through the sea." },
@@ -34,7 +34,8 @@ export const SCENES: Scene[] = [
   s("lost-sheep", "parables", "The lost sheep", "Luke 15:3-7", "The shepherd leaves the ninety-nine and carries the lost one home on his shoulders."),
   s("lost-coin", "parables", "The lost coin", "Luke 15:8-10", "A woman lights a lamp and sweeps the house until she finds her coin."),
   s("prodigal-son", "parables", "The prodigal son", "Luke 15:11-32", "While he is still far off, his father sees him, runs, and embraces him."),
-  s("rich-man-lazarus", "parables", "The rich man and Lazarus", "Luke 16:19-31", "A beggar named Lazarus lies at the gate of a rich man who feasts every day."),
+  { ...s("rich-man-lazarus", "parables", "The rich man and Lazarus", "Luke 16:19-31", "A beggar named Lazarus lies at the gate of a rich man who feasts every day.", 3),
+    viewCaptions: ["Angels carry Lazarus to Abraham’s side (Luke 16:22).", "In Hades, the rich man calls to Abraham across a great gulf (Luke 16:23–26)."] },
   s("pharisee-tax-collector", "parables", "The Pharisee and the tax collector", "Luke 18:9-14", "One prays about himself; the other will not even lift his eyes: “God, be merciful to me, a sinner!”"),
   s("talents", "parables", "The talents", "Matthew 25:14-30", "A master entrusts his property to his servants before a long journey."),
   s("ten-virgins", "parables", "The ten virgins", "Matthew 25:1-13", "Five take oil with their lamps and five do not; at midnight the bridegroom comes and the door is shut.", 3),

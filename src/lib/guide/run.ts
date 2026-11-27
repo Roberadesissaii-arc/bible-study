@@ -9,7 +9,7 @@ import { autoConnect } from "@/lib/autoconnect";
 import { ensureIndex, getPassage, searchVerses } from "@/lib/corpus";
 import { formatRef, parseRef, refToPath, type Ref } from "@/lib/refs";
 import { addNote } from "@/lib/store";
-import { addImageCard, addLink, addPassageCard, addPersonCard, addPromptCard, ensureActiveStudy, paintImageCard, newStudy, openStudy, studioStore, type PromptKind } from "@/lib/studio";
+import { activeStudy, addImageCard, addLink, addPassageCard, addPersonCard, addPromptCard, ensureActiveStudy, paintImageCard, newStudy, openStudy, renameStudy, studioStore, type PromptKind } from "@/lib/studio";
 import { arrangeStudy, fitStudio, pruneLinks } from "@/lib/arrange";
 import { addMyPlan, paintCover } from "@/lib/myPlans";
 import { aiClear, aiDraw } from "@/components/AiHand";
@@ -182,10 +182,18 @@ export async function runTool(name: string, rawArgs: string, ctx: RunCtx): Promi
     }
     case "add_to_study": {
       // a fresh canvas of its own, unless the user asked to add to the study they have open; several calls in one
-      // conversation (e.g. people first, then passages) keep filling the canvas the guide just made
-      const into = a.into_current === true;
+      // conversation (e.g. people first, then passages) keep filling the canvas the guide just made.
+      // In the Studio, an open study that is empty or shared (Study together) is filled in place instead: making a new
+      // one would take the person away from the canvas their group is looking at.
       const recent = guideStudy && Date.now() - guideStudy.at < 10 * 60_000 ? studioStore.get().studies.find((x) => x.id === guideStudy!.id && !x.deletedAt) : undefined;
-      const study = into ? ensureActiveStudy() : recent ?? newStudy((s("title").trim() || defaultTitle(a)).slice(0, 60));
+      const open = location.pathname.startsWith("/studio") ? activeStudy(studioStore.get()) : null;
+      const fillOpen = !!open && a.into_current !== true && (open.cards.length === 0 || !!open.shared);
+      // a shared study that already has cards: add to it without re-arranging what people placed (unless the guide is
+      // the one building it in this conversation)
+      const into = a.into_current === true || (fillOpen && open!.cards.length > 0 && recent?.id !== open!.id);
+      const title = (s("title").trim() || defaultTitle(a)).slice(0, 60);
+      const study = into ? ensureActiveStudy() : fillOpen ? open! : recent ?? newStudy(title);
+      if (fillOpen && !into && study.cards.length === 0 && /^(my study|untitled study)$/i.test(study.name.trim())) renameStudy(study.id, title);
       if (!into) { openStudy(study.id); guideStudy = { id: study.id, at: Date.now() }; }
       let cards = 0;
       const missed: string[] = [];
