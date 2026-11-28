@@ -130,6 +130,119 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
     - **Cost, measured on the account:** 11,767 used in the period for all 14 episodes (Hosea 1 2,275, so 2–14 about 9,500). The ledger booked more, because it counts music at its estimate.
     - **Voices:** `hosea@cinema` (Brian) and `support:israel` (Will) are marked approved in `cast.ts`; Will was never auditioned on his own.
     - **Server cache:** `server/cinema.ts` keeps a "not found" for a published file for 5 minutes, so a just-published episode can show as unavailable for that long if it was looked up before publishing.
+    - **Republishing a new version (fixed 27 Nov 2026):** the owner still heard the old Job 1 after "Publish v4", for two reasons.
+      - **The browser:** the episode's address never changed and it is sent with `max-age=86400`, so the browser kept playing its cached copy of the last version. `CinemaPlayer` now asks for `episode.mp3?v=<version>`, from the manifest.
+      - **The server:** it kept the `published.json` pointer for 5 minutes. It now re-reads it every 30 s (`cached(path, 30_000)`). That server change takes effect once `npm run dev` / `npm start` is restarted; the player change is live at once.
+      - **Checked:** the Reader plays `episode.mp3?v=4` (3:21, with the steward and the eldest son in the cast).
+
+**Job (started 27 Nov 2026; owner: "let's start from chapter one", both Scripture Audio and Bible Cinema).**
+- **Scripture Audio, Job 1: recorded and published** (job `job-scripture-audio-2026-11`, cap 1,900, approval in `approvals.json`). It's written in `dramas.ts` (JOB-1) by `scratchpad job_dramas.py`, with the same narrator (George), opening and rules as Hosea, and 4 scene chips. `drama/JOB-1.*` in Storage: 3:59, 4 parts, 629 words.
+  - **Transcript:** 98.3% match. The 11 differences are the transcriber's "[soft background music]" (3) and the numbers written as figures ("7,000" for "seven thousand", ×4 = 8); every word was heard as written.
+  - **Cost, measured on the account:** 11,767 → 13,361, so **1,594 credits** (estimate 1,656), recorded in the ledger as outside spend.
+  - **Small display bug:** `drama-make.ts` printed the length as "3:60", because it rounds the seconds separately. The file itself is 239.6 s.
+- **Bible Cinema, Job 1: script v1 written (`src/content/cinema/job.ts`, "The LORD Gave"), 0 errors, NOT generated.**
+  - **Owner's choices:** the narrator reads the LORD's words (no voice is cast as God, as for Hosea), and Satan has his own voice (`support:satan`, Callum, approved).
+  - **Proposed voices:** Job = Frank (`job@cinema`) and the four messengers = Chris, Eric, Roger and Christopher, all voices already used in Daniel.
+  - **Script:** every spoken line is Scripture word for word; the sounds (offering fire, raid, fire from the sky, windstorm, torn robe) and 4 music themes are staging.
+  - **Free estimate:** 7,008 at observed rates (15,047 at published rates), planned length about 4:42. That was over the owner's first 5,000 cap, so it stopped and asked; the owner answered "Yes, cap 7,500" (job `job-cinema-job1-2026-11`, approval and ledger budget updated).
+  - **Generated, rendered and verified, NOT published (27 Nov 2026).** Render in `.data/cinema/JOB-1/v1/`: 6:04, −16.3 LUFS, peaks −1.6 dBTP, and all 8 render checks pass. The transcript has 640 words and 9 differences (98.6%): the numbers written as figures (8) and "Chapter 1". No directions were heard, and Uz, Sabeans and Chaldeans came through as written.
+  - **Cost:** 13,361 → 18,054 on the account, so **4,693 credits measured** for generation, plus about 101 for the transcript check. The ledger booked 5,156, counting music at its estimate.
+  - **v1 published (27 Nov 2026, owner: "Publish Job 1")**, with a Gate 4 approval in `approvals.json`; the voices of Job and the messengers were marked approved. After publishing, the owner's dev server returned 404 for the MP3 for about 5 minutes: its first lookup came right after the upload, and `server/cinema.ts` keeps a "not found" that long. It then served the file (200, 11.7 MB).
+  - **Disk:** each render keeps about 1.5 GB of WAV buses; 22 GB were free afterwards.
+- **Owner's notes after listening to v1:** it was "almost there", but felt like reading the Bible.
+  - **Keep:** the music, the sheep and the other beds ("really, really good").
+  - **The LORD:** a really deep voice "with a tone", like John's description in Revelation.
+  - **Pacing:** shorter gaps (for example after "For Job said,"), and each person should break in like a drama.
+  - **More effects:** a few more, not everything.
+  - **Pictures:** every character needs a picture.
+- **v2 (27 Nov 2026), published after the owner heard it ("Publish v2")**, with a Gate 4 approval in `approvals.json`. `cinema/JOB-1/published.json` now points to v2 (8.3 MB), v1 stays in Storage, and the LORD's voice is marked approved in `cast.ts`. Render in `.data/cinema/JOB-1/v2/`: 4:33 (v1 was 6:04), −16.2 LUFS, peaks −1.6 dBTP, all 8 checks pass. The transcript has 588 words, 9 differences (98.5%; the numbers again), and no directions were heard.
+  - **The LORD** (`the-lord@cinema`, Arthur, proposed) speaks his own words (1:7, 1:8, 1:12). Each line has `space: "heavenly"` (a new preset: 3.6 s tail) and `voiceFx: "divine"`, and a "many waters" swell (`job-presence`, Rev 1:15) sits under his first words. The validator flags `divine-speaker` as a reminder: every line he speaks is word for word with a reference.
+  - **Lead-ins:** the "The LORD said to Satan" and "Satan answered" lead-ins and "For Job said," are gone, and the offering fire now plays under the words.
+  - **Messengers:** messengers 2 and 3 break in over the end of the one before (`overlap: 0.5`, running steps arriving), with no "While he was still speaking" lead-in. The fourth keeps it, for the turn to the children.
+  - **New effects:** Satan leaving (`job-depart`) and the camels being driven off (`job-camels`).
+  - **Cost:** 7 new assets for 356 credits measured, plus 76 for the transcript check. Everything else was reused from the cache. The job stands at 5,613 of 7,500.
+- **v3 (27 Nov 2026), published after the owner heard it ("Publish v3"; Gate 4 in `approvals.json`; `published.json` → v3, v1 and v2 kept in Storage)** (the owner after v2: "When start, there should be … a music effect background", and the lowered voice should be "like the original one, but really deep and loud"). Render in `.data/cinema/JOB-1/v3/`: 4:33, −16.3 LUFS, peaks −1.7 dBTP, all 8 checks pass, 98.5% match.
+  - **Opening:** a new opening swell (`job-opening`, 8 s) plays from 0 s, and the estate theme now starts with the title (from 0.5 s) instead of after it.
+  - **The LORD:** the lowered double is gone. `voiceFx: "divine"` is now a bass boost (+7 dB at 120 Hz), a little warmth at 300 Hz, −2 dB of treble and a gentle compressor. His lines get +4 dB, and the "heavenly" space is lighter (wet 0.18, tail 3.2 s).
+  - **Measured:** his 1:8 line is −11.3 LUFS against Satan's −20.2 (v2 was −14.5 against −19.3).
+  - **Cost:** 80 credits for the opening sound, plus 76 for the transcript check. The job stands at 5,769 of 7,500.
+  - v3 replaced v2 as the live version.
+- **v4 (27 Nov 2026), "a movie without picture": tried, published, then ROLLED BACK and DELETED.** After hearing it, the owner said "let's keep the previous one and let's delete this".
+  - **v3 is live again:** `published.json` → v3, and the rollback is recorded in `approvals.json`.
+  - **Code:** `job.ts` and `cast.ts` were restored from `.data/cinema/JOB-1/job.v3.ts` / `cast.v3.ts`, so the steward and eldest-son cast entries are gone.
+  - **Deleted, with the owner's go-ahead:**
+    - v4 in Storage (`cinema/JOB-1/v4/JOB-1.mp3` and `manifest.json`); the folder now holds v1, v2 and v3;
+    - the local v4 render (0.85 GB).
+  - **Kept:** the v4-only portraits `cast-job-steward` / `cast-eldest-son` were moved to `assets/replaced/people/` (originals still in `assets/generated/`), and their briefs were removed from `scripts/paint-missing.mjs`, so a full painter run won't repaint them.
+  - **Also kept:** the generated v4 lines and sounds stay in the asset cache. The engine option for cutting an effect short (`seconds` on an sfx beat) and the player's `?v=` fix stay too.
+  - **The style question is open:** the owner preferred v3 (narrated, with the LORD's own voice) for Job 1. Ask before using the no-narrator style for another episode.
+  - What v4 was, for reference:
+  - **No narration:** only the required notice is spoken by the narrator. The story is carried by the people in it, the sounds and the music:
+    - **Job's steward** (`support:job-steward`, Bill, proposed) gives the count of the flocks (1:3), the news of the feast (1:4) and "the offerings are ready… one for each of your children" (1:5). These are paraphrases with their reasons.
+    - **The eldest son** (`support:eldest-son`, Charlie, proposed) calls his sisters to the wine (1:13, 1:4).
+    - **Sounds** carry the rest: the host gathering before the LORD (`job-assembly`), Satan arriving (`job-arrive`) and leaving, and the shaved head (`job-shave`).
+    - 1:22 is left unsaid, so the episode ends on Job's own words.
+  - **Engine:** an effect beat may now set `seconds` to be cut short with a 1.5 s fade (`timeline.ts`). Long effects play under the voices instead of between them. The first render without that was 4:34 and failed the "digital silence" check.
+  - **Measured:** 3:21, −16.3 LUFS, all 8 checks pass, 406 words with 9 differences (97.8%: the numbers and "Chapter 1"), no directions heard. The two longest passages with no voice are 12 s (the gathering before the LORD) and 13 s (the robe and the shaving), both by design.
+  - **Cost:** 332 credits for 4 lines and 3 sounds, plus 56 for the transcript check; the job stands at about 6,233 of 7,500.
+  - **Portraits:** 2 xAI calls, `cast-job-steward` and `cast-eldest-son`.
+- **New Job cover (27 Nov 2026, owner asked; 1 xAI call):** Job, as in his People portrait, kneels on the ash heap with his robe torn and his hands raised, before a golden whirlwind (Job 38:1). It also shows stars, an eagle, a wild horse, ruins and a broken pot; no figure is in the light. The old flat-style cover is in `assets/replaced/covers/JOB.webp` (and `thumb/`). `BookCover`'s `FOCUS` has `JOB: "62% 50%"`, so tall cards keep his raised hands. Checked in the Library at 1440 and 375.
+- **Engine additions (used by Job 1 v2):** a beat can set `space` (its own preset instead of the scene's) and `voiceFx: "divine"`. Both are remix-only, so they cost no credits. Since v3, "divine" is a bass boost, warmth and compression (see v3 above); in v2 it was a lower, time-corrected double.
+- **All of Job (owner, 27 Nov 2026: "create for all of the chapters"; choices: "Audio for Job 2–17" this month, Cinema speeches "Like Job 1 v3").**
+  - **Scripture Audio, Job 2–42: written in `dramas.ts`** (JOB-2 … JOB-42) by `scratchpad job_dramas_all.py` from the WEB text, with the same narrator, opening and rules as Job 1. Each chapter has its own title and blurb, 1–4 scene chips and short start-of-verse directions. `tests/dramas.test.ts` checks every verse word for word.
+    - **Job 2–17 recorded and published (28 Nov 2026; job `job-scripture-audio-2026-11-b`, cap 17,000, in `approvals.json`)** by `scratchpad record-job.ps1`, one chapter at a time, reading the account before each. They are in `drama/JOB-n.*`, from 1:44 (Job 17) to 3:40 (Job 15).
+      - **Cost, measured on the account:** 19,131 → 33,561, so **about 14,430 credits** (estimates ~15,800). The log's own end reading said 33,151, but the balance updates late.
+      - **Ledger:** `generate.ts` re-measures outside spend from the account at the start of every paid Cinema run (used − charged), so a manual entry is overwritten. Here it was set the same way afterwards: 33,561 − 19,535 charged = 14,026 for the 2026-11-27 period.
+      - **Transcripts:** 98.1–99.6% match. Most differences are the transcriber's "[soft background music]". The others in Job 4, 5, 7 and 14 are spelling only ("whoever", "daytime", "anymore", "passed" for "past"); every word was spoken as written.
+      - **Account afterwards:** 33,561 of 40,000 used, 6,439 left (4,439 above the floor), renews 27 Dec.
+    - **Job 18–42 are NOT recorded:** about 26,700 credits at the Job 1 rate, after the 27 Dec renewal (and the one after). Ask for a cap first.
+  - **Bible Cinema, Job 2–42: scripts v1 in `src/content/cinema/job-chapters.ts` (status `draft`), written by `scratchpad job_cinema_all.py`; all 41 validate with 0 errors. NOT generated.**
+    - **Style:** as in Job 1 v3. The narrator frames and says who answers; each speaker speaks Scripture word for word, shortened to the key verses; the LORD has his own voice (`G`: heavenly space, divine treatment, +4 dB) in chapters 2, 38–42; music and a few sounds. Job 1 still lives in `job.ts` (v3, published); its `JOB_SOUNDS` are shared.
+    - **Speakers** (all proposed in `cast.ts`):
+      - Job's wife = Lily (`jobs-wife@cinema`, uses her People portrait);
+      - Eliphaz = Bill;
+      - Bildad = Roger;
+      - Zophar = Adam;
+      - Elihu = Liam.
+
+      No two speakers share a voice in the same episode. Portraits are `cast-eliphaz`, `cast-bildad`, `cast-zophar` and `cast-elihu` (4 xAI calls).
+    - **New sounds** (made once, shared):
+      - beds: `job-ashes`, `job-night`, `job-storm`, `job-whirlwind`, `job-sea`;
+      - effects: `job-potsherd`, `job-weep`, `job-thunder`, `job-horse`, `job-eagle`, `job-leviathan`, `job-celebration`;
+      - music: `mus-job-debate`, `mus-job-hope`, `mus-job-whirlwind`, `mus-job-restoration`.
+    - **Lengthened (28 Nov 2026, owner: "Make the Cinema episodes longer, 3–5 minutes or more"):** Job 3–41 now carry **every verse** of the chapter (the `full chapters` part of `job_cinema_all.py`). Job 2 and 42 were already complete.
+      - **Split:** each speech is cut into chunks of 1–3 verses (at most about 420 characters). A new chunk starts wherever the Scripture Audio has a direction, and that direction is used. "Then X answered" verses go to the narrator; 31:40 and 32:6 are split between narrator and speaker.
+      - **Pacing:** a 3 s music lead after the notice, 0.8 s between a speaker's chunks, and 2.5 s at the end of each scene. The scenes, music and sounds are as before.
+      - **Planned lengths:** 2:13–4:19 for most (Job 31 4:19, Job 38 4:05). Renders have run 14–29% longer than planned, so expect about 2:40–5:20, typically around 3:20.
+      - **Still short:** the chapters that are short in Scripture stay short — Job 25 (6 verses, 0:43 planned), 26 (1:33), 17 (1:48), 35 (1:49) and 23 (1:53).
+    - **Free estimates (observed rates, every verse):** about 38,500 for voices, 1,900 for transcript checks and about 4,300 for the new sounds and music, so about 44,700 for all 41 (each episode's own estimate counts the shared sounds again). Job 1 cost about two-thirds of its estimate, so expect about 32,000–38,000.
+    - **Job 2 "Skin for Skin": PUBLISHED (28 Nov 2026; owner: "Yes, cap 2,000" after asking why Job had no Cinema yet, then "Publish Job 2" after hearing it).** Job `job-cinema-job2-2026-11`; the Gate 3 and Gate 4 approvals and the ledger budget are recorded. `STATUS` in the generator marks it `published`, `cinema/JOB-2/v1/` is in Storage (4.6 MB), and Job's wife's voice (Lily) is marked approved.
+      - **Render** in `.data/cinema/JOB-2/v1/`: 2:30 (13 verses, every one), −16.0 LUFS, peaks −1.8 dBTP, all 8 checks pass.
+      - **Transcript:** 354 words, 1 difference (99.7%), no directions heard. Eliphaz the Temanite, Bildad the Shuhite and Zophar the Naamathite were heard correctly.
+      - **Cost:** 33,561 → 34,574 on the account, so **1,013 credits** (17 new assets, the Job 1 music and sounds reused), plus 42 for the check.
+      - **Next:** Job 3–42 after the 27 Dec renewal, once the owner gives a cap.
+    - **Not done yet:** Job 3–42 are not approved for generation.
+- **The Big Picture: a book trailer (28 Nov 2026, owner's idea, "just a try", Job only).**
+  - **What it is:** a third listen tab in the Reader, after Scripture Audio and Bible Cinema, on every chapter of a book that has a trailer. It plays a short cinematic recap of the whole book through the Cinema player (`kind: "trailer"` on the episode; `trailerFor(book)` in `cinema/index.ts`, and `episodeFor` skips trailers).
+  - **The tab:** `ListenModes.tsx`. With three tabs, phones (≤ 560 px) show short labels "Scripture · Cinema · Big Picture", with the full names kept as aria-labels; at ≤ 360 px the icons hide. Checked at 320, 375, 768 and 1440 with no overflow. Books without a trailer keep their two tabs; a remembered "trailer" choice shows Scripture Audio there.
+  - **Job's trailer** (`src/content/cinema/job-trailer.ts`, id `JOB-0`): "The Trial of Job", in 5 scenes — Uz; the challenge in heaven; one day of ruin and Job's worship; his cry, the three friends' answers and "my Redeemer lives"; the whirlwind and "now my eye sees you".
+    - **The words:** all Scripture word for word, except 4 short narrator lines (`V`, "dramatized" with reasons). Five lines are identical to Job 1–2 lines and came from the cache.
+    - **Job `job-trailer-2026-11`, cap 2,000.** Generated and rendered: 2:34, −16.2 LUFS, peaks −1.6 dBTP, all 8 checks pass. **1,427 credits measured** (34,574 → 36,001; the ledger booked 1,535, counting the whirlwind music at its estimate).
+    - **Transcript check:** at first refused, because the guard reserves it at list price (~850) and with the ledger's 1,535 it would pass the 2,000 cap. The owner raised the cap to 2,500 ("Yes, cap 2,500"). Result: 301 words, **0 differences (100%)**, no directions heard, 43 credits.
+    - **v1 not published:** after listening, the owner said it was "basically same as the Bible cinema … Someone is not introducing us."
+    - **v2, a real trailer (28 Nov 2026; owner: "Yes, record v2" within the same 2,500 cap):**
+      - **Voice:** a trailer voice introduces the story (`narrator:trailer` = Brian, slowed, proposed), in 11 short lines of its own (`V`, "dramatized", each naming the passage it sums up).
+      - **Sound:** new `trailer-boom` and `trailer-riser` sounds between moments, and the music up front (duck 5 dB).
+      - **Characters:** they cut in with one short Scripture line each, word for word. "Have you considered my servant, Job?", "The LORD gave, and the LORD has taken away" and "Let the Almighty answer me!" are new; the others came from the cache.
+      - **Render:** 2:03, −16.2 LUFS, peaks −1.7 dBTP, all 8 checks pass.
+      - **Cost:** 359 credits. Both versions together came to 1,829 measured on the account (34,574 → 36,403).
+      - **Transcript check:** first refused (reserved at list price for the whole 2:03, ~676, which took the job to 2,613 of 2,500). The owner raised the cap to 2,700. Result: 173 words, **0 differences (100%)**, no directions heard, 34 credits.
+      - **v3 (28 Nov 2026):** the owner loved v2, ending included, but said its start still sounded like Bible Cinema (a whispered notice).
+        - **Change:** v3 opens with the trailer voice saying "The book of Job." over a boom (that line was already recorded for the ending, so it came from the cache). The required notice moved to the very end as a soft "small print" line, `4.8`.
+        - **Measured:** 2:01, all 8 checks pass, 173 words with 0 differences, 59 credits (job at about 2,030 of 2,700).
+        - **PUBLISHED (owner: "Publish v3"):** Gate 4 recorded, and `published.json` points to v3 (v1–v2 stay in Storage; v1 was never published).
+      - **v2 PUBLISHED (owner: "Publish v2").** Gate 4 is in `approvals.json`; `cinema/JOB-0/v2/` (3.8 MB) is in Storage, with `published.json` pointing to v2. The trailer voice is marked approved, and `job-trailer.ts` has status `published`.
+- **Cast portraits (6 xAI calls, the owner asked):** `cast-the-lord` (light breaking through cloud above the shining council, no person), `cast-satan` (hooded, cold, not monstrous) and `cast-job-messenger-1…4`, each with his own disaster behind him. The third holds what looks more like a sheaf of grain than a camel rope. Job uses his People portrait. Briefs are in `scripts/paint-missing.mjs`.
 
 **Status on 26 Nov 2026**
 - **Daniel 1–12:** scripted, produced, verified (transcripts match the scripts at 97.6–99.9%, with no stage directions spoken) and **published**. They are in Supabase Storage under `cinema/<id>/v1/` with a `published.json` pointer. Job `daniel-2026-11` used about 18,900 credits against its 30,000 cap.
@@ -378,6 +491,14 @@ On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are 
   - **Tested:**
     - `tests/games.test.ts`: 9 tests, including that no clue gives away a name.
     - A headless run through all three games at 1440 and 390, a whole Books game to its end screen and best score, and the hub at four sizes; no console errors.
+- **Study Guide wrote `<point_at …/>` as text, over and over (fix, 28 Nov 2026; owner's screenshot on Daniel 1).**
+  - **What happened:** the model (DeepSeek) wrote its tool calls into the answer as text instead of calling the tools, then repeated the same two until the reply ran out.
+  - **Fix:**
+    - **Hide and run:** `splitTextCalls` (`src/lib/guide/textCalls.ts`, used by `splitSuggest` in `GuidePanel`) hides any written-out call to a Guide tool, also one still streaming in. When the reply ends, the panel runs each distinct one once (at most 4) and keeps them out of the conversation history.
+    - **Server guard:** `server/guide-api.ts` stops reading a reply once it holds 8 such tags.
+    - **Prompt:** the system prompt (`spec.ts`) now says to use tools only by calling them, never as text, and never to repeat a call.
+  - **Restart needed:** the server guard and the prompt load when the dev server starts, so restart `npm run dev`. The panel change is live at once.
+  - **Tested:** `tests/guide-text-calls.test.ts` (4 checks). In the browser, a fake streamed reply with 12 repeated tags on Daniel 1 showed only the theme line, and boxed the "8" with its note once.
 - **Study Guide follow-up chips (fix, 26 Nov 2026):** the model sometimes writes `<Suggest>…</Suggest>` with a capital S, and the raw tag showed in the answer. `splitSuggest` (GuidePanel) and `speakable` (Narrate) now match it in any case, with a unit check in `tests/voice.test.ts`.
 - **Practice → Review saved verses, redesigned in the Notes & Saves style (26 Nov 2026)** (`src/components/ReviewSaved.tsx`, `.rv-*` in `src/styles/pages.css`, built on the `.nb-*` start-page classes):
   - **Nothing saved yet:** a start page like the Notes one. The dark hero (Psalms cover) reads "Hide the word in your *heart*", with three steps (Bookmark a verse, Recall it, Reveal and check) and Start in John 3 / Open the Reader. Next to it, the dotted panel shows an example memory card of John 3:16, marked Example, with a Caveat margin note.

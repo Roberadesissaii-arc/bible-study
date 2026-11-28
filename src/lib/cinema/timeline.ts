@@ -28,6 +28,7 @@ export interface Clip {
   lowpass: number;
   wet: number;
   preset: string;
+  voiceFx?: "divine";
 }
 
 export interface Timeline { id: string; version: number; duration: number; clips: Clip[]; scenes: { id: string; title: string; ref: string; t: number; end: number }[] }
@@ -53,7 +54,10 @@ export function buildTimeline(ep: Episode, dur: (asset: string) => number | unde
     if (!PRESETS[sc.preset]) problems.push(`scene ${sc.id}: unknown preset "${sc.preset}"`);
     const sceneStart = cursor;
     for (const b of sc.beats) {
-      const d = b.kind === "silence" ? (b.seconds ?? 0) : dur(assetOf(b));
+      const full = b.kind === "silence" ? (b.seconds ?? 0) : dur(assetOf(b));
+      // an effect may be cut short (`seconds`), fading out over its last 1.5 s
+      const cut = b.kind === "sfx" && b.seconds !== undefined && full !== undefined && b.seconds < full;
+      const d = cut ? b.seconds : full;
       if (d === undefined || !Number.isFinite(d) || d < 0) { problems.push(`beat ${b.id}: missing or invalid duration for "${assetOf(b)}"`); at.set(b.id, { start: cursor, end: cursor }); continue; }
       let start: number;
       if (b.at) {
@@ -72,6 +76,8 @@ export function buildTimeline(ep: Episode, dur: (asset: string) => number | unde
       else if (b.kind === "line" || b.kind === "narration") cursor = Math.max(cursor, end + (b.gap ?? DEFAULT_GAP[b.kind]));
       if (b.kind === "silence") continue;
       const dist = DISTANCE[b.distance ?? (b.kind === "narration" ? "intimate" : "near")];
+      if (b.space && !PRESETS[b.space]) problems.push(`beat ${b.id}: unknown space "${b.space}"`);
+      const space = (b.space && PRESETS[b.space]) || preset;
       const layer = layerOf(ep, b);
       const speech = b.kind === "line" || b.kind === "narration";
       clips.push({
@@ -79,8 +85,9 @@ export function buildTimeline(ep: Episode, dur: (asset: string) => number | unde
         start: r3(start), end: r3(end), duration: r3(d),
         gain: r3((b.gain ?? 0) + dist.gain + (b.kind === "line" ? performanceGain(b) : 0)),
         pan: Math.max(-0.35, Math.min(0.35, b.pan ?? 0)),
-        fadeIn: speech ? 0.012 : 0.02, fadeOut: speech ? 0.06 : 0.25, loop: false, skip: 0, duck: false,
-        lowpass: dist.lowpass, wet: r3(Math.min(0.6, preset.wet * dist.wetMul * (b.kind === "narration" ? 0.5 : 1))), preset: preset.id,
+        fadeIn: speech ? 0.012 : 0.02, fadeOut: speech ? 0.06 : cut ? 1.5 : 0.25, loop: false, skip: 0, duck: false,
+        lowpass: dist.lowpass, wet: r3(Math.min(0.6, space.wet * dist.wetMul * (b.kind === "narration" ? 0.5 : 1))), preset: space.id,
+        ...(b.voiceFx ? { voiceFx: b.voiceFx } : {}),
       });
     }
     // the scene ends when its last sound ends (anchored effects included)

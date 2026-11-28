@@ -24,6 +24,7 @@ export const PRESETS: Record<string, Preset> = {
   "rooftop-night": { id: "rooftop-night", decay: 0.5, wet: 0.06, predelay: 10, damp: 6000, slap: 0, note: "Open roof, intimate voices, wide air" },
   "wall-exterior": { id: "wall-exterior", decay: 0.8, wet: 0.1, predelay: 10, damp: 5500, slap: 120, note: "Outside the city wall: slap echo off the stone" },
   "mountain": { id: "mountain", decay: 1.6, wet: 0.08, predelay: 40, damp: 4000, slap: 0, note: "Hills: long, sparse distant reflections" },
+  "heavenly": { id: "heavenly", decay: 3.2, wet: 0.18, predelay: 70, damp: 3800, slap: 0, note: "The heavenly council: a vast, soft, long tail (Job 1; for the LORD's voice)" },
   "camp-morning": { id: "camp-morning", decay: 0.6, wet: 0.07, predelay: 10, damp: 8000, slap: 0, note: "Open camp in daylight" },
 };
 

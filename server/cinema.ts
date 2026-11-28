@@ -43,9 +43,9 @@ export function latestLocal(id: string, root = join(".data", "cinema")): string 
 // published files kept in memory for a few minutes (the pointer is re-read every 5 minutes, so a new version shows up)
 const mem = new Map<string, { data: Buffer | null; at: number }>();
 const MEM_MAX = 120 * 1024 * 1024, FRESH = 5 * 60_000;
-async function cached(path: string): Promise<Buffer | null> {
+async function cached(path: string, fresh = FRESH): Promise<Buffer | null> {
   const hit = mem.get(path);
-  if (hit && Date.now() - hit.at < FRESH) return hit.data;
+  if (hit && Date.now() - hit.at < fresh) return hit.data;
   const data = await runtime().get(path);
   mem.set(path, { data, at: Date.now() });
   let size = 0;
@@ -54,7 +54,8 @@ async function cached(path: string): Promise<Buffer | null> {
 }
 
 async function published(req: IncomingMessage, res: ServerResponse, id: string, file: string) {
-  const pointer = await cached(`cinema/${id}/published.json`);
+  // the pointer is tiny and says which version is live: re-read it every 30 s, so a new publish shows up quickly
+  const pointer = await cached(`cinema/${id}/published.json`, 30_000);
   if (!pointer) return unavailable(res, file);
   const { version } = JSON.parse(pointer.toString("utf8")) as { version: number };
   const data = await cached(`cinema/${id}/v${version}/${file === "episode.mp3" ? `${id}.mp3` : file}`);

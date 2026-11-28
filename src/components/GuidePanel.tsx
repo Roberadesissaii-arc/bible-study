@@ -12,6 +12,7 @@ import { familyName } from "@/content/family";
 import { getCharacter } from "@/content/characters";
 import { LIMITS, type WireMessage } from "@/lib/guide/spec";
 import { RUNNABLE, runTool, type Block } from "@/lib/guide/run";
+import { splitTextCalls } from "@/lib/guide/textCalls";
 import { NarrateButton } from "./Narrate";
 import { track } from "@/lib/usage";
 import { apiFetch, canUsePaid, needAccount } from "@/lib/account";
@@ -41,8 +42,9 @@ function clampPos(p: { x: number; y: number; h: number }) {
   const vw = window.innerWidth, vh = window.innerHeight, w = Math.min(430, vw - 16), h = Math.max(320, Math.min(p.h, vh - 16));
   return { x: Math.max(8, Math.min(vw - w - 8, p.x)), y: Math.max(8, Math.min(vh - h - 8, p.y)), h };
 }
-/** the <suggest>a|b|c</suggest> line at the end of a reply, split off */
-export function splitSuggest(t: string): { body: string; suggestions: string[] } {
+/** the <suggest>a|b|c</suggest> line at the end of a reply, split off (and any tool call written out as text) */
+export function splitSuggest(raw: string): { body: string; suggestions: string[] } {
+  const t = splitTextCalls(raw).body;
   // any case: the model sometimes writes <Suggest> or <SUGGEST>
   const m = t.match(/<suggest>([\s\S]*?)(?:<\/suggest>|$)/i);
   return { body: t.replace(/<suggest>[\s\S]*?(?:<\/suggest>|$)/gi, "").trim(), suggestions: m ? m[1].split("|").map((s) => s.trim()).filter(Boolean).slice(0, 3) : [] };
@@ -224,8 +226,13 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
         endText();
         if (reply.trim()) lastReply = reply;
         if (!done || done.role !== "assistant") { push({ kind: "error", text: "The answer was cut off. Please try again." }); return; }
-        memory.wire.push(done);
-        if (!done.tool_calls?.length) return;
+        // tool calls written out as text: hidden from the reply, kept out of the history, and run once each
+        const written = splitTextCalls(done.content ?? "");
+        memory.wire.push(written.calls.length ? { ...done, content: written.body || null } : done);
+        if (!done.tool_calls?.length) {
+          for (const c of written.calls.slice(0, 4)) await act(c.name, JSON.stringify(c.args));
+          return;
+        }
         for (const c of done.tool_calls) {
           const out = await act(c.function.name, c.function.arguments);
           memory.wire.push({ role: "tool", tool_call_id: c.id, content: (out.ok ? "" : "ERROR: ") + out.result.slice(0, 6000) + (moved.current ? context(null) : "") });

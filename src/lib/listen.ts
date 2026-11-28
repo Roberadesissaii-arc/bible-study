@@ -2,7 +2,7 @@
 // speed, where each recording was left (resume), continuous play, and lock-screen controls.
 import { useSyncExternalStore } from "react";
 
-export type ListenMode = "scripture" | "cinema";
+export type ListenMode = "scripture" | "cinema" | "trailer";
 const KEY = { mode: "listen.mode", speed: "listen.speed", pos: "listen.pos.", next: "listen.continuous", autoplay: "listen.autoplay" };
 const subs = new Set<() => void>();
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v === null ? d : (JSON.parse(v) as T); } catch { return d; } };

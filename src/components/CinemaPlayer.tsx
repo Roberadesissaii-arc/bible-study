@@ -27,7 +27,8 @@ async function findSource(ep: Episode): Promise<Source | null> {
   for (const [m, a, label] of tries) {
     const r = await fetch(m).catch(() => null);
     const j = r?.ok ? ((await r.json().catch(() => null)) as (CinemaManifest & { available?: boolean }) | null) : null;
-    if (j && j.available !== false && j.scenes?.length) return { manifest: j, audio: a, label };
+    // the version in the address, so a newly published version is never played from the browser's cached copy of the last one
+    if (j && j.available !== false && j.scenes?.length) return { manifest: j, audio: j.version ? `${a}?v=${j.version}` : a, label };
   }
   return null;
 }

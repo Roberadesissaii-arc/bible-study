@@ -94,6 +94,8 @@
 .listen-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; white-space: nowrap; }
 .listen-switch button svg { color: var(--ink-3); }
 .listen-switch button[aria-checked="true"] svg { color: var(--accent); }
+/* short labels, used only on phones when a book also has The Big Picture (three tabs) */
+.listen-switch .ls-short { display: none; }
 .listen-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 /* speed, next chapter, options row */
@@ -132,7 +134,11 @@
 @media (max-width: 560px) {
   .listen-switch { display: grid; width: 100%; }
   .listen-switch button { padding: 0 8px; font-size: 12.5px; }
+  .listen-switch.three button { gap: 5px; padding: 0 6px; }
+  .listen-switch.three .ls-long { display: none; }
+  .listen-switch.three .ls-short { display: inline; }
   .cinema-vol input[type="range"] { width: 64px; }
+@media (max-width: 360px) { .listen-switch.three button svg { display: none; } }
   .drama-skip { gap: 4px; }
   .drama-skip button { width: 32px; height: 32px; }
 }

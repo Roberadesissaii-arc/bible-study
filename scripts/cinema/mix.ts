@@ -93,6 +93,9 @@ function renderBus(name: string, clips: Clip[], files: (asset: string) => string
     const i = n++, bal = balance(c.pan), ms = Math.round(c.start * 1000);
     const fo = Math.min(c.fadeOut, c.duration / 2), fi = Math.min(c.fadeIn, c.duration / 2);
     let chain = `[${i}:a]aformat=sample_rates=${R}:channel_layouts=stereo,atrim=start=${c.skip}:duration=${c.duration.toFixed(3)},asetpts=PTS-STARTPTS,volume=${db(g)}dB`;
+    // "divine": the voice as recorded, made deeper and fuller — a low-shelf boost, a little warmth, a gentle compressor
+    // (owner on Job 1 v2: "like the original one, but really deep and loud"; the level itself is the beat's gain)
+    if (c.voiceFx === "divine") chain += `,bass=g=7:f=120:w=0.7,equalizer=f=300:t=q:w=1.2:g=2,treble=g=-2:f=6000,acompressor=threshold=-20dB:ratio=3:attack=8:release=180:makeup=2`;
     if (c.lowpass < 19000) chain += `,lowpass=f=${c.lowpass}`;
     if (Math.abs(c.pan) > 0.01) chain += `,pan=stereo|c0=${bal.l.toFixed(3)}*c0|c1=${bal.r.toFixed(3)}*c1`;
     chain += `,afade=t=in:d=${fi.toFixed(3)},afade=t=out:st=${(c.duration - fo).toFixed(3)}:d=${fo.toFixed(3)}`;

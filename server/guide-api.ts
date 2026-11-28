@@ -93,10 +93,14 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
   const send = (o: unknown) => res.write(JSON.stringify(o) + "\n");
   if (stale) send({ type: "stale" });
   const reader = up.body.getReader(), dec = new TextDecoder();
-  let buf = "", content = "", reasoning = "";
+  let buf = "", content = "", reasoning = "", looping = false;
   const calls: { id: string; name: string; args: string }[] = [];
+  // the model sometimes writes a tool call out as text (<point_at text="…"/>) and then repeats it until the token
+  // limit; once the reply holds 8 of them, stop reading (the page runs each distinct one once and hides them)
+  const textCalls = () => [...content.matchAll(/<([a-z_]+)\b[^<>]*\/?>/g)].filter((m) => TOOL_NAMES.has(m[1])).length;
   try {
     for (;;) {
+      if (looping) { await reader.cancel().catch(() => {}); break; }
       const { done, value } = await reader.read();
       if (done) break;
       buf += dec.decode(value, { stream: true });
@@ -109,7 +113,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, env: Record<str
         let chunk: { choices?: { delta?: { content?: unknown; reasoning_content?: unknown; tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[] };
         try { chunk = JSON.parse(data); } catch { continue; }
         const d = chunk.choices?.[0]?.delta ?? {};
-        if (typeof d.content === "string" && d.content) { content += d.content; send({ type: "text", delta: d.content }); }
+        if (typeof d.content === "string" && d.content) { content += d.content; send({ type: "text", delta: d.content }); if (d.content.includes(">") && textCalls() >= 8) { looping = true; break; } }
         if (typeof d.reasoning_content === "string" && d.reasoning_content) { reasoning += d.reasoning_content; send({ type: "reasoning", delta: d.reasoning_content }); }
         for (const tc of d.tool_calls ?? []) {
           const k = tc.index ?? 0;

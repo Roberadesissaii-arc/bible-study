@@ -36,7 +36,7 @@ export interface Beat {
   text?: string;
   /** effect id (episode.sounds) for sfx beats */
   sound?: string;
-  seconds?: number; // silence length
+  seconds?: number; // silence length; for an effect, cut it to this many seconds (faded out)
   cls: Classification;
   /** e.g. "JOS 2:11" or "JOS 2:9-11" */
   ref?: string;
@@ -54,6 +54,10 @@ export interface Beat {
   /** an intentional overlap with the previous dialogue (seconds of overlap). Without it, speech never overlaps. */
   overlap?: number;
   gain?: number; // dB, performance/mix adjustment
+  /** this beat's own acoustic space (a preset id), instead of the scene's — e.g. the LORD's voice in "heavenly" */
+  space?: string;
+  /** a voice treatment in the mix: "divine" makes the voice deeper and fuller (bass, warmth, compression; no credits) */
+  voiceFx?: "divine";
   /** an already-recorded, approved performance used as is (never regenerated) */
   take?: string;
   /** "script": the text below is what is (or will be) sent; "unverified-transcript": the words of an existing take,
@@ -119,6 +123,8 @@ export interface Episode {
   translation: "WEB";
   /** one or more passages; multi-chapter episodes list each */
   refs: string[];
+  /** "trailer": a short cinematic recap of a whole book ("The Big Picture"), offered on every chapter of that book */
+  kind?: "trailer";
   synopsis: string;
   setting: string;
   genre: "historical-narrative" | "gospel-narrative" | "poetry" | "prophecy" | "wisdom" | "epistle";
