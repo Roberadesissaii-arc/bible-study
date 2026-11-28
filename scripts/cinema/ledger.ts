@@ -62,7 +62,13 @@ export class Ledger {
       const out = fn(l);
       const tmp = `${this.path}.tmp`;
       writeFileSync(tmp, JSON.stringify(l, null, 1));
-      renameSync(tmp, this.path);
+      // on Windows another program (an indexer or antivirus) can hold the file for a moment: wait and try again
+      for (let i = 0; ; i++) {
+        try { renameSync(tmp, this.path); break; } catch (e) {
+          if (i >= 20 || !["EPERM", "EBUSY", "EACCES"].includes((e as NodeJS.ErrnoException).code ?? "")) throw e;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+        }
+      }
       return out;
     } finally { try { unlinkSync(lock); } catch { /* already gone */ } }
   }

@@ -268,7 +268,8 @@ try {
   await page.goto(BASE + "/read/joshua/2", { waitUntil: "networkidle0" });
   await page.waitForSelector(".listen-switch");
   const modes = await page.$$eval(".listen-switch [role=radio]", (b) => b.map((x) => [x.textContent.trim(), x.getAttribute("aria-checked")]));
-  check("Reader offers Scripture Audio | Bible Cinema, Scripture Audio first and chosen", modes.length === 2 && /Scripture Audio/.test(modes[0][0]) && modes[0][1] === "true" && !!(await page.$(".chapter-card")), JSON.stringify(modes));
+  // Joshua has a published Big Picture trailer (28 Nov 2026), so its Reader offers a third mode
+  check("Reader offers Scripture Audio | Bible Cinema | The Big Picture, Scripture Audio first and chosen", modes.length === 3 && /Scripture Audio/.test(modes[0][0]) && modes[0][1] === "true" && /Big Picture/.test(modes[2][0]) && !!(await page.$(".chapter-card")), JSON.stringify(modes));
   await page.click(".listen-switch [role=radio]:nth-child(2)");
   await page.waitForSelector(".cinema.is-unavailable");
   const cine = await text(".cinema");
