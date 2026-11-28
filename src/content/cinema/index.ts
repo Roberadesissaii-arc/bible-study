@@ -89,6 +89,6 @@ export const EPISODES: Episode[] = [JOS_2, JOS_2_REFERENCE, DAN_1, DAN_2, DAN_3,
 export const episodeFor = (book: string, ch: number) => EPISODES.find((e) => !e.id.endsWith("-REF") && e.kind !== "trailer" && e.refs.some((r) => r.startsWith(`${book} ${ch}:`) || r === `${book} ${ch}`));
 /** The Big Picture (book trailers) is switched on only on the `big-picture` branch until the owner releases it;
  *  the release on `master` offers Scripture Audio and Bible Cinema only (owner, 28 Nov 2026). */
-export const BIG_PICTURE = false;
+export const BIG_PICTURE = true;
 /** the book's trailer ("The Big Picture"), once it is published (an unpublished one shows no tab) */
 export const trailerFor = (book: string) => (BIG_PICTURE ? EPISODES.find((e) => e.kind === "trailer" && e.status === "published" && e.refs.some((r) => r.startsWith(`${book} `))) : undefined);
