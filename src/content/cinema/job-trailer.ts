@@ -11,13 +11,9 @@
 //       saying "The book of Job." over a boom; the required notice moved to the very end, as a trailer's small print.
 import type { Beat, Bed, Episode, Scene, Sound } from "./types";
 import { JOB_MORE_SOUNDS } from "./job-chapters";
+import { TRAILER_FX } from "./trailer-sounds";
 
-const fx = (id: string, prompt: string, extra: Partial<Sound> = {}): Sound => ({ id, layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt, cls: "atmosphere", ...extra });
-const TRAILER_SOUNDS: Sound[] = [
-  ...JOB_MORE_SOUNDS,
-  fx("trailer-boom", "A single huge cinematic trailer impact: a deep sub-bass boom with a metallic hit and a long dark rumbling tail that fades out. No music, no voices."),
-  fx("trailer-riser", "A cinematic trailer riser: tension building over four seconds with rising strings and a whoosh, ending in a sharp impact hit. No melody, no voices."),
-];
+const TRAILER_SOUNDS: Sound[] = [...JOB_MORE_SOUNDS, ...TRAILER_FX];
 
 type Extra = Partial<Beat>;
 /** the trailer voice's own line (not Scripture): what it sums up is given in `why` */

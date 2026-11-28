@@ -17,6 +17,9 @@ export interface LedgerFile {
   periodLimit: number; reserveFloor: number;
   /** the billing period renews on this day of the month */
   renewDay: number;
+  /** when a new allowance began mid-period (a top-up or plan change), its exact start (ISO time): spending before it
+   *  belongs to the previous allowance; the account itself said 0 used at that moment */
+  periodStart?: string;
   /** spent outside this ledger in the current period (e.g. People voices, earlier runs), taken from the account */
   outsideSpend: Record<string, number>;
   /** approved caps per job (set when a gate is approved) */
@@ -30,9 +33,11 @@ export class Ledger {
   constructor(private path = ".data/cinema/ledger.json", private now = () => new Date()) {}
 
   /** the billing period a date falls in, e.g. "2026-11-26" (the renewal date that started it) */
-  period(d = this.now(), renewDay = this.read().renewDay): string {
+  period(d = this.now(), renewDay = this.read().renewDay, periodStart = this.read().periodStart): string {
     const y = d.getUTCFullYear(), m = d.getUTCMonth();
     const start = d.getUTCDate() >= renewDay ? new Date(Date.UTC(y, m, renewDay)) : new Date(Date.UTC(y, m - 1, renewDay));
+    // a new allowance that began after this period's renewal starts a period of its own
+    if (periodStart && new Date(periodStart) > start && d >= new Date(periodStart)) return periodStart;
     return start.toISOString().slice(0, 10);
   }
 
@@ -66,8 +71,8 @@ export class Ledger {
   static committed(e: Entry) { return e.status === "charged" ? (e.actual ?? e.estimate) : e.status === "released" ? 0 : e.estimate; }
 
   summary(job?: string) {
-    const l = this.read(), p = this.period(undefined, l.renewDay);
-    const inPeriod = l.entries.filter((e) => this.period(new Date(e.at), l.renewDay) === p);
+    const l = this.read(), p = this.period(undefined, l.renewDay, l.periodStart);
+    const inPeriod = l.entries.filter((e) => this.period(new Date(e.at), l.renewDay, l.periodStart) === p);
     const sum = (es: Entry[]) => Math.round(es.reduce((n, e) => n + Ledger.committed(e), 0) * 10) / 10;
     return {
       period: p, periodLimit: l.periodLimit, reserveFloor: l.reserveFloor, outside: l.outsideSpend[p] ?? 0,
@@ -77,7 +82,7 @@ export class Ledger {
   }
 
   setBudget(job: string, cap: number) { this.locked((l) => { l.budgets[job] = cap; }); }
-  setOutsideSpend(credits: number) { this.locked((l) => { l.outsideSpend[this.period(undefined, l.renewDay)] = credits; }); }
+  setOutsideSpend(credits: number) { this.locked((l) => { l.outsideSpend[this.period(undefined, l.renewDay, l.periodStart)] = credits; }); }
 
   /** Reserve before sending. Throws (and reserves nothing) if the job's cap or the account's period allowance — minus
    *  the untouchable floor — would be exceeded, counting every other job's reservations too. */
@@ -88,8 +93,8 @@ export class Ledger {
       if (!(cap > 0)) throw new Error(`job "${r.job}" has no approved budget`);
       const jobCommitted = l.entries.filter((e) => e.job === r.job).reduce((n, e) => n + Ledger.committed(e), 0);
       if (jobCommitted + r.estimate > cap) throw new Error(`budget: job "${r.job}" would reach ${Math.ceil(jobCommitted + r.estimate)} of ${cap} credits — stopping`);
-      const p = this.period(undefined, l.renewDay);
-      const periodCommitted = l.entries.filter((e) => this.period(new Date(e.at), l.renewDay) === p).reduce((n, e) => n + Ledger.committed(e), 0) + (l.outsideSpend[p] ?? 0);
+      const p = this.period(undefined, l.renewDay, l.periodStart);
+      const periodCommitted = l.entries.filter((e) => this.period(new Date(e.at), l.renewDay, l.periodStart) === p).reduce((n, e) => n + Ledger.committed(e), 0) + (l.outsideSpend[p] ?? 0);
       if (periodCommitted + r.estimate > l.periodLimit - l.reserveFloor) throw new Error(`account: this period would reach ${Math.ceil(periodCommitted + r.estimate)} of ${l.periodLimit - l.reserveFloor} usable credits — stopping`);
       const e: Entry = { ...r, id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, at: this.now().toISOString(), status: "reserved" };
       l.entries.push(e);
@@ -98,7 +103,7 @@ export class Ledger {
   }
 
   /** what this ledger has charged in the current period (to work out spend made outside it, e.g. People voices) */
-  chargedThisPeriod() { const l = this.read(), p = this.period(undefined, l.renewDay); return l.entries.filter((e) => this.period(new Date(e.at), l.renewDay) === p).reduce((n, e) => n + Ledger.committed(e), 0); }
+  chargedThisPeriod() { const l = this.read(), p = this.period(undefined, l.renewDay, l.periodStart); return l.entries.filter((e) => this.period(new Date(e.at), l.renewDay, l.periodStart) === p).reduce((n, e) => n + Ledger.committed(e), 0); }
 
   private update(id: string, patch: Partial<Entry>, from: EntryStatus[]) {
     return this.locked((l) => {

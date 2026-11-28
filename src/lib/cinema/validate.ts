@@ -36,7 +36,9 @@ export function validateEpisode(ep: Episode, verse: VerseText): Finding[] {
   const flag = (code: string, message: string) => out.push({ level: "flag", code, message });
   if (!ep.disclaimer.trim()) err("disclaimer", "no adaptation disclaimer");
   const spoken = ep.scenes.flatMap((s) => s.beats).filter((b) => b.kind === "narration" || b.kind === "line");
-  if (!spoken.some((b) => /dramatized adaptation/i.test(b.text ?? "")) && ep.id !== "JOS-2-REF") err("disclaimer", "the disclaimer is not spoken");
+  // a book trailer shows its notice as a permanent label in the player instead (owner, 28 Nov 2026: "Keep the adaptation
+  // disclaimer visible in the application interface"; no spoken disclaimer in the cinematic closing)
+  if (!spoken.some((b) => /dramatized adaptation/i.test(b.text ?? "")) && ep.id !== "JOS-2-REF" && ep.kind !== "trailer") err("disclaimer", "the disclaimer is not spoken");
 
   // cast
   const voices = new Map<string, string>();

@@ -187,6 +187,11 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
   - **Cost:** 332 credits for 4 lines and 3 sounds, plus 56 for the transcript check; the job stands at about 6,233 of 7,500.
   - **Portraits:** 2 xAI calls, `cast-job-steward` and `cast-eldest-son`.
 - **New Job cover (27 Nov 2026, owner asked; 1 xAI call):** Job, as in his People portrait, kneels on the ash heap with his robe torn and his hands raised, before a golden whirlwind (Job 38:1). It also shows stars, an eagle, a wild horse, ruins and a broken pot; no figure is in the light. The old flat-style cover is in `assets/replaced/covers/JOB.webp` (and `thumb/`). `BookCover`'s `FOCUS` has `JOB: "62% 50%"`, so tall cards keep his raised hands. Checked in the Library at 1440 and 375.
+- **New Daniel cover (28 Nov 2026, owner asked; 1 xAI call).**
+  - **The old one:** it had a misspelled title painted in ("THE BOCK OF DANIEL") and showed the three friends in the furnace, not Daniel. It is kept in `assets/replaced/covers/DAN.webp` (and `thumb/`).
+  - **The new one:** Daniel 6:10 at dusk in Babylon. The aged Daniel, as in his People portrait (grey hair and beard, cream tunic, deep blue mantle with gold border), kneels at an open window with his hands raised, while two officials watch from below. Behind are the blue glazed walls with golden lions, palms and a ziggurat. In the clouds are the visions of chapters 2 and 7: a winged lion, a bear, a leopard and the statue of gold, silver, bronze and iron, drawn fairly literally.
+  - **Crop:** `FOCUS` has `DAN: "80% 50%"`, because at centre the tall card cut his face. Checked in the Library at 1440 and 375.
+  - **Brief:** in `scripts/paint-missing.mjs`.
 - **Engine additions (used by Job 1 v2):** a beat can set `space` (its own preset instead of the scene's) and `voiceFx: "divine"`. Both are remix-only, so they cost no credits. Since v3, "divine" is a bass boost, warmth and compression (see v3 above); in v2 it was a lower, time-corrected double.
 - **All of Job (owner, 27 Nov 2026: "create for all of the chapters"; choices: "Audio for Job 2–17" this month, Cinema speeches "Like Job 1 v3").**
   - **Scripture Audio, Job 2–42: written in `dramas.ts`** (JOB-2 … JOB-42) by `scratchpad job_dramas_all.py` from the WEB text, with the same narrator, opening and rules as Job 1. Each chapter has its own title and blurb, 1–4 scene chips and short start-of-verse directions. `tests/dramas.test.ts` checks every verse word for word.
@@ -222,6 +227,50 @@ Bible Cinema is dramatized episodes, separate from word-for-word Scripture Audio
       - **Cost:** 33,561 → 34,574 on the account, so **1,013 credits** (17 new assets, the Job 1 music and sounds reused), plus 42 for the check.
       - **Next:** Job 3–42 after the 27 Dec renewal, once the owner gives a cap.
     - **Not done yet:** Job 3–42 are not approved for generation.
+- **The Big Picture for Daniel (28 Nov 2026, owner: "let's create the big picture for the book of Daniel"): script written, NOT generated.**
+  - **Script:** `src/content/cinema/daniel-trailer.ts` ("Daniel in Babylon", id `DAN-0`, 5 scenes, planned 2:35), in the Job trailer v3 style. It opens with "The book of Daniel." and the trailer voice introduces each part: the fall of Jerusalem, "There is a God in heaven who reveals secrets", the furnace ("But if not…", "four men loose"), MENE MENE TEKEL UPHARSIN, the lions' den, the son of man, and "the wise will shine". The notice is small print at the end. Validates with 0 errors.
+  - **Shared sounds:** the trailer boom and riser are now in `trailer-sounds.ts`, with the same prompts, so they stay cached.
+  - **Why it isn't made:** Daniel's voice lines, sounds and music were generated on the ORIGINAL computer, and `.data/cinema/assets` is git-ignored, so none of them are in this computer's cache (checked by cache key). Here the trailer would cost roughly 4,000–5,000 credits, music ~2,900 of it; only ~1,500 were left above the floor until 27 Dec.
+  - **Copying the original computer's `.data/cinema/assets`** (merge, don't overwrite) would make every Daniel line, sound and theme free. Only the trailer voice's lines and four new short character lines would be paid, about 300–500 credits plus the check.
+  - **Tab visibility:** `trailerFor()` now returns only a *published* trailer, so a book shows "The Big Picture" only once its trailer is live. Daniel shows no third tab yet.
+  - **Made anyway on this computer (owner: "Is there a way you can create a new one?", then "Yes, cap 1,600"; job `dan-trailer-2026-11`).**
+    - **Reused:** the Job trailer's music (whirlwind, calamity, court, worship), the boom and riser, the `job-court` bed and "Listen now…".
+    - **New:** 4 Daniel effects (horns, fire, hand-writing, lions) and 21 short voice lines, each character line a short word-for-word punch.
+    - **Render** in `.data/cinema/DAN-0/v1/`: 2:25, −16.2 LUFS, peaks −1.9 dBTP, all 8 checks pass. **727 credits measured** (36,696 → 37,423). The account had moved 36,496 → 36,696 before the run, about 200 spent elsewhere, probably listening on the dev server.
+    - **Transcript check refused by the account floor:** reserved at list price (~800), it would take the period to 38,221 of 38,000 usable; its real cost is about 45. Run it after the 27 Dec renewal, or publish on the owner's listening.
+    - **PUBLISHED (owner: "Publish now", on their listening, without the check).** Gate 4 recorded; `cinema/DAN-0/v1/` (4.4 MB) is in Storage. Every Daniel chapter shows The Big Picture (checked on Daniel 6: 2:25, 5 scenes); Hosea still shows two tabs. Run the transcript check after the 27 Dec renewal.
+- **Daniel trailer v2 "Faith Before Kings" (28 Nov 2026): script written to the owner's revised brief, NOT generated.** The full production document, for approval, is `docs/trailers/daniel-faith-before-kings-v2.md`: improvements, Scripture verification, cast, mix, itemized cost, planned timeline, music plan, the reusable format, and how to switch back.
+  - **The collection standard for every trailer** (owner's second brief, which overrides the first brief's "title only at the end"):
+    - **Opening:** `sig-bc-open`, then "The book of [Book].", a pause, then the book's own hook.
+    - **Closing:** the name again, the title, the book's closing statement, "Experience the story. Discover the Word.", then `sig-bc-close`.
+    - **No spoken notice:** the player shows a permanent label instead. `CinemaPlayer` labels trailers "The Big Picture · A dramatized introduction inspired by Scripture" and adds "Experience [Book] in Scripture Audio and Bible Cinema."; `validate.ts` no longer asks a `kind: "trailer"` episode for a spoken notice.
+    - **Shared assets:** both signatures are in `trailer-sounds.ts`, made once for every book.
+  - **v2:** `src/content/cinema/daniel-trailer.ts` is now `version: 2` (v1 still live: `published.json` → v1).
+    - **Structure:** 8 scenes (Loss → Mystery → Courage → Judgment → Danger → Hope → Eternity, then the title). Per-line `space` follows location changes.
+    - **Music:** one new Daniel motif score, `mus-dan-motif` (90 s), at the exile and the climax (`skip: 62`); three Job cues colour the middle.
+    - **Sounds:** local recipes (wind, steps, steps-away, cloth, room-tone, shutter) where they fit. Validates with 0 errors; planned 2:10.
+    - **Scripture checked against the WEB:** "Tell me the dream" (2:9) and "Fall down and worship" (3:5) are exact excerpts, not dramatized as the brief assumed. 3:24 uses the WEB's "three men bound into the middle of the fire". "But if not… we will not serve your gods" is a shortened quotation (`scripture-paraphrase`).
+  - **Cost of the new assets:** about 3,050–3,250 credits, broken down as follows:
+    - 19 voice lines: ~405;
+    - 6 effects: ~300;
+    - 6 backgrounds: ~900;
+    - the motif: ~1,200–1,350;
+    - the two signatures: ~200–240;
+    - the check: ~45.
+
+    That's about 1,050 less if the original computer's assets are copied, because the Daniel backgrounds and effects reuse the original prompts. Only 577 are above the floor until 27 Dec, so production is after the renewal. The cap should be about 4,000, because the check is reserved at list price.
+  - **Keeping v1:** if the owner keeps v1, restore `.data/cinema/DAN-0/daniel-trailer.v1.ts` over the script; nothing else changes.
+  - **v2 PUBLISHED (28 Nov 2026, owner: "Publish v2" after listening).** Gate 4 recorded; `published.json` → v2 (4.4 MB), and v1 stays in Storage. Checked: the dev server serves the v2 render byte for byte.
+    - **The standard:** its opening, closing (with "Listen now…"), signature, tagline and production quality are now the standard for every Big Picture trailer (the owner's approval brief). Don't start other books without the owner asking.
+  - **How v2 was made (28 Nov 2026; production approval with a 4,000 cap; job `dan-trailer-v2-2026-11`).** Delivery document: `docs/trailers/daniel-faith-before-kings-v2-delivery.md`, with the actual timeline, measurements, transcript, cost and limitations.
+    - **Render** in `.data/cinema/DAN-0/v2/`: 2:22, −16.3 LUFS, peaks −1.8 dBTP, all 8 checks pass. The transcript has 222 words and 0 differences.
+    - **Final refinements:** one signature `sig-bc` (16 s; first 6 s open, last 10 s close, used as music beds with `skip`), the tagline recorded once, the dream as two moments (Arioch's footsteps, 2:25), the decree line, and "The dead awakened" (12:2).
+    - **Cost: 3,095 real.** 271 were spent on a FREE ElevenLabs account at 15:37 UTC (lines 1.4/1.6/1.8, marching, doors); then music was refused with 402, because the free plan has no music API. After the owner fixed the plan, the account read Starter, 0 of 40,000, renewing 28 Dec. Then 2,784 for 28 assets, plus 40 for the check.
+    - **Ledger:**
+      - **The new allowance:** the ledger gained `periodStart`, the exact moment a mid-month allowance begins, with a test in `tests/cinema.test.ts`. It is set to 2026-11-28T15:39:51Z with `periodLimit` 40,000.
+      - **Music cost:** the two music entries were settled to their measured 1,325 (they had been booked at the 1,590 estimate).
+    - **Ending update (owner after listening: "I love the ending… add this every time in the ending, like before"):** the closing now has "Listen now… in Scripture Audio and Bible Cinema." (the cached v1 recording) before the tagline, as part of EVERY trailer's standard closing. The closing signature bed now ends with its ring (`tail: 3.4`), because its fade had made 6 s of digital silence. 2:25, all 8 checks pass; transcript 230 words, 100% (41 credits); total 3,136.
+    - **Open:** the five free-plan assets may carry the free plan's usage terms; remaking them on the paid account would cost about 270. The motif's and the signature's cue points can be retuned by remix if the owner hears a mismatch.
 - **The Big Picture: a book trailer (28 Nov 2026, owner's idea, "just a try", Job only).**
   - **What it is:** a third listen tab in the Reader, after Scripture Audio and Bible Cinema, on every chapter of a book that has a trailer. It plays a short cinematic recap of the whole book through the Cinema player (`kind: "trailer"` on the episode; `trailerFor(book)` in `cinema/index.ts`, and `episodeFor` skips trailers).
   - **The tab:** `ListenModes.tsx`. With three tabs, phones (≤ 560 px) show short labels "Scripture · Cinema · Big Picture", with the full names kept as aria-labels; at ≤ 360 px the icons hide. Checked at 320, 375, 768 and 1440 with no overflow. Books without a trailer keep their two tabs; a remembered "trailer" choice shows Scripture Audio there.

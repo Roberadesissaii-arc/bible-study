@@ -1,5 +1,5 @@
 // Bible Cinema: script validation, registries, timeline maths, caching, the spending ledger and the paid-call guard.
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -38,7 +38,7 @@ describe("cinema scripts", () => {
     const bad: Episode = structuredClone(JOS_2);
     const s4 = bad.scenes.find((s) => s.id === "s4")!;
     s4.beats.find((b) => b.id === "4.6")!.cls = "scripture-exact";
-    s4.beats.find((b) => b.id === "4.4")!.text = "[startled, whispering very quietly to himself] Who’s there?";
+    s4.beats.find((b) => b.id === "4.4")!.text = "[startled, whispering very quietly to himself] Whoâ€™s there?";
     delete s4.beats.find((b) => b.id === "4.5")!.why;
     const codes = errors(validateEpisode(bad, verse)).map((f) => f.code);
     expect(codes).toEqual(expect.arrayContaining(["exact-unverified", "tag", "why"]));
@@ -64,7 +64,7 @@ describe("voice registry", () => {
     expect(voiceEntry("rahab@cinema")).toMatchObject({ voiceId: "HBDoL4wkcalemIO0nUAu", status: "approved" });
     expect(voiceEntry("support:spy-a")).toMatchObject({ voiceId: "kTSNDDkx34wKsrujmdm1", status: "approved" });
   });
-  it("pins the People voices it touches — a change on the People page is caught, not silent", () => {
+  it("pins the People voices it touches â€” a change on the People page is caught, not silent", () => {
     for (const [id, voice] of Object.entries(PEOPLE_PINS)) expect(narratorFor(`person:${id}`).voice, id).toBe(voice);
     expect(voiceEntry("joshua")?.voiceId).toBe(PEOPLE_PINS.joshua);
   });
@@ -85,7 +85,7 @@ describe("pronunciation registry", () => {
   it("has one entry per term", () => { expect(new Set(PRONOUNCE.map((p) => p.term)).size).toBe(PRONOUNCE.length); });
 });
 
-/* ── timeline ── */
+/* â”€â”€ timeline â”€â”€ */
 const tiny = (beats: Episode["scenes"][number]["beats"], beds: Episode["scenes"][number]["beds"] = []): Episode => ({
   ...JOS_2, id: "T", cast: { a: "support:spy-a", b: "rahab@cinema" }, sounds: [{ id: "fx", layer: "sfx", provenance: "local", recipe: "cloth", cls: "atmosphere" }, { id: "mus", layer: "music", provenance: "local", recipe: "wind", cls: "atmosphere" }],
   scenes: [{ id: "s", title: "S", ref: "JOS 2:1", purpose: "", preset: "small-house", beds, beats }],
@@ -168,7 +168,7 @@ describe("estimates", () => {
   });
 });
 
-/* ── spending ledger and the paid-call guard ── */
+/* â”€â”€ spending ledger and the paid-call guard â”€â”€ */
 let dir = "";
 const fresh = () => { dir = mkdtempSync(join(tmpdir(), "ledger-")); return new Ledger(join(dir, "ledger.json"), () => new Date("2026-11-27T12:00:00Z")); };
 afterEach(() => { if (dir) rmSync(dir, { recursive: true, force: true }); dir = ""; });
@@ -188,6 +188,18 @@ describe("spending ledger", () => {
     expect(() => l.reserve({ job: "b", episode: "E", asset: "y", kind: "music", estimate: 17_000 })).toThrow(/account/);
     expect(l.summary().period).toBe("2026-11-26");
   });
+  it("starts a new period at periodStart, so spending before a mid-month top-up stays in the old one", () => {
+    const l = fresh(); l.setBudget("j", 9_000);
+    l.reserve({ job: "j", episode: "E", asset: "a", kind: "music", estimate: 8_000 });
+    const f = join(dir, "ledger.json"), data = JSON.parse(readFileSync(f, "utf8"));
+    data.periodLimit = 10_000; data.periodStart = "2026-11-27T11:00:00Z"; data.entries[0].at = "2026-11-27T10:00:00Z";
+    writeFileSync(f, JSON.stringify(data));
+    expect(l.summary().period).toBe("2026-11-27T11:00:00Z");
+    expect(l.summary().committed).toBe(0);
+    l.setBudget("k", 9_000);
+    l.reserve({ job: "k", episode: "E", asset: "b", kind: "music", estimate: 7_900 });
+    expect(() => l.reserve({ job: "k", episode: "E", asset: "c", kind: "tts", estimate: 200 })).toThrow(/account/);
+  });
   it("settles actual cost, frees released requests and counts uncertain ones as spent", () => {
     const l = fresh(); l.setBudget("j", 100);
     const a = l.reserve({ job: "j", episode: "E", asset: "a", kind: "tts", estimate: 40 });
@@ -203,7 +215,7 @@ describe("spending ledger", () => {
 describe("paid-call guard", () => {
   const approval: Approval = { gate: 2, episode: "JOS-2", job: "jos2-sample", scope: "scene 3 sample", cap: 100, by: "owner", at: "2026-12-01", paid: true };
   const req = { job: "jos2-sample", episode: "JOS-2", asset: "3.8", kind: "tts" as const, estimate: 20, url: "https://example.invalid", init: { method: "POST" } };
-  it("refuses during Gate 1: no switch, or no recorded approval — and never calls the network", async () => {
+  it("refuses during Gate 1: no switch, or no recorded approval â€” and never calls the network", async () => {
     let called = 0;
     const f = (async () => { called++; return new Response("x"); }) as typeof fetch;
     expect(() => assertPaidAllowed("jos2-sample", {}, [approval])).toThrow(PaidCallRefused);

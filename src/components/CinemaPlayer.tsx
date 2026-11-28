@@ -12,6 +12,7 @@ import { portraitOf, voiceEntry } from "@/content/cast";
 import { chapterImage } from "@/content/chapter-images";
 import type { CinemaManifest, Episode } from "@/content/cinema/types";
 import { stopSpeaking } from "@/lib/speech";
+import { getBook } from "@/lib/refs";
 import { clock, mediaSession, nextSpeed, playerKeys, savePosition, savedPosition, useProgressView, useSpeed } from "@/lib/listen";
 import { Wave } from "./DramaPlayer";
 
@@ -79,6 +80,7 @@ export function NotProduced({ bookName, ch }: { bookName: string; ch: number }) 
 }
 
 function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episode; art: string; ch: number; root: RefObject<HTMLElement | null> }) {
+  const trailer = ep.kind === "trailer", bookName = getBook(ep.refs[0]?.split(" ")[0] ?? "")?.name ?? "";
   const m = source.manifest;
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
@@ -142,10 +144,11 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
       <div className="drama-shade" aria-hidden />
       <div className="drama-glow" aria-hidden />
       <div className="drama-head">
-        <span className="drama-kicker" title={m.disclaimer}><Clapperboard size={14} /> Bible Cinema · Dramatized · {m.refs.join(", ").replace(/^([A-Z0-9]+) /, "")}</span>
+        <span className="drama-kicker" title={m.disclaimer}><Clapperboard size={14} /> {trailer ? "The Big Picture · A dramatized introduction inspired by Scripture" : <>Bible Cinema · Dramatized · {m.refs.join(", ").replace(/^([A-Z0-9]+) /, "")}</>}</span>
         <h2>{first} <span className="serif">{rest.join(" ")}</span></h2>
         <p>{m.synopsis}</p>
-        <p className="sr-only">{m.disclaimer}</p>
+        {/* a trailer has no spoken notice: the label above stays visible, with where to go next */}
+        {trailer ? <p className="cinema-next">Experience {bookName} in Scripture Audio and Bible Cinema.</p> : <p className="sr-only">{m.disclaimer}</p>}
         {source.label && <p className="cinema-preview">{source.label}</p>}
       </div>
 
@@ -155,7 +158,7 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
         </button>
         <div className="drama-now" aria-live="polite">
           <b>{error ? "Couldn’t load this episode" : started && scene ? scene.title : `${clock(m.duration)} · ${m.scenes.length} ${m.scenes.length === 1 ? "scene" : "scenes"}`}</b>
-          <span>{error ? "Check your connection and try again" : started && scene ? `Scene ${sceneIx + 1} of ${m.scenes.length}${line ? ` · ${who(line.who)}` : ` · ${scene.ref}`}` : resumeAt ? `Resume at ${clock(resumeAt)}` : "A dramatized audio adaptation"}</span>
+          <span>{error ? "Check your connection and try again" : started && scene ? `Scene ${sceneIx + 1} of ${m.scenes.length}${line ? ` · ${who(line.who)}` : ` · ${scene.ref}`}` : resumeAt ? `Resume at ${clock(resumeAt)}` : trailer ? "A dramatized introduction" : "A dramatized audio adaptation"}</span>
         </div>
         <div className="drama-eq" aria-hidden><i /><i /><i /><i /><i /></div>
         <div className="drama-skip">
