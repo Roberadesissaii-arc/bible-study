@@ -3,6 +3,9 @@
 // drama/<id>.mp3 + drama/<id>.json (when each scene and verse starts), then transcribed and checked word for word.
 //   npm run drama:make -- DAN-3 --budget 3000     make it (stops before spending more than the budget)
 //   npm run drama:make -- DAN-3 --dry             estimate only
+//   npm run drama:make -- 1SA-1 --local           a Fish Audio chapter (engine: "fish"): checks the free allowance
+//                                                 first; --local keeps it on this computer (not uploaded); --check
+//                                                 adds the ElevenLabs transcript check (paid, about 0.3 credits a second)
 // Each verse's recording is kept in .data/drama-parts/ by a hash of exactly what made it, so re-running only pays
 // for what changed. Server-side only: needs ELEVENLABS_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY and ffmpeg.
 import { createHash } from "node:crypto";
@@ -12,6 +15,7 @@ import { join } from "node:path";
 import { setRuntime, runtime } from "../server/runtime";
 import { supabaseRuntime } from "../server/supabase-runtime";
 import { DRAMAS, spokenText, type DramaTrack } from "../src/content/dramas";
+import { buildTts, FREE_MODEL } from "../server/voice";
 // FFmpeg 7 replaced -filter_complex_script with "-/filter_complex <file>"; FFmpeg 9 removed the old option entirely
 const FF_MAJOR = Number(/ffmpeg version (\d+)/.exec(execFileSync("ffmpeg", ["-version"]).toString())?.[1] ?? 99); // "N-…" development builds are new
 const filterFile = (f: string) => (FF_MAJOR >= 7 ? ["-/filter_complex", f] : ["-filter_complex_script", f]);
@@ -23,6 +27,10 @@ if (!drama) { console.error(`Which chapter? ${DRAMAS.map((d) => d.id).join(", ")
 const env: Record<string, string> = {};
 for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const m = /^([A-Z0-9_]+)=(.*)$/.exec(line); if (m) env[m[1]] = m[2].trim(); }
 const KEY = env.ELEVENLABS_API_KEY, MODEL = "eleven_v4", SETTINGS = { stability: drama.narrator.stability, similarity_boost: 0.8 };
+// Fish Audio (owner, 29 Nov 2026): one plain voice, the free model; it bills by the UTF-8 bytes of the text
+const FISH = drama.engine === "fish", FISH_MODEL = env.FISH_TTS_MODEL?.trim() || FREE_MODEL;
+const LOCAL = args.includes("--local"), CHECK = FISH ? args.includes("--check") : true;
+const bytes = (s: string) => Buffer.byteLength(s, "utf8");
 // --sample 13-18: record and mix only those verses into <id>.sample.mp3 (for approving a new direction); not uploaded
 const SAMPLE = opt("--sample")?.split("-").map(Number);
 const inSample = (v: number) => !SAMPLE || (v >= SAMPLE[0] && v <= (SAMPLE[1] ?? SAMPLE[0]));
@@ -38,14 +46,25 @@ const stderrOf = (a: string[]) => spawnSync("ffmpeg", ["-hide_banner", "-nostats
 const verseFile = (i: number) => {
   const [, text] = drama.verses[i];
   const prev = i > 0 ? spokenText(drama.verses[i - 1][1]) : "", next = i < drama.verses.length - 1 ? spokenText(drama.verses[i + 1][1]) : "";
+  if (FISH) return { text, prev, next, file: join(PARTS, `f-${hash(`fish|${FISH_MODEL}|${drama.narrator.voice}|${spokenText(text)}`)}.mp3`) };
   return { text, prev, next, file: join(PARTS, `n-${hash(`${MODEL}|${drama.narrator.voice}|${JSON.stringify(SETTINGS)}|${text}|${prev.slice(-300)}|${next.slice(0, 300)}`)}.mp3`) };
 };
 const introFile = join(PARTS, `i-${hash(`${drama.intro.prompt}|${drama.intro.seconds}`)}.mp3`);
 const todo = drama.verses.map((_, i) => verseFile(i)).filter((v, i) => inSample(drama.verses[i][0]) && !existsSync(v.file));
-const estimate = Math.ceil(todo.reduce((n, v) => n + v.text.length, 0) * RATE.char + (existsSync(introFile) ? 0 : drama.intro.seconds * RATE.sfxSec) + (SAMPLE ? 0 : 7 * 60 * RATE.sttSec));
-console.log(`${drama.title}: ${drama.verses.length} verses, ${todo.length} to record — about ${estimate} credits (incl. the transcript check)`);
+const estimate = FISH ? (existsSync(introFile) ? 0 : drama.intro.seconds * RATE.sfxSec) + (CHECK && !SAMPLE ? 7 * 60 * RATE.sttSec : 0)
+  : Math.ceil(todo.reduce((n, v) => n + v.text.length, 0) * RATE.char + (existsSync(introFile) ? 0 : drama.intro.seconds * RATE.sfxSec) + (SAMPLE ? 0 : 7 * 60 * RATE.sttSec));
+const fishBytes = todo.reduce((n, v) => n + bytes(spokenText(v.text)), 0);
+console.log(FISH ? `${drama.title}: ${drama.verses.length} verses, ${todo.length} to record on Fish (${FISH_MODEL}) — ${fishBytes} bytes of text; ElevenLabs about ${Math.ceil(estimate)} credits`
+  : `${drama.title}: ${drama.verses.length} verses, ${todo.length} to record — about ${estimate} credits (incl. the transcript check)`);
+/** the Fish free allowance left (the package balance; the free model bills it) */
+async function fishLeft(): Promise<number> {
+  const r = await fetch("https://api.fish.audio/wallet/self/package", { headers: { Authorization: `Bearer ${env.FISH_API_KEY}` } });
+  if (!r.ok) throw new Error(`Fish balance unavailable (${r.status})`);
+  return Number(((await r.json()) as { balance?: number }).balance ?? 0);
+}
+if (FISH && todo.length) { const left = await fishLeft(); console.log(`Fish free allowance left: ${left}`); if (fishBytes > left) { console.error(`Stopping: ${fishBytes} bytes needed, ${left} left on Fish.`); process.exit(1); } }
 if (dry) process.exit(0);
-const budget = Number(opt("--budget"));
+const budget = Number(opt("--budget") ?? (FISH && estimate === 0 ? "1" : ""));
 if (!(budget > 0)) { console.error("A --budget (credits) is required."); process.exit(1); }
 if (estimate > budget) { console.error(`Stopping: ~${estimate} credits needed, budget ${budget}.`); process.exit(1); }
 
@@ -70,6 +89,20 @@ async function post(url: string, body: unknown): Promise<Response> {
   for (let i = 0; i < drama.verses.length; i++) {
     const v = verseFile(i);
     if (existsSync(v.file) || !inSample(drama.verses[i][0])) continue;
+    if (FISH) {
+      const { url, init } = buildTts(spokenText(v.text), env.FISH_API_KEY, drama.narrator.voice, FISH_MODEL);
+      let r: Response | Error = new Error("not tried");
+      for (let attempt = 0; attempt < 4; attempt++) {
+        r = await fetch(url, { ...(init as RequestInit), signal: AbortSignal.timeout(180_000) }).catch((e: Error) => e);
+        if (r instanceof Response && r.ok) break;
+        if (r instanceof Response && r.status < 500 && r.status !== 429) break;
+        await new Promise((ok) => setTimeout(ok, 2000 * 2 ** attempt));
+      }
+      if (!(r instanceof Response) || !r.ok) throw new Error(`Fish verse ${drama.verses[i][0]}: ${r instanceof Response ? `${r.status} ${(await r.text()).slice(0, 200)}` : r.message}`);
+      writeFileSync(v.file, Buffer.from(await r.arrayBuffer()));
+      console.log(`  ✓ verse ${drama.verses[i][0]} (Fish)`);
+      continue;
+    }
     if (spent + v.text.length * RATE.char > budget) throw new Error(`Budget reached before verse ${drama.verses[i][0]}`);
     const r = await post(`https://api.elevenlabs.io/v1/text-to-speech/${drama.narrator.voice}?output_format=mp3_44100_128`, {
       text: v.text, model_id: MODEL, voice_settings: SETTINGS, ...(v.prev ? { previous_text: v.prev.slice(-300) } : {}), ...(v.next ? { next_text: v.next.slice(0, 300) } : {}),
@@ -119,10 +152,10 @@ async function post(url: string, body: unknown): Promise<Response> {
   /* ── 3. check what was actually said against the text ── */
   const form = new FormData();
   form.append("model_id", "scribe_v1"); form.append("file", new Blob([new Uint8Array(readFileSync(mp3))]), `${drama.id}.mp3`);
-  const sr = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": KEY }, body: form });
+  const sr = CHECK ? await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": KEY }, body: form }) : null;
   const words = (s: string) => s.toLowerCase().replace(/[’'-]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
-  let check = "transcript unavailable";
-  if (sr.ok) {
+  let check = CHECK ? "transcript unavailable" : "not checked (Fish; add --check for the ElevenLabs transcript)";
+  if (CHECK && sr && sr.ok) {
     spent += track.duration * RATE.sttSec;
     const said = ((await sr.json()) as { text: string }).text;
     writeFileSync(join(OUT, `${drama.id}.transcript.txt`), said); // kept, so any difference can be looked up
@@ -136,6 +169,7 @@ async function post(url: string, body: unknown): Promise<Response> {
 
   /* ── 4. save ── */
   writeFileSync(join(OUT, `${drama.id}.json`), JSON.stringify(track, null, 1));
+  if (LOCAL) { console.log(`Saved locally: ${mp3} — ${Math.floor(track.duration / 60)}:${String(Math.round(track.duration % 60)).padStart(2, "0")} · transcript: ${check} · not uploaded (--local)`); process.exit(0); }
   const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));
   await runtime().put(`drama/${drama.id}.mp3`, readFileSync(mp3), "audio/mpeg");
