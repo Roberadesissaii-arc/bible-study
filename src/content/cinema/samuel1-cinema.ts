@@ -19,13 +19,40 @@ import { SAMUEL1_TRAILER } from "./samuel1-trailer";
 import { SAMUEL2_TRAILER } from "./samuel2-trailer";
 import { PSALMS_TRAILER } from "./psalms-trailer";
 import { LUKE_TRAILER } from "./gospels-trailers";
+import { KIT_LOCAL } from "./trailer-kit";
 
-const POOL: Sound[] = [...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...[GENESIS_TRAILER, EXODUS_TRAILER, LEVITICUS_TRAILER, NUMBERS_TRAILER, DEUTERONOMY_TRAILER, JOSHUA_TRAILER, JUDGES_TRAILER, RUTH_TRAILER, SAMUEL1_TRAILER, SAMUEL2_TRAILER, PSALMS_TRAILER, LUKE_TRAILER].flatMap((e) => e.sounds)];
+const NEW: Sound[] = [
+  { id: "sam-journey", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A family travelling on foot up a rocky hill path: sandals on stones, a donkey's hooves and a small bell, a far-off child without clear words, a light wind. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-feast", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "A family feast in the court of a sanctuary: clay bowls and cups, bread being torn, low murmured conversation without clear words, a fire crackling, children nearby. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-laugh", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A single woman's soft, cold, scornful laugh across a meal table, followed by quiet murmurs and a cup set down. No music, no clear words.", cls: "action-interpreted" },
+  { id: "sam-shiloh", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "The court of the tabernacle at evening: worshippers murmuring prayers without clear words, a far-off ram's horn, an altar fire crackling, sheep bleating in the distance, wind moving tent cloth. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-pray-weep", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A woman weeping quietly as she prays, soft broken breaths and stifled sobs, very close and intimate, no words. No music.", cls: "action-interpreted" },
+  { id: "sam-seat", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "An old wooden seat creaking as a heavy old man shifts his weight and leans forward, his robe rustling. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-dawn", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Early dawn in a hill town: birds beginning to sing, a rooster far away, a wooden door opening, sandals on stone. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-bulls", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Three bulls being led along a dusty road: heavy hooves, deep lowing, a creaking rope, and a small child's light footsteps beside them. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-meat", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A large three-pronged bronze fork stabbing into a boiling bronze pot, bubbling broth, meat lifted out dripping, a fire crackling under it. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-night-temple", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "Inside the tabernacle at night: one small oil lamp's soft flame, deep stillness, a faint night wind against heavy tent cloth, crickets far away. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-run-bare", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A child's bare feet running quickly across a packed earth floor at night, a curtain brushed aside. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-city-cry", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A whole town crying out in grief at dusk: wailing and lamenting voices without clear words, rising and falling. No music.", cls: "action-interpreted" },
+  { id: "sam-fall", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "An old heavy man falling backward from a wooden seat by a town gate: the seat clattering over, a heavy thud on the ground, people gasping, no clear words. No music.", cls: "action-interpreted" },
+  { id: "sam-dagon", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A huge stone idol toppling over in a dark temple and crashing face down onto a stone floor, pieces breaking off and rolling, a deep echo. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-plague", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A city in panic and sickness: people groaning and crying out, doors banging, hurried feet in the streets, a dog barking, no clear words. No music.", cls: "action-interpreted" },
+  { id: "sam-cart", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A new wooden cart creaking along a stony road, pulled by two milk cows lowing as they walk, the wheels grinding. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-water", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Water poured out from clay jars onto dry ground, splashing, while a great crowd prays quietly without clear words. No music.", cls: "action-interpreted" },
+  { id: "sam-thunder", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Tremendous rolling thunder cracking across the hills, then an army panicking and fleeing in confusion, shields dropped, running feet. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-stone", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A large standing stone being heaved upright and set into the ground with a deep thud, men straining. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-well", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Young women chatting and laughing softly at a town well, a clay jar lowered on a rope and drawn up, water splashing. No music, no clear words.", cls: "action-interpreted" },
+  { id: "sam-oil", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Olive oil poured slowly from a small clay flask, a soft trickle and drip. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-prophets", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A band of prophets coming down a hill playing a harp, a tambourine, a pipe and a lyre, singing ecstatically without clear words. No speech.", cls: "action-interpreted" },
+  { id: "sam-lots", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Lots being shaken in a pouch and cast onto a wooden table before a hushed crowd, then a murmur. No music, no clear words.", cls: "action-interpreted" },
+  { id: "sam-crowd-shout", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A great crowd of thousands shouting together with joy, ram's horns blasting. No music, no clear words.", cls: "action-interpreted" },
+];
+const POOL: Sound[] = [...NEW, ...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...KIT_LOCAL, ...[GENESIS_TRAILER, EXODUS_TRAILER, LEVITICUS_TRAILER, NUMBERS_TRAILER, DEUTERONOMY_TRAILER, JOSHUA_TRAILER, JUDGES_TRAILER, RUTH_TRAILER, SAMUEL1_TRAILER, SAMUEL2_TRAILER, PSALMS_TRAILER, LUKE_TRAILER].flatMap((e) => e.sounds)];
 const pick = (ids: string[]): Sound[] => ids.map((id) => { const s = POOL.find((x) => x.id === id); if (!s) throw new Error(`Bible Cinema: unknown sound ${id}`); return s; });
 
 export const S1SA_1: Episode = {
  "id": "1SA-1",
- "version": 1,
+ "version": 3,
  "title": "Asked of the LORD",
  "translation": "WEB",
  "refs": [
@@ -36,12 +63,13 @@ export const S1SA_1: Episode = {
  "synopsis": "Hannah has no child and a rival who mocks her. At Shiloh she pours out her soul, Eli thinks she is drunk — and a year later she gives her son Samuel back to the LORD.",
  "setting": "Ramah in the hill country of Ephraim, and the house of the LORD at Shiloh, in the days of Eli the priest.",
  "disclaimer": "Asked of the LORD is a dramatized adaptation inspired by First Samuel chapter 1. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["hos-baby-cry", "hos-village", "job-weep", "lev-tent", "mus-1sa-motif", "mus-luk-motif", "mus-rut-motif"]),
+ "sounds": pick(["hos-baby-cry", "hos-village", "job-weep", "lev-altar", "mus-1sa-motif", "mus-luk-motif", "mus-rut-motif", "sam-bulls", "sam-dawn", "sam-feast", "sam-journey", "sam-laugh", "sam-pray-weep", "sam-seat", "sam-shiloh"]),
  "cast": {
   "narrator": "narrator:george",
   "eli": "eli@cinema",
   "elkanah": "elkanah@cinema",
-  "hannah": "hannah@trailer"
+  "hannah": "hannah@trailer",
+  "peninnah": "support:peninnah"
  },
  "mix": {
   "duckMusic": 9,
@@ -61,8 +89,8 @@ export const S1SA_1: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-rut-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "lead": 1.0
@@ -71,12 +99,26 @@ export const S1SA_1: Episode = {
      "id": "b1-env",
      "layer": "environment",
      "sound": "hos-village",
-     "gain": -27,
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
      "duck": true,
-     "loop": true
+     "loop": true,
+     "from": "1.1",
+     "to": "1.2"
+    },
+    {
+     "id": "b1-env2",
+     "layer": "environment",
+     "sound": "sam-feast",
+     "gain": -22,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.p1"
     }
    ],
    "beats": [
@@ -108,24 +150,81 @@ export const S1SA_1: Episode = {
      "gap": 0.7
     },
     {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-journey",
+     "cls": "action-interpreted",
+     "why": "They went up from their city year by year to Shiloh (1:3); the walk uphill is staging.",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 1.5
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "elkanah",
+     "text": "[warm, giving] A portion for you, Peninnah… and for each of your children. And for you, Hannah — a double portion.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 1:4-5",
+     "why": "He gave portions to Peninnah and her children, and a double portion to Hannah (1:4–5).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "lev-altar",
+     "cls": "action-interpreted",
+     "why": "When the day came that Elkanah sacrificed (1:4); the altar fire is staging.",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "1.p1.start",
+     "offset": 0.8
+    },
+    {
      "id": "1.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "Her rival provoked her severely, to irritate her, because the LORD had shut up her womb. So year by year, when she went up to the LORD’s house, her rival provoked her. Therefore she wept, and didn’t eat. Elkanah her husband said to her,",
+     "text": "Her rival provoked her severely, to irritate her, because the LORD had shut up her womb. So year by year, when she went up to the LORD’s house, her rival provoked her. Therefore she wept, and didn’t eat.",
      "cls": "scripture-exact",
-     "ref": "1SA 1:6-8",
+     "ref": "1SA 1:6-7",
      "gap": 0.5
     },
     {
-     "id": "1.fx1",
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "sam-laugh",
+     "cls": "action-interpreted",
+     "why": "Her rival provoked her (1:6); the laugh at the table is staging.",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "gap": 0.2
+    },
+    {
+     "id": "1.p2",
+     "kind": "line",
+     "who": "peninnah",
+     "text": "[mocking, low] A double portion… and still no child of your own, Hannah?",
+     "cls": "dramatized",
+     "ref": "1SA 1:6",
+     "why": "Her rival provoked her severely, because the LORD had shut up her womb (1:6); her words are not in Scripture.",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.fx4",
      "kind": "sfx",
      "sound": "job-weep",
      "cls": "action-interpreted",
      "why": "She wept and did not eat (1:7); the weeping is staging.",
      "distance": "mid",
-     "gain": -14,
-     "gap": 0.2,
-     "seconds": 3.0
+     "gain": -9,
+     "seconds": 4.5,
+     "gap": 0.2
     },
     {
      "id": "1.4",
@@ -150,16 +249,17 @@ export const S1SA_1: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
-     "duck": true
+     "duck": true,
+     "from": "2.2"
     },
     {
      "id": "b2-env",
      "layer": "environment",
-     "sound": "lev-tent",
-     "gain": -27,
+     "sound": "sam-shiloh",
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -172,7 +272,7 @@ export const S1SA_1: Episode = {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] So Hannah rose up after they had finished eating and drinking in Shiloh. Now Eli the priest was sitting on his seat by the doorpost of the LORD’s temple. She was in bitterness of soul, and prayed to the LORD, weeping bitterly. She vowed a vow, and said,",
+     "text": "[warm] So Hannah rose up after they had finished eating and drinking in Shiloh. Now Eli the priest was sitting on his seat by the doorpost of the LORD’s temple. She was in bitterness of soul, and prayed to the LORD, weeping bitterly. She vowed a vow,",
      "cls": "scripture-exact",
      "ref": "1SA 1:9-11",
      "gap": 0.5
@@ -188,13 +288,47 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-pray-weep",
+     "cls": "action-interpreted",
+     "why": "She prayed to the LORD, weeping bitterly (1:10); heard under her vow.",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 9.0,
+     "at": "2.2.start",
+     "offset": 0.5
+    },
+    {
      "id": "2.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "As she continued praying before the LORD, Eli saw her mouth. Now Hannah spoke in her heart. Only her lips moved, but her voice was not heard. Therefore Eli thought she was drunk. Eli said to her,",
+     "text": "As she continued praying before the LORD, Eli saw her mouth. Now Hannah spoke in her heart. Only her lips moved, but her voice was not heard. Therefore Eli thought she was drunk.",
      "cls": "scripture-exact",
-     "ref": "1SA 1:12-14",
+     "ref": "1SA 1:12-13",
      "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-seat",
+     "cls": "action-interpreted",
+     "why": "Eli was sitting on his seat by the doorpost (1:9, 1:12); the creak as he leans forward is staging.",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 2.0,
+     "gap": 0.2
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "eli",
+     "text": "[muttering, suspicious] Her lips are moving… but there's no sound.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 1:12-13",
+     "why": "Eli saw her mouth: only her lips moved, and her voice was not heard (1:12–13).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.4",
@@ -208,15 +342,6 @@ export const S1SA_1: Episode = {
     },
     {
      "id": "2.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Hannah answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 1:15",
-     "gap": 0.5
-    },
-    {
-     "id": "2.6",
      "kind": "line",
      "who": "hannah",
      "text": "[earnest, tearful] No, my lord, I am a woman of a sorrowful spirit. I have not been drinking wine or strong drink, but I poured out my soul before the LORD. Don’t consider your servant a wicked woman; for I have been speaking out of the abundance of my complaint and my provocation.",
@@ -226,16 +351,7 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.7",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Then Eli answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 1:17",
-     "gap": 0.5
-    },
-    {
-     "id": "2.8",
+     "id": "2.6",
      "kind": "line",
      "who": "eli",
      "text": "[softening, kind] Go in peace; and may the God of Israel grant your petition that you have asked of him.",
@@ -245,16 +361,7 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.9",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "She said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 1:18",
-     "gap": 0.5
-    },
-    {
-     "id": "2.10",
+     "id": "2.7",
      "kind": "line",
      "who": "hannah",
      "text": "[grateful, quiet] Let your servant find favor in your sight.",
@@ -264,7 +371,7 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.11",
+     "id": "2.8",
      "kind": "narration",
      "who": "narrator",
      "text": "So the woman went her way and ate; and her facial expression wasn’t sad any more.",
@@ -285,11 +392,37 @@ export const S1SA_1: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-luk-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.1",
+     "to": "3.6"
+    },
+    {
+     "id": "b3-env2",
+     "layer": "environment",
+     "sound": "sam-shiloh",
+     "gain": -22,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.p2"
     }
    ],
    "beats": [
@@ -297,10 +430,22 @@ export const S1SA_1: Episode = {
      "id": "3.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] They rose up in the morning early and worshiped the LORD, then returned and came to their house to Ramah. Then Elkanah knew Hannah his wife; and the LORD remembered her. When the time had come, Hannah conceived, and bore a son; and she named him Samuel, saying,",
+     "text": "[warm] They rose up in the morning early and worshiped the LORD, then returned and came to their house to Ramah. Then Elkanah knew Hannah his wife; and the LORD remembered her. When the time had come, Hannah conceived, and bore a son; and she named him Samuel,",
      "cls": "scripture-exact",
      "ref": "1SA 1:19-20",
      "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-dawn",
+     "cls": "action-interpreted",
+     "why": "They rose up in the morning early (1:19); the dawn is staging.",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "3.1.start",
+     "offset": 0.0
     },
     {
      "id": "3.2",
@@ -313,21 +458,32 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "3.fx1",
+     "id": "3.p1",
+     "kind": "line",
+     "who": "elkanah",
+     "text": "[moved, quiet] Samuel…",
+     "cls": "dramatized",
+     "ref": "1SA 1:20",
+     "why": "The father hears the name; a reaction, no claim.",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.fx2",
      "kind": "sfx",
      "sound": "hos-baby-cry",
      "cls": "action-interpreted",
      "why": "Hannah bore a son (1:20); the newborn's cry, after she names him, is staging.",
      "distance": "mid",
      "gain": -12,
-     "gap": 0.2,
-     "seconds": 3.0
+     "seconds": 3.0,
+     "gap": 0.2
     },
     {
      "id": "3.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "The man Elkanah, and all his house, went up to offer to the LORD the yearly sacrifice and his vow. But Hannah didn’t go up, for she said to her husband,",
+     "text": "The man Elkanah, and all his house, went up to offer to the LORD the yearly sacrifice and his vow. But Hannah didn’t go up,",
      "cls": "scripture-exact",
      "ref": "1SA 1:21-22",
      "gap": 0.5
@@ -344,15 +500,6 @@ export const S1SA_1: Episode = {
     },
     {
      "id": "3.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Elkanah her husband said to her,",
-     "cls": "scripture-exact",
-     "ref": "1SA 1:23",
-     "gap": 0.5
-    },
-    {
-     "id": "3.6",
      "kind": "line",
      "who": "elkanah",
      "text": "[warm] Do what seems good to you. Wait until you have weaned him; only may the LORD establish his word.",
@@ -362,25 +509,51 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "3.7",
+     "id": "3.6",
      "kind": "narration",
      "who": "narrator",
      "text": "So the woman waited and nursed her son until she weaned him. When she had weaned him, she took him up with her, with three bulls, and one ephah of meal, and a container of wine, and brought him to the LORD’s house in Shiloh. The child was young. They killed the bull, and brought the child to Eli.",
      "cls": "scripture-exact",
      "ref": "1SA 1:23-25",
-     "gap": 0.7
-    },
-    {
-     "id": "3.8",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "She said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 1:26",
      "gap": 0.5
     },
     {
-     "id": "3.9",
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "lev-altar",
+     "cls": "action-interpreted",
+     "why": "They killed the bull (1:25); the altar fire is staging.",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 4.0,
+     "at": "3.6.start",
+     "offset": 13.0
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "sam-bulls",
+     "cls": "action-interpreted",
+     "why": "She took him up with three bulls (1:24); the bulls on the road are staging.",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 6.0,
+     "at": "3.6.start",
+     "offset": 5.0
+    },
+    {
+     "id": "3.p2",
+     "kind": "line",
+     "who": "hannah",
+     "text": "[tender, low] This is the house of the LORD, my son.",
+     "cls": "dramatized",
+     "ref": "1SA 1:24",
+     "why": "She brought him to the LORD's house in Shiloh (1:24); her words to the child are staging.",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.7",
      "kind": "line",
      "who": "hannah",
      "text": "[moved, joyful] Oh, my lord, as your soul lives, my lord, I am the woman who stood by you here, praying to the LORD. I prayed for this child, and the LORD has given me my petition which I asked of him. Therefore I have also given him to the LORD. As long as he lives he is given to the LORD.",
@@ -390,7 +563,7 @@ export const S1SA_1: Episode = {
      "gap": 0.5
     },
     {
-     "id": "3.10",
+     "id": "3.8",
      "kind": "narration",
      "who": "narrator",
      "text": "He worshiped the LORD there.",
@@ -405,7 +578,7 @@ export const S1SA_1: Episode = {
 
 export const S1SA_2: Episode = {
  "id": "1SA-2",
- "version": 1,
+ "version": 3,
  "title": "My Heart Exults",
  "translation": "WEB",
  "refs": [
@@ -416,7 +589,7 @@ export const S1SA_2: Episode = {
  "synopsis": "Hannah's song of praise; the wicked sons of Eli at Shiloh; the boy Samuel growing before the LORD; and a man of God's warning to Eli.",
  "setting": "The house of the LORD at Shiloh.",
  "disclaimer": "My Heart Exults is a dramatized adaptation inspired by First Samuel chapter 2. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["lev-altar", "lev-tent", "mus-jdg-motif", "mus-job-court", "mus-psa-motif"]),
+ "sounds": pick(["loc-kt-cloth", "loc-kt-steps", "loc-kt-wind", "mus-jdg-motif", "mus-job-court", "mus-psa-motif", "sam-meat", "sam-seat", "sam-shiloh"]),
  "cast": {
   "narrator": "narrator:george",
   "eli": "eli@cinema",
@@ -443,12 +616,23 @@ export const S1SA_2: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-psa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 45,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-shiloh",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -465,7 +649,7 @@ export const S1SA_2: Episode = {
      "id": "1.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[slow, deliberate] Hannah prayed, and said,",
+     "text": "[slow, deliberate] Hannah prayed,",
      "cls": "scripture-exact",
      "ref": "1SA 2:1",
      "gap": 0.5
@@ -523,17 +707,18 @@ export const S1SA_2: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
-     "skip": 30
+     "skip": 30,
+     "from": "2.p1"
     },
     {
      "id": "b2-env",
      "layer": "environment",
-     "sound": "lev-tent",
-     "gain": -27,
+     "sound": "sam-shiloh",
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -544,73 +729,182 @@ export const S1SA_2: Episode = {
    "beats": [
     {
      "id": "2.1",
-     "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] Elkanah went to Ramah to his house. The child served the LORD before Eli the priest. Now the sons of Eli were wicked men. They didn’t know the LORD. The custom of the priests with the people was that when anyone offered a sacrifice, the priest’s servant came while the meat was boiling, with a fork of three teeth in his hand;",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Elkanah went to Ramah to his house. The child served the LORD before Eli the priest. Now the sons of Eli were wicked men. They didn’t know the LORD. The custom of the priests with the people was that when anyone offered a sacrifice, the priest’s servant came while the meat was boiling, with a fork of three teeth in his hand;",
      "cls": "scripture-exact",
      "ref": "1SA 2:11-13",
-     "distance": "near",
      "gap": 0.7
     },
     {
      "id": "2.fx1",
      "kind": "sfx",
-     "sound": "lev-altar",
+     "sound": "sam-meat",
      "cls": "action-interpreted",
-     "why": "The priest's servant came while the meat was boiling (2:13); the altar is staging.",
+     "why": "The priest's servant came with a three-pronged fork while the meat was boiling (2:13–14).",
      "distance": "mid",
-     "gain": -12,
-     "gap": 0.2,
-     "seconds": 3.0
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 11.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "hannah",
+     "text": "[tender, low] Serve him well, my son.",
+     "cls": "dramatized",
+     "ref": "1SA 2:11",
+     "why": "Elkanah went home; the child served the LORD before Eli (2:11). Hannah's farewell is staging.",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.2",
-     "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] and he stabbed it into the pan, or kettle, or cauldron, or pot. The priest took all that the fork brought up for himself. They did this to all the Israelites who came there to Shiloh. Yes, before they burned the fat, the priest’s servant came, and said to the man who sacrificed, Give meat to roast for the priest; for he will not accept boiled meat from you, but raw. If the man said to him,",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "and he stabbed it into the pan, or kettle, or cauldron, or pot. The priest took all that the fork brought up for himself. They did this to all the Israelites who came there to Shiloh. Yes, before they burned the fat, the priest’s servant came,",
      "cls": "scripture-exact",
-     "ref": "1SA 2:14-16",
+     "ref": "1SA 2:14-15",
+     "gap": 0.5
+    },
+    {
+     "id": "2.p2",
+     "kind": "line",
+     "who": "priest_servant",
+     "text": "[gloating] Whatever the fork brings up… belongs to the priest.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 2:13-14",
+     "why": "All that the fork brought up the priest took for himself (2:14).",
      "distance": "near",
-     "gap": 0.7
+     "gap": 0.6
     },
     {
      "id": "2.3",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] Let the fat be burned first, and then take as much as your soul desires; then he would say, No, but you shall give it to me now; and if not, I will take it by force. The sin of the young men was very great before the LORD; for the men despised the LORD’s offering. But Samuel ministered before the LORD, being a child, clothed with a linen ephod.",
+     "who": "priest_servant",
+     "text": "[rude, demanding] Give meat to roast for the priest; for he will not accept boiled meat from you, but raw.",
      "cls": "scripture-exact",
-     "ref": "1SA 2:16-18",
+     "ref": "1SA 2:15",
      "distance": "near",
-     "gap": 0.7
+     "gap": 0.5
     },
     {
      "id": "2.4",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] Moreover his mother made him a little robe, and brought it to him from year to year when she came up with her husband to offer the yearly sacrifice. Eli blessed Elkanah and his wife, and said, May the LORD give you offspring from this woman for the petition which was asked of the LORD. Then they went to their own home.",
+     "who": "worshipper",
+     "text": "[uneasy] Let the fat be burned first, and then take as much as your soul desires;",
      "cls": "scripture-exact",
-     "ref": "1SA 2:19-20",
+     "ref": "1SA 2:16",
      "distance": "near",
-     "gap": 0.7
+     "gap": 0.5
     },
     {
      "id": "2.5",
-     "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] The LORD visited Hannah, and she conceived and bore three sons and two daughters. The child Samuel grew before the LORD. Now Eli was very old; and he heard all that his sons did to all Israel, and how that they slept with the women who served at the door of the Tent of Meeting. He said to them, Why do you do such things? For I hear of your evil dealings from all these people.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "then he would say,",
      "cls": "scripture-exact",
-     "ref": "1SA 2:21-23",
-     "distance": "near",
-     "gap": 0.7
+     "ref": "1SA 2:16",
+     "gap": 0.5
     },
     {
      "id": "2.6",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] No, my sons; for it is not a good report that I hear! You make the LORD’s people disobey. If one man sins against another, God will judge him; but if a man sins against the LORD, who will intercede for him? Notwithstanding, they didn’t listen to the voice of their father, because the LORD intended to kill them. The child Samuel grew on, and increased in favor both with the LORD and also with men.",
+     "who": "priest_servant",
+     "text": "[threatening] No, but you shall give it to me now; and if not, I will take it by force.",
      "cls": "scripture-exact",
-     "ref": "1SA 2:24-26",
+     "ref": "1SA 2:16",
      "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The sin of the young men was very great before the LORD; for the men despised the LORD’s offering. But Samuel ministered before the LORD, being a child, clothed with a linen ephod. Moreover his mother made him a little robe, and brought it to him from year to year when she came up with her husband to offer the yearly sacrifice.",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:17-19",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-cloth",
+     "cls": "action-interpreted",
+     "why": "His mother brought him a little robe (2:19); the cloth is staging.",
+     "distance": "mid",
+     "gain": -9,
+     "at": "2.7.start",
+     "offset": 13.0
+    },
+    {
+     "id": "2.p3",
+     "kind": "line",
+     "who": "hannah",
+     "text": "[warm, smiling] Look how you've grown… a new little robe, for this year.",
+     "cls": "dramatized",
+     "ref": "1SA 2:19",
+     "why": "His mother made him a little robe and brought it year by year (2:19); her words are staging.",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Eli blessed Elkanah and his wife,",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:20",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "eli",
+     "text": "[warm, blessing] May the LORD give you offspring from this woman for the petition which was asked of the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then they went to their own home. The LORD visited Hannah, and she conceived and bore three sons and two daughters. The child Samuel grew before the LORD. Now Eli was very old; and he heard all that his sons did to all Israel, and how that they slept with the women who served at the door of the Tent of Meeting.",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:20-22",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-seat",
+     "cls": "action-interpreted",
+     "why": "Eli, very old, speaks to his sons (2:22–23); his seat is staging.",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 2.0,
+     "gap": 0.2
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "eli",
+     "text": "[grieved, stern] Why do you do such things? For I hear of your evil dealings from all these people. No, my sons; for it is not a good report that I hear! You make the LORD’s people disobey. If one man sins against another, God will judge him; but if a man sins against the LORD, who will intercede for him?",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:23-25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Notwithstanding, they didn’t listen to the voice of their father, because the LORD intended to kill them. The child Samuel grew on, and increased in favor both with the LORD and also with men.",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:25-26",
      "gap": 1.4
     }
    ]
@@ -626,69 +920,100 @@ export const S1SA_2: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-job-court",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
     {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "A man of God came to Eli (2:27); his steps are staging.",
+     "distance": "mid",
+     "gain": -10,
+     "gap": 0.2
+    },
+    {
      "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] A man of God came to Eli",
+     "cls": "scripture-exact",
+     "ref": "1SA 2:27",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] A man of God came to Eli and said to him, The LORD says, ‘Did I reveal myself to the house of your father when they were in Egypt in bondage to Pharaoh’s house? Didn’t I choose him out of all the tribes of Israel to be my priest, to go up to my altar, to burn incense, to wear an ephod before me? Didn’t I give to the house of your father all the offerings of the children of Israel made by fire?",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] The LORD says, ‘Did I reveal myself to the house of your father when they were in Egypt in bondage to Pharaoh’s house? Didn’t I choose him out of all the tribes of Israel to be my priest, to go up to my altar, to burn incense, to wear an ephod before me? Didn’t I give to the house of your father all the offerings of the children of Israel made by fire?",
      "cls": "scripture-exact",
      "ref": "1SA 2:27-28",
      "distance": "near",
      "gap": 0.7
     },
     {
-     "id": "3.2",
+     "id": "3.3",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] Why do you kick at my sacrifice and at my offering, which I have commanded in my habitation, and honor your sons above me, to make yourselves fat with the best of all the offerings of Israel my people?’",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] Why do you kick at my sacrifice and at my offering, which I have commanded in my habitation, and honor your sons above me, to make yourselves fat with the best of all the offerings of Israel my people?’",
      "cls": "scripture-exact",
      "ref": "1SA 2:29",
      "distance": "near",
      "gap": 0.7
     },
     {
-     "id": "3.3",
+     "id": "3.4",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] Therefore the LORD, the God of Israel, says, ‘I said indeed that your house and the house of your father should walk before me forever.’ But now the LORD says, ‘Far be it from me; for those who honor me I will honor, and those who despise me will be cursed. Behold, the days come that I will cut off your arm and the arm of your father’s house, that there will not be an old man in your house.",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] Therefore the LORD, the God of Israel, says, ‘I said indeed that your house and the house of your father should walk before me forever.’ But now the LORD says, ‘Far be it from me; for those who honor me I will honor, and those who despise me will be cursed. Behold, the days come that I will cut off your arm and the arm of your father’s house, that there will not be an old man in your house.",
      "cls": "scripture-exact",
      "ref": "1SA 2:30-31",
      "distance": "near",
      "gap": 0.7
     },
     {
-     "id": "3.4",
+     "id": "3.5",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] You will see the affliction of my habitation, in all the wealth which I will give Israel. There shall not be an old man in your house forever. The man of yours whom I don’t cut off from my altar will consume your eyes and grieve your heart. All the increase of your house will die in the flower of their age.",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] You will see the affliction of my habitation, in all the wealth which I will give Israel. There shall not be an old man in your house forever. The man of yours whom I don’t cut off from my altar will consume your eyes and grieve your heart. All the increase of your house will die in the flower of their age.",
      "cls": "scripture-exact",
      "ref": "1SA 2:32-33",
      "distance": "near",
      "gap": 0.7
     },
     {
-     "id": "3.5",
+     "id": "3.6",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] This will be the sign to you that will come on your two sons, on Hophni and Phinehas: in one day they will both die. I will raise up a faithful priest for myself who will do according to that which is in my heart and in my mind. I will build him a sure house. He will walk before my anointed forever.",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] This will be the sign to you that will come on your two sons, on Hophni and Phinehas: in one day they will both die. I will raise up a faithful priest for myself who will do according to that which is in my heart and in my mind. I will build him a sure house. He will walk before my anointed forever.",
      "cls": "scripture-exact",
      "ref": "1SA 2:34-35",
      "distance": "near",
      "gap": 0.7
     },
     {
-     "id": "3.6",
+     "id": "3.7",
      "kind": "line",
-     "who": "hannah",
-     "text": "[joyful, exultant] It will happen that everyone who is left in your house will come and bow down to him for a piece of silver and a loaf of bread, and will say, Please put me into one of the priests’ offices, that I may eat a morsel of bread.",
+     "who": "man_of_god",
+     "text": "[grave, prophetic] It will happen that everyone who is left in your house will come and bow down to him for a piece of silver and a loaf of bread, and will say, Please put me into one of the priests’ offices, that I may eat a morsel of bread.",
      "cls": "scripture-exact",
      "ref": "1SA 2:36",
      "distance": "near",
@@ -701,7 +1026,7 @@ export const S1SA_2: Episode = {
 
 export const S1SA_3: Episode = {
  "id": "1SA-3",
- "version": 1,
+ "version": 2,
  "title": "Speak, LORD",
  "translation": "WEB",
  "refs": [
@@ -712,7 +1037,7 @@ export const S1SA_3: Episode = {
  "synopsis": "In the night, while the lamp of God has not yet gone out, the LORD calls the boy Samuel — and gives him a hard word for Eli.",
  "setting": "The house of the LORD at Shiloh, at night.",
  "disclaimer": "Speak, LORD is a dramatized adaptation inspired by First Samuel chapter 3. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["mus-1sa-motif", "mus-job-court"]),
+ "sounds": pick(["dan-doors", "job-presence", "mus-1sa-motif", "mus-job-court", "sam-dawn", "sam-night-temple", "sam-run-bare", "sam-shiloh"]),
  "cast": {
   "narrator": "narrator:george",
   "eli": "eli@cinema",
@@ -737,11 +1062,22 @@ export const S1SA_3: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-night-temple",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -767,7 +1103,7 @@ export const S1SA_3: Episode = {
      "id": "1.2",
      "kind": "narration",
      "who": "narrator",
-     "text": "The LORD called Samuel. He said,",
+     "text": "The LORD called Samuel.",
      "cls": "scripture-exact",
      "ref": "1SA 3:4",
      "gap": 0.5
@@ -783,10 +1119,21 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-run-bare",
+     "cls": "action-interpreted",
+     "why": "He ran to Eli (3:5).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 2.5,
+     "gap": 0.2
+    },
+    {
      "id": "1.4",
      "kind": "narration",
      "who": "narrator",
-     "text": "He ran to Eli and said,",
+     "text": "He ran to Eli",
      "cls": "scripture-exact",
      "ref": "1SA 3:5",
      "gap": 0.5
@@ -803,15 +1150,6 @@ export const S1SA_3: Episode = {
     },
     {
      "id": "1.6",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:5",
-     "gap": 0.5
-    },
-    {
-     "id": "1.7",
      "kind": "line",
      "who": "eli",
      "text": "[tired] I didn’t call. Lie down again.",
@@ -821,16 +1159,16 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.8",
+     "id": "1.7",
      "kind": "narration",
      "who": "narrator",
-     "text": "He went and lay down. The LORD called yet again,",
+     "text": "He went and lay down.",
      "cls": "scripture-exact",
-     "ref": "1SA 3:5-6",
+     "ref": "1SA 3:5",
      "gap": 0.5
     },
     {
-     "id": "1.9",
+     "id": "1.8",
      "kind": "line",
      "who": "lord",
      "text": "[soft, calling] Samuel!",
@@ -843,16 +1181,28 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.10",
+     "id": "1.9",
      "kind": "narration",
      "who": "narrator",
-     "text": "Samuel arose and went to Eli and said,",
+     "text": "Samuel arose and went to Eli",
      "cls": "scripture-exact",
      "ref": "1SA 3:6",
      "gap": 0.5
     },
     {
-     "id": "1.11",
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-run-bare",
+     "cls": "action-interpreted",
+     "why": "Samuel arose and went to Eli (3:6).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 2.5,
+     "at": "1.9.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.10",
      "kind": "line",
      "who": "samuel",
      "text": "[young, eager] Here I am; for you called me.",
@@ -862,16 +1212,7 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.12",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:6",
-     "gap": 0.5
-    },
-    {
-     "id": "1.13",
+     "id": "1.11",
      "kind": "line",
      "who": "eli",
      "text": "[patient] I didn’t call, my son. Lie down again.",
@@ -881,16 +1222,28 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.14",
+     "id": "1.12",
      "kind": "narration",
      "who": "narrator",
-     "text": "Now Samuel didn’t yet know the LORD, neither was the LORD’s word yet revealed to him. The LORD called Samuel again the third time. He arose and went to Eli and said,",
+     "text": "Now Samuel didn’t yet know the LORD, neither was the LORD’s word yet revealed to him. The LORD called Samuel again the third time. He arose and went to Eli",
      "cls": "scripture-exact",
      "ref": "1SA 3:7-8",
      "gap": 0.5
     },
     {
-     "id": "1.15",
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "sam-run-bare",
+     "cls": "action-interpreted",
+     "why": "He arose and went to Eli (3:8).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 2.5,
+     "at": "1.12.start",
+     "offset": 9.5
+    },
+    {
+     "id": "1.13",
      "kind": "line",
      "who": "samuel",
      "text": "[young, puzzled] Here I am; for you called me.",
@@ -900,16 +1253,27 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.16",
+     "id": "1.14",
      "kind": "narration",
      "who": "narrator",
-     "text": "Eli perceived that the LORD had called the child. Therefore Eli said to Samuel,",
+     "text": "Eli perceived that the LORD had called the child.",
      "cls": "scripture-exact",
-     "ref": "1SA 3:8-9",
+     "ref": "1SA 3:8",
      "gap": 0.5
     },
     {
-     "id": "1.17",
+     "id": "1.p1",
+     "kind": "line",
+     "who": "eli",
+     "text": "[slowly, to himself] It is the LORD… the LORD is calling the boy.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 3:8",
+     "why": "Eli perceived that the LORD had called the child (3:8).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.15",
      "kind": "line",
      "who": "eli",
      "text": "[gentle, knowing] Go, lie down. It shall be, if he calls you, that you shall say, ‘Speak, LORD; for your servant hears.’",
@@ -919,16 +1283,28 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.18",
+     "id": "1.16",
      "kind": "narration",
      "who": "narrator",
-     "text": "So Samuel went and lay down in his place. The LORD came, and stood, and called as at other times,",
+     "text": "So Samuel went and lay down in his place. The LORD came, and stood,",
      "cls": "scripture-exact",
      "ref": "1SA 3:9-10",
      "gap": 0.5
     },
     {
-     "id": "1.19",
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD came, and stood, and called (3:10); the presence is staging.",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "1.16.start",
+     "offset": 2.5
+    },
+    {
+     "id": "1.17",
      "kind": "line",
      "who": "lord",
      "text": "[soft, calling] Samuel! Samuel!",
@@ -941,16 +1317,7 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.20",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Then Samuel said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:10",
-     "gap": 0.5
-    },
-    {
-     "id": "1.21",
+     "id": "1.18",
      "kind": "line",
      "who": "samuel",
      "text": "[hushed, reverent] Speak; for your servant hears.",
@@ -972,24 +1339,29 @@ export const S1SA_3: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-job-court",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
-     "duck": true
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "sam-night-temple",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.1",
+     "to": "2.2"
     }
    ],
    "beats": [
     {
      "id": "2.1",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "[warm] The LORD said to Samuel,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:11",
-     "gap": 0.5
-    },
-    {
-     "id": "2.2",
      "kind": "line",
      "who": "lord",
      "text": "[grave] Behold, I will do a thing in Israel at which both the ears of everyone who hears it will tingle. In that day I will perform against Eli all that I have spoken concerning his house, from the beginning even to the end. For I have told him that I will judge his house forever for the iniquity which he knew, because his sons brought a curse on themselves, and he didn’t restrain them.",
@@ -1002,7 +1374,7 @@ export const S1SA_3: Episode = {
      "gap": 0.7
     },
     {
-     "id": "2.3",
+     "id": "2.2",
      "kind": "line",
      "who": "lord",
      "text": "[grave] Therefore I have sworn to the house of Eli that the iniquity of Eli’s house shall not be removed with sacrifice or offering forever.",
@@ -1015,16 +1387,50 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.4",
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "dan-doors",
+     "cls": "action-interpreted",
+     "why": "Samuel opened the doors of the LORD's house in the morning (3:15).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 3.0,
+     "gap": 0.2
+    },
+    {
+     "id": "2.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "Samuel lay until the morning, and opened the doors of the LORD’s house. Samuel was afraid to show Eli the vision. Then Eli called Samuel and said,",
+     "text": "Samuel lay until the morning, and opened the doors of the LORD’s house. Samuel was afraid to show Eli the vision. Then Eli called Samuel",
      "cls": "scripture-exact",
      "ref": "1SA 3:15-16",
      "gap": 0.5
     },
     {
-     "id": "2.5",
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-dawn",
+     "cls": "action-interpreted",
+     "why": "Until the morning (3:15); the dawn is staging.",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.5
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[whispering, afraid] How can I tell him?",
+     "cls": "dramatized",
+     "ref": "1SA 3:15",
+     "why": "Samuel was afraid to show Eli the vision (3:15).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.4",
      "kind": "line",
      "who": "eli",
      "text": "[weary] Samuel, my son!",
@@ -1034,16 +1440,7 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.6",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:16",
-     "gap": 0.5
-    },
-    {
-     "id": "2.7",
+     "id": "2.5",
      "kind": "line",
      "who": "samuel",
      "text": "[young, hesitant] Here I am.",
@@ -1053,16 +1450,7 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.8",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 3:17",
-     "gap": 0.5
-    },
-    {
-     "id": "2.9",
+     "id": "2.6",
      "kind": "line",
      "who": "eli",
      "text": "[urgent] What is the thing that he has spoken to you? Please don’t hide it from me. God do so to you, and more also, if you hide anything from me of all the things that he spoke to you.",
@@ -1072,16 +1460,16 @@ export const S1SA_3: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.10",
+     "id": "2.7",
      "kind": "narration",
      "who": "narrator",
-     "text": "Samuel told him every bit, and hid nothing from him. He said,",
+     "text": "Samuel told him every bit, and hid nothing from him.",
      "cls": "scripture-exact",
      "ref": "1SA 3:18",
      "gap": 0.5
     },
     {
-     "id": "2.11",
+     "id": "2.8",
      "kind": "line",
      "who": "eli",
      "text": "[resigned, quiet] It is the LORD. Let him do what seems good to him.",
@@ -1103,12 +1491,23 @@ export const S1SA_3: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
      "skip": 15,
      "tail": 3
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sam-shiloh",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -1128,7 +1527,7 @@ export const S1SA_3: Episode = {
 
 export const S1SA_4: Episode = {
  "id": "1SA-4",
- "version": 1,
+ "version": 2,
  "title": "The Glory Has Departed",
  "translation": "WEB",
  "refs": [
@@ -1139,7 +1538,7 @@ export const S1SA_4: Episode = {
  "synopsis": "Israel takes the ark into battle and loses it to the Philistines. Eli's sons die, Eli falls when he hears, and a mother names her son Ichabod.",
  "setting": "The battlefield between Ebenezer and Aphek, Shiloh's gate, and a house of mourning.",
  "disclaimer": "The Glory Has Departed is a dramatized adaptation inspired by First Samuel chapter 4. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["1sa-valley", "job-runner", "jos-battle", "jos-horns", "mus-2sa-motif", "mus-jdg-motif", "mus-job-calamity"]),
+ "sounds": pick(["1sa-valley", "hos-baby-cry", "hos-house", "hos-village", "job-runner", "job-weep", "jos-battle", "jos-horns", "mus-2sa-motif", "mus-jdg-motif", "mus-job-calamity", "sam-city-cry", "sam-fall"]),
  "cast": {
   "narrator": "narrator:george",
   "elders": "support:israel",
@@ -1167,8 +1566,8 @@ export const S1SA_4: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 15,
@@ -1178,7 +1577,7 @@ export const S1SA_4: Episode = {
      "id": "b1-env",
      "layer": "environment",
      "sound": "1sa-valley",
-     "gain": -25,
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -1200,10 +1599,22 @@ export const S1SA_4: Episode = {
      "id": "1.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[slow, deliberate] The word of Samuel came to all Israel. Now Israel went out against the Philistines to battle, and encamped beside Ebenezer; and the Philistines encamped in Aphek. The Philistines put themselves in array against Israel. When they joined battle, Israel was defeated by the Philistines, who killed about four thousand men of the army in the field. When the people had come into the camp, the elders of Israel said,",
+     "text": "[slow, deliberate] The word of Samuel came to all Israel. Now Israel went out against the Philistines to battle, and encamped beside Ebenezer; and the Philistines encamped in Aphek. The Philistines put themselves in array against Israel. When they joined battle, Israel was defeated by the Philistines, who killed about four thousand men of the army in the field. When the people had come into the camp,",
      "cls": "scripture-exact",
      "ref": "1SA 4:1-3",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "Israel was struck before the Philistines (4:2).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "1.1.start",
+     "offset": 10.0
     },
     {
      "id": "1.2",
@@ -1219,21 +1630,32 @@ export const S1SA_4: Episode = {
      "id": "1.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "So the people sent to Shiloh, and they brought from there the ark of the covenant of the LORD of Armies, who sits above the cherubim; and the two sons of Eli, Hophni and Phinehas, were there with the ark of the covenant of God. When the ark of the LORD’s covenant came into the camp, all Israel shouted with a great shout, so that the earth resounded. When the Philistines heard the noise of the shout, they said,",
+     "text": "So the people sent to Shiloh, and they brought from there the ark of the covenant of the LORD of Armies, who sits above the cherubim; and the two sons of Eli, Hophni and Phinehas, were there with the ark of the covenant of God. When the ark of the LORD’s covenant came into the camp, all Israel shouted with a great shout, so that the earth resounded. When the Philistines heard the noise of the shout,",
      "cls": "scripture-exact",
      "ref": "1SA 4:4-6",
      "gap": 0.5
     },
     {
-     "id": "1.fx1",
+     "id": "1.p1",
+     "kind": "line",
+     "who": "elders",
+     "text": "[shouting, joyful] The ark! The ark of the LORD is in the camp!",
+     "cls": "dramatized",
+     "ref": "1SA 4:4-5",
+     "why": "The ark came into the camp and all Israel shouted (4:5); the words are staging.",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.fx2",
      "kind": "sfx",
      "sound": "jos-horns",
      "cls": "action-interpreted",
-     "why": "All Israel shouted with a great shout (4:5); staging.",
+     "why": "All Israel shouted with a great shout (4:5).",
      "distance": "mid",
-     "gain": -10,
-     "gap": 0.2,
-     "seconds": 3.5
+     "gain": -8,
+     "seconds": 3.5,
+     "gap": 0.2
     },
     {
      "id": "1.4",
@@ -1249,7 +1671,7 @@ export const S1SA_4: Episode = {
      "id": "1.5",
      "kind": "narration",
      "who": "narrator",
-     "text": "They understood that the LORD’s ark had come into the camp. The Philistines were afraid, for they said,",
+     "text": "They understood that the LORD’s ark had come into the camp. The Philistines were afraid,",
      "cls": "scripture-exact",
      "ref": "1SA 4:6-7",
      "gap": 0.5
@@ -1262,19 +1684,10 @@ export const S1SA_4: Episode = {
      "cls": "scripture-exact",
      "ref": "1SA 4:7",
      "distance": "near",
-     "gap": 0.5
+     "gap": 0.7
     },
     {
      "id": "1.7",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "They said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 4:7",
-     "gap": 0.5
-    },
-    {
-     "id": "1.8",
      "kind": "line",
      "who": "philistines",
      "text": "[afraid] Woe to us! For there has not been such a thing before. Woe to us! Who shall deliver us out of the hand of these mighty gods? These are the gods that struck the Egyptians with all kinds of plagues in the wilderness. Be strong and behave like men, O you Philistines, that you not be servants to the Hebrews, as they have been to you. Strengthen yourselves like men, and fight!",
@@ -1284,24 +1697,25 @@ export const S1SA_4: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.fx2",
-     "kind": "sfx",
-     "sound": "jos-battle",
-     "cls": "action-interpreted",
-     "why": "The Philistines fought and Israel was struck (4:10); staging.",
-     "distance": "mid",
-     "gain": -10,
-     "gap": 0.2,
-     "seconds": 4.0
-    },
-    {
-     "id": "1.9",
+     "id": "1.8",
      "kind": "narration",
      "who": "narrator",
      "text": "The Philistines fought, and Israel was defeated, and each man fled to his tent. There was a very great slaughter; for thirty thousand footmen of Israel fell. God’s ark was taken; and the two sons of Eli, Hophni and Phinehas, were slain.",
      "cls": "scripture-exact",
      "ref": "1SA 4:10-11",
      "gap": 1.4
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "The Philistines fought, and Israel was defeated (4:10).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "1.8.start",
+     "offset": 0.5
     }
    ]
   },
@@ -1316,10 +1730,22 @@ export const S1SA_4: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-job-calamity",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
-     "duck": true
+     "duck": true,
+     "from": "2.p1"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -1328,20 +1754,43 @@ export const S1SA_4: Episode = {
      "kind": "sfx",
      "sound": "job-runner",
      "cls": "action-interpreted",
-     "why": "A man of Benjamin ran out of the army (4:12); staging.",
+     "why": "A man of Benjamin ran out of the army (4:12).",
      "distance": "mid",
-     "gain": -11,
-     "gap": 0.2,
-     "seconds": 3.0
+     "gain": -10,
+     "seconds": 3.0,
+     "gap": 0.2
     },
     {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] A man of Benjamin ran out of the army and came to Shiloh the same day, with his clothes torn and with dirt on his head. When he came, behold, Eli was sitting on his seat by the road watching, for his heart trembled for God’s ark. When the man came into the city and told about it, all the city cried out. When Eli heard the noise of the crying, he said,",
+     "text": "[warm] A man of Benjamin ran out of the army and came to Shiloh the same day, with his clothes torn and with dirt on his head. When he came, behold, Eli was sitting on his seat by the road watching, for his heart trembled for God’s ark. When the man came into the city and told about it, all the city cried out. When Eli heard the noise of the crying,",
      "cls": "scripture-exact",
      "ref": "1SA 4:12-14",
      "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "When the man told it in the city, all the city cried out (4:13).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.5,
+     "at": "2.1.start",
+     "offset": 16.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "eli",
+     "text": "[trembling, whispering] The ark of God…",
+     "cls": "dramatized",
+     "ref": "1SA 4:13",
+     "why": "Eli sat watching by the road, for his heart trembled for God's ark (4:13).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.2",
@@ -1357,9 +1806,9 @@ export const S1SA_4: Episode = {
      "id": "2.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "The man hurried, and came and told Eli. Now Eli was ninety-eight years old. His eyes were set, so that he could not see. The man said to Eli,",
+     "text": "The man hurried, and came and told Eli. Now Eli was ninety-eight years old. His eyes were set, so that he could not see.",
      "cls": "scripture-exact",
-     "ref": "1SA 4:14-16",
+     "ref": "1SA 4:14-15",
      "gap": 0.5
     },
     {
@@ -1374,15 +1823,6 @@ export const S1SA_4: Episode = {
     },
     {
      "id": "2.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 4:16",
-     "gap": 0.5
-    },
-    {
-     "id": "2.6",
      "kind": "line",
      "who": "eli",
      "text": "[trembling] How did the matter go, my son?",
@@ -1392,16 +1832,7 @@ export const S1SA_4: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.7",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "He who brought the news answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 4:17",
-     "gap": 0.5
-    },
-    {
-     "id": "2.8",
+     "id": "2.6",
      "kind": "line",
      "who": "messenger",
      "text": "[grief-stricken] Israel has fled before the Philistines, and there has been also a great slaughter among the people. Your two sons also, Hophni and Phinehas, are dead, and God’s ark has been captured.",
@@ -1411,13 +1842,25 @@ export const S1SA_4: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.9",
+     "id": "2.7",
      "kind": "narration",
      "who": "narrator",
      "text": "When he made mention of God’s ark, Eli fell from off his seat backward by the side of the gate; and his neck broke, and he died, for he was an old man and heavy. He had judged Israel forty years.",
      "cls": "scripture-exact",
      "ref": "1SA 4:18",
      "gap": 1.4
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-fall",
+     "cls": "action-interpreted",
+     "why": "Eli fell from off his seat backward by the side of the gate (4:18).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 3.0,
+     "at": "2.7.start",
+     "offset": 3.0
     }
    ]
   },
@@ -1432,11 +1875,23 @@ export const S1SA_4: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-2sa-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "3.p1"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-house",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -1444,10 +1899,32 @@ export const S1SA_4: Episode = {
      "id": "3.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] His daughter-in-law, Phinehas’ wife, was with child, near to giving birth. When she heard the news that God’s ark was taken and that her father-in-law and her husband were dead, she bowed herself and gave birth; for her pains came on her. About the time of her death the women who stood by her said to her,",
+     "text": "[warm] His daughter-in-law, Phinehas’ wife, was with child, near to giving birth. When she heard the news that God’s ark was taken and that her father-in-law and her husband were dead, she bowed herself and gave birth; for her pains came on her.",
      "cls": "scripture-exact",
-     "ref": "1SA 4:19-20",
+     "ref": "1SA 4:19",
      "gap": 0.5
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "phinehas_wife",
+     "text": "[gasping] The ark… taken? And Phinehas… dead?",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 4:19",
+     "why": "She heard the news that God's ark was taken and that her husband was dead (4:19).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "Her pains came on her (4:19); staging.",
+     "distance": "mid",
+     "gain": -14,
+     "seconds": 4.0,
+     "gap": 0.2
     },
     {
      "id": "3.2",
@@ -1463,10 +1940,21 @@ export const S1SA_4: Episode = {
      "id": "3.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "But she didn’t answer, neither did she regard it. She named the child Ichabod, saying,",
+     "text": "But she didn’t answer, neither did she regard it. She named the child Ichabod,",
      "cls": "scripture-exact",
      "ref": "1SA 4:20-21",
      "gap": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "She named the child Ichabod (4:21); the newborn's cry is staging.",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 3.0,
+     "gap": 0.2
     },
     {
      "id": "3.4",
@@ -1482,9 +1970,9 @@ export const S1SA_4: Episode = {
      "id": "3.5",
      "kind": "narration",
      "who": "narrator",
-     "text": "because God’s ark was taken, and because of her father-in-law and her husband. She said,",
+     "text": "because God’s ark was taken, and because of her father-in-law and her husband.",
      "cls": "scripture-exact",
-     "ref": "1SA 4:21-22",
+     "ref": "1SA 4:21",
      "gap": 0.5
     },
     {
@@ -1504,7 +1992,7 @@ export const S1SA_4: Episode = {
 
 export const S1SA_5: Episode = {
  "id": "1SA-5",
- "version": 1,
+ "version": 2,
  "title": "The Hand of the LORD",
  "translation": "WEB",
  "refs": [
@@ -1515,7 +2003,7 @@ export const S1SA_5: Episode = {
  "synopsis": "The ark in Dagon's temple: the idol falls on its face, and plague follows the ark from city to city of the Philistines.",
  "setting": "Ashdod, Gath and Ekron, cities of the Philistines.",
  "disclaimer": "The Hand of the LORD is a dramatized adaptation inspired by First Samuel chapter 5. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["exo-plagues", "mus-jdg-motif", "mus-job-calamity", "trailer-boom"]),
+ "sounds": pick(["dan-doors", "dan-night-palace", "hos-village", "mus-jdg-motif", "mus-job-calamity", "sam-city-cry", "sam-dagon", "sam-plague"]),
  "cast": {
   "narrator": "narrator:george",
   "philistine_lords": "support:philistine-lords",
@@ -1539,12 +2027,23 @@ export const S1SA_5: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 30,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -1569,11 +2068,45 @@ export const S1SA_5: Episode = {
     {
      "id": "1.fx1",
      "kind": "sfx",
-     "sound": "trailer-boom",
+     "sound": "dan-doors",
      "cls": "action-interpreted",
-     "why": "Dagon had fallen on his face (5:3); staging.",
+     "why": "They brought it into the house of Dagon (5:2).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 3.0,
+     "gap": 0.2
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-dagon",
+     "cls": "action-interpreted",
+     "why": "Dagon had fallen on his face (5:3).",
      "distance": "mid",
      "gain": -8,
+     "seconds": 3.0,
+     "gap": 0.2
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "philistines",
+     "text": "[shocked, whispering] Dagon… fallen on his face. Before their ark.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 5:3",
+     "why": "Dagon had fallen on his face to the ground before the LORD's ark (5:3).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "sam-dagon",
+     "cls": "action-interpreted",
+     "why": "Dagon had fallen again, broken (5:4).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 3.0,
      "gap": 0.2
     },
     {
@@ -1584,6 +2117,17 @@ export const S1SA_5: Episode = {
      "cls": "scripture-exact",
      "ref": "1SA 5:4-5",
      "gap": 1.4
+    },
+    {
+     "id": "1.p2",
+     "kind": "line",
+     "who": "philistines",
+     "text": "[terrified] His head… his hands… cut off, on the threshold!",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 5:4",
+     "why": "Dagon's head and both his hands were cut off on the threshold (5:4).",
+     "distance": "near",
+     "gap": 0.6
     }
    ]
   },
@@ -1598,33 +2142,46 @@ export const S1SA_5: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-job-calamity",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
     {
-     "id": "2.fx1",
-     "kind": "sfx",
-     "sound": "exo-plagues",
-     "cls": "action-interpreted",
-     "why": "The LORD struck them with tumors (5:6); staging.",
-     "distance": "mid",
-     "gain": -12,
-     "gap": 0.2,
-     "seconds": 3.5
-    },
-    {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] But the LORD’s hand was heavy on the people of Ashdod, and he destroyed them and struck them with tumors, even Ashdod and its borders. When the men of Ashdod saw that it was so, they said,",
+     "text": "[warm] But the LORD’s hand was heavy on the people of Ashdod, and he destroyed them and struck them with tumors, even Ashdod and its borders. When the men of Ashdod saw that it was so,",
      "cls": "scripture-exact",
      "ref": "1SA 5:6-7",
      "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-plague",
+     "cls": "action-interpreted",
+     "why": "The LORD's hand was heavy on the people of Ashdod (5:6).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 1.0
     },
     {
      "id": "2.2",
@@ -1640,7 +2197,7 @@ export const S1SA_5: Episode = {
      "id": "2.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "They sent therefore and gathered together all the lords of the Philistines, and said,",
+     "text": "They sent therefore and gathered together all the lords of the Philistines,",
      "cls": "scripture-exact",
      "ref": "1SA 5:8",
      "gap": 0.5
@@ -1657,15 +2214,6 @@ export const S1SA_5: Episode = {
     },
     {
      "id": "2.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "They answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 5:8",
-     "gap": 0.5
-    },
-    {
-     "id": "2.6",
      "kind": "line",
      "who": "philistine_lords",
      "text": "[decisive] Let the ark of the God of Israel be carried over to Gath.",
@@ -1675,16 +2223,28 @@ export const S1SA_5: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.7",
+     "id": "2.6",
      "kind": "narration",
      "who": "narrator",
-     "text": "They carried the ark of the God of Israel there. It was so, that after they had carried it there, the LORD’s hand was against the city with a very great confusion; and he struck the men of the city, both small and great, so that tumors broke out on them. So they sent God’s ark to Ekron. As God’s ark came to Ekron, the Ekronites cried out, saying,",
+     "text": "They carried the ark of the God of Israel there. It was so, that after they had carried it there, the LORD’s hand was against the city with a very great confusion; and he struck the men of the city, both small and great, so that tumors broke out on them. So they sent God’s ark to Ekron. As God’s ark came to Ekron, the Ekronites cried out,",
      "cls": "scripture-exact",
      "ref": "1SA 5:8-10",
      "gap": 0.5
     },
     {
-     "id": "2.8",
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-plague",
+     "cls": "action-interpreted",
+     "why": "The Ekronites cried out (5:10).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "2.6.start",
+     "offset": 11.0
+    },
+    {
+     "id": "2.7",
      "kind": "line",
      "who": "philistines",
      "text": "[panicked] They have brought the ark of the God of Israel here to us, to kill us and our people.",
@@ -1694,16 +2254,16 @@ export const S1SA_5: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.9",
+     "id": "2.8",
      "kind": "narration",
      "who": "narrator",
-     "text": "They sent therefore and gathered together all the lords of the Philistines, and they said,",
+     "text": "They sent therefore and gathered together all the lords of the Philistines,",
      "cls": "scripture-exact",
      "ref": "1SA 5:11",
      "gap": 0.5
     },
     {
-     "id": "2.10",
+     "id": "2.9",
      "kind": "line",
      "who": "philistines",
      "text": "[desperate] Send the ark of the God of Israel away, and let it go again to its own place, that it not kill us and our people.",
@@ -1713,12 +2273,25 @@ export const S1SA_5: Episode = {
      "gap": 0.5
     },
     {
-     "id": "2.11",
+     "id": "2.10",
      "kind": "narration",
      "who": "narrator",
      "text": "For there was a deadly panic throughout all the city. The hand of God was very heavy there. The men who didn’t die were struck with the tumors; and the cry of the city went up to heaven.",
      "cls": "scripture-exact",
      "ref": "1SA 5:11-12",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "The cry of the city went up to heaven (5:12).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "2.10.start",
+     "offset": 9.0,
      "gap": 3.0
     }
    ]
@@ -1728,7 +2301,7 @@ export const S1SA_5: Episode = {
 
 export const S1SA_6: Episode = {
  "id": "1SA-6",
- "version": 1,
+ "version": 3,
  "title": "The Ark Comes Home",
  "translation": "WEB",
  "refs": [
@@ -1739,12 +2312,13 @@ export const S1SA_6: Episode = {
  "synopsis": "The Philistines send the ark back on a new cart with a guilt offering of gold; the cows go straight to Beth Shemesh, where the harvesters rejoice — and learn to fear.",
  "setting": "The Philistine priests' council, the road to Beth Shemesh, and the wheat harvest.",
  "disclaimer": "The Ark Comes Home is a dramatized adaptation inspired by First Samuel chapter 6. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["lev-altar", "mus-jdg-motif", "mus-job-court", "mus-rut-motif", "rut-harvest"]),
+ "sounds": pick(["dan-night-palace", "lev-altar", "loc-kt-wind", "mus-jdg-motif", "mus-job-court", "mus-rut-motif", "rut-harvest", "sam-cart", "sam-city-cry"]),
  "cast": {
   "narrator": "narrator:george",
   "diviners": "support:diviners",
   "israel": "support:israel",
   "messengers": "support:messengers",
+  "philistine_lords": "support:philistine-lords",
   "philistines": "support:philistines"
  },
  "mix": {
@@ -1765,12 +2339,23 @@ export const S1SA_6: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 45,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -1787,7 +2372,7 @@ export const S1SA_6: Episode = {
      "id": "1.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[slow, deliberate] The LORD’s ark was in the country of the Philistines seven months. The Philistines called for the priests and the diviners, saying,",
+     "text": "[slow, deliberate] The LORD’s ark was in the country of the Philistines seven months. The Philistines called for the priests and the diviners,",
      "cls": "scripture-exact",
      "ref": "1SA 6:1-2",
      "gap": 0.5
@@ -1804,15 +2389,6 @@ export const S1SA_6: Episode = {
     },
     {
      "id": "1.3",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "They said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 6:3",
-     "gap": 0.5
-    },
-    {
-     "id": "1.4",
      "kind": "line",
      "who": "diviners",
      "text": "[grave] If you send away the ark of the God of Israel, don’t send it empty; but by all means return a trespass offering to him. Then you will be healed, and it will be known to you why his hand is not removed from you.",
@@ -1822,16 +2398,7 @@ export const S1SA_6: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Then they said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 6:4",
-     "gap": 0.5
-    },
-    {
-     "id": "1.6",
+     "id": "1.4",
      "kind": "line",
      "who": "philistines",
      "text": "[anxious] What should the trespass offering be which we shall return to him?",
@@ -1841,16 +2408,7 @@ export const S1SA_6: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.7",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "They said,",
-     "cls": "scripture-exact",
-     "ref": "1SA 6:4",
-     "gap": 0.5
-    },
-    {
-     "id": "1.8",
+     "id": "1.5",
      "kind": "line",
      "who": "diviners",
      "text": "[measured] Five golden tumors and five golden mice, for the number of the lords of the Philistines; for one plague was on you all, and on your lords. Therefore you shall make images of your tumors and images of your mice that mar the land; and you shall give glory to the God of Israel. Perhaps he will release his hand from you, from your gods, and from your land.",
@@ -1860,7 +2418,7 @@ export const S1SA_6: Episode = {
      "gap": 0.7
     },
     {
-     "id": "1.9",
+     "id": "1.6",
      "kind": "line",
      "who": "diviners",
      "text": "[measured] Why then do you harden your hearts as the Egyptians and Pharaoh hardened their hearts? When he had worked wonderfully among them, didn’t they let the people go, and they departed? Now therefore take and prepare yourselves a new cart and two milk cows on which there has come no yoke; and tie the cows to the cart, and bring their calves home from them;",
@@ -1870,7 +2428,7 @@ export const S1SA_6: Episode = {
      "gap": 0.7
     },
     {
-     "id": "1.10",
+     "id": "1.7",
      "kind": "line",
      "who": "diviners",
      "text": "[measured] and take the LORD’s ark and lay it on the cart. Put the jewels of gold, which you return him for a trespass offering, in a box by its side; and send it away, that it may go. Behold, if it goes up by the way of its own border to Beth Shemesh, then he has done us this great evil; but if not, then we shall know that it is not his hand that struck us. It was a chance that happened to us.",
@@ -1892,74 +2450,107 @@ export const S1SA_6: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-rut-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
-     "skip": 45
+     "skip": 45,
+     "from": "2.2"
     },
     {
      "id": "b2-env",
      "layer": "environment",
      "sound": "rut-harvest",
-     "gain": -24,
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
      "duck": true,
-     "loop": true
+     "loop": true,
+     "from": "2.p2"
     }
    ],
    "beats": [
     {
      "id": "2.1",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] The men did so, and took two milk cows and tied them to the cart, and shut up their calves at home. They put the LORD’s ark on the cart, and the box with the golden mice and the images of their tumors.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The men did so, and took two milk cows and tied them to the cart, and shut up their calves at home. They put the LORD’s ark on the cart, and the box with the golden mice and the images of their tumors.",
      "cls": "scripture-exact",
      "ref": "1SA 6:10-11",
-     "distance": "near",
      "gap": 0.7
     },
     {
      "id": "2.2",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] The cows took the straight way by the way to Beth Shemesh. They went along the highway, lowing as they went, and didn’t turn away to the right hand or to the left; and the lords of the Philistines went after them to the border of Beth Shemesh. The people of Beth Shemesh were reaping their wheat harvest in the valley; and they lifted up their eyes and saw the ark, and rejoiced to see it.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The cows took the straight way by the way to Beth Shemesh. They went along the highway, lowing as they went, and didn’t turn away to the right hand or to the left; and the lords of the Philistines went after them to the border of Beth Shemesh. The people of Beth Shemesh were reaping their wheat harvest in the valley; and they lifted up their eyes and saw the ark, and rejoiced to see it.",
      "cls": "scripture-exact",
      "ref": "1SA 6:12-13",
-     "distance": "near",
      "gap": 0.7
     },
     {
      "id": "2.fx1",
      "kind": "sfx",
-     "sound": "lev-altar",
+     "sound": "sam-cart",
      "cls": "action-interpreted",
-     "why": "They offered the cows as a burnt offering (6:14); staging.",
+     "why": "They went along the highway, lowing as they went (6:12).",
      "distance": "mid",
-     "gain": -12,
-     "gap": 0.2,
-     "seconds": 3.0
+     "gain": -9,
+     "seconds": 7.0,
+     "at": "2.2.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "philistine_lords",
+     "text": "[uneasy, watching] Straight for Beth Shemesh… then it was his hand.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 6:9-12",
+     "why": "If it goes up to Beth Shemesh, he has done us this great evil (6:9); the cows took the straight way (6:12).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.p2",
+     "kind": "line",
+     "who": "israel",
+     "text": "[astonished, shouting] Look! The ark of the LORD — it's coming home!",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 6:13",
+     "why": "They lifted up their eyes and saw the ark, and rejoiced to see it (6:13).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.3",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] The cart came into the field of Joshua of Beth Shemesh, and stood there, where there was a great stone. Then they split the wood of the cart and offered up the cows for a burnt offering to the LORD.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The cart came into the field of Joshua of Beth Shemesh, and stood there, where there was a great stone. Then they split the wood of the cart and offered up the cows for a burnt offering to the LORD.",
      "cls": "scripture-exact",
      "ref": "1SA 6:14",
-     "distance": "near",
      "gap": 0.7
     },
     {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "lev-altar",
+     "cls": "action-interpreted",
+     "why": "They split the wood of the cart and offered the cows as a burnt offering (6:14).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 4.0
+    },
+    {
      "id": "2.4",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] The Levites took down the LORD’s ark and the box that was with it, in which the jewels of gold were, and put them on the great stone; and the men of Beth Shemesh offered burnt offerings and sacrificed sacrifices the same day to the LORD. When the five lords of the Philistines had seen it, they returned to Ekron the same day.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The Levites took down the LORD’s ark and the box that was with it, in which the jewels of gold were, and put them on the great stone; and the men of Beth Shemesh offered burnt offerings and sacrificed sacrifices the same day to the LORD. When the five lords of the Philistines had seen it, they returned to Ekron the same day.",
      "cls": "scripture-exact",
      "ref": "1SA 6:15-16",
-     "distance": "near",
      "gap": 1.4
     }
    ]
@@ -1975,49 +2566,89 @@ export const S1SA_6: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-job-court",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
     {
      "id": "3.1",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] These are the golden tumors which the Philistines returned for a trespass offering to the LORD: for Ashdod one, for Gaza one, for Ashkelon one, for Gath one, for Ekron one;",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] These are the golden tumors which the Philistines returned for a trespass offering to the LORD: for Ashdod one, for Gaza one, for Ashkelon one, for Gath one, for Ekron one;",
      "cls": "scripture-exact",
      "ref": "1SA 6:17",
-     "distance": "near",
      "gap": 0.7
     },
     {
      "id": "3.2",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] and the golden mice, according to the number of all the cities of the Philistines belonging to the five lords, both of fortified cities and of country villages, even to the great stone on which they set down the LORD’s ark. That stone remains to this day in the field of Joshua of Beth Shemesh.",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "and the golden mice, according to the number of all the cities of the Philistines belonging to the five lords, both of fortified cities and of country villages, even to the great stone on which they set down the LORD’s ark. That stone remains to this day in the field of Joshua of Beth Shemesh.",
      "cls": "scripture-exact",
      "ref": "1SA 6:18",
-     "distance": "near",
      "gap": 0.7
     },
     {
      "id": "3.3",
-     "kind": "line",
-     "who": "diviners",
-     "text": "[measured] He struck of the men of Beth Shemesh, because they had looked into the LORD’s ark, he struck fifty thousand seventy of the men. Then the people mourned, because the LORD had struck the people with a great slaughter. The men of Beth Shemesh said, Who is able to stand before the LORD, this holy God? To whom shall he go up from us? They sent messengers to the inhabitants of Kiriath Jearim, saying,",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He struck of the men of Beth Shemesh, because they had looked into the LORD’s ark, he struck fifty thousand seventy of the men. Then the people mourned, because the LORD had struck the people with a great slaughter.",
      "cls": "scripture-exact",
-     "ref": "1SA 6:19-21",
-     "distance": "near",
-     "gap": 0.7
+     "ref": "1SA 6:19",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "The people mourned, because the LORD had struck them (6:19).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.5,
+     "at": "3.3.start",
+     "offset": 4.0
     },
     {
      "id": "3.4",
      "kind": "line",
-     "who": "diviners",
-     "text": "[measured] The Philistines have brought back the LORD’s ark. Come down and bring it up to yourselves.",
+     "who": "israel",
+     "text": "[afraid] Who is able to stand before the LORD, this holy God? To whom shall he go up from us?",
+     "cls": "scripture-exact",
+     "ref": "1SA 6:20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They sent messengers to the inhabitants of Kiriath Jearim,",
+     "cls": "scripture-exact",
+     "ref": "1SA 6:21",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "messengers",
+     "text": "[urgent] The Philistines have brought back the LORD’s ark. Come down and bring it up to yourselves.",
      "cls": "scripture-exact",
      "ref": "1SA 6:21",
      "distance": "near",
@@ -2030,7 +2661,7 @@ export const S1SA_6: Episode = {
 
 export const S1SA_7: Episode = {
  "id": "1SA-7",
- "version": 1,
+ "version": 2,
  "title": "Ebenezer",
  "translation": "WEB",
  "refs": [
@@ -2041,10 +2672,11 @@ export const S1SA_7: Episode = {
  "synopsis": "Twenty years later Israel turns back to the LORD at Mizpah. The Philistines attack, the LORD thunders, and Samuel sets up a stone: the LORD helped us until now.",
  "setting": "Kiriath Jearim and Mizpah.",
  "disclaimer": "Ebenezer is a dramatized adaptation inspired by First Samuel chapter 7. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["1sa-valley", "jos-battle", "mus-1sa-motif", "mus-jdg-motif", "mus-psa-motif", "trailer-boom"]),
+ "sounds": pick(["1sa-valley", "hos-village", "jos-battle", "lev-altar", "mus-1sa-motif", "mus-jdg-motif", "mus-psa-motif", "sam-journey", "sam-stone", "sam-thunder", "sam-water"]),
  "cast": {
   "narrator": "narrator:george",
   "israel": "support:israel",
+  "philistines": "support:philistines",
   "samuel": "samuel@old"
  },
  "mix": {
@@ -2065,11 +2697,22 @@ export const S1SA_7: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-psa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -2086,7 +2729,7 @@ export const S1SA_7: Episode = {
      "id": "1.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[slow, deliberate] The men of Kiriath Jearim came and took the LORD’s ark, and brought it into Abinadab’s house on the hill, and consecrated Eleazar his son to keep the LORD’s ark. From the day that the ark stayed in Kiriath Jearim, the time was long—for it was twenty years; and all the house of Israel lamented after the LORD. Samuel spoke to all the house of Israel, saying,",
+     "text": "[slow, deliberate] The men of Kiriath Jearim came and took the LORD’s ark, and brought it into Abinadab’s house on the hill, and consecrated Eleazar his son to keep the LORD’s ark. From the day that the ark stayed in Kiriath Jearim, the time was long—for it was twenty years; and all the house of Israel lamented after the LORD. Samuel spoke to all the house of Israel,",
      "cls": "scripture-exact",
      "ref": "1SA 7:1-3",
      "gap": 0.5
@@ -2105,9 +2748,9 @@ export const S1SA_7: Episode = {
      "id": "1.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "Then the children of Israel removed the Baals and the Ashtaroth, and served the LORD only. Samuel said,",
+     "text": "Then the children of Israel removed the Baals and the Ashtaroth, and served the LORD only.",
      "cls": "scripture-exact",
-     "ref": "1SA 7:4-5",
+     "ref": "1SA 7:4",
      "gap": 0.5
     },
     {
@@ -2124,10 +2767,22 @@ export const S1SA_7: Episode = {
      "id": "1.5",
      "kind": "narration",
      "who": "narrator",
-     "text": "They gathered together to Mizpah, and drew water, and poured it out before the LORD, and fasted on that day, and said there,",
+     "text": "They gathered together to Mizpah, and drew water, and poured it out before the LORD, and fasted on that day,",
      "cls": "scripture-exact",
      "ref": "1SA 7:6",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "They drew water and poured it out before the LORD (7:6).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.5,
+     "at": "1.5.start",
+     "offset": 1.0
     },
     {
      "id": "1.6",
@@ -2161,17 +2816,18 @@ export const S1SA_7: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
-     "skip": 15
+     "skip": 15,
+     "from": "2.2"
     },
     {
      "id": "b2-env",
      "layer": "environment",
      "sound": "1sa-valley",
-     "gain": -26,
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -2184,9 +2840,9 @@ export const S1SA_7: Episode = {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] When the Philistines heard that the children of Israel were gathered together at Mizpah, the lords of the Philistines went up against Israel. When the children of Israel heard it, they were afraid of the Philistines. The children of Israel said to Samuel,",
+     "text": "[warm] When the Philistines heard that the children of Israel were gathered together at Mizpah, the lords of the Philistines went up against Israel. When the children of Israel heard it, they were afraid of the Philistines.",
      "cls": "scripture-exact",
-     "ref": "1SA 7:7-8",
+     "ref": "1SA 7:7",
      "gap": 0.5
     },
     {
@@ -2209,34 +2865,82 @@ export const S1SA_7: Episode = {
      "gap": 0.7
     },
     {
-     "id": "2.fx1",
-     "kind": "sfx",
-     "sound": "trailer-boom",
-     "cls": "action-interpreted",
-     "why": "The LORD thundered with a great thunder (7:10); staging.",
-     "distance": "mid",
-     "gain": -6,
-     "gap": 0.2
-    },
-    {
      "id": "2.fx2",
      "kind": "sfx",
-     "sound": "jos-battle",
+     "sound": "sam-thunder",
      "cls": "action-interpreted",
-     "why": "Israel pursued the Philistines (7:11); staging.",
+     "why": "The LORD thundered with a great thunder (7:10).",
      "distance": "mid",
-     "gain": -11,
-     "gap": 0.2,
-     "seconds": 4.0
+     "gain": -6,
+     "seconds": 6.0,
+     "at": "2.3.start",
+     "offset": 15.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "lev-altar",
+     "cls": "action-interpreted",
+     "why": "Samuel offered a suckling lamb as a burnt offering (7:9).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[crying out] LORD, save your people Israel!",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 7:9",
+     "why": "Samuel cried to the LORD for Israel, and the LORD answered him (7:9).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.p2",
+     "kind": "line",
+     "who": "philistines",
+     "text": "[panicked, shouting] The thunder — run!",
+     "cls": "dramatized",
+     "ref": "1SA 7:10",
+     "why": "The LORD thundered and confused them, and they were struck down (7:10).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.4",
      "kind": "narration",
      "who": "narrator",
-     "text": "The men of Israel went out of Mizpah and pursued the Philistines, and struck them until they came under Beth Kar. Then Samuel took a stone and set it between Mizpah and Shen, and called its name Ebenezer, saying,",
+     "text": "The men of Israel went out of Mizpah and pursued the Philistines, and struck them until they came under Beth Kar. Then Samuel took a stone and set it between Mizpah and Shen, and called its name Ebenezer,",
      "cls": "scripture-exact",
      "ref": "1SA 7:11-12",
      "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "Israel pursued the Philistines (7:11).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.4.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "sam-stone",
+     "cls": "action-interpreted",
+     "why": "Samuel took a stone and set it up (7:12).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 2.5,
+     "gap": 0.2
     },
     {
      "id": "2.5",
@@ -2270,11 +2974,22 @@ export const S1SA_7: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
      "tail": 3
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -2285,6 +3000,19 @@ export const S1SA_7: Episode = {
      "text": "[warm] Samuel judged Israel all the days of his life. He went from year to year in a circuit to Bethel, Gilgal, and Mizpah; and he judged Israel in all those places. His return was to Ramah, for his house was there, and he judged Israel there; and he built an altar to the LORD there.",
      "cls": "scripture-exact",
      "ref": "1SA 7:15-17",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-journey",
+     "cls": "action-interpreted",
+     "why": "He went in a circuit to Bethel, Gilgal and Mizpah (7:16).",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 5.0,
+     "at": "3.1.start",
+     "offset": 3.0,
      "gap": 3.0
     }
    ]
@@ -2294,7 +3022,7 @@ export const S1SA_7: Episode = {
 
 export const S1SA_8: Episode = {
  "id": "1SA-8",
- "version": 1,
+ "version": 2,
  "title": "Give Us a King",
  "translation": "WEB",
  "refs": [
@@ -2305,7 +3033,7 @@ export const S1SA_8: Episode = {
  "synopsis": "Samuel's sons don't walk in his ways, and the elders demand a king like all the nations. The LORD answers: they have rejected me — give them a king, and warn them.",
  "setting": "Ramah, where the elders of Israel come to Samuel.",
  "disclaimer": "Give Us a King is a dramatized adaptation inspired by First Samuel chapter 8. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["mus-1sa-motif", "mus-jdg-motif", "mus-job-court"]),
+ "sounds": pick(["hos-market", "loc-kt-wind", "mus-1sa-motif", "mus-jdg-motif", "mus-job-court", "num-murmur"]),
  "cast": {
   "narrator": "narrator:george",
   "israel": "support:israel",
@@ -2330,12 +3058,25 @@ export const S1SA_8: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 15,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-market",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.1",
+     "to": "1.p2"
     }
    ],
    "beats": [
@@ -2358,13 +3099,36 @@ export const S1SA_8: Episode = {
      "gap": 0.7
     },
     {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[low, complaining] Joel and Abijah take bribes… and pervert justice.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 8:3",
+     "why": "His sons turned aside after dishonest gain, took bribes, and perverted justice (8:3).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
      "id": "1.2",
      "kind": "narration",
      "who": "narrator",
-     "text": "Then all the elders of Israel gathered themselves together and came to Samuel to Ramah. They said to him,",
+     "text": "Then all the elders of Israel gathered themselves together and came to Samuel to Ramah.",
      "cls": "scripture-exact",
-     "ref": "1SA 8:4-5",
+     "ref": "1SA 8:4",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "num-murmur",
+     "cls": "action-interpreted",
+     "why": "All the elders of Israel gathered together and came to Samuel (8:4).",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 0.5
     },
     {
      "id": "1.3",
@@ -2380,10 +3144,21 @@ export const S1SA_8: Episode = {
      "id": "1.4",
      "kind": "narration",
      "who": "narrator",
-     "text": "But the thing displeased Samuel when they said, Give us a king to judge us. Samuel prayed to the LORD. The LORD said to Samuel,",
+     "text": "But the thing displeased Samuel when they said, Give us a king to judge us. Samuel prayed to the LORD.",
      "cls": "scripture-exact",
-     "ref": "1SA 8:6-7",
+     "ref": "1SA 8:6",
      "gap": 0.5
+    },
+    {
+     "id": "1.p2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[hurt, quietly] A king… they want a king.",
+     "cls": "dramatized",
+     "ref": "1SA 8:6",
+     "why": "The thing displeased Samuel when they said, Give us a king (8:6).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "1.5",
@@ -2424,10 +3199,22 @@ export const S1SA_8: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-job-court",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
-     "duck": true
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -2435,9 +3222,9 @@ export const S1SA_8: Episode = {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] Samuel told all the LORD’s words to the people who asked him for a king. He said,",
+     "text": "[warm] Samuel told all the LORD’s words to the people who asked him for a king.",
      "cls": "scripture-exact",
-     "ref": "1SA 8:10-11",
+     "ref": "1SA 8:10",
      "gap": 0.5
     },
     {
@@ -2483,12 +3270,24 @@ export const S1SA_8: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-jdg-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
      "skip": 45,
-     "tail": 3
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-market",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -2496,10 +3295,22 @@ export const S1SA_8: Episode = {
      "id": "3.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] But the people refused to listen to the voice of Samuel; and they said,",
+     "text": "[warm] But the people refused to listen to the voice of Samuel;",
      "cls": "scripture-exact",
      "ref": "1SA 8:19",
      "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "num-murmur",
+     "cls": "action-interpreted",
+     "why": "The people refused to listen to the voice of Samuel (8:19).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "3.1.start",
+     "offset": 0.5
     },
     {
      "id": "3.2",
@@ -2515,9 +3326,9 @@ export const S1SA_8: Episode = {
      "id": "3.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "Samuel heard all the words of the people, and he rehearsed them in the ears of the LORD. The LORD said to Samuel,",
+     "text": "Samuel heard all the words of the people, and he rehearsed them in the ears of the LORD.",
      "cls": "scripture-exact",
-     "ref": "1SA 8:21-22",
+     "ref": "1SA 8:21",
      "gap": 0.5
     },
     {
@@ -2535,15 +3346,6 @@ export const S1SA_8: Episode = {
     },
     {
      "id": "3.5",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Samuel said to the men of Israel,",
-     "cls": "scripture-exact",
-     "ref": "1SA 8:22",
-     "gap": 0.5
-    },
-    {
-     "id": "3.6",
      "kind": "line",
      "who": "samuel",
      "text": "[resigned] Everyone go to your own city.",
@@ -2559,7 +3361,7 @@ export const S1SA_8: Episode = {
 
 export const S1SA_9: Episode = {
  "id": "1SA-9",
- "version": 1,
+ "version": 2,
  "title": "The Lost Donkeys",
  "translation": "WEB",
  "refs": [
@@ -2570,7 +3372,7 @@ export const S1SA_9: Episode = {
  "synopsis": "A tall young Benjamite goes looking for his father's lost donkeys and finds the prophet Samuel — and the LORD's chosen ruler is welcomed to the seer's table.",
  "setting": "The hill country of Ephraim and Benjamin, and a town in Zuph where the seer has come.",
  "disclaimer": "The Lost Donkeys is a dramatized adaptation inspired by First Samuel chapter 9. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["deu-plains", "mus-1sa-motif", "mus-psa-motif", "mus-rut-motif", "num-donkey"]),
+ "sounds": pick(["deu-plains", "hos-village", "loc-kt-insects", "mus-1sa-motif", "mus-psa-motif", "mus-rut-motif", "num-donkey", "sam-dawn", "sam-feast", "sam-journey", "sam-well"]),
  "cast": {
   "narrator": "narrator:george",
   "kish": "support:kish",
@@ -2598,8 +3400,8 @@ export const S1SA_9: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-rut-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 30,
@@ -2609,7 +3411,7 @@ export const S1SA_9: Episode = {
      "id": "b1-env",
      "layer": "environment",
      "sound": "deu-plains",
-     "gain": -26,
+     "gain": -21,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -2637,24 +3439,25 @@ export const S1SA_9: Episode = {
      "gap": 0.7
     },
     {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The donkeys of Kish, Saul’s father, were lost.",
+     "cls": "scripture-exact",
+     "ref": "1SA 9:3",
+     "gap": 0.5
+    },
+    {
      "id": "1.fx1",
      "kind": "sfx",
      "sound": "num-donkey",
      "cls": "action-interpreted",
-     "why": "The donkeys of Kish were lost (9:3); staging.",
+     "why": "The donkeys of Kish were lost (9:3).",
      "distance": "mid",
-     "gain": -12,
-     "gap": 0.2,
-     "seconds": 2.5
-    },
-    {
-     "id": "1.2",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "The donkeys of Kish, Saul’s father, were lost. Kish said to Saul his son,",
-     "cls": "scripture-exact",
-     "ref": "1SA 9:3",
-     "gap": 0.5
+     "gain": -11,
+     "seconds": 3.0,
+     "at": "1.2.start",
+     "offset": 2.0
     },
     {
      "id": "1.3",
@@ -2670,10 +3473,33 @@ export const S1SA_9: Episode = {
      "id": "1.4",
      "kind": "narration",
      "who": "narrator",
-     "text": "He passed through the hill country of Ephraim, and passed through the land of Shalishah, but they didn’t find them. Then they passed through the land of Shaalim, and they weren’t there. Then he passed through the land of the Benjamites, but they didn’t find them. When they had come to the land of Zuph, Saul said to his servant who was with him,",
+     "text": "He passed through the hill country of Ephraim, and passed through the land of Shalishah, but they didn’t find them. Then they passed through the land of Shaalim, and they weren’t there. Then he passed through the land of the Benjamites, but they didn’t find them. When they had come to the land of Zuph,",
      "cls": "scripture-exact",
      "ref": "1SA 9:4-5",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-journey",
+     "cls": "action-interpreted",
+     "why": "He passed through the hill country of Ephraim (9:4).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 0.5
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[tired] Nothing here either… three days in these hills.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 9:4",
+     "why": "They passed through the land, but they didn't find them (9:4).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "1.5",
@@ -2687,15 +3513,6 @@ export const S1SA_9: Episode = {
     },
     {
      "id": "1.6",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "The servant said to him,",
-     "cls": "scripture-exact",
-     "ref": "1SA 9:6",
-     "gap": 0.5
-    },
-    {
-     "id": "1.7",
      "kind": "line",
      "who": "servant",
      "text": "[hopeful] Behold now, there is a man of God in this city, and he is a man who is held in honor. All that he says surely happens. Now let’s go there. Perhaps he can tell us which way to go.",
@@ -2705,16 +3522,7 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.8",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Then Saul said to his servant,",
-     "cls": "scripture-exact",
-     "ref": "1SA 9:7",
-     "gap": 0.5
-    },
-    {
-     "id": "1.9",
+     "id": "1.7",
      "kind": "line",
      "who": "saul",
      "text": "[doubtful] But behold, if we go, what should we bring the man? For the bread is spent in our sacks, and there is not a present to bring to the man of God. What do we have?",
@@ -2724,16 +3532,16 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.10",
+     "id": "1.8",
      "kind": "narration",
      "who": "narrator",
-     "text": "The servant answered Saul again and said,",
+     "text": "The servant answered Saul again",
      "cls": "scripture-exact",
      "ref": "1SA 9:8",
      "gap": 0.5
     },
     {
-     "id": "1.11",
+     "id": "1.9",
      "kind": "line",
      "who": "servant",
      "text": "[eager] Behold, I have in my hand the fourth part of a shekel of silver. I will give that to the man of God, to tell us our way.",
@@ -2743,16 +3551,16 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.12",
+     "id": "1.10",
      "kind": "narration",
      "who": "narrator",
-     "text": "(In earlier times in Israel, when a man went to inquire of God, he said, Come! Let’s go to the seer; for he who is now called a prophet was before called a seer.) Then Saul said to his servant,",
+     "text": "(In earlier times in Israel, when a man went to inquire of God, he said, Come! Let’s go to the seer; for he who is now called a prophet was before called a seer.)",
      "cls": "scripture-exact",
-     "ref": "1SA 9:9-10",
+     "ref": "1SA 9:9",
      "gap": 0.5
     },
     {
-     "id": "1.13",
+     "id": "1.11",
      "kind": "line",
      "who": "saul",
      "text": "[decided] Well said. Come! Let’s go.",
@@ -2762,16 +3570,28 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.14",
+     "id": "1.12",
      "kind": "narration",
      "who": "narrator",
-     "text": "So they went to the city where the man of God was. As they went up the ascent to the city, they found young maidens going out to draw water, and said to them,",
+     "text": "So they went to the city where the man of God was. As they went up the ascent to the city, they found young maidens going out to draw water,",
      "cls": "scripture-exact",
      "ref": "1SA 9:10-11",
      "gap": 0.5
     },
     {
-     "id": "1.15",
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "sam-well",
+     "cls": "action-interpreted",
+     "why": "They found young maidens going out to draw water (9:11).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "1.12.start",
+     "offset": 5.0
+    },
+    {
+     "id": "1.13",
      "kind": "line",
      "who": "saul",
      "text": "[asking] Is the seer here?",
@@ -2781,16 +3601,16 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.16",
+     "id": "1.14",
      "kind": "narration",
      "who": "narrator",
-     "text": "They answered them and said,",
+     "text": "They answered them",
      "cls": "scripture-exact",
      "ref": "1SA 9:12",
      "gap": 0.5
     },
     {
-     "id": "1.17",
+     "id": "1.15",
      "kind": "line",
      "who": "maidens",
      "text": "[cheerful] He is. Behold, he is before you. Hurry now, for he has come today into the city; for the people have a sacrifice today in the high place.",
@@ -2800,7 +3620,7 @@ export const S1SA_9: Episode = {
      "gap": 0.7
     },
     {
-     "id": "1.18",
+     "id": "1.16",
      "kind": "line",
      "who": "maidens",
      "text": "[cheerful] As soon as you have come into the city, you will immediately find him before he goes up to the high place to eat; for the people will not eat until he comes, because he blesses the sacrifice. Afterwards those who are invited eat. Now therefore go up; for at this time you will find him.",
@@ -2810,7 +3630,7 @@ export const S1SA_9: Episode = {
      "gap": 0.5
     },
     {
-     "id": "1.19",
+     "id": "1.17",
      "kind": "narration",
      "who": "narrator",
      "text": "They went up to the city. As they came within the city, behold, Samuel came out toward them to go up to the high place.",
@@ -2831,11 +3651,23 @@ export const S1SA_9: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
-     "skip": 15
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -2843,7 +3675,7 @@ export const S1SA_9: Episode = {
      "id": "2.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] Now the LORD had revealed to Samuel a day before Saul came, saying,",
+     "text": "[warm] Now the LORD had revealed to Samuel a day before Saul came,",
      "cls": "scripture-exact",
      "ref": "1SA 9:15",
      "gap": 0.5
@@ -2865,7 +3697,7 @@ export const S1SA_9: Episode = {
      "id": "2.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "When Samuel saw Saul, the LORD said to him,",
+     "text": "When Samuel saw Saul,",
      "cls": "scripture-exact",
      "ref": "1SA 9:17",
      "gap": 0.5
@@ -2887,7 +3719,7 @@ export const S1SA_9: Episode = {
      "id": "2.5",
      "kind": "narration",
      "who": "narrator",
-     "text": "Then Saul approached Samuel in the gateway, and said,",
+     "text": "Then Saul approached Samuel in the gateway,",
      "cls": "scripture-exact",
      "ref": "1SA 9:18",
      "gap": 0.5
@@ -2906,7 +3738,7 @@ export const S1SA_9: Episode = {
      "id": "2.7",
      "kind": "narration",
      "who": "narrator",
-     "text": "Samuel answered Saul and said,",
+     "text": "Samuel answered Saul",
      "cls": "scripture-exact",
      "ref": "1SA 9:19",
      "gap": 0.5
@@ -2923,15 +3755,6 @@ export const S1SA_9: Episode = {
     },
     {
      "id": "2.9",
-     "kind": "narration",
-     "who": "narrator",
-     "text": "Saul answered,",
-     "cls": "scripture-exact",
-     "ref": "1SA 9:21",
-     "gap": 0.5
-    },
-    {
-     "id": "2.10",
      "kind": "line",
      "who": "saul",
      "text": "[humble, puzzled] Am I not a Benjamite, of the smallest of the tribes of Israel? And my family the least of all the families of the tribe of Benjamin? Why then do you speak to me like this?",
@@ -2953,11 +3776,37 @@ export const S1SA_9: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-psa-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
-     "tail": 3
+     "tail": 3,
+     "from": "3.p1"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sam-feast",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.1",
+     "to": "3.5"
+    },
+    {
+     "id": "b3-env2",
+     "layer": "environment",
+     "sound": "loc-kt-insects",
+     "gain": -22,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.6"
     }
    ],
    "beats": [
@@ -2965,10 +3814,21 @@ export const S1SA_9: Episode = {
      "id": "3.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[warm] Samuel took Saul and his servant and brought them into the guest room, and made them sit in the best place among those who were invited, who were about thirty persons. Samuel said to the cook,",
+     "text": "[warm] Samuel took Saul and his servant and brought them into the guest room, and made them sit in the best place among those who were invited, who were about thirty persons.",
      "cls": "scripture-exact",
-     "ref": "1SA 9:22-23",
+     "ref": "1SA 9:22",
      "gap": 0.5
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[warm, welcoming] Sit here — at the head of the table.",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 9:22",
+     "why": "Samuel made them sit in the best place among those who were invited (9:22).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "3.2",
@@ -2984,7 +3844,7 @@ export const S1SA_9: Episode = {
      "id": "3.3",
      "kind": "narration",
      "who": "narrator",
-     "text": "The cook took up the thigh, and that which was on it, and set it before Saul. Samuel said,",
+     "text": "The cook took up the thigh, and that which was on it, and set it before Saul.",
      "cls": "scripture-exact",
      "ref": "1SA 9:24",
      "gap": 0.5
@@ -3003,10 +3863,22 @@ export const S1SA_9: Episode = {
      "id": "3.5",
      "kind": "narration",
      "who": "narrator",
-     "text": "So Saul ate with Samuel that day. When they had come down from the high place into the city, he talked with Saul on the housetop. They arose early; and about daybreak, Samuel called to Saul on the housetop, saying,",
+     "text": "So Saul ate with Samuel that day. When they had come down from the high place into the city, he talked with Saul on the housetop. They arose early; and about daybreak, Samuel called to Saul on the housetop,",
      "cls": "scripture-exact",
      "ref": "1SA 9:24-26",
      "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-dawn",
+     "cls": "action-interpreted",
+     "why": "About daybreak (9:26).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "3.5.start",
+     "offset": 9.0
     },
     {
      "id": "3.6",
@@ -3022,7 +3894,7 @@ export const S1SA_9: Episode = {
      "id": "3.7",
      "kind": "narration",
      "who": "narrator",
-     "text": "Saul arose, and they both went outside, he and Samuel, together. As they were going down at the end of the city, Samuel said to Saul,",
+     "text": "Saul arose, and they both went outside, he and Samuel, together. As they were going down at the end of the city,",
      "cls": "scripture-exact",
      "ref": "1SA 9:26-27",
      "gap": 0.5
@@ -3041,7 +3913,7 @@ export const S1SA_9: Episode = {
      "id": "3.9",
      "kind": "narration",
      "who": "narrator",
-     "text": "He went ahead, then Samuel said,",
+     "text": "He went ahead,",
      "cls": "scripture-exact",
      "ref": "1SA 9:27",
      "gap": 0.5
@@ -3063,7 +3935,7 @@ export const S1SA_9: Episode = {
 
 export const S1SA_10: Episode = {
  "id": "1SA-10",
- "version": 1,
+ "version": 3,
  "title": "Long Live the King",
  "translation": "WEB",
  "refs": [
@@ -3074,7 +3946,7 @@ export const S1SA_10: Episode = {
  "synopsis": "Samuel anoints Saul in secret and gives him three signs. The Spirit comes on him among the prophets, and at Mizpah the lot falls on Saul — hiding among the baggage.",
  "setting": "The road from Ramah, Gibeah of God, and the assembly at Mizpah.",
  "disclaimer": "Long Live the King is a dramatized adaptation inspired by First Samuel chapter 10. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["2sa-dance", "jos-horns", "mus-1sa-motif", "mus-psa-motif"]),
+ "sounds": pick(["deu-plains", "hos-village", "mus-1sa-motif", "mus-psa-motif", "num-camp", "sam-crowd-shout", "sam-lots", "sam-oil", "sam-prophets"]),
  "cast": {
   "narrator": "narrator:george",
   "bystander": "support:bystander",
@@ -3103,12 +3975,23 @@ export const S1SA_10: Episode = {
      "id": "b1-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
      "skip": 15,
      "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
@@ -3125,10 +4008,22 @@ export const S1SA_10: Episode = {
      "id": "1.1",
      "kind": "narration",
      "who": "narrator",
-     "text": "[slow, deliberate] Then Samuel took the vial of oil and poured it on his head, then kissed him and said,",
+     "text": "[slow, deliberate] Then Samuel took the vial of oil and poured it on his head, then kissed him",
      "cls": "scripture-exact",
      "ref": "1SA 10:1",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-oil",
+     "cls": "action-interpreted",
+     "why": "Samuel poured the vial of oil on his head (10:1).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 2.5
     },
     {
      "id": "1.2",
@@ -3193,53 +4088,134 @@ export const S1SA_10: Episode = {
      "id": "b2-mus",
      "layer": "music",
      "sound": "mus-psa-motif",
-     "gain": -16,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 3,
      "duck": true,
-     "skip": 15
+     "skip": 15,
+     "from": "2.p1"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
     {
      "id": "2.1",
-     "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] It was so, that when he had turned his back to go from Samuel, God gave him another heart; and all those signs happened that day. When they came there to the hill, behold, a band of prophets met him; and the Spirit of God came mightily on him, and he prophesied among them. When all who knew him before saw that, behold, he prophesied with the prophets, then the people said to one another,",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] It was so, that when he had turned his back to go from Samuel, God gave him another heart; and all those signs happened that day. When they came there to the hill, behold, a band of prophets met him; and the Spirit of God came mightily on him, and he prophesied among them. When all who knew him before saw that, behold, he prophesied with the prophets,",
      "cls": "scripture-exact",
      "ref": "1SA 10:9-11",
-     "distance": "near",
-     "gap": 0.7
+     "gap": 0.5
     },
     {
      "id": "2.fx1",
      "kind": "sfx",
-     "sound": "2sa-dance",
+     "sound": "sam-prophets",
      "cls": "action-interpreted",
-     "why": "A band of prophets with instruments (10:5, 10:10); staging.",
+     "why": "A band of prophets met him (10:10).",
      "distance": "mid",
-     "gain": -13,
-     "gap": 0.2,
-     "seconds": 3.5
+     "gain": -10,
+     "seconds": 7.0,
+     "at": "2.1.start",
+     "offset": 10.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[wondering, quiet] Something has changed in me…",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 10:9",
+     "why": "God gave him another heart (10:9).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "2.2",
      "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] What is this that has come to the son of Kish? Is Saul also among the prophets? One from the same place answered, Who is their father? Therefore it became a proverb, Is Saul also among the prophets? When he had finished prophesying, he came to the high place. Saul’s uncle said to him and to his servant, Where did you go? He said, To seek the donkeys. When we saw that they were not found, we came to Samuel.",
+     "who": "israel",
+     "text": "[astonished] What is this that has come to the son of Kish? Is Saul also among the prophets?",
      "cls": "scripture-exact",
-     "ref": "1SA 10:11-14",
+     "ref": "1SA 10:11",
      "distance": "near",
-     "gap": 0.7
+     "gap": 0.5
     },
     {
      "id": "2.3",
      "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] Saul’s uncle said, Please tell me what Samuel said to you. Saul said to his uncle, He told us plainly that the donkeys were found. But concerning the matter of the kingdom, of which Samuel spoke, he didn’t tell him.",
+     "who": "bystander",
+     "text": "[dry] Who is their father?",
      "cls": "scripture-exact",
-     "ref": "1SA 10:15-16",
+     "ref": "1SA 10:12",
      "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore it became a proverb, Is Saul also among the prophets? When he had finished prophesying, he came to the high place.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:12-13",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "uncle",
+     "text": "[curious] Where did you go?",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[plain] To seek the donkeys. When we saw that they were not found, we came to Samuel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "uncle",
+     "text": "[eager] Please tell me what Samuel said to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[guarded] He told us plainly that the donkeys were found.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But concerning the matter of the kingdom, of which Samuel spoke, he didn’t tell him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:16",
      "gap": 1.4
     }
    ]
@@ -3255,32 +4231,43 @@ export const S1SA_10: Episode = {
      "id": "b3-mus",
      "layer": "music",
      "sound": "mus-1sa-motif",
-     "gain": -14,
-     "fadeIn": 2.5,
+     "gain": -18,
+     "fadeIn": 3,
      "fadeOut": 4,
      "duck": true,
      "skip": 15,
-     "tail": 3
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
     }
    ],
    "beats": [
     {
      "id": "3.1",
-     "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] Samuel called the people together to the LORD to Mizpah; and he said to the children of Israel, The LORD, the God of Israel, says ‘I brought Israel up out of Egypt and I delivered you out of the hand of the Egyptians, and out of the hand of all the kingdoms that oppressed you.’",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Samuel called the people together to the LORD to Mizpah;",
      "cls": "scripture-exact",
-     "ref": "1SA 10:17-18",
-     "distance": "near",
-     "gap": 0.7
+     "ref": "1SA 10:17",
+     "gap": 0.5
     },
     {
      "id": "3.2",
      "kind": "line",
      "who": "samuel",
-     "text": "[solemn, warm] But you have today rejected your God, who himself saves you out of all your calamities and your distresses; and you have said to him, ‘No! Set a king over us!’ Now therefore present yourselves before the LORD by your tribes and by your thousands. So Samuel brought all the tribes of Israel near, and the tribe of Benjamin was chosen.",
+     "text": "[grave] The LORD, the God of Israel, says ‘I brought Israel up out of Egypt and I delivered you out of the hand of the Egyptians, and out of the hand of all the kingdoms that oppressed you.’",
      "cls": "scripture-exact",
-     "ref": "1SA 10:19-20",
+     "ref": "1SA 10:18",
      "distance": "near",
      "gap": 0.7
     },
@@ -3288,41 +4275,154 @@ export const S1SA_10: Episode = {
      "id": "3.3",
      "kind": "line",
      "who": "samuel",
-     "text": "[solemn, warm] He brought the tribe of Benjamin near by their families and the family of the Matrites was chosen. Then Saul the son of Kish was chosen; but when they looked for him, he could not be found. Therefore they asked of the LORD further, Is there yet a man to come here? The LORD answered, Behold, he has hidden himself among the baggage.",
+     "text": "[grave] But you have today rejected your God, who himself saves you out of all your calamities and your distresses; and you have said to him, ‘No! Set a king over us!’ Now therefore present yourselves before the LORD by your tribes and by your thousands.",
      "cls": "scripture-exact",
-     "ref": "1SA 10:21-22",
+     "ref": "1SA 10:19",
      "distance": "near",
-     "gap": 0.7
+     "gap": 0.5
     },
     {
      "id": "3.4",
-     "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] They ran and got him there. When he stood among the people, he was higher than any of the people from his shoulders and upward. Samuel said to all the people, Do you see him whom the LORD has chosen, that there is no one like him among all the people? All the people shouted and said, Long live the king!",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Samuel brought all the tribes of Israel near, and the tribe of Benjamin was chosen. He brought the tribe of Benjamin near by their families and the family of the Matrites was chosen. Then Saul the son of Kish was chosen; but when they looked for him, he could not be found.",
      "cls": "scripture-exact",
-     "ref": "1SA 10:23-24",
-     "distance": "near",
-     "gap": 0.7
+     "ref": "1SA 10:20-21",
+     "gap": 0.5
     },
     {
      "id": "3.fx1",
      "kind": "sfx",
-     "sound": "jos-horns",
+     "sound": "sam-lots",
      "cls": "action-interpreted",
-     "why": "All the people shouted, Long live the king (10:24); staging.",
+     "why": "The tribe of Benjamin was chosen (10:20–21); the lots are staging.",
      "distance": "mid",
-     "gain": -11,
-     "gap": 0.2,
-     "seconds": 3.0
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "3.4.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[searching, calling] Saul son of Kish? Where is he?",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 10:21",
+     "why": "When they sought him, he could not be found (10:21).",
+     "distance": "near",
+     "gap": 0.6
     },
     {
      "id": "3.5",
      "kind": "line",
-     "who": "samuel",
-     "text": "[solemn, warm] Then Samuel told the people the regulations of the kingdom, and wrote it in a book and laid it up before the LORD. Samuel sent all the people away, every man to his house. Saul also went to his house in Gibeah; and the army went with him, whose hearts God had touched. But certain worthless fellows said, How could this man save us? They despised him, and brought him no tribute. But he held his peace.",
+     "who": "israel",
+     "text": "[searching] Is there yet a man to come here?",
      "cls": "scripture-exact",
-     "ref": "1SA 10:25-27",
+     "ref": "1SA 10:22",
      "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm] Behold, he has hidden himself among the baggage.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:22",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They ran and got him there. When he stood among the people, he was higher than any of the people from his shoulders and upward.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:23",
+     "gap": 0.5
+    },
+    {
+     "id": "3.p2",
+     "kind": "line",
+     "who": "israel",
+     "text": "[murmuring, impressed] Look how tall he is…",
+     "cls": "scripture-paraphrase",
+     "ref": "1SA 10:23",
+     "why": "He was higher than any of the people from his shoulders and upward (10:23).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[proclaiming] Do you see him whom the LORD has chosen, that there is no one like him among all the people?",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All the people shouted",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:24",
+     "gap": 0.5
+    },
+    {
+     "id": "3.10",
+     "kind": "line",
+     "who": "israel",
+     "text": "[shouting, joyful] Long live the king!",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "All the people shouted, Long live the king! (10:24).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "3.10.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Samuel told the people the regulations of the kingdom, and wrote it in a book and laid it up before the LORD. Samuel sent all the people away, every man to his house. Saul also went to his house in Gibeah; and the army went with him, whose hearts God had touched.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:25-26",
+     "gap": 0.5
+    },
+    {
+     "id": "3.12",
+     "kind": "line",
+     "who": "worthless",
+     "text": "[scornful] How could this man save us?",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:27",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They despised him, and brought him no tribute. But he held his peace.",
+     "cls": "scripture-exact",
+     "ref": "1SA 10:27",
      "gap": 3.0
     }
    ]
