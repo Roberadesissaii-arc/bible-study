@@ -204,8 +204,31 @@ Changing a level, time, fade or reverb is a free remix — nothing is regenerate
 - Study together has two extra suites that run only against a **local** Supabase stack (Docker; see `CLAUDE.md` §6):
   - `node scripts/together-test.mjs` covers the security rules and live updates.
   - `node scripts/together-e2e.mjs` runs two accounts in two browsers.
-- Huddle has the same kind of local-only suites: `node scripts/huddle-test.mjs` (security and scoring) and `node scripts/huddle-e2e.mjs` (a whole game, a host and two phones).
+- Huddle has the same kind of local-only suites: `node scripts/huddle-test.mjs` (security and scoring) and `node scripts/huddle-e2e.mjs` (a whole game, a host and two phones). With `HUDDLE_SCREENS=1` (once `supabase/migrations/20261203000000_huddle_screens.sql` is in the local stack) both also test Huddle on a TV (`/tv`) with the host's phone as the remote.
 - `npm run db:test -- postgres://postgres@localhost:<port>/postgres` — applies every migration (plus pending ones) to a **local** database with Supabase stand-ins, checks RLS and grants, then rolls back and re-applies.
+
+---
+
+## Huddle on the TV
+
+In a Huddle game, **Show on TV** puts the big screen on a TV and turns the host's device into the remote. The TV only ever gets what a player sees, never the answers before the reveal. There are three ways:
+
+- **A TV with a web browser:** open `http://<this computer's Wi-Fi address>:5173/tv` on the TV and type the 4 letters it shows into the host's device.
+- **From a computer (Chrome or Edge on `localhost`):** **Cast to a TV** lists the Chromecasts on the Wi-Fi; the TV connects by itself.
+- **From an Android phone, straight to a Chromecast:** needs the one-time setup below. An iPhone can't cast to a Chromecast from a web page (use a computer, or AirPlay to an Apple TV).
+
+### One-time setup for casting from a phone
+
+1. **Register (owner only; Google charges a one-time $5).** Sign in at [cast.google.com/publish](https://cast.google.com/publish) and pay the developer fee.
+2. **Add the app.** Choose **Add new application → Custom Receiver**, name it Huddle, and give the receiver URL `http://192.168.40.29:5173/tv?receiver=1` (this computer's Wi-Fi address; an unpublished app may use http on the home network). Copy the **App ID**.
+3. **Add your Chromecast as a test device.** Choose **Add new device** and enter its serial number (Google Home app → the Chromecast → Settings → Device information, or on the device). Wait about 15 minutes until it says *Ready for testing*, then unplug the Chromecast and plug it back in.
+4. **Tell the app.** Put `VITE_CAST_APP_ID=<the App ID>` in `.env.local`. It is a public ID, not a secret.
+5. **Run both dev servers:**
+   - `npm run dev -- --host 0.0.0.0`: http on port 5173, which the Chromecast loads.
+   - `npm run dev:https`: https on port 5443 with a self-signed certificate. Browsers only cast from a secure page.
+6. **On the Android phone, use Chrome.** Open `https://192.168.40.29:5443`. The first time, Chrome warns about the certificate; choose *Advanced → Proceed*. Host a quiz, tap **Show on TV → Cast to a TV** and pick the Chromecast.
+
+If the computer's Wi-Fi address changes, update the receiver URL in the Cast console (or reserve the address in the router). The receiver is the `/tv` page itself (`src/lib/cast.ts`): it sends its code to the phone over Huddle's own Cast channel, and the phone pairs it.
 
 ---
 

@@ -110,6 +110,64 @@ try {
   expect(/game_not_found/.test(errOf(await O.c.rpc("huddle_join", { p_pin: pin, p_nick: "Late" }))), "nobody can join a finished game");
   await P1.c.removeChannel(ch);
 
+  // a TV showing a game (supabase/migrations/20261203000000_huddle_screens.sql): run these once that migration is in the local stack
+  if (process.env.HUDDLE_SCREENS) {
+    const T = await guest(), H2 = await guest();
+    const tvGame = (await H2.c.rpc("huddle_create", { p_title: "TV night", p_questions: Q })).data[0];
+    const opened = await T.c.rpc("huddle_screen_open");
+    const scr = opened.data?.[0];
+    expect(!opened.error && /^[A-Z]{4}$/.test(scr?.code ?? ""), `a TV gets a 4-letter code (${scr?.code})`);
+    expect(((await O.c.from("huddle_screens").select("id").eq("id", scr.id)).data ?? []).length === 0, "nobody else can read a TV's code");
+    expect(((await T.c.from("huddle_games").select("id").eq("id", tvGame.id)).data ?? []).length === 0, "before pairing, the TV can't see the game");
+    expect(/not_host/.test(errOf(await P1.c.rpc("huddle_screen_pair", { p_game: tvGame.id, p_code: scr.code }))), "only the game's host can put it on a TV");
+    expect(/screen_not_found/.test(errOf(await H2.c.rpc("huddle_screen_pair", { p_game: tvGame.id, p_code: scr.code === "BBBB" ? "CCCC" : "BBBB" }))), "a wrong TV code is refused");
+    expect(!(await H2.c.rpc("huddle_screen_pair", { p_game: tvGame.id, p_code: scr.code.toLowerCase(), p_cover: "HEB" })).error, "the host pairs the TV with its code (any capitals)");
+    const mine = (await T.c.from("huddle_screens").select("game_id, cover").eq("id", scr.id).single()).data;
+    expect(mine?.game_id === tvGame.id && mine.cover === "HEB", "the TV learns which game to show, and its cover");
+    expect(((await H2.c.from("huddle_screens").select("id").eq("game_id", tvGame.id)).data ?? []).length === 1, "the host sees that a TV shows the game");
+    expect(/screen_not_found/.test(errOf(await H.c.rpc("huddle_screen_pair", { p_game: (await H.c.rpc("huddle_create", { p_title: "Thief", p_questions: Q })).data[0].id, p_code: scr.code }))), "another host can't take over a TV that's showing a game");
+    await H.c.rpc("huddle_end", { p_game: (await H.c.from("huddle_games").select("id").eq("title", "Thief").single()).data.id });
+    expect((await P1.c.rpc("huddle_join", { p_pin: tvGame.pin, p_nick: "Ann" })).data === tvGame.id, "a player joins the TV game");
+    expect(((await T.c.from("huddle_players").select("nickname").eq("game_id", tvGame.id)).data ?? []).length === 1, "the TV sees the players");
+    let tvHeard = 0;
+    const tch = T.c.channel(`tv-${tvGame.id}`).on("postgres_changes", { event: "UPDATE", schema: "public", table: "huddle_games", filter: `id=eq.${tvGame.id}` }, () => { tvHeard++; });
+    await T.c.realtime.setAuth();
+    await new Promise((res) => tch.subscribe((s) => { if (s === "SUBSCRIBED") res(); }));
+    await sleep(1200);
+    expect(/not_host/.test(errOf(await T.c.rpc("huddle_advance", { p_game: tvGame.id }))), "the TV can't move the game on");
+    await H2.c.rpc("huddle_advance", { p_game: tvGame.id });
+    for (let i = 0; i < 30 && !tvHeard; i++) await sleep(150);
+    expect(tvHeard > 0, "the TV gets the open question live");
+    const tg = (await T.c.from("huddle_games").select("state, current, reveal").eq("id", tvGame.id).single()).data;
+    expect(tg?.state === "question" && tg.current?.text === Q[0].text && !("answer" in tg.current) && tg.reveal === null, "the TV gets the question without its answer");
+    expect(((await T.c.from("huddle_questions").select("data").eq("game_id", tvGame.id)).data ?? []).length === 0, "the TV can never read the answer key");
+    expect(/not_in_game/.test(errOf(await T.c.rpc("huddle_answer", { p_game: tvGame.id, p_idx: 0, p_choice: 0 }))), "the TV can't answer");
+    await P1.c.rpc("huddle_answer", { p_game: tvGame.id, p_idx: 0, p_choice: 0 });
+    expect(((await T.c.from("huddle_answers").select("choice").eq("game_id", tvGame.id)).data ?? []).length === 0, "the TV can't see anyone's answers");
+    expect((await T.c.rpc("huddle_screen_answered", { p_game: tvGame.id })).data === 1, "the TV gets how many have answered (only the number)");
+    expect(/not_in_game/.test(errOf(await O.c.rpc("huddle_screen_answered", { p_game: tvGame.id }))), "someone else can't");
+    expect((await H2.c.rpc("huddle_screen_answered", { p_game: tvGame.id })).data === 1, "the host can too");
+    expect(((await T.c.from("huddle_players").select("user_id").eq("game_id", tvGame.id)).data ?? []).every((p) => p.user_id !== T.id), "the TV isn't a player");
+    await H2.c.rpc("huddle_advance", { p_game: tvGame.id });
+    expect((await T.c.from("huddle_games").select("reveal").eq("id", tvGame.id).single()).data?.reveal?.answer === 0, "after the reveal the TV shows the answer");
+    await T.c.removeChannel(tch);
+    // Play again: the TV follows the host to the new game
+    const next = (await H2.c.rpc("huddle_create", { p_title: "TV night 2", p_questions: Q })).data[0];
+    expect(/not_host/.test(errOf(await P1.c.rpc("huddle_screen_follow", { p_from: tvGame.id, p_to: next.id }))), "only the host can move the TV to another game");
+    expect((await H2.c.rpc("huddle_screen_follow", { p_from: tvGame.id, p_to: next.id })).data === 1, "Play again moves the TV to the new game");
+    expect(((await T.c.from("huddle_games").select("id").eq("id", tvGame.id)).data ?? []).length === 0 && ((await T.c.from("huddle_games").select("id").eq("id", next.id)).data ?? []).length === 1, "…so it sees the new game and no longer the old one");
+    // taking it off the TV
+    expect(/not_host/.test(errOf(await T.c.rpc("huddle_screen_unpair", { p_game: next.id }))), "only the host can take the game off the TV");
+    await H2.c.rpc("huddle_screen_unpair", { p_game: next.id });
+    expect(((await T.c.from("huddle_games").select("id").eq("id", next.id)).data ?? []).length === 0, "after Show it here instead, the TV loses access");
+    const back = (await T.c.from("huddle_screens").select("game_id, code").eq("id", scr.id).single()).data;
+    expect(back?.game_id === null && back.code === scr.code, "the TV shows its code again, ready to pair");
+    const again = (await T.c.rpc("huddle_screen_open")).data?.[0];
+    expect(again && again.id !== scr.id && ((await T.c.from("huddle_screens").select("id")).data ?? []).length === 1, "asking for a new code replaces the TV's old one");
+    await H2.c.rpc("huddle_end", { p_game: tvGame.id }); await H2.c.rpc("huddle_end", { p_game: next.id });
+    expect(/game_over/.test(errOf(await H2.c.rpc("huddle_screen_pair", { p_game: next.id, p_code: again.code }))), "a finished game can't go on a TV");
+  }
+
   // time limit: a 5-second question
   const quick = (await H.c.rpc("huddle_create", { p_title: "Quick", p_questions: [{ ...Q[0], time: 5 }] })).data[0];
   await P1.c.rpc("huddle_join", { p_pin: quick.pin, p_nick: "Ann" });

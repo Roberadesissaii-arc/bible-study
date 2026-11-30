@@ -12,12 +12,14 @@ import { ScenePage } from "@/pages/Scenes";
 import { FamilyPage } from "@/pages/Family";
 import { ToolPage } from "@/pages/Tools";
 import Practice from "@/pages/Practice";
-import Play from "@/pages/Huddle";
+import Play, { TvPage } from "@/pages/Huddle";
 import Admin from "@/pages/Admin";
 
 export default function App() {
   return (
     <Routes>
+      {/* a TV showing a Huddle game: the whole screen, without the app's frame */}
+      <Route path="tv" element={<TvPage />} />
       <Route element={<Shell />}>
         <Route index element={<Home />} />
         <Route path="read" element={<Reader />} />
