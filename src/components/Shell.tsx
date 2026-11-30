@@ -47,6 +47,23 @@ function Rail({ onHelp }: { onHelp: () => void }) {
   );
 }
 
+/* phones: a floating menu bar at the bottom (four places and More, which opens every destination) instead of the side rail */
+const TABS: [string, string][] = [["/", "Home"], ["/read", "Read"], ["/library", "Library"], ["/notes", "Notes"]];
+function TabBar({ open, onMore }: { open: boolean; onMore: () => void }) {
+  const { pathname } = useLocation();
+  const inTabs = TABS.some(([to]) => NAV.find((n) => n.to === to)!.match(pathname));
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map(([to, label]) => {
+        const n = NAV.find((x) => x.to === to)!;
+        const Icon = n.icon;
+        return <NavLink key={to} to={to} aria-label={n.label} aria-current={n.match(pathname) ? "page" : undefined}><span className="tb-ic"><Icon size={21} strokeWidth={1.9} /></span><span>{label}</span></NavLink>;
+      })}
+      <button className={`menu-btn${inTabs ? "" : " on"}`} aria-label="More: every part of the app" aria-expanded={open} onClick={onMore}><span className="tb-ic"><Menu size={21} strokeWidth={1.9} /></span><span>More</span></button>
+    </nav>
+  );
+}
+
 function RecentsMenu() {
   const recents = useStore(readingStore, (s) => s.recents);
   const [open, setOpen] = useState(false);
@@ -101,7 +118,7 @@ export default function Shell() {
   // closing the drawer returns focus to the button that opened it
   useEffect(() => {
     if (drawer) { drawerWasOpen.current = true; requestAnimationFrame(() => document.querySelector<HTMLElement>(".drawer a")?.focus()); }
-    else if (drawerWasOpen.current) { drawerWasOpen.current = false; menuBtn.current?.focus(); }
+    else if (drawerWasOpen.current) { drawerWasOpen.current = false; (menuBtn.current?.offsetParent ? menuBtn.current : document.querySelector<HTMLElement>(".tabbar .menu-btn"))?.focus(); }
   }, [drawer]);
 
   useEffect(() => {
@@ -126,6 +143,7 @@ export default function Shell() {
   }, [nav, ui]);
 
   const here = navFor(pathname);
+  const tabs = !pathname.startsWith("/play/"); // a Huddle game keeps the whole phone screen
   useEffect(() => { trackPage(pathname, here.label); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const ctxLabel = last ? formatRef({ ...last, v1: undefined, v2: undefined, ch2: undefined }) : BRAND.context;
   const mac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
@@ -133,7 +151,7 @@ export default function Shell() {
   return (
     <UiContext.Provider value={ui}>
       <a href="#main" className="sr-only" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>Skip to content</a>
-      <div className="app">
+      <div className={`app${tabs ? " has-tabs" : ""}`}>
         <Rail onHelp={ui.openHelp} />
         <div className="workspace">
           <header className="topbar">
@@ -164,6 +182,7 @@ export default function Shell() {
         </div>
       </div>
 
+      {tabs && <TabBar open={drawer} onMore={() => setDrawer(true)} />}
       {drawer && (
         <>
           <div className="drawer-scrim" onClick={() => setDrawer(false)} />
@@ -172,9 +191,12 @@ export default function Shell() {
               <span className="rail-logo" style={{ width: 42, height: 42 }}><Wordmark size={13} /></span>
               <button className="icon-btn sm" style={{ background: "#262626", borderColor: "transparent", color: "#fff" }} aria-label="Close navigation" onClick={() => setDrawer(false)}><X size={16} /></button>
             </div>
-            {NAV.map((n) => { const I = n.icon; return <NavLink key={n.to} to={n.to} aria-current={n.match(pathname) ? "page" : undefined} onClick={() => setDrawer(false)}><I size={20} />{n.label}</NavLink>; })}
+            {/* on phones the four places in the bottom bar are left out here (.in-tabs), so More only adds what's missing */}
+            {NAV.map((n) => { const I = n.icon; return <NavLink key={n.to} to={n.to} className={TABS.some(([t]) => t === n.to) ? "in-tabs" : undefined} aria-current={n.match(pathname) ? "page" : undefined} onClick={() => setDrawer(false)}><I size={20} />{n.label}</NavLink>; })}
             <div className="grow" /><hr />
-            <button className="nav" onClick={() => { setDrawer(false); ui.openHelp(); }}><Keyboard size={20} />Keyboard help</button>
+            {/* phones: Reading settings lives here instead of the top bar; a phone has no keyboard shortcuts */}
+            <button className="nav only-phone" onClick={() => { setDrawer(false); ui.openSettings(); }}><SlidersHorizontal size={20} />Reading settings</button>
+            <button className="nav kb-help" onClick={() => { setDrawer(false); ui.openHelp(); }}><Keyboard size={20} />Keyboard help</button>
             <AccountMenu where="drawer" onDone={() => setDrawer(false)} />
           </nav>
         </>

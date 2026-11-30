@@ -257,7 +257,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
           <header className="chap-head">
             <p className="eyebrow">{bk.testament === "OT" ? "Old Testament" : "New Testament"}</p>
             <h1 id="chap-title" tabIndex={-1}>{bk.name}{bk.chapters > 1 ? <> <span className="serif">{r.ch}</span></> : null}</h1>
-            <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation}) · {edition.variant}</button></p>
+            <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation})<span className="ed-variant"> · {edition.variant}</span></button></p>
           </header>
 
           {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} scripture={(() => {

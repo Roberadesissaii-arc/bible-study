@@ -70,6 +70,19 @@ export const MORE_PLANS: Plan[] = [
     ],
   },
   {
+    id: "daniel-babylon", title: "Daniel: Faithful in Babylon", subtitle: "7 sessions · faith under a foreign king", category: "Old Testament", guide: "DAN", level: "Beginner", people: ["daniel", "nebuchadnezzar"],
+    blurb: "Four young exiles in the world’s greatest city: a quiet refusal, a dream no one else could tell, a furnace, a hand on the wall, a den of lions and a vision of a kingdom that will never end.",
+    sessions: [
+      s("dn1", "A quiet refusal", "Daniel 1:1-21", "See how Daniel and his friends stay faithful inside the king’s own palace.", "What does Babylon give them (new names, new learning, the king’s food)? What does Daniel refuse, and how does he ask (verses 8–13)?", "Where are you asked to blend in, and where is the line for you?"),
+      s("dn2", "A God in heaven who reveals secrets", "Daniel 2:24-49", "Read Daniel tell the king his dream and its meaning.", "Who does Daniel give the credit to in verses 27–30? What kingdom outlasts all the others in verse 44?"),
+      s("dn3", "But if not", "Daniel 3:13-30", "Watch three friends face the furnace.", "Read verses 17–18 slowly. What are they sure of, and what are they not sure of? What does the king see in the fire (verse 25)?", "Is your trust in God tied to how things turn out?"),
+      s("dn4", "A king brought low", "Daniel 4:28-37", "See Nebuchadnezzar’s pride and his restoration.", "What does the king say just before his fall (verse 30), and what does he say when his understanding returns (verses 34–37)?"),
+      s("dn5", "Weighed in the balances", "Daniel 5:13-31", "Read the writing on the wall at Belshazzar’s feast.", "What did Belshazzar know and still ignore (verses 22–23)? What does TEKEL mean (verse 27)?", "What would it mean to be weighed by God today?"),
+      s("dn6", "Windows open toward Jerusalem", "Daniel 6:10-28", "Follow Daniel from his prayer to the lions’ den.", "What does Daniel do when he hears of the decree (verse 10), and what had he always done? What does Darius write afterwards?", "What daily habit keeps you steady when the pressure comes?"),
+      s("dn7", "One like a son of man", "Daniel 7:9-14", "Read the vision of the Ancient of Days and the everlasting kingdom.", "Who is given dominion in verses 13–14, and how long does it last? Compare Mark 14:61–62 after reading.", "How does this vision change the way you see the powers of your own day?"),
+    ],
+  },
+  {
     id: "proverbs", title: "Proverbs: Everyday Wisdom", subtitle: "5 sessions · wisdom for ordinary life", category: "Old Testament", guide: "PRO", level: "All levels",
     blurb: "Short readings on the fear of the LORD, trust, guarding your heart, plans and a life of strength and dignity.",
     sessions: [

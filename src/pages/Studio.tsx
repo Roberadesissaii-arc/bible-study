@@ -106,6 +106,9 @@ function useOutside(open: boolean, close: () => void, also?: React.RefObject<HTM
   return ref;
 }
 
+// phones open a study as its Outline (the cards as a list) and stay there when a card is added; the canvas is one tap away
+const isPhone = () => typeof window !== "undefined" && window.matchMedia?.("(max-width: 600px)").matches === true;
+
 export default function Studio() {
   const [params, setParams] = useSearchParams();
   const state = useStore(studioStore);
@@ -115,7 +118,7 @@ export default function Studio() {
   useSyncExternalStore(subscribeHistory, historyVersion, historyVersion);
   const [selected, setSelected] = useState<string | null>(null);
   const [selLink, setSelLink] = useState<string | null>(null);
-  const [mode, setMode] = useState<"canvas" | "outline">("canvas");
+  const [mode, setMode] = useState<"canvas" | "outline">(() => (isPhone() ? "outline" : "canvas"));
   const [focus, setFocus] = useState(false);
   const [ink, setInk] = useState<InkTool | null>(null);
   const InkIcon = DRAWING_TOOLS.find((item) => item.tool === ink)?.icon ?? Pencil;
@@ -377,7 +380,7 @@ export default function Studio() {
 
       <div className={`studio-main${focus ? " focus" : ""}`}>
         <div className="studio-stage">
-          <div className="dock" ref={dockRef} role="toolbar" aria-label="Study tools" aria-orientation="vertical">
+          <div className={`dock${mode === "outline" ? " in-outline" : ""}`} ref={dockRef} role="toolbar" aria-label="Study tools" aria-orientation="vertical">
             <button className="dock-btn" aria-pressed={!linkMode && !ink} aria-label="Select and move" onClick={() => { cancelLink(); setInk(null); setMenu(null); }}><Hand size={18} /><span className="tip" aria-hidden>Select &amp; move</span></button>
             <div className="ink-tool">
               <button className="dock-btn" aria-label="Drawing tools" title="Drawing tools" aria-expanded={menu === "ink"} aria-pressed={!!ink} onClick={() => {
@@ -391,7 +394,7 @@ export default function Studio() {
               </div>}
             </div>
             <button className="dock-btn" aria-label="Add a passage" onClick={() => setDlg("passage")}><PlusSquare size={18} /><span className="tip" aria-hidden>Add passage</span></button>
-            <button className="dock-btn" aria-label="Add a note card" onClick={() => { const c = addNoteCard(study.id); select(c.id); setMode("canvas"); toast("Note card added — write in the inspector"); }}><NotebookPen size={18} /><span className="tip" aria-hidden>Add note card</span></button>
+            <button className="dock-btn" aria-label="Add a note card" onClick={() => { const c = addNoteCard(study.id); select(c.id); if (!isPhone()) setMode("canvas"); toast("Note card added — write in the inspector"); }}><NotebookPen size={18} /><span className="tip" aria-hidden>Add note card</span></button>
             <div style={{ position: "relative" }}>
               <button className="dock-btn" aria-label="Add a prompt card" aria-haspopup="menu" aria-expanded={menu === "prompt"} onClick={() => setMenu(menu === "prompt" ? null : "prompt")}><MessageSquareText size={18} /><span className="tip" aria-hidden>Add prompt</span></button>
               {menu === "prompt" && (
@@ -406,7 +409,7 @@ export default function Studio() {
                 <div className="popover person-menu" style={{ left: 54, top: -40, minWidth: 260 }} role="menu">
                   <div className="eyebrow menu-title">People of the Bible</div>
                   {[...CHARACTERS].sort((a, b) => a.order - b.order).map((p) => (
-                    <button key={p.id} role="menuitem" className="menu-item" onClick={() => { const c = addPersonCard(study.id, p.id); setMenu(null); select(c.id); setMode("canvas"); }}>
+                    <button key={p.id} role="menuitem" className="menu-item" onClick={() => { const c = addPersonCard(study.id, p.id); setMenu(null); select(c.id); if (!isPhone()) setMode("canvas"); }}>
                       <span style={{ display: "flex", alignItems: "center", gap: 10 }}><img src={portrait(p.id)} alt="" style={{ width: 30, height: 30, borderRadius: "50%", objectFit: "cover" }} />{p.name}</span><small>{p.testament}</small>
                     </button>
                   ))}
@@ -450,7 +453,7 @@ export default function Studio() {
         {!focus && (
           <aside className={`studio-insp${inspOpen ? " open" : ""}`} aria-label="Inspector">
             <button className="icon-btn sm insp-close" aria-label="Close inspector" onClick={() => setInspOpen(false)}><X size={15} /></button>
-            <Inspector study={study} card={card} linkId={selLink} onSelect={select} startLink={() => { setLinkMode(true); if (card) setLinkFrom(card.id); }} onRemoved={() => setSelLink(null)} />
+            <Inspector study={study} card={card} linkId={selLink} onSelect={select} startLink={() => { setLinkMode(true); if (card) setLinkFrom(card.id); setMode("canvas"); if (isPhone()) setInspOpen(false); }} onRemoved={() => setSelLink(null)} />
           </aside>
         )}
       </div>

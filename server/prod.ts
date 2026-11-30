@@ -42,7 +42,10 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon",
   ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain; charset=utf-8", ".gz": "application/gzip",
+  ".webmanifest": "application/manifest+json",
 };
+// always revalidated, so a new build's page, service worker and manifest reach installed apps at once
+const FRESH = new Set(["/sw.js", "/manifest.webmanifest"]);
 const SECURITY: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -56,7 +59,7 @@ function serveStatic(req: IncomingMessage, res: ServerResponse) {
   const ext = extname(real);
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
   res.setHeader("Content-Type", TYPES[ext] ?? "application/octet-stream");
-  res.setHeader("Cache-Control", ext === ".html" ? "no-cache" : path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=2592000");
+  res.setHeader("Cache-Control", ext === ".html" || FRESH.has(path) ? "no-cache" : path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=2592000");
   res.end(req.method === "HEAD" ? undefined : readFileSync(real));
 }
 

@@ -113,7 +113,26 @@
 .cinema-state { position: relative; max-width: 52ch; margin-top: 18px; font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.75); }
 .cinema.is-unavailable .cinema-disclaimer { margin-top: 12px; }
 .cinema.is-empty { background: radial-gradient(120% 140% at 100% 0%, #2a1016 0%, #151515 55%); }
-.cinema.is-loading { min-height: 180px; }
+/* loading: the player's layout with shimmering placeholders (CinemaSkeleton) */
+.cinema.is-loading .sk, .cinema.is-loading .sk-text { background: linear-gradient(90deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.07) 100%); background-size: 200% 100%; animation: sk-dark 1.4s linear infinite; }
+@keyframes sk-dark { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.cinema.is-loading .sk { display: block; flex: none; font-style: normal; }
+.cinema.is-loading .sk-text { border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cinema.is-loading .sk-text, .cinema.is-loading .sk-text * { color: transparent !important; text-shadow: none; }
+.cinema.is-loading .drama-head h2 { text-shadow: none; }
+.cinema.is-loading .drama-play.sk { box-shadow: none; transform: none; }
+.cinema.is-loading .sk-line { height: 11px; margin: 3px 0; border-radius: 6px; }
+.cinema.is-loading .drama-now b .sk-line { height: 14px; }
+.cinema.is-loading .sk-round { width: 38px; height: 38px; border-radius: 50%; }
+.cinema.is-loading .sk-speed { width: 46px; border-radius: 999px; }
+.cinema.is-loading .drama-times .sk-line { margin: 3px 0; height: 11px; }
+.cinema.is-loading .sk-wave { cursor: default; }
+.cinema.is-loading .sk-wave .dw-bars i { background: rgba(255,255,255,.12); animation: sk-wave 1.6s ease-in-out infinite; }
+@keyframes sk-wave { 50% { opacity: .45; } }
+.cinema.is-loading .cinema-actor.sk, .cinema.is-loading .drama-next.sk { padding: 0; }
+@media (max-width: 560px) { .cinema.is-loading .sk-round { width: 32px; height: 32px; } .cinema.is-loading .sk-speed { width: 46px; } }
+@media (max-width: 600px) { .cinema.is-loading .cinema-actor.sk-2 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cinema.is-loading .sk, .cinema.is-loading .sk-text, .cinema.is-loading .sk-wave .dw-bars i { animation: none; } }
 .cinema-scene-bar { position: relative; display: block; height: 3px; margin-top: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
 .cinema-scene-bar > i { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.75); border-radius: 3px; transition: width .25s linear; }
 .cinema-foot { align-items: center; }

@@ -106,7 +106,9 @@ export function AuthDialog() {
     : mode === "recover" ? "Choose a new password for your account." : "";
 
   return (
-    <Dialog title={signup ? "Create your free account" : mode === "signin" ? "Sign in" : "Account"} center wide hideTitle onClose={close}>
+    // phones: the page opens without putting the cursor in a field, so the keyboard doesn't jump up and cover it
+    <Dialog title={signup ? "Create your free account" : mode === "signin" ? "Sign in" : "Account"} center wide hideTitle onClose={close}
+      initialFocus={window.matchMedia?.("(max-width: 600px)").matches ? ".auth-close" : undefined}>
       <div className={`auth ${signup ? "is-signup" : "is-signin"}`}>
         <aside className="auth-art" aria-hidden>
           <span className="auth-logo"><Wordmark size={14} /></span>

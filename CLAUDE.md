@@ -50,8 +50,8 @@ The text is the World English Bible (public domain). Authored material is always
 | --- | --- |
 | Routes / pages | `src/pages/` — Home, Reader, People, Studio, Plans, Notes, Library, Atlas, Practice, Admin |
 | Shared UI | `src/components/` — `DramaPlayer` (Scripture Audio), `CinemaPlayer`, `ListenModes`, `ChapterCard`, `GuidePanel`, `NoteEditor`, `InkNotes`, `NameLink` (hover card for a person), `Select`, `NotesStart` (Notes & Saves start pages), `StudyTeam` (the Study together panel) |
-| Styles | `src/styles/` — `tokens.css` (colours, fonts), `pages.css` (Notes & Saves: `.nb-*`), `studio2.css` (Studio: `.ce-*`, `.st-*`), `home3.css` (Home), `reader.css` |
-| Authored data | `src/content/` — people, scenes, plans, `chapter-images.ts`, `cast.ts` (voices, portraits and bios), `pronounce.ts`, `dramas.ts`, `cinema/` (episodes) |
+| Styles | `src/styles/` — `tokens.css` (colours, fonts), `pages.css` (Notes & Saves: `.nb-*`), `studio2.css` (Studio: `.ce-*`, `.st-*`), `home3.css` (Home), `reader.css`, `phone.css` (every phone layout, ≤ 600 px, loaded last; see §6 "Phones and the installed app") |
+| Authored data | `src/content/` — people, scenes, plans, `teachings.ts` (teachings and podcasts, empty for now), `chapter-images.ts`, `cast.ts` (voices, portraits and bios), `pronounce.ts`, `dramas.ts`, `cinema/` (episodes) |
 | Logic | `src/lib/` — corpus and refs, `store.ts` / `sync.ts` (local and Supabase sync), `account.ts`, `share.ts` (Study together: shared studies, live saving and merging, presence), `cinema/` (timeline, validation, estimates) |
 | Server | `server/` — `guide-api.ts` (all `/api/*` routes and health), `cinema.ts`, `drama.ts`, `voice.ts`, `runtime.ts` (`admit()` limits), `prod.ts` |
 | Scripts | `scripts/` — `paint-missing.mjs` (xAI pictures: `chapters`, `people` and `covers` kinds), `covers.mjs`, `drama-make.ts`, `cinema/*` (engine), `e2e.mjs` |
@@ -766,6 +766,170 @@ On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are 
 - **Usage meters in the account menu read 0 on the dev server (checked 27 Nov 2026): that's how it's built, not a fault.** The menu reads `my_usage()` from Supabase, which only the hosted server (`npm start`, `server/prod.ts` with `supabaseRuntime`) writes to. On `npm run dev`, `admit()` uses the local runtime: everyone is "owner", with no limits, and use is counted in `.data/records/usage-owner-<day>.json`. On 27 Nov that file held 38 Guide messages, 960 characters of listening and 3 pictures, while the menu showed 0. Cached clips (`cached: true`) never count, because nothing new was made.
   - **Since 27 Nov the dev server's menu shows this computer's count** (owner's request): `GET /api/usage-local` (dev and preview plugin only, in `guide-api.ts`; 404 wherever `requireUser` is on) returns the local counts, `fetchMyUsage()` uses them in development with the plan's limits from the database, and the menu says "Counted on this computer (the dev server), which doesn't limit use." So a meter can go past its limit there (46 / 30). Restart `npm run dev` to load the route.
 - **Test data left in production Supabase** by the check (the dev server syncs): a few anonymous guest profiles, plus one note ("Test note (agent check)"), a highlight and a bookmark on Psalm 23:1. Remove them only if the owner asks.
+
+### Phones and the installed app (28 Nov 2026)
+
+The owner asked for the app to feel made for phones and to be installable. Desktop and tablet are unchanged: every phone rule sits in `src/styles/phone.css` inside `@media (max-width: 600px)` (or uses `env(safe-area-inset-*)`, which is 0 off notched phones). This was **checked pixel for pixel**: 14 pages at 1440, 1024 and 768, each screenshotted with `phone.css` on and then off, and all 42 pairs were identical.
+
+- **Installable (PWA):**
+  - `public/manifest.webmanifest`: "Bible Study" / "Bible", `display: standalone`, start `/`, theme `#FD1843`, charcoal background `#141414`.
+  - `public/icons/`: 192 and 512 (rounded charcoal tile), maskable 192 and 512 (full-bleed, wordmark inside the safe circle), `apple-touch-icon.png` 180. Each shows the white disc with the "Bıble" wordmark (Geist, pink dot), drawn in headless Edge from the real font.
+  - `index.html`: `viewport-fit=cover`, manifest and Apple touch icon links, `apple-mobile-web-app-capable`, status-bar style `default`.
+  - **Colour:** `theme-color` is the page's light grey `#f4f4f4` everywhere, and so is the manifest's `theme_color`. The pink at first made the iPhone's status bar (time, battery) a band of colour above the app, and the owner asked for it to blend in. Not checked on a real iPhone.
+  - **Service worker** `public/sw.js`, registered in `main.tsx` only in production builds (not on the dev server, not in the e2e build):
+    - On install it caches the shell (`/` plus the hashed scripts, styles and fonts it names).
+    - Pages are network-first, so a new build shows at once, with the cached shell used when offline. `/assets/*` is cache-first, capped at 160 files.
+    - It **never** touches `/api/*`, `*.mp3`/audio/video, or range requests. Pictures are left to the browser cache.
+    - Bump `VERSION` in it to drop all old caches.
+  - **Production server** (`server/prod.ts`): `.webmanifest` is served as `application/manifest+json`; `sw.js` and the manifest are `no-cache`.
+  - **Checked** on the real production server (a cloud-off copy built into the scratchpad, run with `node dist-server/index.mjs`):
+    - the worker was active and controlling the page;
+    - the manifest had no errors, and Edge's `Page.getInstallabilityErrors` returned none in a normal profile;
+    - all icons returned 200;
+    - the caches held only the shell, assets and icons, with no `/api` or audio, even after fetching `/api/health`, `/api/drama/…`, a Huddle mp3 and a range request;
+    - offline, `/plans` still opened the app.
+  - **On the owner's phone:** browsers allow a service worker only on https or localhost. Over home Wi-Fi (`http://192.168.40.29:5173`), **iPhone Safari → Share → Add to Home Screen** still works (icon, name and standalone come from the head tags). Android Chrome's "Install app" needs https, for example the hosted site. The dev server never registers the worker.
+- **The phone frame:** edge to edge, with no grey window border (`--gutter: 0`, square workspace) and a 60 px top bar.
+  - **iPhone edges (owner's iPhone 16e, installed to the home screen):** there were two problems.
+    - **Top:** the band around the time and battery was `--outer` grey (`#e7e7e7`, the `html` background), not the page's `#f4f4f4`. On phones `html, body` are now the page colour.
+    - **Top, third round** (owner: "the fade should be inside the safe zone, where the time and battery are, not a new fade below it"):
+      - **Status bar style:** with `default`, iPhone draws its own solid bar behind the clock, so the page can't go under it. The undocumented `white-translucent` was tried next and **ignored on the owner's iPhone 16e** (still a solid bar). So the owner chose, from three options, "Under the clock, light fade": `index.html` uses **`black-translucent`**. The page runs under the clock and fades there, and iPhone shows the time and battery in **white** in this mode. That's hard to read on light pages, and the owner accepted it. `black-translucent` is deprecated in WebKit, so if a future iOS drops it, it falls back to the solid bar.
+      - **The fade:** `.workspace::before` covers only the safe zone + 6 px. It is see-through: page colour 55 % → 0 with a 5 px blur. At 90 % it read as a solid strip on the iPhone. `.app` has no top padding; `.topbar` and `.page` start below `env(safe-area-inset-top)`.
+      - **Bottom gap that came with `black-translucent`** (owner: "you destroyed the bottom… a really big padding"): this is a known iOS bug, with reports in openchamber #2287, 0xchat PR #135 and Coffee-SNOB PR #7.
+        - **The bug:** in a home-screen app with the translucent status bar, `innerHeight`, `100%` and `100dvh` are short by the top safe area. The app and everything pinned to the bottom stopped about 47–59 px above the real bottom.
+        - **First fix (wrong):** `.app` was made `position: fixed` and reached past the gap, with the bar pinned 24 px from the real bottom. On the owner's iPhone the bar was then **cut off by a light strip**: iOS clips anything pinned to the screen (`position: fixed`) at the shorter height.
+        - **Current fix:**
+          - **`main.tsx`** measures the shortfall as `--ios-gap`: the screen height minus `innerHeight`. It is set only on iOS, only in the home-screen app (`display-mode: standalone` or `navigator.standalone`), and only when it equals the top safe area (read with a hidden probe), so it is 0 everywhere else. When it's above 0, it adds the class `html.ios-gap`.
+          - **`phone.css`** then makes `html`, `body` and `#root` `100dvh + gap` tall, so the page itself is full height, as the developer reports recommend (`100lvh`). `body` and `#root` are positioned, and the bar, toasts, drawer, scrim, dialog overlays and the Study Guide are `position: absolute` inside that page instead of `fixed`. Without the class nothing changes.
+          - **Not covered:** the Studio inspector sheet stays `fixed`, so in the bug case it ends about 47 px above the bottom.
+        - **Checked by faking the bug in Edge** (iPhone user agent, `navigator.standalone`, a 390×797 layout on an 844 px screen, insets 47/34):
+          - the class is on and the gap is 47;
+          - `#root` and the app end at 844, and the bar sits at 820, the same as on an iPhone without the bug;
+          - a Safari tab and Android are unchanged (gap 0).
+
+          Edge doesn't reproduce iOS's clipping, so only the owner's phone can confirm it.
+      - **iPhone reads the status-bar meta only when the app is added to the Home Screen,** so remove it and add it again after a change.
+      - **The other two options offered:** a soft charcoal fade, to keep the white clock readable, or back to `default`, a solid bar with a dark clock.
+    - **Bottom:** the app stopped above the home indicator, which left a strip. Now `.app` has no bottom padding, so the page runs to the bottom edge behind the bar, and every page keeps its last lines clear of the bar and the home indicator.
+  - **Checked** with Edge's safe-area emulation (`Emulation.setSafeAreaInsetsOverride`, top 47 and bottom 34, as on an iPhone 16e) at 390, 375 and 360 on 12 pages. Not checked on the phone itself.
+  - **All text fields are 16 px on phones,** so iPhone never zooms the page into a field.
+- **Bottom menu bar (owner's request, same day: "instead of having sidebar… a menu bar at the bottom… maybe five… medium round… padding from the bottom"):**
+  - **What it is:** `TabBar` in `Shell.tsx`: Home, Read, Library, Notes and **More**. More opens the drawer and is pink when you're on a page outside the four.
+  - **The drawer on phones:** it leaves out the four places in the bar (`.in-tabs`), so it lists Study Plans, Study Studio, Maps & Timelines and Practice & Review. It gains **Reading settings** (`only-phone`) and drops Keyboard help (`kb-help`). Tablets (601–1023 px) keep the full drawer.
+  - **Look (owner's later rounds):** dark glass (`rgba(22,22,22,.86)` with a blur), 64 px tall, 12 px in from the sides, with 26 px corners.
+    - **Position:** `--tab-bottom` = `max(8px, safe-area-bottom − 10px)` above the bottom, so 24 px on an iPhone (just above the home indicator) and 8 px elsewhere.
+    - **The current place:** a pink icon and label only. The owner asked twice for no pill or border around it.
+  - **It floats:** the page scrolls on underneath it. Earlier the workspace ended above it, which left a visible band, and the owner said "there's another container". `.app.has-tabs .page` gets room at its end, flush pages (Studio) end above it, and the Reader's selection bar and toasts sit above it.
+  - **Top bar:** the top buttons also float over the page, with no band. `.topbar` is absolute and `.page` starts 60 px down. The hamburger and **Reading settings** are hidden there on phones; settings is in More.
+  - **Huddle:** a Huddle game (`/play/<id>`) has no bar.
+  - **Desktop:** the bar is hidden there (`.tabbar { display: none }` outside the phone query).
+- **Page titles:** 31 px. The serif accent is `inline-block`, so it moves to the next line as a whole phrase ("Notes & Saves / *yours, on this device*") instead of splitting mid-phrase, and short ones ("Genesis *guide*") stay on one line.
+- **Home:**
+  - **Header:** the greeting is two lines and the "Open Study Studio" pill is hidden (Studio has its own card).
+  - **Hero:** owner's later rounds: "continue at the bottom, make it shorter", then "recent beneath the paragraph, like the original". It now runs top to bottom:
+    - the name on one line ("Hebrews *chapter 11*", 38 px);
+    - a two-line blurb;
+    - the **Recent** chips (one swipeable row, hidden when there is only one);
+    - the compact chapter panel;
+    - **Continue reading** (52 px) at the bottom.
+
+    The "Continue reading" chip and the section tag are hidden. `.ov-hero-text`, `-actions` and `-art` are `display: contents` there, so their pieces can be reordered.
+  - **Height (29 Nov, owner: "can it give it like a little bit height?"):** the hero is `min(510px, 64vh)` tall (it was about 430 px), with 18 px gaps, more padding, a 40 px title and a roomier chapter panel.
+    - **Layout:** the name and blurb sit at the top, and Recent, the chapter panel and Continue reading form one group at the bottom (`margin-top: auto` on the Recent row, or on the panel when there is no Recent row).
+    - **The button:** Continue reading is `flex: none` at 54 px. Without that it took all the extra height and became a 130 px pill.
+    - **Checked** at 390 and 360 with the safe areas on: on a 390 × 844 phone the whole hero sits above the menu bar. Desktop Home is pixel-identical.
+  - **Order:** the daily items come first (hero, plan and person of the day, verse for today), then books, practice and the rest.
+  - **Books:** the 12 books are one sideways-scrolling row instead of four rows of tall covers.
+- **Reader:** the control bar (`.reader-bar`) is **hidden on phones** (owner: "you don't need that navigation"). Nothing is lost:
+  - the passage pill at the top picks the book and chapter;
+  - the player plays the chapter;
+  - Reading settings has text size, verse numbers and focus mode;
+  - the end of the chapter has previous and next.
+
+  The edition line under the title is just "World English Bible (WEB)" (the variant is `.ed-variant`, hidden on phones; the button still opens the full details).
+- **Dialogs** (add a passage, new study…) rise from the bottom as sheets with a handle, while small centred confirmations stay centred.
+  - **Study Guide on phones** (owner: "its own page… white… like a chat page", then "design it in really good style"): a full-screen white chat page.
+    - **Size and position:** it uses `top: var(--vvt)` and `height: var(--vvh)`, from a `visualViewport` listener in `main.tsx`.
+    - **The bug this fixes:** on the owner's iPhone, tapping the message box made the chat "disappear and show a different page". iPhone pans the screen up when the keyboard opens, and the panel stayed at the old top, so the page underneath showed through below it. Now it follows the visible area.
+    - **Design (CSS only, in `phone.css`):**
+      - a 56 px header with round grey buttons (new conversation, close);
+      - the empty page sits low, near the thumb: a 64 px orb, a centred 28 px "What shall we explore?", and the starters as two columns of soft grey tiles;
+      - replies are grey bubbles at 15.5 px, and the suggested next questions are grey pills;
+      - the message box is a grey 52 px pill at the foot, clear of the home indicator.
+    - **The "draw on the screen" pen** is hidden on phones, because the chat covers the page.
+    - **Computers** keep the floating panel.
+  - **Caution:** `bible-dev-local` (`--mode e2e`) still sends Study Guide messages to DeepSeek; the Guide shows "LIVE" there. One test question was sent on 28 Nov while checking this layout.
+  - **Passage picker on phones** (`PassagePicker.tsx`, `.pk-*`): no "Type a reference" field, because the keyboard covered the sheet. You pick a book, then a chapter:
+    - the books show Old or New Testament as two columns of cover tiles;
+    - a one-chapter book opens straight away;
+    - the chapter step has "‹ Books" and 52 px chapter buttons, with the open chapter in pink;
+    - both steps share one height (80 dvh).
+
+    Computers keep the original picker.
+  - **Search on phones:** it hangs from the top, so the keyboard can't cover it. There's a **Cancel** button (`.sr-cancel`) and no Esc or arrow-key hints, the field is 16 px (so iPhone doesn't zoom in), and the results are at most 46 dvh.
+- **Smaller fixes:**
+  - **Bible Cinema player on phones** (owner's requests, three rounds):
+    - **One row:** the first character (a long name gets "…"), "+N more" with two faces, and **Scenes** on the right. `CastChips` in `CinemaPlayer.tsx` shows 1 chip instead of 2 at ≤ 600 px.
+    - **The wave/bars switch** sits in the player's **top-right corner**, beside the "Bible Cinema · Dramatized" label, which shortens with "…".
+    - **The lists:** the Scenes list opens across the player's width, above the row, with 52 px rows. The "+N more" list opens from the row's left edge. Both stay on screen.
+    - **Before:** two chips plus "+5 more" ran off the edge, and the switch fell onto a third row.
+    - **Checked** at 390 and 360 with the published Daniel 3 manifest (read once from the dev server and served locally). 1440 is unchanged: two chips, with the switch on the right of the row.
+  - **Voice strips** (Person of the Day): the second line now shortens with an ellipsis before the waveform instead of running into it.
+  - **Plans:** the category and progress filters stay on one line and scroll sideways.
+  - **Library:** the five numbers sit in one even row, with no empty band under the portraits.
+  - **People:** the person page no longer scrolls sideways at 360 px (`.speaks` grid).
+  - **Sign in / create account on phones** (owner: "the same design, but full page instead of floating in the centre"):
+    - **Layout:** `AuthDialog` fills the screen. The pink (create account) or charcoal (sign in) panel is on top with the logo, headline, line of text and perks; the Psalm 119 verse card is left out on phones. The tabs, heading and form follow, and the whole page scrolls as one. The panel runs under the status bar.
+    - **Close:** a frosted round button at the top right.
+    - **No keyboard on opening:** `initialFocus=".auth-close"` on phones, so the cursor isn't put in a field and the keyboard doesn't open by itself.
+    - **Checked** at 390 and 360 with the safe areas on, both tabs. 1440 still shows the floating two-column card.
+  - **A person's page on phones** (owner: "the image of the person I cannot see… the text is covered"):
+    - **The portrait** is now a full-width picture at the top of the dark card (`.pp-bg`, 1 : 1.08, focused 64 % 16 %), fading into the dark. The back and previous/next buttons sit over it.
+    - **Below it:** the chips, the name (`min(46px, 11.2vw)`, so "King Nebuchadnezzar" fits on two lines), the buttons, the quote card and the numbers.
+    - **Fixed along the way:** the quote card's label wraps between words, and the reference doesn't split.
+    - **Before:** the text sat on the face, the name ran off the edge, and the quote card and "Jonah →" were cut on the right.
+    - **Checked** at 390 and 360 (Nebuchadnezzar, Ruth). The 1440, 1024 and 768 person pages are pixel-identical.
+  - **Segmented switches** are 40 px tall.
+- **Study Studio on phones** (`Studio.tsx`: `isPhone()` = `(max-width: 600px)`):
+  - **Opening:** a study opens in the **Outline** and stays there when a note or person is added; Canvas is one tap away.
+  - **Tools:** they sit in one horizontal bar, at the bottom of the Outline (passage, note, prompt, person, picture) or at the top of the Canvas (plus select and connect), so they clear the zoom and Auto-connect pills. Their menus open as a sheet.
+  - **Hidden on phones:** drawing tools, Focus mode, undo/redo (removing a card still offers Undo in its toast), the menu chevrons, and the Outline's x/y and nudge arrows.
+  - **Inspector:** a bottom sheet (74 dvh, with a handle).
+  - **"Connect to another card"** in the inspector now switches to the Canvas (and on phones closes the sheet) so the second card can be tapped. Before, it did nothing from the Outline; this also applies on computers.
+- **e2e:** at 390 the studio step now opens the Outline and taps a card title, instead of tapping a canvas card. It checks that the phone opens in the Outline and that the inspector sheet is open and on screen. The drawer step now checks the bottom bar (Home, Read, Library, Notes, More), opens the drawer from More (`.tabbar .menu-btn`) and checks that it shows the other four places. It is still 51 checks.
+- **Studio dock on phones:** its menus open as a sheet just above it (`bottom: 164px`). It is centred with `margin-inline: auto`, not a `transform`. A transform made the dock the reference box for its fixed-position menus, which then opened only as wide as the dock.
+- **Checks on 28 Nov:** tsc clean; eslint has only the known `StudioCanvas.tsx` warning; 343 unit tests pass; `build` and `build:server` pass; e2e 51 of 51. Screenshots at 390, 360, 768, 1024 and 1440 are in the session notes folder.
+
+### Study Plans page (29 Nov 2026)
+
+The owner liked the plan cards and asked for three changes on `/plans` (`PlansIndex` in `src/pages/Plans.tsx`, `.pl-*` and `.ms-*` at the end of `src/styles/plans2.css`).
+
+- **Filter bar:** the old category tabs and the row of progress pills became one white panel in the Notes & Saves style.
+  - **Progress** is a segmented control (All · In progress · Not started · Completed) with a count chip each; the chosen one's count is pink. On phones the labels shorten to All · Started · New · Done.
+  - **Category** is the styled `Select` ("All categories", the four categories and "My plans" when the Study Guide has made one), with counts in the list.
+  - **Status line** under a hairline: "34 plans", or "17 of 34 plans · Old Testament · not started" with **Clear filters ×**. An empty result says why and offers "Show all plans".
+  - Below 900 px the category takes its own full-width line. The old `.plans-cats` / `.plans-filter` styles were removed (including their phone rules in `phone.css`).
+- **Plans · Teachings · Podcasts switch:** a pill switch beside the title (charcoal when chosen, pink icon; "Soon" marks on the two new ones), kept in the address as `?view=teachings` / `?view=podcasts`. The heading follows it ("Teachings *to listen to*", "Podcasts *conversations on Scripture*"). On phones it is three equal columns under the title.
+  - **Teachings and Podcasts** (`src/components/MediaShelf.tsx`) show an honest "Coming soon" start page built on the Notes start-page classes: a dark hero (1 John and Colossians covers, which have no painted text) with three points and links to the plans and the Reader, and a dotted panel with a **Layout preview** card made only of placeholders. No teaching, speaker or episode is made up.
+  - **Data shape:** `src/content/teachings.ts` (`Teaching`, `PodcastShow`, `PodcastEpisode`, `Speaker` with `aiVoice`, a Storage `audio` path, measured `seconds`, a spoken-content `notice`, optional `planId`). **All three lists are empty on purpose**, and `tests/plan-covers.test.ts` checks that. Add an entry only for a real, approved recording; the list view for real entries is not built yet.
+  - **Not decided:** what teachings and podcasts will be and how they are made. Proposed to the owner (29 Nov): see the notes below. Any generated audio goes through the same gates and ledger as Bible Cinema.
+- **Plan covers:** every plan can have its own painted cover in `public/plans/<id>.webp` (+ `thumb/`). `PlanCover` uses it only when the id is listed in `src/data/plan-covers.json`, else the plan's portrait or scene (`PLAN_IMAGES` / picture plans), else its book cover. User-made plans keep their own painted covers.
+  - **Briefs:** 35, one per plan, kind `plans` in `scripts/paint-missing.mjs` (`PL()`, `PLAN_FRAME`: subject centred or a little right and in the upper two-thirds, since the card darkens the bottom for the title and the plan page darkens the left; `JESUS` matches the `x-jesus` portrait; people with People portraits are described as in them; Revelation uses `REV_STYLE`). After a run the painter rewrites `plan-covers.json` from the files in `public/plans/`.
+  - **All 35 painted (29 Nov 2026; owner, through the main session: "for the plans for all of them, you have to generate new cover"; 35 xAI calls, 35 of 35 succeeded).** Originals in `assets/generated/plans-<id>.jpg` (this computer only); `plan-covers.json` lists all 35, so every card and plan page now shows its own cover. Looked at one by one:
+    - **Philippians** had made-up lettering painted on a sheet in the foreground ("Lutipians 1:73"), and **Passion Week** an anachronistic religious icon on the upper-room wall. The briefs now forbid that, and both were **repainted (owner: "Yes, repaint both"; 2 more xAI calls, 37 in all)**: Philippians now has a rolled scroll and no writing anywhere, Passion Week bare walls. The first versions are in `assets/replaced/plans/` (and `thumb/`).
+    - The others match their briefs; the Exodus tablets are blank as asked.
+- **New plan, "Daniel: Faithful in Babylon"** (`daniel-babylon` in `plans-more.ts`, after Jonah; 7 sessions on Daniel 1, 2, 3, 4, 5, 6 and 7; Old Testament, Beginner; people Daniel and Nebuchadnezzar). The owner asked for "one more plan" without naming it. Daniel was chosen because it is the app's most complete book in audio (Scripture Audio and Bible Cinema 1–12 published) yet had no plan, and no plan was about faithfulness under a hostile power. Every quoted phrase in its questions was checked against the WEB text. Its cover: the aged Daniel calm among the lions at dawn, Darius at the opening (Daniel 6:19–22), a different moment from the Daniel book cover.
+  - **Tested:** with a stand-in picture (removed again), the card used `/plans/thumb/<id>.webp` and the plan page `/plans/<id>.webp`. `server/prod.ts` serves `index.html` for the `/plans` route even with a `public/plans` folder.
+- **Checked** on `bible-dev-local` at 1440, 1024, 768, 390 and 360: no horizontal overflow, cards equal height in every row, the category list and filters work, both coming-soon views; after painting, all 35 cards load their own cover. tsc clean, eslint only the known `StudioCanvas.tsx` warning, 371 unit tests, both builds, e2e 51 of 51.
+
+### Cleanup before release (30 Nov 2026; owner: "clean up all unwanted audio, all unwanted picture… make everything production ready")
+
+- **Storage (owner chose "Delete them"):** every Cinema version that wasn't live was removed: 136 files from 49 episodes (485 MB), plus `drama/archive/DAN-3-george.*`. Each episode's `published.json` was re-read first and the live version never touched. Afterwards `storage-audit.mts` shows 188 episodes, 188 live, 0 old versions, and the code's version equals the live one for every episode. **There's no rolling back to an older version now**; only the asset cache can rebuild one (remix, free).
+- **This computer (owner: "WAVs and old renders"):** the 69 render folders of versions that aren't the code's version (8.9 GB) and every working WAV in the live renders were deleted, 17.2 GB in all. Kept: the live renders' MP3s, stems (FLAC, used by `masking.py`), reports and transcripts; the asset cache `.data/cinema/assets`; and `.data/cinema/local` (the free local sound recipes, which are WAVs and must stay).
+- **Pictures:** `unused-art.mts` (`.data/cinema/tools/`, free) lists pictures in `public/` that nothing refers to. The only real ones were the old Revelation 2, 3, 19 and 22 chapter paintings, replaced by the `REV-<n>-reader.webp` set. They were moved to `assets/replaced/chapters/` (and `thumb/`), and their four `R()` briefs (and `R` itself) were removed from `scripts/paint-missing.mjs`, so the painter won't repaint them. Its other hits are false positives: scene variants (`sceneImg(id, size, k)` builds `-2`, `-3`…) and the author portraits Reader.tsx names at runtime (`x-author-luke`, `x-author-chronicler`).
+- **Git:** `brag-output/` (the 83 MB launch video) and `supabase/.temp/` are ignored. ESLint now ignores `.data`, `assets`, `brag-output` and the build folders, so a scratch file can't fail `npx eslint .`.
+- **Still not made (needs credit or the owner's choice):** Cinema Job 3–42 and 1 Kings 8–22 (after the 30 Dec renewal); Scripture Audio Job 18–42 (the owner hasn't decided: Fish now, which changes the narrator at chapter 18, or George later); the Hebrews and Revelation trailers (held back for their flaws; The Big Picture is off on master); Joshua 2 (Gate 2).
+- **Bible Cinema loading skeleton:** while an episode is looked up, `CinemaSkeleton` (`CinemaPlayer.tsx`, `.cinema.is-loading` in `drama.css`) draws the player's own layout with shimmering placeholders; the title and synopsis are text-shaped bars of the episode's real wording. Measured on Genesis 7: 436 vs 437 px at 1440 and 482 vs 482 px at 390, so the card doesn't jump when the episode arrives.
 
 ## 7. Ideas the owner has mentioned but not started
 

@@ -44,9 +44,44 @@ export function CinemaPanel({ ep, book, ch, root }: { ep: Episode; book: string;
   const [src, setSrc] = useState<Source | null | undefined>(undefined);
   useEffect(() => { let on = true; setSrc(undefined); void findSource(ep).then((s) => on && setSrc(s)); return () => { on = false; }; }, [ep]);
   const art = chapterImage(book, ch) ?? `/covers/${book}.webp`;
-  if (src === undefined) return <section className="drama cinema is-loading" aria-busy="true" aria-label="Loading Bible Cinema"><div className="drama-shade" aria-hidden /><div className="drama-head"><span className="drama-kicker"><Clapperboard size={14} /> Bible Cinema</span><h2><span className="serif">Loading…</span></h2></div></section>;
+  if (src === undefined) return <CinemaSkeleton ep={ep} art={art} />;
   if (!src) return <CinemaUnavailable ep={ep} art={art} />;
   return <CinemaPlayer key={src.audio} source={src} ep={ep} art={art} ch={ch} root={root} />;
+}
+
+/** While the episode is looked up: the player's own layout with shimmering placeholders, so nothing jumps when it
+ *  arrives. The title and synopsis are text-shaped bars drawn from the episode's own wording, so they take its lines. */
+const SK_WAVE = Array.from({ length: 120 }, (_, i) => 0.3 + 0.3 * Math.abs(Math.sin(i * 0.7)) + 0.15 * Math.abs(Math.sin(i * 0.23)));
+function CinemaSkeleton({ ep, art }: { ep: Episode; art: string }) {
+  const [first, ...rest] = ep.title.split(" ");
+  return (
+    <section className="drama cinema is-loading" aria-busy="true" aria-label="Loading Bible Cinema">
+      <img className="drama-art own" src={art} alt="" aria-hidden />
+      <div className="drama-shade" aria-hidden />
+      <div className="drama-glow" aria-hidden />
+      <div className="drama-head" aria-hidden>
+        <span className="drama-kicker"><Clapperboard size={14} /> {ep.kind === "trailer" ? "The Big Picture" : "Bible Cinema"} · Loading…</span>
+        <h2><span className="sk-text">{first} <span className="serif">{rest.join(" ")}</span></span></h2>
+        <p><span className="sk-text">{ep.synopsis}</span></p>
+      </div>
+      <div className="drama-main" aria-hidden>
+        <span className="drama-play sk" />
+        <div className="drama-now"><b><i className="sk sk-line" style={{ width: "34%" }} /></b><span><i className="sk sk-line" style={{ width: "52%" }} /></span></div>
+        <div className="drama-skip"><i className="sk sk-round" /><i className="sk sk-round" /><i className="sk sk-round sk-speed" /></div>
+      </div>
+      <div className="dw" aria-hidden>
+        <div className="dw-wave sk-wave"><div className="dw-bars">{SK_WAVE.map((p, i) => <i key={i} style={{ height: `${p * 100}%` }} />)}</div></div>
+        <div className="drama-times"><i className="sk sk-line" style={{ width: 30 }} /><i className="sk sk-line" style={{ width: 36 }} /></div>
+      </div>
+      <div className="drama-foot cinema-foot" aria-hidden>
+        <span className="cinema-foot-left">
+          <span className="cinema-cast"><i className="cinema-actor sk" style={{ width: 92 }} /><i className="cinema-actor sk sk-2" style={{ width: 84 }} /><i className="cinema-actor sk" style={{ width: 104 }} /></span>
+          <span className="cinema-scenes"><i className="drama-next sk" style={{ width: 82 }} /></span>
+        </span>
+        <ViewSwitch />
+      </div>
+    </section>
+  );
 }
 
 function CinemaUnavailable({ ep, art }: { ep: Episode; art: string }) {
@@ -240,16 +275,18 @@ function CastHover({ a, className }: { a: Actor; className: string }) {
   );
 }
 
-/** the first two characters, then "+N more" that opens everyone */
+/** the first two characters (one on a phone), then "+N more" that opens everyone */
 function CastChips({ cast, open, setOpen }: { cast: Actor[]; open: boolean; setOpen: (v: boolean) => void }) {
-  const shown = cast.slice(0, 2), rest = cast.length - shown.length;
+  const [phone] = useState(() => window.matchMedia?.("(max-width: 600px)").matches === true);
+  const first = phone ? 1 : 2;
+  const shown = cast.slice(0, first), rest = cast.length - shown.length;
   return (
     <span className="cinema-cast" aria-label="Characters">
       {shown.map((a) => <ActorChip key={a.key} a={a} className="cinema-actor" />)}
       {rest > 0 && (
         <span className="cinema-more-wrap">
           <button className="cinema-actor cinema-more" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Show all ${cast.length} characters`}>
-            <span className="cinema-more-faces" aria-hidden>{cast.slice(2, 5).map((a) => <Face key={a.key} a={a} />)}</span>+{rest} more
+            <span className="cinema-more-faces" aria-hidden>{cast.slice(first, first + 3).map((a) => <Face key={a.key} a={a} />)}</span>+{rest} more
           </button>
           {open && (
             <span className="cinema-cast-list" role="list">

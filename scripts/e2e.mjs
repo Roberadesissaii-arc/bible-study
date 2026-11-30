@@ -247,21 +247,30 @@ try {
     check(`reader ${w}×${h}: no horizontal overflow, action bar inside viewport`, ov.sw <= ov.iw + 1 && ov.bar.right <= ov.iw + 1 && ov.bar.left >= -1, JSON.stringify({ sw: ov.sw, iw: ov.iw }));
     await shot(`reader-${w}x${h}`);
     await page.goto(BASE + "/studio", { waitUntil: "networkidle0" });
-    await page.waitForSelector(".cc");
-    await page.evaluate(() => { const c = document.querySelector(".cc"); c.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1 })); c.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerId: 1 })); });
+    if (w <= 600) {
+      // phones open the study as its Outline (the cards as a list); a card's title opens the inspector sheet
+      await page.waitForSelector(".outline .o-title");
+      await page.click(".outline .o-title");
+    } else {
+      await page.waitForSelector(".cc");
+      await page.evaluate(() => { const c = document.querySelector(".cc"); c.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1 })); c.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerId: 1 })); });
+    }
     await sleep(500);
-    const si = await page.evaluate(() => { const r = document.querySelector(".studio-insp").getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth }; });
-    check(`studio ${w}×${h}: inspector visible and inside the viewport`, si.l >= -1 && si.r <= si.iw + 1 && si.b <= si.ih + 1 && si.t >= 0 && si.sw <= si.iw + 1, JSON.stringify(si));
+    const si = await page.evaluate(() => { const r = document.querySelector(".studio-insp").getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, open: document.querySelector(".studio-insp").classList.contains("open") || innerWidth > 1100, outline: !!document.querySelector(".outline") }; });
+    check(`studio ${w}×${h}: ${w <= 600 ? "opens in the Outline; " : ""}inspector visible and inside the viewport`, si.l >= -1 && si.r <= si.iw + 1 && si.b <= si.ih + 1 && si.t >= 0 && si.sw <= si.iw + 1 && si.open && si.outline === (w <= 600), JSON.stringify(si));
     await shot(`studio-${w}x${h}`);
     if (w === 390 || w === 1440) { await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await shot(`overview-${w}x${h}`); }
   }
   // phone drawer exposes the same eight destinations
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(BASE + "/", { waitUntil: "networkidle0" });
-  await page.click(".menu-btn");
+  // phones: a bottom menu bar (Home, Read, Library, Notes, More); More opens the drawer with every destination
+  const tabs = await page.$$eval(".tabbar > *", (t) => t.map((x) => x.textContent.trim()));
+  await page.click(".tabbar .menu-btn");
   await page.waitForSelector(".drawer");
-  const drawer = await page.$$eval(".drawer a", (a) => a.map((x) => x.textContent.trim()));
-  check("mobile drawer lists all eight destinations with labels", drawer.length === 8 && drawer[3] === "Study Studio", drawer.join(", "));
+  // More lists only what the bar doesn't (the four in the bar are hidden there), so between them all eight are one tap away
+  const drawer = await page.$$eval(".drawer a", (a) => a.filter((x) => x.offsetParent).map((x) => x.textContent.trim()));
+  check("mobile bottom bar (Home, Read, Library, Notes, More); More adds the other four destinations", tabs.join() === "Home,Read,Library,Notes,More" && drawer.join() === "Study Plans,Study Studio,Maps & Timelines,Practice & Review", tabs.join(", ") + " | " + drawer.join(", "));
   await page.keyboard.press("Escape");
 
   // Reader listening modes: Scripture Audio by default; Bible Cinema shows real availability and never plays what isn't published

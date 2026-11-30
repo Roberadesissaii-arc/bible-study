@@ -8,3 +8,7 @@ data/source/
 assets/
 dist-server/
 dist-e2e/
+# launch-video renders (83 MB of mp4/jpg), kept on disk, not in Git
+brag-output/
+# Supabase CLI scratch
+supabase/.temp/

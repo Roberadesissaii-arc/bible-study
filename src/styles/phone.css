@@ -1,0 +1,338 @@
+/* Phones (and the installed app). Loaded last, so these rules win over the page styles.
+   Computers and tablets are unchanged: everything below is inside a phone media query, or uses env(safe-area-inset-*),
+   which is 0 everywhere except on notched phones. */
+
+/* ── safe areas: notch, rounded corners, home indicator (index.html sets viewport-fit=cover) ── */
+.app {
+  padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+           max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+.toasts { bottom: calc(22px + env(safe-area-inset-bottom)); }
+.drawer { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+
+.tabbar, .sr-cancel, .drawer button.nav.only-phone { display: none; }
+
+@media (max-width: 600px) {
+  /* ── the frame: edge to edge, no grey window border around the app ── */
+  /* the bar sits just above the iPhone's home indicator (or 8 px up where there is none) */
+  :root { --gutter: 0px; --pad: 16px; --top-h: 60px; --tab-h: 64px; --tab-bottom: max(8px, calc(env(safe-area-inset-bottom) - 10px)); --tab-space: calc(var(--tab-h) + var(--tab-bottom)); }
+  /* the colour behind the app is the app's own, so the status bar area and the edges match the page */
+  html, body { background: var(--canvas); }
+  /* the app runs to the very bottom of the screen; the pages keep their last lines clear of the home indicator */
+  .app { padding-top: 0; padding-bottom: 0; background: var(--canvas); }
+  /* iPhone home-screen app with the translucent status bar (html.ios-gap, set in main.tsx only when iOS is told the
+     screen is shorter by the status bar's height): iOS clips anything pinned to the screen (position: fixed) at that
+     shorter height, so the page itself is made full height and the bar, sheets, menu, chat and messages are placed
+     inside it (position: absolute) instead of on the screen. Elsewhere none of this applies. */
+  html.ios-gap, html.ios-gap body, html.ios-gap #root { height: calc(100dvh + var(--ios-gap, 0px)); }
+  html.ios-gap body, html.ios-gap #root { position: relative; }
+  html.ios-gap .app { height: 100%; }
+  html.ios-gap :is(.tabbar, .toasts, .drawer, .drawer-scrim, .overlay, .ai-panel) { position: absolute; }
+  /* the top edge: the safe zone itself (where the time and battery are). The page scrolls up into it and fades out
+     there, frosted and not fully transparent; nothing is added below it. On a phone without a safe zone it is a few px */
+  .workspace::before { content: ""; position: absolute; z-index: 39; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 6px); pointer-events: none;
+    background: linear-gradient(180deg, rgb(244 244 244 / .55) 0, rgb(244 244 244 / .3) 60%, rgb(244 244 244 / 0) 100%);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+  .page { padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom)); }
+  .workspace { border-radius: 0; }
+
+  /* ── the top buttons float over the page (no band behind them): the page scrolls underneath, starting below them ── */
+  .topbar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; padding: 0 12px; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .topbar :is(.pill, .top-round, .search-pill, .ask-pill) { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 22px -10px rgba(0,0,0,.35); }
+  .topbar :is(.menu-btn, button[aria-label="Reading settings"]) { display: none; } /* both live in the bottom bar's More */
+  .page { padding-top: calc(env(safe-area-inset-top) + var(--top-h) + 2px); }
+  .page.flush { padding-top: calc(env(safe-area-inset-top) + var(--top-h)); }
+  .drawer button.nav.only-phone { display: flex; }
+  .drawer button.nav.kb-help, .drawer a.in-tabs { display: none; }
+
+  /* ── the bottom menu bar: Home, Read, Library, Notes and More (the drawer with every place). It floats: the page
+     scrolls on underneath it (and gets room at its end to clear it); dark glass, medium-round corners, the current
+     place shown by a pink icon in a soft pink pill ── */
+  .tabbar { position: fixed; z-index: 36; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: var(--tab-bottom);
+    display: flex; height: var(--tab-h); padding: 0 6px; border-radius: 26px;
+    background: rgba(22, 22, 22, .86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 20px 40px -18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.07); }
+  .tabbar > :is(a, button) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: rgba(255,255,255,.6); font-size: 11px; font-weight: 600; letter-spacing: .01em; transition: color .15s; -webkit-tap-highlight-color: transparent; }
+  .tabbar .tb-ic { display: grid; place-items: center; width: 48px; height: 30px; border-radius: 999px; transition: background .15s, transform .15s; }
+  .tabbar > :is(a, button):hover { text-decoration: none; color: #fff; }
+  .tabbar > :is(a, button):active .tb-ic { transform: scale(.92); }
+  .tabbar > :is(a[aria-current="page"], button.on) { color: var(--accent); }
+  .tabbar > :is(a, button):focus-visible { outline: none; }
+  .tabbar > :is(a, button):focus-visible .tb-ic { box-shadow: 0 0 0 2px #fff; }
+  .app.has-tabs .page { padding-bottom: calc(var(--tab-space) + 22px); }
+  .app.has-tabs .page.flush { padding-bottom: var(--tab-space); }
+  .app.has-tabs .action-bar { bottom: calc(var(--tab-space) + 10px); }
+  .app.has-tabs ~ .toasts { bottom: calc(var(--tab-space) + 14px); }
+
+  /* ── page titles: the serif accent moves to the next line as a whole phrase, never split in the middle ── */
+  .page-title { gap: 14px; padding: 6px 0 18px; }
+  .page-title h1 { font-size: 31px; line-height: 1.08; letter-spacing: -0.04em; }
+  .page-title h1 .serif { display: inline-block; margin-left: 0; font-size: .92em; letter-spacing: -0.02em; }
+  .page-title p { font-size: 14px; line-height: 1.5; }
+
+  /* ── Home ── */
+  .ov-head { gap: 12px; padding: 4px 0 16px; }
+  .ov-head h1 { font-size: 29px; line-height: 1.05; }
+  .ov-head h1 .serif { display: block; margin-top: 2px; font-size: .92em; }
+  .ov-head p { margin-top: 6px; font-size: 13.5px; }
+  .ov-head > .ov-pill { display: none; } /* Studio is in the menu and has its own card further down */
+  .ov-grid { gap: 14px; }
+  .ov-card { padding: 18px; border-radius: 22px; }
+  /* daily items first: hero, plan + person of the day, verse for today, then books, practice and the rest */
+  .ov-grid > .ov-hero { order: -3; } .ov-grid > .ov-side { order: -2; gap: 14px; } .ov-grid > .ov-verse { order: -1; }
+
+  /* the hero, shorter, top to bottom: the chapter's name and blurb, the recent chapters, its place in the book, and
+     Continue reading at the bottom where the thumb is (the text, actions and art boxes dissolve so their pieces reorder) */
+  /* a little taller (owner, 29 Nov): about 500 px with more room; the name and blurb at the top, Recent, the chapter
+     panel and Continue reading together at the bottom */
+  .ov-hero { display: flex; flex-direction: column; gap: 18px; min-height: min(510px, 64vh); padding: 24px 20px 22px; border-radius: 28px; }
+  .ov-hero :is(.ov-hero-text, .ov-hero-actions, .ov-hero-art) { display: contents; }
+  .ov-hero .glass-chip, .ov-hero-tag { display: none; }
+  .ov-hero-shade { background: linear-gradient(180deg, rgba(14,14,14,.68) 0%, rgba(14,14,14,.84) 40%, rgba(14,14,14,.96) 100%); }
+  .ov-glow { right: -160px; top: -160px; }
+  .ov-hero h2 { order: 1; margin-top: 2px; font-size: 40px; line-height: 1; }
+  .ov-hero h2 br { display: none; }
+  .ov-hero h2 .serif { display: inline; margin-left: .2em; }
+  .ov-hero p { order: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: none; margin-top: -6px; font-size: 14.5px; line-height: 1.5; }
+  .ov-place { order: 4; max-width: none; margin-top: 0; padding: 14px 16px 12px; }
+  .ov-hero:has(.ov-seg > button:only-of-type) .ov-place { margin-top: auto; } /* no Recent row: the panel leads the bottom group */
+  .ov-place-num b { font-size: 32px; }
+  .ov-place-ticks { height: 22px; margin-top: 10px; }
+  .ov-place-foot { margin-top: 10px; }
+  .ov-place-foot button { height: 36px; padding: 0 14px; }
+  .ov-hero .ov-pill.accent { order: 5; flex: none; justify-content: center; height: 54px; font-size: 15.5px; }
+  /* the recent chapters: one swipeable row of 44 px chips */
+  .ov-seg { order: 3; margin-top: auto !important; gap: 8px; align-items: center; margin: 0 -20px; padding: 0 20px; border-radius: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+  .ov-seg::-webkit-scrollbar { display: none; }
+  .ov-seg::before { content: "Recent"; flex: none; margin-right: 2px; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .ov-seg button { flex: none; height: 40px; padding: 0 16px; font-size: 14px; background: rgba(255,255,255,.12); }
+  .ov-seg:has(> button:only-of-type) { display: none; }
+  /* books: one row that scrolls sideways instead of four rows of tall covers */
+  .ov-shelf { display: flex; gap: 10px; margin: 14px -18px 0; padding: 0 18px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: none; }
+  .ov-shelf::-webkit-scrollbar { display: none; }
+  .ov-shelf li { flex: none; width: 118px; scroll-snap-align: start; }
+  .ov-book { height: 160px; min-height: 0; }
+  .ov-queue li a { min-height: 56px; }
+  .ov-round { width: 44px; height: 44px; }
+
+  /* ── Reader: no control bar on phones. The passage pill at the top picks the book and chapter, the player plays the
+     chapter, Reading settings holds text size, verse numbers and focus, and the chapter's end has previous / next ── */
+  .reader-bar { display: none; }
+  .chap-head .ed-variant { display: none; } /* "World English Bible (WEB)" on one line; the full name is one tap away */
+
+  /* ── dialogs (passage picker, search, add a passage…) rise from the bottom as sheets; small centred confirmations
+     stay centred ── */
+  .overlay:not(.center) { place-items: end stretch; padding: max(28px, env(safe-area-inset-top)) 0 0; }
+  .overlay:not(.center) > .dialog { width: 100%; max-height: 90vh; max-height: 90dvh; padding-bottom: env(safe-area-inset-bottom); border-radius: 24px 24px 0 0; animation: sheet-up .22s cubic-bezier(.2, .7, .2, 1); }
+  .overlay:not(.center) .dialog-head { position: relative; padding-top: 20px; }
+  .overlay:not(.center) .dialog-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); }
+  .dialog-head .icon-btn.sm { width: 40px; height: 40px; }
+  /* segmented switches (Both / Old / New Testament, Canvas / Outline…) get finger-sized segments */
+  .seg2 button, .seg3 button { min-height: 40px; }
+  /* the passage picker: books and chapters side by side in two equal columns, each scrolling on its own */
+  .picker-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 12px !important; }
+  .picker-cols > div { max-height: 50vh !important; max-height: 50dvh !important; scrollbar-width: none; }
+  .picker-cols > div::-webkit-scrollbar { display: none; }
+  .picker-cols .menu-item { min-height: 44px; }
+  /* Search: hangs from the top so the keyboard never covers it; Cancel instead of the Esc and arrow-key hints */
+  .overlay:not(.center):has(.sr-box) { place-items: start stretch; padding: env(safe-area-inset-top) 0 0; }
+  .overlay:not(.center) > .dialog:has(.sr-box) { border-radius: 0 0 24px 24px; padding-bottom: 0; animation-name: sheet-down; }
+  .sr-box { padding: 10px 12px 10px 16px !important; }
+  .sr-box input { font-size: 16px !important; min-height: 44px !important; } /* 16 px: iPhone doesn't zoom into the field */
+  .sr-esc, .sr-keys { display: none; }
+  .sr-cancel { display: block; flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+  .sr-list { max-height: 46vh !important; max-height: 46dvh !important; scrollbar-width: none; }
+  .sr-list::-webkit-scrollbar { display: none; }
+  .sr-list [role="option"] { min-height: 48px; }
+  /* the passage picker on phones (PassagePicker.tsx): one height for both steps, so nothing jumps */
+  .dialog:has(.pk) { height: 80vh; height: 80dvh; }
+  /* ── the Study Guide on phones: its own full-screen chat page. White; it follows the part of the screen that is
+     visible (--vvt / --vvh from main.tsx), so when the keyboard opens the chat stays on screen with the message box just
+     above the keys. The greeting and starters sit low, near the thumb; replies read like a chat ── */
+  .ai-panel { left: 0; right: 0; top: var(--vvt, 0px); bottom: auto; height: var(--vvh, 100dvh); padding: env(safe-area-inset-top) 0 0;
+    border-radius: 0; background: #fff; box-shadow: none; animation: guide-page .2s ease-out; }
+  .ai-head { min-height: 56px; padding: 6px 10px 6px 14px; gap: 10px; }
+  .ai-name { font-size: 17px; }
+  .ai-hbtn { width: 40px; height: 40px; background: var(--surface-2); color: var(--ink); }
+  .ai-list { padding: 8px 16px 20px; gap: 14px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 20px), transparent); }
+  .ai-list::-webkit-scrollbar { display: none; }
+  /* the empty page: a centred greeting, then the starters as two columns of soft tiles */
+  .ai-empty { margin-top: auto; padding-top: 12px; }
+  .ai-intro { padding: 0 6px 6px; background: none; box-shadow: none; text-align: center; overflow: visible; }
+  .ai-intro::after { display: none; }
+  .ai-intro-top { flex-direction: column; gap: 14px; }
+  .ai-intro-top > .ai-orb { width: 64px !important; height: 64px !important; }
+  .ai-intro h2 { margin-top: 4px; font-size: 28px; font-weight: 640; line-height: 1.1; letter-spacing: -0.035em; }
+  .ai-eyebrow { font-size: 11.5px; }
+  .ai-intro p { max-width: 30em; margin: 10px auto 0; font-size: 14.5px; line-height: 1.55; }
+  .ai-label { margin: 22px 2px 10px; }
+  .ai-starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ai-starter { flex-direction: column; align-items: flex-start; gap: 10px; min-height: 118px; padding: 14px; border-radius: 20px; background: var(--surface-2); box-shadow: none; }
+  .ai-starter:active { background: var(--surface-3); }
+  .ai-starter-ic { width: 38px; height: 38px; border-radius: 13px; background: #fff; }
+  .ai-starter-tx span { font-size: 14.5px; font-weight: 600; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .ai-starter-tx small { margin-top: 3px; white-space: normal; line-height: 1.3; }
+  .ai-starter-go { display: none; }
+  /* the conversation */
+  .ai-user { max-width: 82%; padding: 11px 15px; border-radius: 22px 22px 6px 22px; font-size: 15.5px; line-height: 1.4; }
+  .ai-bubble { padding: 12px 15px; border-radius: 22px; background: var(--surface-2); box-shadow: none; }
+  .ai-bubble .g-prose { font-size: 15.5px; line-height: 1.55; }
+  .ai-work { background: var(--surface-2); box-shadow: none; }
+  .ai-suggest { min-height: 40px; padding: 8px 12px 8px 14px; font-size: 14px; background: var(--surface-2); box-shadow: none; }
+  .ai-note { background: var(--surface-2); }
+  /* the message box: a soft grey pill at the foot of the page, clear of the home indicator */
+  .ai-compose { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; }
+  .ai-input { min-height: 52px; padding: 5px 6px 5px 18px; border-radius: 26px; background: var(--surface-2); box-shadow: none; }
+  .ai-input:focus-within { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+  .ai-input textarea { min-height: 42px; padding: 11px 0; }
+  .ai-tool[aria-label="Draw on the screen"], .ai-tool[aria-label="Stop drawing"] { display: none; } /* the chat covers the page, so there's nothing to circle */
+  .ai-send, .ai-stop { width: 42px; height: 42px; }
+
+  /* ── Library: the five numbers in one even row, and no empty band under the portraits ── */
+  .lx-hero { gap: 20px; }
+  .lx-mosaic { min-height: 0; grid-template-rows: 132px; }
+  .lx-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lx-stats div { margin: 0; padding: 4px 0 0; border: 0; }
+  .lx-stats dt { font-size: 9.5px; letter-spacing: .06em; }
+
+  /* ── iPhone zooms the whole page into any text field under 16 px: every field is 16 px on phones ── */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, [contenteditable="true"]) { font-size: 16px !important; }
+
+  /* ── voice strips (Person of the day…): the line under the name shortens instead of running into the waveform ── */
+  .nr-strip-tx { flex: 1 1 auto; max-width: none; }
+  .nr-strip-tx small { overflow: hidden; text-overflow: ellipsis; }
+  .nr-strip-wave { flex: 0 0 auto; width: 44px; min-width: 0; }
+
+  /* ── Bible Cinema player: one row with the first character, "+N more" (two faces) and Scenes on the right; the wave /
+     bars switch sits in the player's top-right corner. A long name gets "…", so the row always fits ── */
+  .cinema-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .cinema-foot .cinema-foot-left { display: contents; }
+  .cinema-foot .cinema-cast { grid-column: 1; flex-wrap: nowrap; gap: 6px; min-width: 0; position: relative; }
+  .cinema-cast .cinema-actor { flex: none; height: 34px; font-size: 12.5px; }
+  .cinema-cast > .cinema-actor:first-child { flex: 0 1 auto; display: block; min-width: 0; overflow: hidden; line-height: 34px; white-space: nowrap; text-overflow: ellipsis; }
+  .cinema-cast > .cinema-actor:first-child > :is(img, i) { display: inline-grid; margin-right: 6px; vertical-align: middle; }
+  .cinema-cast .cinema-more { gap: 6px; padding: 0 11px 0 5px; }
+  .cinema-more-faces > :nth-child(n+3) { display: none; }
+  .cinema-foot .cinema-scenes { grid-column: 2; justify-self: end; position: static; }
+  .cinema-foot .cinema-scenes .drama-next { min-height: 34px; white-space: nowrap; }
+  .cinema-foot > .view-switch { position: absolute; z-index: 3; top: 22px; right: 18px; margin-left: 0; }
+  .cinema .drama-kicker { display: block; max-width: calc(100% - 80px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cinema .drama-kicker svg { display: inline-block; margin-right: 6px; vertical-align: -2px; }
+  /* the lists open inside the player: Scenes across its width above the row, everyone from the row's left edge */
+  .cinema-foot .cinema-scene-list { left: 14px; right: 14px; bottom: 68px; min-width: 0; max-height: 62%; overflow: auto; scrollbar-width: none; }
+  .cinema-foot .cinema-scene-list button { min-height: 52px; }
+  .cinema-foot .cinema-more-wrap { position: static; }
+  .cinema-foot .cinema-cast-list { left: 0; min-width: min(240px, calc(100vw - 72px)); }
+
+  /* ── sign in / create account: its own full-screen page on phones, the same design stacked: the pink (create) or
+     charcoal (sign in) panel on top with the logo, headline, line and perks, then the form; the page scrolls as one ── */
+  .overlay.center:has(.auth) { place-items: stretch; padding: 0; background: var(--canvas); backdrop-filter: none; }
+  .overlay.center:has(.auth) > .dialog { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; animation: guide-page .2s ease-out; }
+  .dialog:has(.auth) > .dialog-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+  .auth { position: relative; display: flex; flex-direction: column; min-height: 100%; }
+  .auth-art { flex: none; flex-direction: column; align-items: stretch; gap: 18px; padding: calc(env(safe-area-inset-top) + 18px) 22px 26px; }
+  .auth-art-copy { margin: 6px 0 0; }
+  .auth-art h2 { font-size: 34px; }
+  .auth-art h2 br { display: inline; }
+  .auth-art p { display: block; font-size: 14.5px; }
+  .auth-perks { display: grid; gap: 8px; }
+  .auth-perks li { font-size: 13.5px; }
+  .auth-verse { display: none; }
+  .auth-main { position: static; flex: 1; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); overflow: visible; }
+  .auth-close { top: calc(env(safe-area-inset-top) + 14px); right: 16px; width: 40px; height: 40px; border-color: transparent; color: #fff; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .auth-close:hover { background: rgba(255,255,255,.28); }
+  .auth-tabs { align-self: stretch; }
+  .auth-tabs button { flex: 1; height: 40px; }
+  .auth-h { padding-right: 0; font-size: 28px; }
+  .auth-form .field { min-height: 50px; }
+  .auth-submit { min-height: 54px; }
+
+  /* ── a person's page: the portrait is a full-width picture at the top of the card (fading into the dark), with the
+     back and previous / next buttons over it; the name, chips, buttons, quote and numbers follow below it, sized to
+     fit. Before, the text sat on the face, the long name ran off the edge and the quote card was cut on the right ── */
+  .pp-hero { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: 0; border-radius: 26px; background: #0d0d0d; }
+  .pp-hero > .pp-bg { position: relative; inset: auto; z-index: 0; display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.08; object-position: 64% 16%; }
+  .pp-hero > .pp-shade { inset: 0 0 auto; z-index: 1; height: auto; aspect-ratio: 1 / 1.08;
+    background: linear-gradient(180deg, rgba(8,8,8,.5) 0%, rgba(8,8,8,0) 24%, rgba(8,8,8,0) 52%, rgba(13,13,13,.86) 86%, #0d0d0d 100%); }
+  .pp-hero > .pp-topbar { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; gap: 8px; }
+  .pp-hero .pp-glass { min-height: 40px; background: rgba(12,12,12,.42); }
+  .pp-hero .pp-np { min-height: 44px; }
+  .pp-hero > .pp-body { position: relative; z-index: 2; min-width: 0; max-width: none; margin-top: -84px; padding: 0 18px 4px; gap: 8px; }
+  .pp-hero h1 { max-width: 100%; font-size: min(46px, 11.2vw); line-height: .95; letter-spacing: -0.05em; overflow-wrap: break-word; }
+  .pp-title { font-size: 24px; }
+  .pp-meaning { font-size: 14px; }
+  .pp-actions { width: 100%; }
+  .pp-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .pp-actions .pp-voice { flex: 1 1 100%; min-width: 0; }
+  .pp-hero > .pp-quote { position: relative; z-index: 2; min-width: 0; margin: 16px 16px 16px; padding: 16px 18px; }
+  .pp-hero .pp-q-label { flex-wrap: wrap; row-gap: 2px; }
+  .pp-hero .pp-q-label a { white-space: nowrap; }
+  .pp-hero .pp-q-text { overflow-wrap: break-word; }
+  .pp-q-text, .pp-q-text .scripture-inline, .pp-q-text .scripture-inline span { font-size: 16px; }
+  .pp-hero > .pp-stats { position: relative; z-index: 2; margin: 0; padding: 0 16px; }
+
+  /* ── People: the "in their words" quotes kept their content width and pushed the page sideways at 360 px ── */
+  .speaks { grid-template-columns: minmax(0, 1fr); }
+
+  /* ── Study Studio: a simpler phone studio. It opens in the Outline (Studio.tsx), the tools sit in one bar (at the
+     bottom of the list, at the top of the canvas so they clear its zoom and Auto-connect pills), drawing and focus mode
+     are left to computers, and the inspector is a bottom sheet ── */
+  .studio-bar { gap: 8px; padding: 2px var(--pad) 10px; }
+  /* two rows: the study's name, then studies · new · team · view · export (undo is in the toast after a removal) */
+  .studio-bar :is(button[aria-label="Focus mode"], button[aria-label="Undo"], button[aria-label="Redo"], .btn.sm .lucide-chevron-down) { display: none; }
+  .studio-bar .btn.sm { min-width: 42px; min-height: 42px; justify-content: center; }
+  .studio-bar .seg2 button { min-height: 36px; padding: 0 12px; }
+  .studio-stage { border-radius: 22px; }
+  .dock { left: 0; right: 0; top: 10px; width: fit-content; margin-inline: auto; flex-direction: row; gap: 6px; padding: 6px; } /* no transform: it would trap the menus' fixed position */
+  .dock.in-outline { top: auto; bottom: 12px; }
+  .dock .ink-tool { display: none; }
+  .dock.in-outline > :is(button[aria-label="Select and move"], button[aria-label="Connect two cards"]) { display: none; }
+  .dock-btn { width: 42px; height: 42px; }
+  /* the dock's menus (prompt kinds, people) open as a sheet above the bar instead of beside a vertical dock */
+  .dock .popover { position: fixed !important; left: 12px !important; right: 12px !important; top: auto !important; bottom: calc(164px + env(safe-area-inset-bottom)) !important; min-width: 0 !important; max-height: 56vh; }
+  .dock:not(.in-outline) .popover { top: 170px !important; bottom: auto !important; }
+  .outline-wrap { padding: 12px 12px 84px; scrollbar-width: none; }
+  .outline-wrap::-webkit-scrollbar { display: none; }
+  .outline > li { padding: 12px 14px; border-radius: 18px; }
+  .o-title { min-height: 44px; text-align: left; }
+  .o-text { font-size: 15.5px; line-height: 1.55; }
+  .o-text img { max-width: 100% !important; }
+  .o-pos, .o-actions > .icon-btn { display: none; } /* x/y and the nudge arrows only mean something on the canvas */
+  .o-actions .btn { min-height: 40px; }
+  .studio-insp { left: 0; right: 0; bottom: 0; max-height: 74vh; max-height: 74dvh; padding: 28px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; scrollbar-width: none; }
+  .studio-insp::-webkit-scrollbar { display: none; }
+  .studio-insp::before { content: ""; position: absolute; top: 10px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); }
+  .insp-close { width: 40px; height: 40px; }
+}
+@keyframes sheet-up { from { transform: translateY(32px); opacity: .5; } }
+@keyframes guide-page { from { opacity: 0; transform: translateY(14px); } }
+@keyframes sheet-down { from { transform: translateY(-24px); opacity: .5; } }
+
+/* the phone passage picker: a book, then a chapter (only rendered on phones) */
+.pk { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.pk-tabs { display: flex; width: 100%; }
+.pk-tabs button { flex: 1; justify-content: center; min-height: 42px; font-size: 14px; }
+.pk-books, .pk-chs { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.pk-books::-webkit-scrollbar, .pk-chs::-webkit-scrollbar { display: none; }
+.pk-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 8px; }
+.pk-book { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px 6px 6px; border-radius: 16px; background: var(--surface-2); text-align: left; color: var(--ink); transition: background .15s; }
+.pk-book:active { background: var(--surface-3); }
+.pk-book img { flex: none; width: 34px; height: 44px; border-radius: 9px; object-fit: cover; background: var(--surface-3); }
+.pk-book span { display: grid; min-width: 0; }
+.pk-book b { overflow: hidden; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; text-overflow: ellipsis; }
+.pk-book small { font-size: 12px; color: var(--ink-3); }
+.pk-book.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pk-book.on b { color: var(--accent-ink); }
+.pk-head { display: flex; align-items: center; gap: 12px; }
+.pk-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 14px 0 8px; border-radius: 999px; background: var(--surface-2); font-size: 14px; font-weight: 600; color: var(--ink); }
+.pk-head h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+.pk-head > span { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+.pk-chs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 8px; }
+.pk-chs button { height: 52px; border-radius: 16px; background: var(--surface-2); color: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pk-chs button:active { background: var(--surface-3); }
+.pk-chs button.on { background: var(--accent); color: var(--accent-contrast); }
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) { .overlay > .dialog { animation: none; } }

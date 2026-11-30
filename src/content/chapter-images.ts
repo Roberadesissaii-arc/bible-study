@@ -1,29 +1,61 @@
-// A picture for a chapter's card in the Bible Reader. Painted chapter pictures live in public/chapters/<BOOK>-<ch>.webp
-// (scripts/paint-missing.mjs); where a scene painting already shows the chapter it is reused. Other chapters use
-// their book's cover.
+// A picture for a chapter's card in the Bible Reader. Most chapter paintings use public/chapters/<BOOK>-<ch>.webp.
+// Scene art and versioned Reader illustrations have explicit paths. Chapters without art use their book's cover.
 const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "DAN-10", "DAN-11", "DAN-12",
   "OBA-1", "PHM-1", "2JN-1", "3JN-1", "JUD-1", "HAG-1", "HAG-2",
+  "RUT-1", "RUT-2", "RUT-3", "RUT-4",
+  "1JN-1", "1JN-2", "1JN-3", "1JN-4", "1JN-5",
+  ...Array.from({ length: 8 }, (_, i) => `SNG-${i + 1}`),
+  ...Array.from({ length: 48 }, (_, i) => `EZK-${i + 1}`),
+  ...Array.from({ length: 14 }, (_, i) => `HOS-${i + 1}`),
+  "JOL-1", "JOL-2", "JOL-3",
+  ...Array.from({ length: 9 }, (_, i) => `AMO-${i + 1}`),
+  "JON-1", "JON-2", "JON-3", "JON-4",
+  ...Array.from({ length: 7 }, (_, i) => `MIC-${i + 1}`),
+  ...Array.from({ length: 150 }, (_, i) => `PSA-${i + 1}`),
+  "LAM-1", "LAM-2", "LAM-3", "LAM-4", "LAM-5",
+  ...Array.from({ length: 28 }, (_, i) => `MAT-${i + 1}`),
+  ...Array.from({ length: 24 }, (_, i) => `LUK-${i + 1}`),
+  ...Array.from({ length: 21 }, (_, i) => `JHN-${i + 1}`),
+  ...Array.from({ length: 13 }, (_, i) => `HEB-${i + 1}`),
+  "JAS-1", "JAS-2", "JAS-3", "JAS-4", "JAS-5",
+  ...Array.from({ length: 5 }, (_, i) => `1PE-${i + 1}`),
+  "2PE-1", "2PE-2", "2PE-3",
+  ...Array.from({ length: 6 }, (_, i) => `1TI-${i + 1}`),
+  "2TI-1", "2TI-2", "2TI-3", "2TI-4",
+  ...Array.from({ length: 16 }, (_, i) => `MRK-${i + 1}`),
+  ...Array.from({ length: 16 }, (_, i) => `ROM-${i + 1}`),
+  ...Array.from({ length: 28 }, (_, i) => `ACT-${i + 1}`),
+  ...Array.from({ length: 66 }, (_, i) => `ISA-${i + 1}`),
+  ...Array.from({ length: 40 }, (_, i) => `EXO-${i + 1}`),
+  ...Array.from({ length: 27 }, (_, i) => `LEV-${i + 1}`),
+  ...Array.from({ length: 36 }, (_, i) => `NUM-${i + 1}`),
+  ...Array.from({ length: 34 }, (_, i) => `DEU-${i + 1}`),
+  ...Array.from({ length: 21 }, (_, i) => `JDG-${i + 1}`),
+  ...Array.from({ length: 31 }, (_, i) => `1SA-${i + 1}`),
+  ...Array.from({ length: 24 }, (_, i) => `2SA-${i + 1}`),
+  ...Array.from({ length: 22 }, (_, i) => `1KI-${i + 1}`),
+  ...Array.from({ length: 25 }, (_, i) => `2KI-${i + 1}`),
+  ...Array.from({ length: 29 }, (_, i) => `1CH-${i + 1}`),
+  ...Array.from({ length: 36 }, (_, i) => `2CH-${i + 1}`),
+  ...Array.from({ length: 10 }, (_, i) => `EZR-${i + 1}`),
+  ...Array.from({ length: 13 }, (_, i) => `NEH-${i + 1}`),
+  ...Array.from({ length: 10 }, (_, i) => `EST-${i + 1}`),
+  ...Array.from({ length: 42 }, (_, i) => `JOB-${i + 1}`),
+  ...Array.from({ length: 12 }, (_, i) => `ECC-${i + 1}`),
   ...Array.from({ length: 31 }, (_, i) => `PRO-${i + 1}`),
-  "REV-2", "REV-3", "REV-19", "REV-22",
   ...Array.from({ length: 24 }, (_, i) => `JOS-${i + 1}`),
   ...Array.from({ length: 50 }, (_, i) => `GEN-${i + 1}`).filter((k) => k !== "GEN-1" && k !== "GEN-5")]);
-const REUSED: Record<string, string> = {
+const ART_PATHS: Record<string, string> = {
   "DAN-2": "/scenes/great-statue.webp",
   "DAN-7": "/scenes/four-beasts.webp",
   "DAN-8": "/scenes/ram-and-goat.webp",
   "GEN-1": "/timeline/creation.webp", "GEN-5": "/timeline/enoch.webp",
-  // Revelation's visions, in the order of the book
-  "REV-1": "/scenes/seven-lampstands.webp", "REV-4": "/scenes/throne-room.webp", "REV-5": "/scenes/lamb-and-scroll.webp",
-  "REV-6": "/scenes/four-horsemen.webp", "REV-7": "/scenes/great-multitude.webp", "REV-8": "/scenes/seven-angels.webp",
-  "REV-9": "/scenes/locusts.webp", "REV-10": "/scenes/mighty-angel.webp", "REV-11": "/scenes/two-witnesses.webp",
-  "REV-12": "/scenes/woman-and-dragon.webp", "REV-13": "/scenes/beast-from-earth.webp", "REV-14": "/scenes/lamb-on-zion.webp",
-  "REV-15": "/scenes/seven-bowls.webp", "REV-16": "/scenes/bowls-poured.webp", "REV-17": "/scenes/babylon-the-great.webp",
-  "REV-18": "/scenes/fall-of-babylon.webp", "REV-20": "/scenes/great-white-throne.webp", "REV-21": "/scenes/new-jerusalem.webp",
+  ...Object.fromEntries(Array.from({ length: 22 }, (_, i) => [`REV-${i + 1}`, `/chapters/REV-${i + 1}-reader.webp`])),
 };
-export const CHAPTER_IMAGES = [...[...PAINTED].map((k) => `/chapters/${k}.webp`), ...Object.values(REUSED)];
+export const CHAPTER_IMAGES = [...[...PAINTED].map((k) => `/chapters/${k}.webp`), ...Object.values(ART_PATHS)];
 
 /** the chapter's own picture, or null when it only has its book's cover */
 export function chapterImage(book: string, ch: number): string | null {
   const k = `${book}-${ch}`;
-  return REUSED[k] ?? (PAINTED.has(k) ? `/chapters/${k}.webp` : null);
+  return ART_PATHS[k] ?? (PAINTED.has(k) ? `/chapters/${k}.webp` : null);
 }

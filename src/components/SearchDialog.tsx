@@ -84,14 +84,15 @@ export function SearchDialog({ onClose, seed = "" }: { onClose: () => void; seed
   let lastGroup = "";
   return (
     <Dialog title="Search" onClose={onClose} hideTitle>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid var(--line)" }}>
+      <div className="sr-box" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderBottom: "1px solid var(--line)" }}>
         <SearchIcon size={19} aria-hidden style={{ color: "var(--ink-3)" }} />
         <input data-autofocus role="combobox" aria-expanded="true" aria-controls="search-list" aria-activedescendant={items[active] ? `sr-${active}` : undefined} aria-label="Search passages, Bible text, guides, plans"
           value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Try “Heb 11:1–3”, “faith”, or “Mark”"
           style={{ flex: 1, border: 0, outline: 0, background: "transparent", fontSize: 17, minHeight: 36 }} autoComplete="off" />
-        <span className="kbd">Esc</span>
+        <span className="kbd sr-esc">Esc</span>
+        <button type="button" className="sr-cancel" onClick={onClose}>Cancel</button>
       </div>
-      <div id="search-list" ref={list} role="listbox" aria-label="Results" style={{ overflow: "auto", maxHeight: "56vh", padding: 8, minHeight: 120 }}>
+      <div id="search-list" className="sr-list" ref={list} role="listbox" aria-label="Results" style={{ overflow: "auto", maxHeight: "56vh", padding: 8, minHeight: 120 }}>
         {!q.trim() && (
           <div style={{ padding: "18px 14px" }}>
             <p className="muted">Search an exact reference, words in the Bible text, book guides, study plans, glossary terms, and your own notes.</p>
@@ -118,9 +119,9 @@ export function SearchDialog({ onClose, seed = "" }: { onClose: () => void; seed
           );
         })}
       </div>
-      <div style={{ padding: "8px 16px", borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }} className="tiny">
+      <div style={{ padding: "8px 16px", borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between" }} className="tiny sr-foot">
         <span>{prog.done < prog.total ? `Indexing Bible text… ${prog.done}/${prog.total} books` : "Bible text ready · World English Bible"}</span>
-        <span><span className="kbd">↑</span> <span className="kbd">↓</span> to move · <span className="kbd">Enter</span> to open</span>
+        <span className="sr-keys"><span className="kbd">↑</span> <span className="kbd">↓</span> to move · <span className="kbd">Enter</span> to open</span>
       </div>
     </Dialog>
   );

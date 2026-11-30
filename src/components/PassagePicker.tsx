@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Dialog } from "./Dialog";
 import { BOOKS, DEFAULT_EDITION, formatRef, parseRef, refToPath, type Book } from "@/lib/refs";
@@ -16,6 +17,50 @@ export function PassagePicker({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     if (parsed?.ok) go(refToPath(parsed.ref));
   };
+  // phones: no typing (the keyboard would cover the sheet) — pick a book, then a chapter
+  const [phone] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(max-width: 600px)").matches === true);
+  const [step, setStep] = useState<"book" | "chapter">("book");
+  const [testament, setTestament] = useState<"OT" | "NT">(book?.testament === "OT" ? "OT" : "NT");
+  const open = (b: Book, ch: number) => go(refToPath({ book: b.id, ch, ed: ed ?? DEFAULT_EDITION }));
+  if (phone) {
+    const here = last && book && last.book === book.id ? last.ch : null;
+    return (
+      <Dialog title="Choose a passage" onClose={onClose}>
+        <div className="pk">
+          {step === "book" ? (
+            <>
+              <div className="seg2 pk-tabs" role="group" aria-label="Testament">
+                <button aria-pressed={testament === "OT"} onClick={() => setTestament("OT")}>Old Testament</button>
+                <button aria-pressed={testament === "NT"} onClick={() => setTestament("NT")}>New Testament</button>
+              </div>
+              <div className="pk-books" role="group" aria-label={testament === "OT" ? "Old Testament books" : "New Testament books"}>
+                {BOOKS.filter((b) => b.testament === testament).map((b) => (
+                  <button key={b.id} className={`pk-book${book?.id === b.id ? " on" : ""}`} aria-pressed={book?.id === b.id}
+                    onClick={() => { setBook(b); if (b.chapters === 1) open(b, 1); else setStep("chapter"); }}>
+                    <img src={`/covers/thumb/${b.id}.webp`} alt="" loading="lazy" decoding="async" />
+                    <span><b>{b.name}</b><small>{b.chapters} chapter{b.chapters > 1 ? "s" : ""}</small></span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : book && (
+            <>
+              <div className="pk-head">
+                <button className="pk-back" onClick={() => setStep("book")}><ChevronLeft size={18} /> Books</button>
+                <h3>{book.name}</h3>
+                <span>{book.chapters} chapters</span>
+              </div>
+              <div className="pk-chs" role="group" aria-label={`Chapters of ${book.name}`}>
+                {Array.from({ length: book.chapters }, (_, i) => i + 1).map((c) => (
+                  <button key={c} className={c === here ? "on" : undefined} aria-label={`${book.name} ${c}`} onClick={() => open(book, c)}>{c}</button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </Dialog>
+    );
+  }
   return (
     <Dialog title="Choose a passage" onClose={onClose} wide>
       <form onSubmit={submit} style={{ marginBottom: 14 }}>

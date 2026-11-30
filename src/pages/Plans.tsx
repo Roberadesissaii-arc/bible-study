@@ -1,7 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, ImageOff, Layers, ListChecks, NotebookPen, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, GraduationCap, ImageOff, Layers, ListChecks, NotebookPen, Podcast, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
 import { BookCover } from "@/components/BookCover";
+import { Select } from "@/components/Select";
+import { MediaShelf } from "@/components/MediaShelf";
+import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
 import { PassageText, usePassage } from "@/components/PassageText";
 import { ListenButton } from "@/components/ListenButton";
@@ -15,11 +18,15 @@ import { openPlanInStudio } from "@/lib/planStudy";
 import { MY_CATEGORY, isMyPlan, myPlansStore, paintCover, removeMyPlan, restoreMyPlan, usePlans } from "@/lib/myPlans";
 
 const coverBook = (p: Plan) => p.guide ?? p.sessions[0].ref.book;
-/** A plan’s cover: its picture when it has one, otherwise the book artwork (while a new cover is painted, a shimmer). */
+/** plans with their own painted cover in public/plans/ (written by scripts/paint-missing.mjs) */
+const PAINTED = new Set<string>(planCovers);
+/** A plan’s cover: its own painted cover, else its picture (a portrait or scene), otherwise the book artwork
+ *  (while a new cover is painted, a shimmer). */
 function PlanCover({ p, size = "thumb", className = "", children }: { p: Plan; size?: "thumb" | "full"; className?: string; children?: ReactNode }) {
   const painting = isMyPlan(p) && p.imageStatus === "painting";
-  if (!p.image) return <BookCover book={coverBook(p)} size={size} title={false} className={`${className}${painting ? " painting" : ""}`}>{children}{painting && <span className="cover-painting"><Sparkles size={13} /> Painting the cover…</span>}</BookCover>;
-  const src = size === "thumb" ? p.image.replace(/\/(people|scenes)\//, "/$1/thumb/") : p.image;
+  const image = !isMyPlan(p) && PAINTED.has(p.id) ? `/plans/${p.id}.webp` : p.image;
+  if (!image) return <BookCover book={coverBook(p)} size={size} title={false} className={`${className}${painting ? " painting" : ""}`}>{children}{painting && <span className="cover-painting"><Sparkles size={13} /> Painting the cover…</span>}</BookCover>;
+  const src = size === "thumb" ? image.replace(/\/(people|scenes|plans)\//, "/$1/thumb/") : image;
   return (
     <div className={`cover ${className}`}>
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: "center 25%" }} />
@@ -33,10 +40,22 @@ const state = (p: Plan, prog: ReturnType<typeof plansStore.get>["progress"]) => 
   return { ...st, started: !!prog[p.id], label: st.complete ? "Completed" : prog[p.id] ? "In progress" : "Not started" };
 };
 
+type Progress = "all" | "progress" | "new" | "done";
+const PROGRESS: [Progress, string, string][] = [["all", "All", "All"], ["progress", "In progress", "Started"], ["new", "Not started", "New"], ["done", "Completed", "Done"]];
+type View = "plans" | "teachings" | "podcasts";
+const VIEWS: { id: View; label: string; icon: ReactNode; accent: string; soon?: boolean }[] = [
+  { id: "plans", label: "Plans", icon: <ListChecks size={16} />, accent: "finishable paths" },
+  { id: "teachings", label: "Teachings", icon: <GraduationCap size={16} />, accent: "to listen to", soon: true },
+  { id: "podcasts", label: "Podcasts", icon: <Podcast size={16} />, accent: "conversations on Scripture", soon: true },
+];
+
 export function PlansIndex() {
   const PLANS = usePlans();
   const progress = useStore(plansStore, (s) => s.progress);
-  const [filter, setFilter] = useState<"all" | "progress" | "new" | "done">("all");
+  const [params, setParams] = useSearchParams();
+  const view: View = params.get("view") === "teachings" ? "teachings" : params.get("view") === "podcasts" ? "podcasts" : "plans";
+  const setView = (v: View) => setParams(v === "plans" ? {} : { view: v }, { replace: true });
+  const [filter, setFilter] = useState<Progress>("all");
   const [cat, setCat] = useState("all");
   const cats = PLANS.some((p) => p.category === MY_CATEGORY) ? [MY_CATEGORY, ...PLAN_CATEGORIES] : PLAN_CATEGORIES;
   const rows = PLANS.filter((p) => cat === "all" || p.category === cat).map((p) => ({ p, s: state(p, progress) }));
@@ -45,12 +64,25 @@ export function PlansIndex() {
   const current = rows.filter((r) => r.s.started && !r.s.complete).sort((x, y) => (progress[y.p.id]?.startedAt ?? 0) - (progress[x.p.id]?.startedAt ?? 0))[0];
   const totalSessions = PLANS.reduce((n, p) => n + p.sessions.length, 0);
   const doneSessions = rows.reduce((n, r) => n + r.s.done, 0);
+  const catOptions = [{ value: "all", label: "All categories", hint: String(PLANS.length) }, ...cats.map((c) => ({ value: c, label: c, hint: String(PLANS.filter((p) => p.category === c).length) }))];
+  const filtered = cat !== "all" || filter !== "all";
+  const v = VIEWS.find((x) => x.id === view)!;
+  const sub = view === "plans" ? `${PLANS.length} guided plans · ${totalSessions} sessions · ${doneSessions} finished · ask the Study Guide to make one for you`
+    : view === "teachings" ? "Short teachings on a passage or a theme, to listen to. Coming soon." : "Longer conversations about the Bible, in episodes. Coming soon.";
   return (
     <div className="page">
-      <div className="page-title">
-        <div><h1>Study Plans <span className="serif">finishable paths</span></h1><p className="muted">{PLANS.length} guided plans · {totalSessions} sessions · {doneSessions} finished · ask the Study Guide to make one for you</p></div>
+      <div className="page-title pl-head">
+        <div><h1>{view === "plans" ? "Study Plans" : v.label} <span className="serif">{v.accent}</span></h1><p className="muted">{sub}</p></div>
+        <div className="pl-switch" role="radiogroup" aria-label="Show plans, teachings or podcasts">
+          {VIEWS.map((x) => (
+            <button key={x.id} role="radio" aria-checked={view === x.id} onClick={() => setView(x.id)}>
+              {x.icon}<span>{x.label}</span>{x.soon && <small aria-label="coming soon">Soon</small>}
+            </button>
+          ))}
+        </div>
       </div>
 
+      {view !== "plans" ? <MediaShelf kind={view === "teachings" ? "teaching" : "podcast"} /> : <>
       {current && (
         <Link to={`/plans/${current.p.id}`} className="plan-feature">
           <PlanCover p={current.p} size="full" className="pf-art" />
@@ -65,18 +97,24 @@ export function PlansIndex() {
         </Link>
       )}
 
-      <div className="plans-cats" role="tablist" aria-label="Plan category">
-        {[["all", "All"], ...cats.map((c) => [c, c])].map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={cat === k} className={k === MY_CATEGORY ? "mine" : undefined} onClick={() => setCat(k)}>{k === MY_CATEGORY && <Sparkles size={13} />}{l} <span>{k === "all" ? PLANS.length : PLANS.filter((p) => p.category === k).length}</span></button>
-        ))}
-      </div>
-      <div className="plans-filter" role="tablist" aria-label="Filter plans by progress">
-        {([["all", "All plans"], ["progress", "In progress"], ["new", "Not started"], ["done", "Completed"]] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>{l} <span>{counts[k]}</span></button>
-        ))}
-      </div>
+      <section className="pl-filters" aria-label="Filter plans">
+        <div className="pl-filter-row">
+          <div className="pl-seg" role="radiogroup" aria-label="Filter plans by progress">
+            {PROGRESS.map(([k, l, short]) => (
+              <button key={k} role="radio" aria-checked={filter === k} aria-label={`${l}, ${counts[k]}`} onClick={() => setFilter(k)}>
+                <span className="pl-full">{l}</span><span className="pl-short" aria-hidden>{short}</span><b>{counts[k]}</b>
+              </button>
+            ))}
+          </div>
+          <Select label="Plan category" value={cat} onChange={setCat} options={catOptions} icon={cat === MY_CATEGORY ? <Sparkles size={16} /> : <Layers size={16} />} className="pl-cat" popClassName="nf-pop pl-cat-pop" align="end" minWidth={240} />
+        </div>
+        <div className="pl-status">
+          <span aria-live="polite"><b>{shown.length}</b>{filtered && ` of ${PLANS.length}`} {shown.length === 1 && !filtered ? "plan" : "plans"}{cat !== "all" && <> · {cat}</>}{filter !== "all" && <> · {PROGRESS.find((x) => x[0] === filter)![1].toLowerCase()}</>}</span>
+          {filtered && <button className="nf-clear" onClick={() => { setCat("all"); setFilter("all"); }}>Clear filters <X size={13} /></button>}
+        </div>
+      </section>
 
-      {shown.length === 0 ? <div className="empty"><h3>No plans here yet</h3><p>Start any plan and it will move to In progress.</p></div> : (
+      {shown.length === 0 ? <div className="empty pl-empty"><h3>No plans here yet</h3><p>{filter === "done" ? "Finish every session of a plan and it will show here." : filter === "progress" ? "Start any plan and it will move to In progress." : "Nothing matches these filters."}</p>{filtered && <button className="btn" onClick={() => { setCat("all"); setFilter("all"); }}>Show all plans</button>}</div> : (
         <div className="plans-grid2">
           {shown.map(({ p, s }) => (
             <Link key={p.id} to={`/plans/${p.id}`} className={`plan-card2 pv${isMyPlan(p) ? " mine" : ""}`}>
@@ -108,6 +146,7 @@ export function PlansIndex() {
           ))}
         </div>
       )}
+      </>}
     </div>
   );
 }

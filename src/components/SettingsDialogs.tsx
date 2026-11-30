@@ -1,7 +1,7 @@
-import { AArrowDown, AArrowUp, BookOpenText, Focus, Hash, Keyboard as KeyboardIcon, Users } from "lucide-react";
+import { BookOpenText, Clock3, Keyboard as KeyboardIcon } from "lucide-react";
 import { Dialog } from "./Dialog";
 import { TEXT_SIZES, prefsStore, useStore, type Prefs } from "@/lib/store";
-import { EDITIONS, getEdition } from "@/lib/corpus";
+import { getEdition } from "@/lib/corpus";
 
 const WIDTHS: { v: Prefs["width"]; label: string; px: string }[] = [
   { v: "narrow", label: "Narrow", px: "560px" }, { v: "medium", label: "Comfortable", px: "680px" }, { v: "wide", label: "Wide", px: "820px" },
@@ -24,8 +24,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const px = TEXT_SIZES[p.textSize];
   const widthPx = WIDTHS.find((w) => w.v === p.width)?.px ?? "680px";
   return (
-    <Dialog title="Reading settings" onClose={onClose} footer={<><span className="tiny" style={{ marginRight: "auto", alignSelf: "center" }}>Saved on this device</span><button className="btn dark" onClick={onClose}>Done</button></>}>
-      <div className="settings">
+    <Dialog title="Reading settings" center onClose={onClose} footer={<><span className="tiny" style={{ marginRight: "auto", alignSelf: "center" }}>Saved on this device</span><button className="btn primary" onClick={onClose}>Done</button></>}>
+      <div className="settings reading-settings">
         <div className="set-preview" style={{ ["--pv-w" as string]: widthPx }}>
           <span className="eyebrow">Preview · Hebrews 11:1</span>
           <p className="scripture" style={{ fontSize: px }}>{p.verseNumbers && <sup className="vn">1</sup>}Now faith is assurance of things hoped for, proof of things not seen.</p>
@@ -33,11 +33,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
         <section className="set-group" aria-labelledby="set-text">
           <h3 id="set-text">Text</h3>
-          <div className="set-size">
-            <button className="icon-btn sm" aria-label="Smaller text" disabled={p.textSize === 0} onClick={() => set({ textSize: p.textSize - 1 })}><AArrowDown size={16} /></button>
-            <input className="range" type="range" min={0} max={TEXT_SIZES.length - 1} value={p.textSize} aria-label="Text size" aria-valuetext={`${px} pixels`} onChange={(e) => set({ textSize: Number(e.target.value) })} />
-            <button className="icon-btn sm" aria-label="Larger text" disabled={p.textSize === TEXT_SIZES.length - 1} onClick={() => set({ textSize: p.textSize + 1 })}><AArrowUp size={16} /></button>
-            <span className="set-px">{px}px</span>
+          <span className="set-label" id="text-size-label">Text size</span>
+          <div className="set-size" role="radiogroup" aria-labelledby="text-size-label">
+            {TEXT_SIZES.map((size, index) => (
+              <label key={size}>
+                <input className="sr-only" type="radio" name="reading-text-size" aria-label={`${size} pixels`}
+                  checked={p.textSize === index} onChange={() => set({ textSize: index })} />
+                <span>{size}</span>
+              </label>
+            ))}
           </div>
           <div className="set-line">
             <span className="lbl" id="lw-l">Line length</span>
@@ -47,24 +51,32 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </div>
         </section>
 
-        <section className="set-group" aria-labelledby="set-view">
+        <section className="set-group set-view" aria-labelledby="set-view">
           <h3 id="set-view">Reading view</h3>
-          <Row icon={<Hash size={17} />} title="Verse numbers" hint="Small numbers before each verse">
+          <label className="set-view-option">
+            <span className="set-tx"><strong>Verse numbers</strong><span>Number each verse</span></span>
             <input className="switch" type="checkbox" role="switch" aria-label="Show verse numbers" checked={p.verseNumbers} onChange={(e) => set({ verseNumbers: e.target.checked })} />
-          </Row>
-          <Row icon={<Users size={17} />} title="People profiles" hint="Underline names in the text; hover to see who they are">
+          </label>
+          <label className="set-view-option">
+            <span className="set-tx"><strong>People profiles</strong><span>Link names to profiles</span></span>
             <input className="switch" type="checkbox" role="switch" aria-label="Link names to people profiles" checked={p.nameLinks !== false} onChange={(e) => set({ nameLinks: e.target.checked })} />
-          </Row>
-          <Row icon={<Focus size={17} />} title="Focus mode" hint="Hides the study panel beside the text">
+          </label>
+          <label className="set-view-option">
+            <span className="set-tx"><strong>Focus mode</strong><span>Hide the study panel</span></span>
             <input className="switch" type="checkbox" role="switch" aria-label="Focus reading mode" checked={p.focusMode} onChange={(e) => set({ focusMode: e.target.checked })} />
-          </Row>
+          </label>
         </section>
 
-        <section className="set-group" aria-labelledby="set-ed">
+        <section className="set-group set-editions" aria-labelledby="set-ed">
           <h3 id="set-ed">Edition</h3>
-          <Row icon={<BookOpenText size={17} />} title={`${ed.name} (${ed.abbreviation})`} hint={EDITIONS.length === 1 ? `${ed.variant}. A comparison control appears when a second edition is installed.` : ed.variant}>
-            <span className="chip accent">Installed</span>
-          </Row>
+          <div className="set-edition-list">
+            <Row icon={<BookOpenText size={17} />} title={`${ed.name} (${ed.abbreviation})`} hint={ed.variant}>
+              <span className="set-status installed">Installed</span>
+            </Row>
+            <Row icon={<Clock3 size={17} />} title="More editions">
+              <span className="set-status">Coming soon</span>
+            </Row>
+          </div>
         </section>
       </div>
     </Dialog>
