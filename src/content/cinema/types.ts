@@ -134,7 +134,8 @@ export interface Episode {
   sounds: Sound[];
   scenes: Scene[];
   /** mix settings for this episode (dB of ducking under speech); defaults in scripts/cinema/mix.ts */
-  mix?: { duckMusic?: number; duckEnvironment?: number; musicGain?: number; environmentGain?: number };
+  /** duckSfx: dB the effects dip while someone speaks (default 0, not ducked) */
+  mix?: { duckMusic?: number; duckEnvironment?: number; duckSfx?: number; musicGain?: number; environmentGain?: number };
   /** where it stands: script → approvals → render → publication (each gate is a recorded approval) */
   status: "draft" | "script-approved" | "sample-approved" | "rendered" | "published";
 }

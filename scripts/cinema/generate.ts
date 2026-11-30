@@ -86,7 +86,8 @@ export async function generate(ep: Episode, job: string, opts: { ledger?: Ledger
   // the account balance lags behind each request and its endpoint is rate-limited, so it is read once at the start
   // (to count spending made outside this ledger) and once at the end (to reconcile the run)
   const before = await usedWithRetry(key);
-  ledger.setOutsideSpend(Math.max(0, before - ledger.chargedThisPeriod()));
+  const outside = Math.max(0, before - ledger.chargedThisPeriod());
+  ledger.setOutsideSpend(outside);
   for (const j of jobs) {
     const res = await paidCall({ job, episode: ep.id, asset: j.asset, kind: j.kind === "tts" ? "tts" : j.kind, estimate: j.estimate, url: j.url,
       init: { method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(j.body) } }, { ledger, env });
@@ -104,9 +105,12 @@ export async function generate(ep: Episode, job: string, opts: { ledger?: Ledger
     const after = await usedWithRetry(key).catch(() => NaN);
     const measured = after - before;
     log(`  balance: ${before} → ${after} (${Number.isFinite(measured) ? measured : "?"} credits measured for this run; ledger counted ${Math.round(spent)})`);
-    // if the account used more than the ledger counted, book the difference, so the cap stays conservative
-    if (Number.isFinite(measured) && measured > spent) {
-      const extra = Math.ceil(measured - spent);
+    // if the account now shows more than the ledger's whole period, book the difference, so the cap stays conservative.
+    // Compared with the period total, not with this run's own before/after: the balance updates late, so "before" can
+    // miss the previous run's spending, and this run would then book it a second time (seen 29-30 Nov 2026).
+    const ledgerTotal = ledger.chargedThisPeriod() + outside;
+    if (Number.isFinite(after) && after > ledgerTotal) {
+      const extra = Math.ceil(after - ledgerTotal);
       const e = ledger.reserve({ job, episode: ep.id, asset: "reconcile", kind: "reconcile", estimate: extra });
       ledger.settle(e.id, extra);
       log(`  + ${extra} credits booked to match the account balance`);

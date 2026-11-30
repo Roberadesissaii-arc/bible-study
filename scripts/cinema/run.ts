@@ -159,7 +159,7 @@ if (cmd === "remix") {
   const out = join(".data", "cinema", ep.id, `v${ep.version}${placeholders ? "-placeholder" : ""}`);
   mkdirSync(out, { recursive: true });
   const t0 = Date.now();
-  const r = mix(timeline, (a) => files.get(a)!.file, { out, duck: { music: ep.mix?.duckMusic ?? 7, environment: ep.mix?.duckEnvironment ?? 3, attack: 0.25, release: 0.9, bridge: 1.2 } });
+  const r = mix(timeline, (a) => files.get(a)!.file, { out, duck: { music: ep.mix?.duckMusic ?? 7, environment: ep.mix?.duckEnvironment ?? 3, sfx: ep.mix?.duckSfx ?? 0, attack: 0.25, release: 0.9, bridge: 1.2 } });
   // verify the delivered file itself
   const info = streamInfo(r.mp3), mono = monoCheck(r.mp3), silences = digitalSilences(r.mp3);
   const clipped = clippedSamples(r.mp3);

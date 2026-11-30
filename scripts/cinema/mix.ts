@@ -22,7 +22,8 @@ export const busOf = (c: Clip): Bus => (c.layer === "human" ? (c.bed ? "environm
 export interface MixOptions {
   out: string;
   /** ducking depth under speech, dB */
-  duck?: { music: number; environment: number; attack: number; release: number; bridge: number };
+  /** sfx: optional dip for effects while someone speaks (0 or absent: effects are not ducked) */
+  duck?: { music: number; environment: number; sfx?: number; attack: number; release: number; bridge: number };
   target?: { I: number; TP: number };
   /** cache for source measurements */
   cache?: string;
@@ -142,7 +143,7 @@ export function mix(t: Timeline, files: (asset: string) => string, o: MixOptions
       const out = join(dir, `bus-${bus}.wav`);
       ff(["-i", a, "-i", b, "-filter_complex", "[0:a][1:a]amix=inputs=2:normalize=0[o]", "-map", "[o]", "-c:a", "pcm_f32le", out]);
       buses[bus] = out;
-    } else buses[bus] = renderBus(bus, cs, files, total, dir, cache, null);
+    } else buses[bus] = renderBus(bus, cs, files, total, dir, cache, bus === "sfx" && dk.sfx ? duckExpr(spans, dk.sfx, dk.attack, dk.release) : null);
   }
   // sum
   const full = join(dir, "full.wav");

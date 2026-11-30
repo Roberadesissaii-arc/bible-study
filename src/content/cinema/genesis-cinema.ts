@@ -16,15 +16,62 @@ import { JOSHUA_TRAILER } from "./joshua-trailer";
 import { JONAH_TRAILER } from "./minor1-trailers";
 import { SONG_TRAILER } from "./song-trailer";
 import { REVELATION_TRAILER } from "./letters3-trailers";
+import { DANIEL_TRAILER } from "./daniel-trailer";
+import { NEHEMIAH_TRAILER } from "./nehemiah-trailer";
+import { HAGGAI_TRAILER } from "./minor2-trailers";
+import { JUDGES_TRAILER } from "./judges-trailer";
+import { DEUTERONOMY_TRAILER } from "./deuteronomy-trailer";
+import { HEB_1 } from "./hebrews";
+import { RUTH_TRAILER } from "./ruth-trailer";
+import { NUMBERS_TRAILER } from "./numbers-trailer";
+import { SAMUEL2_EPISODES } from "./samuel2-cinema";
+import { KINGS1_EPISODES } from "./kings1-cinema";
+import { SAMUEL1_TRAILER } from "./samuel1-trailer";
 
 const NEW: Sound[] = [
+  { id: "gen-city-crowd", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "A crowded ancient city before the flood at evening: many voices talking and laughing, drums and pipes from a feast, a market, animals, footsteps, a busy careless world. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "gen-violence", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A violent street brawl in an ancient town: men shouting and fighting, blows of clubs and fists, a woman screaming, a clay jar smashed, running feet. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-all-creatures", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A slow montage of every living thing: a crowd of people murmuring, cattle lowing and sheep bleating, snakes hissing and insects scuttling in dry leaves, then birds' wings and calls, fading out. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-pitch", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Thick hot pitch bubbling in a clay pot over a fire, a brush slapping and spreading pitch over wooden planks, again and again. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-ark-timbers", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Building a huge wooden ship: enormous beams hauled on ropes and pulleys, timber creaking and groaning, men heaving, mallets driving wooden pegs, saws, echoing over open land. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-stores", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Storing food in a great ship: grain poured from sacks into bins, heavy baskets and clay jars set down on wooden planks, hay bales dropped. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-creeping", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Small creeping animals moving close by: lizards scuttling over wood, snakes sliding and hissing, beetles clicking, mice squeaking and running. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-outside-cries", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Outside a shut wooden ship in pouring rain: a crowd of desperate people pounding on the heavy hull with fists, screaming and wailing to be let in, muffled through thick wood, rain and rising water all around. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-ark-lift", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A huge wooden ship lifted off the ground by rising floodwater: the hull groaning and creaking loudly, timbers straining, water rushing and surging under it, a deep lurch, then floating. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-cries-fade", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Far off across a vast roaring flood: the last cries of people and animals, screams and bellows fading one by one into the roar of the water and the rain, until only the rain remains. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-ark-inside", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "Inside a huge wooden ship in a long storm: timbers creaking, rain drumming on the roof, water sloshing against the hull, animals shifting, lowing and bleating restlessly in the dark. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "gen-animals", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Many animals walking in pairs up a wooden ramp into a great ship: hooves and paws on planks, sheep and goats bleating, a lion's low growl, birds flapping, an elephant's distant call. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-raven", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A large raven flapping its wings and flying off over wide still water, cawing harshly twice as it goes, then only quiet lapping water. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-ark-build", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A long montage of building a huge wooden ship over many years, growing bigger: saws cutting timber, adzes shaping beams, mallets driving wooden pegs, enormous beams hoisted with ropes and creaking pulleys, pitch slapped on with brushes, men heaving and calling without clear words, the hull booming hollow as it grows. No music.", cls: "action-interpreted" },
+  { id: "gen-waters-part", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Vast waters being divided: an immense deep roar of water splitting and rising upward and falling away below, wind rushing between them, a huge echo. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-growth", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Plants springing up out of bare earth: soil cracking, shoots pushing through, leaves unfurling and rustling, grass swishing, trees creaking as they rise, growing louder and fuller. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-celestial", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A deep, slow cosmic swell like the sun rising for the first time: a warm low hum opening into a bright shimmering glow, with a faint glittering of countless stars. Not music, no melody, no words.", cls: "action-interpreted" },
+  { id: "gen-sea-creatures", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "The sea suddenly full of life: great whales singing and blowing at the surface, waves breaking over huge bodies, schools of fish splashing, dolphins clicking. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-birds", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "The sky filling with birds: a great rush of wings, flocks taking off, many different birdsongs and calls, an eagle's cry overhead. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-breath", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A single deep first breath drawn into a human chest, close and intimate, then a soft exhale, earth and dust settling, a heartbeat beginning. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-serpent", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A large serpent sliding through leaves and around a tree branch close by, scales rasping on bark, a soft long hiss. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-leaves", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Large fig leaves being torn from branches, rustled and pulled together, branches shaking, quick nervous movement among bushes. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-ark-ground", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A huge wooden ship grinding to rest on a rocky mountainside: timbers groaning, the hull scraping and settling on stone with a deep thud, water draining away. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-window", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A heavy wooden window shutter unbarred and pushed open in a big wooden ship, hinges creaking, then fresh wind and distant water outside. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-hunt", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A hunt in open country: running footsteps, a bowstring released and an arrow whistling and striking, a wild animal bellowing and crashing down, a hunter's short shout without words. No music.", cls: "action-interpreted" },
+  { id: "gen-kiln", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Brick kilns burning: a roaring fire in a clay kiln, crackling, bricks stacked and knocked together, workers' muffled calls without words. No music.", cls: "action-interpreted" },
+  { id: "gen-babble", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A great crowd of builders whose speech suddenly becomes confused: many voices in strange, different languages overlapping, puzzled shouts, arguing, tools dropped, the crowd breaking apart. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-herdsmen", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Herdsmen quarrelling over pasture: angry shouting men, sticks clacking, sheep and goats bleating and milling, cattle lowing, dust. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-meal", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A meal prepared and served under a tree outside a tent: bread dough slapped and baked on hot stones, a fire crackling, milk poured from a skin into bowls, dishes set down. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-pounding-door", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A mob pounding on a heavy wooden door at night: fists and shoulders slamming against it, the door shaking and creaking on its bar, angry shouting outside without clear words. No music.", cls: "action-interpreted" },
+  { id: "gen-blind", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A sudden blinding flash with a deep whoosh, then confused cries of men groping in the dark, stumbling, hands scraping on walls. No clear words, no music.", cls: "action-interpreted" },
+  { id: "gen-brimstone", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Fire and burning sulfur raining from the sky on cities: a roaring firestorm, fiery hail hissing and exploding as it strikes, buildings collapsing in flames. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-salt", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A body hardening into salt: a dry crackling and crystallising sound spreading, grains hissing and settling, then a sudden cold silence with wind. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-wood-split", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Splitting firewood with an axe in the early morning: several clean strikes, wood cracking apart, pieces gathered and tied. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-ram", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A ram bleating and struggling, its curled horns caught in a thorny thicket, branches snapping and shaking. No music, no words.", cls: "action-interpreted" },
+  { id: "gen-jewelry", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Gold jewelry: heavy gold bracelets clinking together, a small gold ring placed, silver and gold jewels chiming as they are laid out. No music, no words.", cls: "action-interpreted" },
 ];
-const POOL: Sound[] = [...NEW, ...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...KIT_LOCAL, ...[GENESIS_TRAILER, JOB_TRAILER, JONAH_TRAILER, SONG_TRAILER, REVELATION_TRAILER, EXODUS_TRAILER, JOSHUA_TRAILER].flatMap((e) => e.sounds), ...SAMUEL1_EPISODES.flatMap((e) => e.sounds)];
+const POOL: Sound[] = [...NEW, ...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...KIT_LOCAL, ...[GENESIS_TRAILER, JOB_TRAILER, JONAH_TRAILER, SONG_TRAILER, REVELATION_TRAILER, EXODUS_TRAILER, JOSHUA_TRAILER, DANIEL_TRAILER, NEHEMIAH_TRAILER, HAGGAI_TRAILER, JUDGES_TRAILER, DEUTERONOMY_TRAILER, HEB_1, RUTH_TRAILER, NUMBERS_TRAILER, SAMUEL1_TRAILER].flatMap((e) => e.sounds), ...SAMUEL1_EPISODES.flatMap((e) => e.sounds), ...SAMUEL2_EPISODES.flatMap((e) => e.sounds), ...KINGS1_EPISODES.flatMap((e) => e.sounds)];
 const pick = (ids: string[]): Sound[] => ids.map((id) => { const s = POOL.find((x) => x.id === id); if (!s) throw new Error(`Bible Cinema: unknown sound ${id}`); return s; });
 
 export const SGEN_1: Episode = {
  "id": "GEN-1",
- "version": 1,
+ "version": 3,
  "title": "In the Beginning",
  "translation": "WEB",
  "refs": [
@@ -35,16 +82,17 @@ export const SGEN_1: Episode = {
  "synopsis": "Out of darkness and the deep, God speaks: light, sky, sea and land, the lights of heaven, every living creature, and at last man and woman in his own image. And it was very good.",
  "setting": "The beginning: the formless earth, the waters, and the first six days.",
  "disclaimer": "In the Beginning is a dramatized adaptation inspired by Genesis chapter 1. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["exo-sea", "gen-creation", "gen-garden", "hos-dove", "job-court", "jon-deep", "mus-gen-motif", "mus-hos-hope", "mus-job-blessing", "mus-job-whirlwind", "rev-waters", "sam-flocks", "sng-spring"]),
+ "sounds": pick(["dan-lions-roar", "exo-sea", "gen-birds", "gen-breath", "gen-celestial", "gen-creation", "gen-creeping", "gen-garden", "gen-growth", "gen-sea-creatures", "gen-waters-part", "hos-dove", "job-court", "job-presence", "job-wind", "jon-deep", "mus-gen-motif", "mus-hos-hope", "mus-job-blessing", "mus-job-whirlwind", "rev-waters", "s2-forest", "sam-flocks", "sng-spring"]),
  "cast": {
   "narrator": "narrator:george",
   "lord": "the-lord@cinema"
  },
  "mix": {
   "duckMusic": 9,
-  "duckEnvironment": 6,
+  "duckEnvironment": 9,
   "musicGain": 9,
-  "environmentGain": 5
+  "environmentGain": 5,
+  "duckSfx": 8
  },
  "scenes": [
   {
@@ -68,7 +116,7 @@ export const SGEN_1: Episode = {
      "id": "b1-env",
      "layer": "environment",
      "sound": "jon-deep",
-     "gain": -22,
+     "gain": -18,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -94,6 +142,18 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:1-3",
      "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "God's Spirit was hovering over the surface of the waters (1:2).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 6.0,
+     "at": "1.1.start",
+     "offset": 5.1
     },
     {
      "id": "1.2",
@@ -123,8 +183,8 @@ export const SGEN_1: Episode = {
      "sound": "gen-creation",
      "cls": "action-interpreted",
      "why": "God said, “Let there be light,” and there was light (1:3).",
-     "distance": "mid",
-     "gain": -9,
+     "distance": "near",
+     "gain": -4,
      "seconds": 7.0,
      "at": "1.3.start",
      "offset": 0.0
@@ -152,7 +212,7 @@ export const SGEN_1: Episode = {
      "id": "b2-env",
      "layer": "environment",
      "sound": "rev-waters",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -165,7 +225,7 @@ export const SGEN_1: Episode = {
      "id": "b2-env2",
      "layer": "environment",
      "sound": "sng-spring",
-     "gain": -22,
+     "gain": -18,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -207,6 +267,18 @@ export const SGEN_1: Episode = {
      "gap": 0.5
     },
     {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "gen-waters-part",
+     "cls": "action-interpreted",
+     "why": "God made the expanse, and divided the waters (1:7).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 7.0,
+     "at": "2.3.start",
+     "offset": 0.0
+    },
+    {
      "id": "2.4",
      "kind": "line",
      "who": "lord",
@@ -234,8 +306,8 @@ export const SGEN_1: Episode = {
      "sound": "exo-sea",
      "cls": "action-interpreted",
      "why": "Let the waters under the sky be gathered together to one place (1:9).",
-     "distance": "mid",
-     "gain": -12,
+     "distance": "near",
+     "gain": -7,
      "seconds": 5.0,
      "at": "2.5.start",
      "offset": 1.0
@@ -248,6 +320,18 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:11",
      "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "gen-growth",
+     "cls": "action-interpreted",
+     "why": "Let the earth yield grass, herbs yielding seeds, and fruit trees (1:11).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 7.0,
+     "at": "2.6.start",
+     "offset": 1.0
     },
     {
      "id": "2.7",
@@ -270,6 +354,18 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:11-13",
      "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "s2-forest",
+     "cls": "action-interpreted",
+     "why": "The earth yielded grass... and trees bearing fruit (1:12).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "2.8.start",
+     "offset": 1.1
     }
    ]
   },
@@ -294,7 +390,7 @@ export const SGEN_1: Episode = {
      "id": "b3-env",
      "layer": "environment",
      "sound": "job-court",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -333,6 +429,30 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:15-19",
      "gap": 1.4
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "God set them in the expanse of the sky to give light to the earth (1:17).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "3.3.start",
+     "offset": 10.4
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "gen-celestial",
+     "cls": "action-interpreted",
+     "why": "God made the two great lights... He also made the stars (1:16).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 8.0,
+     "at": "3.3.start",
+     "offset": 1.1
     }
    ]
   },
@@ -357,7 +477,7 @@ export const SGEN_1: Episode = {
      "id": "b4-env",
      "layer": "environment",
      "sound": "rev-waters",
-     "gain": -22,
+     "gain": -18,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -370,7 +490,7 @@ export const SGEN_1: Episode = {
      "id": "b4-env2",
      "layer": "environment",
      "sound": "gen-garden",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -395,8 +515,8 @@ export const SGEN_1: Episode = {
      "sound": "hos-dove",
      "cls": "action-interpreted",
      "why": "Let birds fly above the earth (1:20).",
-     "distance": "mid",
-     "gain": -12,
+     "distance": "near",
+     "gain": -7,
      "seconds": 4.0,
      "at": "4.1.start",
      "offset": 2.0
@@ -422,6 +542,30 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:21-22",
      "gap": 0.5
+    },
+    {
+     "id": "4.fx4",
+     "kind": "sfx",
+     "sound": "gen-birds",
+     "cls": "action-interpreted",
+     "why": "And every winged bird after its kind (1:21).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 6.0,
+     "at": "4.3.start",
+     "offset": 5.0
+    },
+    {
+     "id": "4.fx3",
+     "kind": "sfx",
+     "sound": "gen-sea-creatures",
+     "cls": "action-interpreted",
+     "why": "God created the large sea creatures and every living creature that moves (1:21).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 8.0,
+     "at": "4.3.start",
+     "offset": 0.0
     },
     {
      "id": "4.4",
@@ -477,13 +621,49 @@ export const SGEN_1: Episode = {
      "gap": 1.4
     },
     {
+     "id": "4.fx7",
+     "kind": "sfx",
+     "sound": "gen-creeping",
+     "cls": "action-interpreted",
+     "why": "And everything that creeps on the ground after its kind (1:25).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "4.8.start",
+     "offset": 6.1
+    },
+    {
+     "id": "4.fx6",
+     "kind": "sfx",
+     "sound": "dan-lions-roar",
+     "cls": "action-interpreted",
+     "why": "The animals of the earth after their kind (1:25).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "4.8.start",
+     "offset": 3.1
+    },
+    {
+     "id": "4.fx5",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "God made the animals of the earth... and the livestock (1:25).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "4.8.start",
+     "offset": 1.1
+    },
+    {
      "id": "4.fx2",
      "kind": "sfx",
      "sound": "sam-flocks",
      "cls": "action-interpreted",
      "why": "Livestock, creeping things, and animals of the earth (1:24).",
-     "distance": "mid",
-     "gain": -13,
+     "distance": "near",
+     "gain": -8,
      "seconds": 5.0,
      "at": "4.8.start",
      "offset": 1.0
@@ -512,7 +692,7 @@ export const SGEN_1: Episode = {
      "id": "b5-env",
      "layer": "environment",
      "sound": "gen-garden",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -551,6 +731,30 @@ export const SGEN_1: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 1:27-28",
      "gap": 0.5
+    },
+    {
+     "id": "5.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Male and female he created them (1:27).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "5.3.start",
+     "offset": 3.0
+    },
+    {
+     "id": "5.fx1",
+     "kind": "sfx",
+     "sound": "gen-breath",
+     "cls": "action-interpreted",
+     "why": "God created man in his own image (1:27).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "5.3.start",
+     "offset": 0.0
     },
     {
      "id": "5.4",
@@ -594,6 +798,19 @@ export const SGEN_1: Episode = {
      "text": "and it was so. God saw everything that he had made, and, behold, it was very good. There was evening and there was morning, a sixth day.",
      "cls": "scripture-exact",
      "ref": "GEN 1:30-31",
+     "gap": 1.4
+    },
+    {
+     "id": "5.fx3",
+     "kind": "sfx",
+     "sound": "gen-birds",
+     "cls": "action-interpreted",
+     "why": "God saw everything that he had made, and, behold, it was very good (1:31).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "5.7.start",
+     "offset": 1.1,
      "gap": 3.0
     }
    ]
@@ -603,7 +820,7 @@ export const SGEN_1: Episode = {
 
 export const SGEN_2: Episode = {
  "id": "GEN-2",
- "version": 1,
+ "version": 3,
  "title": "The Garden in Eden",
  "translation": "WEB",
  "refs": [
@@ -614,7 +831,7 @@ export const SGEN_2: Episode = {
  "synopsis": "God rests on the seventh day. He forms the man from the dust and breathes life into him, plants a garden in Eden with the tree of life, gives one command, and builds the woman from the man's side.",
  "setting": "The seventh day, then the garden God planted eastward, in Eden.",
  "disclaimer": "The Garden in Eden is a dramatized adaptation inspired by Genesis chapter 2. It is not a word-for-word reading of the Bible.",
- "sounds": pick(["gen-garden", "hos-rain", "hos-wilderness", "job-court", "job-wind", "jos-river", "mus-gen-motif", "mus-hos-love", "mus-job-worship", "sam-flocks"]),
+ "sounds": pick(["dan-lions-roar", "gen-birds", "gen-breath", "gen-garden", "hos-rain", "hos-silver", "hos-wilderness", "job-court", "job-presence", "job-wind", "jos-river", "mus-gen-motif", "mus-hos-love", "mus-job-worship", "s2-forest", "sam-flocks"]),
  "cast": {
   "narrator": "narrator:george",
   "adam": "adam@cinema",
@@ -622,9 +839,10 @@ export const SGEN_2: Episode = {
  },
  "mix": {
   "duckMusic": 9,
-  "duckEnvironment": 6,
+  "duckEnvironment": 9,
   "musicGain": 9,
-  "environmentGain": 5
+  "environmentGain": 5,
+  "duckSfx": 8
  },
  "scenes": [
   {
@@ -648,7 +866,7 @@ export const SGEN_2: Episode = {
      "id": "b1-env",
      "layer": "environment",
      "sound": "job-court",
-     "gain": -22,
+     "gain": -18,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -674,6 +892,18 @@ export const SGEN_2: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 2:1-3",
      "gap": 1.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "God blessed the seventh day, and made it holy (2:3).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 13.9
     }
    ]
   },
@@ -698,7 +928,7 @@ export const SGEN_2: Episode = {
      "id": "b2-env",
      "layer": "environment",
      "sound": "hos-wilderness",
-     "gain": -22,
+     "gain": -18,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -711,7 +941,7 @@ export const SGEN_2: Episode = {
      "id": "b2-env2",
      "layer": "environment",
      "sound": "gen-garden",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -736,8 +966,8 @@ export const SGEN_2: Episode = {
      "sound": "hos-rain",
      "cls": "action-interpreted",
      "why": "A mist went up from the earth, and watered the whole surface of the ground (2:6).",
-     "distance": "mid",
-     "gain": -13,
+     "distance": "near",
+     "gain": -8,
      "seconds": 5.0,
      "at": "2.1.start",
      "offset": 1.0
@@ -752,13 +982,25 @@ export const SGEN_2: Episode = {
      "gap": 0.7
     },
     {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "gen-breath",
+     "cls": "action-interpreted",
+     "why": "He breathed into his nostrils the breath of life; and man became a living soul (2:7).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "2.2.start",
+     "offset": 3.0
+    },
+    {
      "id": "2.fx2",
      "kind": "sfx",
      "sound": "job-wind",
      "cls": "action-interpreted",
      "why": "He breathed into his nostrils the breath of life (2:7).",
-     "distance": "mid",
-     "gain": -12,
+     "distance": "near",
+     "gain": -7,
      "seconds": 4.0,
      "at": "2.2.start",
      "offset": 1.5
@@ -773,13 +1015,25 @@ export const SGEN_2: Episode = {
      "gap": 0.7
     },
     {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "s2-forest",
+     "cls": "action-interpreted",
+     "why": "Every tree that is pleasant to the sight, and good for food (2:9).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "2.3.start",
+     "offset": 6.7
+    },
+    {
      "id": "2.fx3",
      "kind": "sfx",
      "sound": "jos-river",
      "cls": "action-interpreted",
      "why": "A river went out of Eden to water the garden (2:10).",
-     "distance": "mid",
-     "gain": -13,
+     "distance": "near",
+     "gain": -8,
      "seconds": 6.0,
      "at": "2.3.start",
      "offset": 1.0
@@ -792,6 +1046,18 @@ export const SGEN_2: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 2:11-14",
      "gap": 1.4
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "hos-silver",
+     "cls": "action-interpreted",
+     "why": "The gold of that land is good (2:12).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "2.4.start",
+     "offset": 7.0
     }
    ]
   },
@@ -817,7 +1083,7 @@ export const SGEN_2: Episode = {
      "id": "b3-env",
      "layer": "environment",
      "sound": "gen-garden",
-     "gain": -21,
+     "gain": -17,
      "lead": 0.5,
      "fadeIn": 1.5,
      "fadeOut": 1.5,
@@ -880,13 +1146,37 @@ export const SGEN_2: Episode = {
      "gap": 0.7
     },
     {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "gen-birds",
+     "cls": "action-interpreted",
+     "why": "The man gave names to all livestock, and to the birds of the sky (2:20).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "3.5.start",
+     "offset": 15.4
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "dan-lions-roar",
+     "cls": "action-interpreted",
+     "why": "Every animal of the field (2:19).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "3.5.start",
+     "offset": 3.0
+    },
+    {
      "id": "3.fx1",
      "kind": "sfx",
      "sound": "sam-flocks",
      "cls": "action-interpreted",
      "why": "He brought them to the man to see what he would call them (2:19).",
-     "distance": "mid",
-     "gain": -13,
+     "distance": "near",
+     "gain": -8,
      "seconds": 5.0,
      "at": "3.5.start",
      "offset": 1.0
@@ -899,6 +1189,30 @@ export const SGEN_2: Episode = {
      "cls": "scripture-exact",
      "ref": "GEN 2:21-23",
      "gap": 0.5
+    },
+    {
+     "id": "3.fx5",
+     "kind": "sfx",
+     "sound": "gen-breath",
+     "cls": "action-interpreted",
+     "why": "He made a woman, and brought her to the man (2:22).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "3.6.start",
+     "offset": 9.7
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD God caused the man to fall into a deep sleep (2:21).",
+     "distance": "near",
+     "gain": -12,
+     "seconds": 5.0,
+     "at": "3.6.start",
+     "offset": 0.0
     },
     {
      "id": "3.7",
@@ -924,4 +1238,10089 @@ export const SGEN_2: Episode = {
  ]
 };
 
-export const GENESIS_EPISODES: Episode[] = [SGEN_1, SGEN_2];
+export const SGEN_3: Episode = {
+ "id": "GEN-3",
+ "version": 3,
+ "title": "The Serpent",
+ "translation": "WEB",
+ "refs": [
+  "GEN 3:1-24"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The serpent asks, “Has God really said?” The woman and the man eat, hide from the LORD God among the trees, hear the curse, and are sent out of the garden, guarded by cherubim and a flaming sword.",
+ "setting": "The garden in Eden, in the cool of the day.",
+ "disclaimer": "The Serpent is a dramatized adaptation inspired by Genesis chapter 3. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-whoosh-fire", "gen-fruit", "gen-garden", "gen-leaves", "gen-serpent", "hos-wilderness", "isa-seraphim", "job-court", "job-thunder", "job-wind", "loc-kt-cloth", "loc-kt-steps", "mus-gen-motif", "mus-hos-judgment", "mus-hos-lament", "mus-job-calamity"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "adam": "adam@cinema",
+  "eve": "eve@cinema",
+  "lord": "the-lord@cinema",
+  "serpent": "support:serpent"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Has God really said?",
+   "ref": "GEN 3:1-7",
+   "purpose": "The serpent questions God's word; the woman and the man eat.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "gen-garden",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Serpent. A dramatized adaptation, inspired by Genesis chapter three.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now the serpent was more subtle than any animal of the field which the LORD God had made.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "gen-serpent",
+     "cls": "action-interpreted",
+     "why": "Now the serpent was more subtle than any animal of the field (3:1).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "serpent",
+     "text": "[soft, sly] Has God really said, ‘You shall not eat of any tree of the garden’?",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "eve",
+     "text": "[innocent] We may eat fruit from the trees of the garden, but not the fruit of the tree which is in the middle of the garden. God has said, ‘You shall not eat of it. You shall not touch it, lest you die.’",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:2-3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "serpent",
+     "text": "[smooth, persuasive] You won’t really die, for God knows that in the day you eat it, your eyes will be opened, and you will be like God, knowing good and evil.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:4-5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "gen-serpent",
+     "cls": "action-interpreted",
+     "why": "The serpent said to the woman (3:4).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the woman saw that the tree was good for food, and that it was a delight to the eyes, and that the tree was to be desired to make one wise, she took some of its fruit, and ate. Then she gave some to her husband with her, and he ate it, too. Their eyes were opened, and they both knew that they were naked. They sewed fig leaves together, and made coverings for themselves.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:6-7",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "gen-leaves",
+     "cls": "action-interpreted",
+     "why": "They sewed fig leaves together, and made coverings for themselves (3:7).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 19.6
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "gen-fruit",
+     "cls": "action-interpreted",
+     "why": "She took some of its fruit, and ate. Then she gave some to her husband (3:6).",
+     "distance": "near",
+     "gain": -1,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Where are you?",
+   "ref": "GEN 3:8-13",
+   "purpose": "They hide among the trees, and the LORD God calls.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-judgment",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "gen-garden",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] They heard the LORD God’s voice walking in the garden in the cool of the day, and the man and his wife hid themselves from the presence of the LORD God among the trees of the garden. The LORD God called to the man,",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:8-9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "gen-leaves",
+     "cls": "action-interpreted",
+     "why": "They hid themselves from the presence of the LORD God among the trees (3:8).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 4.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "The voice of the LORD God walking in the garden in the cool of the day (3:8).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "The LORD God walking in the garden in the cool of the day (3:8).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[calling, grave] Where are you?",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:9",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "adam",
+     "text": "[afraid] I heard your voice in the garden, and I was afraid, because I was naked; so I hid myself.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Who told you that you were naked? Have you eaten from the tree that I commanded you not to eat from?",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:11",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "adam",
+     "text": "[defensive] The woman whom you gave to be with me, she gave me fruit from the tree, and I ate it.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] What have you done?",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:13",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "eve",
+     "text": "[ashamed] The serpent deceived me, and I ate.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:13",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Dust you are",
+   "ref": "GEN 3:14-19",
+   "purpose": "The curse on the serpent, the woman and the ground.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "job-court",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[stern] Because you have done this, you are cursed above all livestock, and above every animal of the field. You shall go on your belly and you shall eat dust all the days of your life. I will put hostility between you and the woman, and between your offspring and her offspring. He will bruise your head, and you will bruise his heel.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:14-15",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "gen-serpent",
+     "cls": "action-interpreted",
+     "why": "On your belly you shall go (3:14).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "3.1.start",
+     "offset": 3.0
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "Because you have done this, you are cursed (3:14).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, sorrowful] I will greatly multiply your pain in childbirth. You will bear children in pain. Your desire will be for your husband, and he will rule over you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:16",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, sorrowful] Because you have listened to your wife’s voice, and have eaten from the tree, about which I commanded you, saying, ‘You shall not eat of it,’ the ground is cursed for your sake. You will eat from it with much labor all the days of your life. It will yield thorns and thistles to you; and you will eat the herb of the field.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:17-18",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "The ground is cursed for your sake (3:17).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "3.3.start",
+     "offset": 3.0
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, sorrowful] You will eat bread by the sweat of your face until you return to the ground, for you were taken out of it. For you are dust, and you shall return to dust.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:19",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "East of Eden",
+   "ref": "GEN 3:20-24",
+   "purpose": "Garments of skins; the way to the tree of life is guarded.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b4-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "4.2"
+    },
+    {
+     "id": "b4-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "4.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The man called his wife Eve because she would be the mother of all the living. The LORD God made garments of animal skins for Adam and for his wife, and clothed them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:20-21",
+     "gap": 0.5
+    },
+    {
+     "id": "4.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-cloth",
+     "cls": "action-interpreted",
+     "why": "The LORD God made garments of animal skins for Adam and for his wife (3:21).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 4.0,
+     "at": "4.1.start",
+     "offset": 5.6
+    },
+    {
+     "id": "4.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] Behold, the man has become like one of us, knowing good and evil. Now, lest he reach out his hand, and also take of the tree of life, and eat, and live forever—",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:22",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "4.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore the LORD God sent him out from the garden of Eden, to till the ground from which he was taken. So he drove out the man; and he placed cherubim at the east of the garden of Eden, and a flaming sword which turned every way, to guard the way to the tree of life.",
+     "cls": "scripture-exact",
+     "ref": "GEN 3:23-24",
+     "gap": 1.4
+    },
+    {
+     "id": "4.fx3",
+     "kind": "sfx",
+     "sound": "isa-seraphim",
+     "cls": "action-interpreted",
+     "why": "He placed cherubim at the east of the garden of Eden (3:24).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "4.3.start",
+     "offset": 7.5
+    },
+    {
+     "id": "4.fx1",
+     "kind": "sfx",
+     "sound": "dan-whoosh-fire",
+     "cls": "action-interpreted",
+     "why": "A flaming sword which turned every way, to guard the way to the tree of life (3:24).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 4.0,
+     "at": "4.3.start",
+     "offset": 1.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_4: Episode = {
+ "id": "GEN-4",
+ "version": 3,
+ "title": "Am I My Brother's Keeper?",
+ "translation": "WEB",
+ "refs": [
+  "GEN 4:1-26"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Cain and Abel bring their offerings. Cain's face falls, he kills his brother in the field, and Abel's blood cries from the ground. Cain's line builds a city; Seth is born, and people begin to call on the LORD's name.",
+ "setting": "The fields east of Eden, then the land of Nod.",
+ "disclaimer": "Am I My Brother's Keeper? is a dramatized adaptation inspired by Genesis chapter 4. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["exo-cry", "hos-baby-cry", "hos-village", "hos-wilderness", "job-field", "job-fire", "job-offering", "job-presence", "job-thunder", "loc-kt-away", "loc-kt-steps", "mus-gen-motif", "mus-jdg-motif", "mus-job-calamity", "neh-building", "rut-harvest", "sam-fall", "sam-flocks", "sam-forge", "sam-lyre", "sam-sword-draw"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "cain": "support:cain",
+  "eve": "eve@cinema",
+  "lamech_cain": "support:lamech-cain",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Two offerings",
+   "ref": "GEN 4:1-7",
+   "purpose": "Cain and Abel bring their offerings; sin crouches at the door.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Am I My Brother's Keeper?. A dramatized adaptation, inspired by Genesis chapter four.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The man knew Eve his wife. She conceived, and gave birth to Cain,",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "She conceived, and gave birth to Cain (4:1).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 1.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "eve",
+     "text": "[wondering, joyful] I have gotten a man with the LORD’s help.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Again she gave birth, to Cain’s brother Abel. Abel was a keeper of sheep, but Cain was a tiller of the ground. As time passed, Cain brought an offering to the LORD from the fruit of the ground. Abel also brought some of the firstborn of his flock and of its fat. The LORD respected Abel and his offering, but he didn’t respect Cain and his offering. Cain was very angry, and the expression on his face fell.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:2-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "Cain was very angry, and the expression on his face fell (4:5).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 23.8
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "job-fire",
+     "cls": "action-interpreted",
+     "why": "Cain brought an offering to the LORD from the fruit of the ground (4:3).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 7.9
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "rut-harvest",
+     "cls": "action-interpreted",
+     "why": "Cain was a tiller of the ground (4:2).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-offering",
+     "cls": "action-interpreted",
+     "why": "Abel also brought some of the firstborn of his flock (4:4).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Abel was a keeper of sheep (4:2).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[searching, grave] Why are you angry? Why has the expression of your face fallen? If you do well, won’t it be lifted up? If you don’t do well, sin crouches at the door. Its desire is for you, but you are to rule over it.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:6-7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "In the field",
+   "ref": "GEN 4:8-16",
+   "purpose": "Cain kills Abel; the blood cries from the ground; Cain goes out from the LORD's presence.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.1",
+     "to": "2.7"
+    },
+    {
+     "id": "b2-env2",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.10"
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Cain said to Abel, his brother,",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-fall",
+     "cls": "action-interpreted",
+     "why": "Cain rose up against Abel, his brother, and killed him (4:8).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "2.1.start",
+     "offset": 1.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "cain",
+     "text": "[casual] Let’s go into the field.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Let's go into the field (4:8).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "2.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "While they were in the field, Cain rose up against Abel, his brother, and killed him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Where is Abel, your brother?",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:9",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "cain",
+     "text": "[cold, defiant] I don’t know. Am I my brother’s keeper?",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[stern, sorrowful] What have you done? The voice of your brother’s blood cries to me from the ground. Now you are cursed because of the ground, which has opened its mouth to receive your brother’s blood from your hand. From now on, when you till the ground, it won’t yield its strength to you. You will be a fugitive and a wanderer on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:10-12",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "exo-cry",
+     "cls": "action-interpreted",
+     "why": "The voice of your brother's blood cries to me from the ground (4:10).",
+     "distance": "near",
+     "gain": -13,
+     "seconds": 4.0,
+     "at": "2.6.start",
+     "offset": 1.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "cain",
+     "text": "[desperate] My punishment is greater than I can bear. Behold, you have driven me out today from the surface of the ground. I will be hidden from your face, and I will be a fugitive and a wanderer on the earth. Whoever finds me will kill me.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:13-14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm] Therefore whoever slays Cain, vengeance will be taken on him sevenfold.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:15",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The LORD appointed a sign for Cain, so that anyone finding him would not strike him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:15",
+     "gap": 0.7
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Cain left the LORD’s presence, and lived in the land of Nod, east of Eden.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:16",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "Cain left the LORD's presence (4:16).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.10.start",
+     "offset": 0.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Cain's city, and Seth",
+   "ref": "GEN 4:17-26",
+   "purpose": "A city, the first musicians and smiths, Lamech's boast, and Seth.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Cain knew his wife. She conceived, and gave birth to Enoch. He built a city, and named the city after the name of his son, Enoch. Irad was born to Enoch. Irad became the father of Mehujael. Mehujael became the father of Methushael. Methushael became the father of Lamech. Lamech took two wives: the name of the first one was Adah, and the name of the second one was Zillah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:17-19",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "neh-building",
+     "cls": "action-interpreted",
+     "why": "He built a city (4:17).",
+     "distance": "near",
+     "gain": -13,
+     "seconds": 3.0,
+     "at": "3.1.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Adah gave birth to Jabal, who was the father of those who dwell in tents and have livestock. His brother’s name was Jubal, who was the father of all who handle the harp and pipe. Zillah also gave birth to Tubal Cain, the forger of every cutting instrument of bronze and iron. Tubal Cain’s sister was Naamah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:20-22",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Jabal... the father of those who dwell in tents and have livestock (4:20).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "3.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "sam-forge",
+     "cls": "action-interpreted",
+     "why": "Tubal Cain, the forger of every cutting instrument of brass and iron (4:22).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "3.2.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "sam-lyre",
+     "cls": "action-interpreted",
+     "why": "Jubal, the father of all who handle the harp and pipe (4:21).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "3.2.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "lamech_cain",
+     "text": "[boastful, menacing] Adah and Zillah, hear my voice. You wives of Lamech, listen to my speech, for I have slain a man for wounding me, a young man for bruising me. If Cain will be avenged seven times, truly Lamech seventy-seven times.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:23-24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx5",
+     "kind": "sfx",
+     "sound": "sam-sword-draw",
+     "cls": "action-interpreted",
+     "why": "I have slain a man for wounding me (4:23).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 2.0,
+     "at": "3.3.start",
+     "offset": 3.0
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Adam knew his wife again. She gave birth to a son, and named him Seth,",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:25",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx6",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Adam knew his wife again. She gave birth to a son (4:25).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "3.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "eve",
+     "text": "[tender] for God has given me another child instead of Abel, for Cain killed him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "A son was also born to Seth, and he named him Enosh. At that time men began to call on the LORD’s name.",
+     "cls": "scripture-exact",
+     "ref": "GEN 4:26",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx7",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "At that time men began to call on the LORD's name (4:26).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "3.6.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_5: Episode = {
+ "id": "GEN-5",
+ "version": 3,
+ "title": "The Generations of Adam",
+ "translation": "WEB",
+ "refs": [
+  "GEN 5:1-32"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "From Adam to Noah, generation after generation: each one lived, had children, and died. But Enoch walked with God, and he was not found, for God took him.",
+ "setting": "The generations from Adam to Noah.",
+ "disclaimer": "The Generations of Adam is a dramatized adaptation inspired by Genesis chapter 5. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-baby-cry", "hos-village", "job-presence", "job-weep", "job-wind", "mus-gen-motif", "mus-hos-hope", "sng-spring"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "lamech": "support:lamech"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "And he died",
+   "ref": "GEN 5:1-20",
+   "purpose": "The book of the generations of Adam, from Adam to Jared.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Generations of Adam. A dramatized adaptation, inspired by Genesis chapter five.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] This is the book of the generations of Adam. In the day that God created man, he made him in God’s likeness. He created them male and female, and blessed them. On the day they were created, he named them Adam. Adam lived one hundred thirty years, and became the father of a son in his own likeness, after his image, and named him Seth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:1-3",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Adam... became the father of a son... and named him Seth (5:3).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 15.0
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The days of Adam after he became the father of Seth were eight hundred years, and he became the father of other sons and daughters. All the days that Adam lived were nine hundred thirty years, then he died. Seth lived one hundred five years, then became the father of Enosh. Seth lived after he became the father of Enosh eight hundred seven years, and became the father of other sons and daughters.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:4-7",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "All the days that Adam lived were nine hundred thirty years, then he died (5:5).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 11.4
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All of the days of Seth were nine hundred twelve years, then he died. Enosh lived ninety years, and became the father of Kenan. Enosh lived after he became the father of Kenan eight hundred fifteen years, and became the father of other sons and daughters. All of the days of Enosh were nine hundred five years, then he died. Kenan lived seventy years, then became the father of Mahalalel.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:8-12",
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Kenan lived after he became the father of Mahalalel eight hundred forty years, and became the father of other sons and daughters and all of the days of Kenan were nine hundred ten years, then he died. Mahalalel lived sixty-five years, then became the father of Jared. Mahalalel lived after he became the father of Jared eight hundred thirty years, and became the father of other sons and daughters.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:13-16",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "All the days of Kenan were nine hundred ten years, then he died (5:14).",
+     "distance": "near",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 9.2
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All of the days of Mahalalel were eight hundred ninety-five years, then he died. Jared lived one hundred sixty-two years, then became the father of Enoch. Jared lived after he became the father of Enoch eight hundred years, and became the father of other sons and daughters. All of the days of Jared were nine hundred sixty-two years, then he died.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:17-20",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Enoch walked with God",
+   "ref": "GEN 5:21-32",
+   "purpose": "Enoch is taken; Methuselah, Lamech, and Noah.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "sng-spring",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Enoch lived sixty-five years, then became the father of Methuselah. After Methuselah’s birth, Enoch walked with God for three hundred years, and became the father of more sons and daughters. All the days of Enoch were three hundred sixty-five years. Enoch walked with God, and he was not found, for God took him. Methuselah lived one hundred eighty-seven years, then became the father of Lamech.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:21-25",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "He was not found, for God took him (5:24).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 19.9
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Enoch walked with God, and he was not found, for God took him (5:24).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 6.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Methuselah lived after he became the father of Lamech seven hundred eighty-two years, and became the father of other sons and daughters. All the days of Methuselah were nine hundred sixty-nine years, then he died. Lamech lived one hundred eighty-two years, then became the father of a son. He named him Noah,",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:26-29",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "He named him Noah (5:29).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "2.2.start",
+     "offset": 20.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "All the days of Methuselah were nine hundred sixty-nine years, then he died (5:27).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.2.start",
+     "offset": 9.8
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lamech",
+     "text": "[weary, hopeful] This one will comfort us in our work and in the toil of our hands, caused by the ground which the LORD has cursed.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Lamech lived after he became the father of Noah five hundred ninety-five years, and became the father of other sons and daughters. All the days of Lamech were seven hundred seventy-seven years, then he died. Noah was five hundred years old, then Noah became the father of Shem, Ham, and Japheth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 5:30-32",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Noah became the father of Shem, Ham, and Japheth (5:32).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "2.4.start",
+     "offset": 14.9,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_6: Episode = {
+ "id": "GEN-6",
+ "version": 5,
+ "title": "Noah Found Favor",
+ "translation": "WEB",
+ "refs": [
+  "GEN 6:1-22"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The earth is filled with violence, and the LORD is grieved in his heart. But Noah finds favor in his eyes, and God tells him to build a ship of gopher wood for his family and every kind of living thing.",
+ "setting": "The earth before the flood.",
+ "disclaimer": "Noah Found Favor is a dramatized adaptation inspired by Genesis chapter 6. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["gen-all-creatures", "gen-animals", "gen-ark-build", "gen-ark-timbers", "gen-city-crowd", "gen-creeping", "gen-pitch", "gen-stores", "gen-violence", "hag-building", "hos-rain", "hos-village", "job-field", "job-presence", "job-thunder", "job-wind", "mus-gen-motif", "mus-hos-judgment", "sam-giant-steps"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Violence on the earth",
+   "ref": "GEN 6:1-8",
+   "purpose": "Wickedness grows; the LORD is grieved; Noah finds favor.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-judgment",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "gen-city-crowd",
+     "gain": -13,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.0",
+     "to": "1.3"
+    },
+    {
+     "id": "b1-env2",
+     "layer": "environment",
+     "sound": "job-wind",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.4"
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Noah Found Favor. A dramatized adaptation, inspired by Genesis chapter six.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] When men began to multiply on the surface of the ground, and daughters were born to them, God’s sons saw that men’s daughters were beautiful, and they took any that they wanted for themselves as wives.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] My Spirit will not strive with man forever, because he also is flesh; so his days will be one hundred twenty years.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The Nephilim were on the earth in those days, and also after that, when God’s sons came in to men’s daughters and had children with them. Those were the mighty men who were of old, men of renown. The LORD saw that the wickedness of man was great on the earth, and that every imagination of the thoughts of man’s heart was continually only evil.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:4-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "gen-violence",
+     "cls": "action-interpreted",
+     "why": "Every imagination of the thoughts of man's heart was only evil continually (6:5).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 15.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-giant-steps",
+     "cls": "action-interpreted",
+     "why": "The Nephilim were on the earth in those days (6:4).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The LORD was sorry that he had made man on the earth, and it grieved him in his heart.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "It grieved him in his heart (6:6).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grieved] I will destroy man whom I have created from the surface of the ground—man, along with animals, creeping things, and birds of the sky—for I am sorry that I have made them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "gen-all-creatures",
+     "cls": "action-interpreted",
+     "why": "I will destroy man... animals, creeping things, and birds of the sky (6:7).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 8.0,
+     "at": "1.5.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But Noah found favor in the LORD’s eyes.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:8",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Noah found favor in the LORD's eyes (6:8).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "1.6.start",
+     "offset": 0.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Make a ship",
+   "ref": "GEN 6:9-22",
+   "purpose": "God tells Noah to build the ship and fill it with life.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.1",
+     "to": "2.1"
+    },
+    {
+     "id": "b2-env2",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.2"
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] This is the history of the generations of Noah: Noah was a righteous man, blameless among the people of his time. Noah walked with God. Noah became the father of three sons: Shem, Ham, and Japheth. The earth was corrupt before God, and the earth was filled with violence. God saw the earth, and saw that it was corrupt, for all flesh had corrupted their way on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:9-12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "gen-violence",
+     "cls": "action-interpreted",
+     "why": "The earth was filled with violence (6:11).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 14.1
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, deliberate] I will bring an end to all flesh, for the earth is filled with violence through them. Behold, I will destroy them and the earth. Make a ship of gopher wood. You shall make rooms in the ship, and shall seal it inside and outside with pitch. This is how you shall make it. The length of the ship shall be three hundred cubits, its width fifty cubits, and its height thirty cubits.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:13-15",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "gen-pitch",
+     "cls": "action-interpreted",
+     "why": "Seal it inside and outside with pitch (6:14).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.2.start",
+     "offset": 13.2
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "gen-ark-timbers",
+     "cls": "action-interpreted",
+     "why": "Make a ship of gopher wood (6:14).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 8.0,
+     "at": "2.2.start",
+     "offset": 9.2
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "I will bring an end to all flesh (6:13).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "2.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, deliberate] You shall make a roof in the ship, and you shall finish it to a cubit upward. You shall set the door of the ship in its side. You shall make it with lower, second, and third levels. I, even I, will bring the flood of waters on this earth, to destroy all flesh having the breath of life from under the sky. Everything that is on the earth will die.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:16-17",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "hos-rain",
+     "cls": "action-interpreted",
+     "why": "I will bring the flood of waters on this earth (6:17).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "2.3.start",
+     "offset": 15.0
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "hag-building",
+     "cls": "action-interpreted",
+     "why": "You shall make a roof in the ship (6:16).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 6.0,
+     "at": "2.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, deliberate] But I will establish my covenant with you. You shall come into the ship, you, your sons, your wife, and your sons’ wives with you. Of every living thing of all flesh, you shall bring two of every sort into the ship, to keep them alive with you. They shall be male and female.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:18-19",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx7",
+     "kind": "sfx",
+     "sound": "gen-animals",
+     "cls": "action-interpreted",
+     "why": "Two of every sort you shall bring into the ship (6:19).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 6.0,
+     "at": "2.4.start",
+     "offset": 11.4
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave, deliberate] Of the birds after their kind, of the livestock after their kind, of every creeping thing of the ground after its kind, two of every sort will come to you, to keep them alive. Take with you some of all food that is eaten, and gather it to yourself; and it will be for food for you, and for them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:20-21",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx9",
+     "kind": "sfx",
+     "sound": "gen-stores",
+     "cls": "action-interpreted",
+     "why": "Take with you some of all food that is eaten (6:21).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.5.start",
+     "offset": 12.6
+    },
+    {
+     "id": "2.fx8",
+     "kind": "sfx",
+     "sound": "gen-creeping",
+     "cls": "action-interpreted",
+     "why": "Of every creeping thing of the ground after its kind (6:20).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.5.start",
+     "offset": 3.0
+    },
+    {
+     "id": "2.fx10",
+     "kind": "sfx",
+     "sound": "gen-ark-build",
+     "cls": "action-interpreted",
+     "why": "Noah builds the ship, as God commanded (6:22); a sequence of its own before the verse (owner: \"when he built his ark, we want to have sound effect\").",
+     "distance": "near",
+     "gain": 1,
+     "seconds": 12.0,
+     "gap": 0.2
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Thus Noah did. He did all that God commanded him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 6:22",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx11",
+     "kind": "sfx",
+     "sound": "gen-ark-timbers",
+     "cls": "action-interpreted",
+     "why": "Thus Noah did (6:22).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 6.0,
+     "at": "2.6.start",
+     "offset": 1.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_7: Episode = {
+ "id": "GEN-7",
+ "version": 5,
+ "title": "The Flood",
+ "translation": "WEB",
+ "refs": [
+  "GEN 7:1-24"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Noah, his family and the animals go into the ship, two by two, and the LORD shuts him in. The fountains of the great deep burst open, and the waters rise over the highest mountains for a hundred and fifty days.",
+ "setting": "The ship, the rain, and the waters over the earth.",
+ "disclaimer": "The Flood is a dramatized adaptation inspired by Genesis chapter 7. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-sea-storm", "gen-animals", "gen-ark-inside", "gen-ark-lift", "gen-ark-timbers", "gen-creeping", "gen-cries-fade", "gen-flood", "gen-outside-cries", "hos-door", "hos-dove", "hos-rain", "job-field", "job-thunder", "mus-gen-motif", "mus-hos-lament", "mus-job-calamity", "num-camp", "sam-flocks"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Two by two",
+   "ref": "GEN 7:1-9",
+   "purpose": "Noah's family and every kind of animal go into the ship.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.0",
+     "to": "1.1"
+    },
+    {
+     "id": "b1-env2",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "1.3"
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Flood. A dramatized adaptation, inspired by Genesis chapter seven.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[urgent, grave] Come with all of your household into the ship, for I have seen your righteousness before me in this generation. You shall take seven pairs of every clean animal with you, the male and his female. Of the animals that are not clean, take two, the male and his female. Also of the birds of the sky, seven and seven, male and female, to keep seed alive on the surface of all the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:1-3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "hos-dove",
+     "cls": "action-interpreted",
+     "why": "Also of the birds of the sky, seven and seven (7:3).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.1.start",
+     "offset": 19.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Of every clean animal you shall take seven pairs (7:2).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 9.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[urgent, grave] In seven days, I will cause it to rain on the earth for forty days and forty nights. I will destroy every living thing that I have made from the surface of the ground.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:4",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "I will cause it to rain on the earth for forty days and forty nights (7:4).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.2.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Noah did everything that the LORD commanded him. Noah was six hundred years old when the flood of waters came on the earth. Noah went into the ship with his sons, his wife, and his sons’ wives, because of the floodwaters. Clean animals, unclean animals, birds, and everything that creeps on the ground went by pairs to Noah into the ship, male and female, as God commanded Noah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:5-9",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "gen-creeping",
+     "cls": "action-interpreted",
+     "why": "And of everything that creeps on the ground (7:8).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 18.9
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "gen-animals",
+     "cls": "action-interpreted",
+     "why": "Of clean animals, of animals that are not clean, of birds... went by pairs to Noah into the ship (7:8-9).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 8.0,
+     "at": "1.3.start",
+     "offset": 15.9
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "gen-ark-timbers",
+     "cls": "action-interpreted",
+     "why": "Noah did everything that the LORD commanded him (7:5): the last of the building.",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 0.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The fountains of the deep",
+   "ref": "GEN 7:10-16",
+   "purpose": "The rain begins, and the LORD shuts Noah in.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-rain",
+     "gain": -12,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.1",
+     "to": "2.1"
+    },
+    {
+     "id": "b2-env2",
+     "layer": "environment",
+     "sound": "dan-sea-storm",
+     "gain": -12,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "2.2"
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] After the seven days, the floodwaters came on the earth. In the six hundredth year of Noah’s life, in the second month, on the seventeenth day of the month, on that day all the fountains of the great deep burst open, and the sky’s windows opened.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:10-11",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "gen-flood",
+     "cls": "action-interpreted",
+     "why": "All the fountains of the great deep burst open, and the sky's windows opened (7:11).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 9.0,
+     "at": "2.1.start",
+     "offset": 7.1
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "After the seven days, the floodwaters came on the earth (7:10).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "It rained on the earth forty days and forty nights. In the same day Noah, and Shem, Ham, and Japheth—the sons of Noah—and Noah’s wife and the three wives of his sons with them, entered into the ship— they, and every animal after its kind, all the livestock after their kind, every creeping thing that creeps on the earth after its kind, and every bird after its kind, every bird of every sort.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:12-14",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "gen-animals",
+     "cls": "action-interpreted",
+     "why": "Every animal after its kind... every bird after its kind (7:14).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 6.0,
+     "at": "2.2.start",
+     "offset": 14.3
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "hos-rain",
+     "cls": "action-interpreted",
+     "why": "It rained on the earth forty days and forty nights (7:12).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 6.0,
+     "at": "2.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Pairs from all flesh with the breath of life in them went into the ship to Noah. Those who went in, went in male and female of all flesh, as God commanded him; then the LORD shut him in.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:15-16",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "gen-outside-cries",
+     "cls": "action-interpreted",
+     "why": "Outside the shut door, the people are left in the rising water (7:16, 7:21-23); dramatized, no words.",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 9.0,
+     "at": "2.3.start",
+     "offset": 10.8
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "hos-door",
+     "cls": "action-interpreted",
+     "why": "The LORD shut him in (7:16).",
+     "distance": "near",
+     "gain": 2,
+     "seconds": 2.5,
+     "at": "2.3.start",
+     "offset": 8.8
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The waters prevailed",
+   "ref": "GEN 7:17-24",
+   "purpose": "The waters cover the mountains; only Noah is left.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "dan-sea-storm",
+     "gain": -12,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.1",
+     "to": "3.2"
+    },
+    {
+     "id": "b3-env2",
+     "layer": "environment",
+     "sound": "gen-ark-inside",
+     "gain": -12,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.3"
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The flood was forty days on the earth. The waters increased, and lifted up the ship, and it was lifted up above the earth. The waters rose, and increased greatly on the earth; and the ship floated on the surface of the waters. The waters rose very high on the earth. All the high mountains that were under the whole sky were covered. The waters rose fifteen cubits higher, and the mountains were covered.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:17-20",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "All the high mountains that were under the whole sky were covered (7:19).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.1.start",
+     "offset": 17.2
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "gen-flood",
+     "cls": "action-interpreted",
+     "why": "The waters prevailed, and increased greatly on the earth (7:18).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 7.0,
+     "at": "3.1.start",
+     "offset": 8.8
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "gen-ark-lift",
+     "cls": "action-interpreted",
+     "why": "The waters increased, and lifted up the ship, and it was lifted up above the earth (7:17).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 8.0,
+     "at": "3.1.start",
+     "offset": 2.0
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All flesh died that moved on the earth, including birds, livestock, animals, every creeping thing that creeps on the earth, and every man. All on the dry land, in whose nostrils was the breath of the spirit of life, died.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:21-22",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "gen-cries-fade",
+     "cls": "action-interpreted",
+     "why": "All flesh died that moved on the earth, including birds, livestock, animals... and every man (7:21).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 10.0,
+     "at": "3.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Every living thing was destroyed that was on the surface of the ground, including man, livestock, creeping things, and birds of the sky. They were destroyed from the earth. Only Noah was left, and those who were with him in the ship. The waters flooded the earth one hundred fifty days.",
+     "cls": "scripture-exact",
+     "ref": "GEN 7:23-24",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_8: Episode = {
+ "id": "GEN-8",
+ "version": 3,
+ "title": "God Remembered Noah",
+ "translation": "WEB",
+ "refs": [
+  "GEN 8:1-22"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "God remembers Noah. A wind passes over the earth, the ship rests on the mountains of Ararat, the raven goes out, and the dove returns with an olive leaf. Noah comes out, builds an altar, and the LORD promises never again.",
+ "setting": "The ship on the waters, the mountains of Ararat, and the dry ground.",
+ "disclaimer": "God Remembered Noah is a dramatized adaptation inspired by Genesis chapter 8. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["gen-animals", "gen-ark-ground", "gen-ark-timbers", "gen-creeping", "gen-raven", "gen-window", "hos-dove", "hos-rain", "job-fire", "job-offering", "job-wind", "loc-kt-steps", "mus-hos-hope", "mus-hos-love", "mus-job-blessing", "rev-waters", "rut-harvest", "sng-spring"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The waters went down",
+   "ref": "GEN 8:1-5",
+   "purpose": "A wind passes over the earth; the ship rests on Ararat.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "rev-waters",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] God Remembered Noah. A dramatized adaptation, inspired by Genesis chapter eight.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] God remembered Noah, all the animals, and all the livestock that were with him in the ship; and God made a wind to pass over the earth. The waters subsided. The deep’s fountains and the sky’s windows were also stopped, and the rain from the sky was restrained. The waters continually receded from the earth. After the end of one hundred fifty days the waters receded.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:1-3",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "hos-rain",
+     "cls": "action-interpreted",
+     "why": "The rain from the sky was restrained (8:2).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 11.2
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "God made a wind to pass over the earth. The waters subsided (8:1).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The ship rested in the seventh month, on the seventeenth day of the month, on Ararat’s mountains. The waters receded continually until the tenth month. In the tenth month, on the first day of the month, the tops of the mountains were visible.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:4-5",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "The tops of the mountains were visible (8:5).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 10.0
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "gen-ark-ground",
+     "cls": "action-interpreted",
+     "why": "The ship rested... on Ararat's mountains (8:4).",
+     "distance": "near",
+     "gain": 0,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 0.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The raven and the dove",
+   "ref": "GEN 8:6-14",
+   "purpose": "Noah sends out the raven, then the dove.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "rev-waters",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] At the end of forty days, Noah opened the window of the ship which he had made, and he sent out a raven. It went back and forth, until the waters were dried up from the earth. He himself sent out a dove to see if the waters were abated from the surface of the ground,",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:6-8",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "gen-window",
+     "cls": "action-interpreted",
+     "why": "Noah opened the window of the ship which he had made (8:6).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "gen-raven",
+     "cls": "action-interpreted",
+     "why": "He sent out a raven. It went back and forth (8:7).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "but the dove found no place to rest her foot, and she returned into the ship to him, for the waters were on the surface of the whole earth. He put out his hand, and took her, and brought her to him into the ship. He waited yet another seven days; and again he sent the dove out of the ship.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:9-10",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "hos-dove",
+     "cls": "action-interpreted",
+     "why": "The dove found no place to rest her foot, and she returned (8:9).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "2.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The dove came back to him at evening and, behold, in her mouth was a freshly plucked olive leaf. So Noah knew that the waters were abated from the earth. He waited yet another seven days, and sent out the dove; and she didn’t return to him any more.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:11-12",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "hos-dove",
+     "cls": "action-interpreted",
+     "why": "He sent out the dove; and she didn't return to him any more (8:12).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 11.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "hos-dove",
+     "cls": "action-interpreted",
+     "why": "The dove came back to him at evening and, behold, in her mouth was a freshly plucked olive leaf (8:11).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "In the six hundred first year, in the first month, the first day of the month, the waters were dried up from the earth. Noah removed the covering of the ship, and looked. He saw that the surface of the ground was dry. In the second month, on the twenty-seventh day of the month, the earth was dry.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:13-14",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "gen-ark-timbers",
+     "cls": "action-interpreted",
+     "why": "Noah removed the covering of the ship (8:13).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "2.4.start",
+     "offset": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Out of the ship",
+   "ref": "GEN 8:15-22",
+   "purpose": "Everything leaves the ship; Noah builds an altar; the LORD's promise.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-blessing",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sng-spring",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] God spoke to Noah,",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:15",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm] Go out of the ship, you, your wife, your sons, and your sons’ wives with you. Bring out with you every living thing that is with you of all flesh, including birds, livestock, and every creeping thing that creeps on the earth, that they may breed abundantly on the earth, and be fruitful, and multiply on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:16-17",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Noah went out, with his sons, his wife, and his sons’ wives with him. Every animal, every creeping thing, and every bird, whatever moves on the earth, after their families, went out of the ship. Noah built an altar to the LORD, and took of every clean animal, and of every clean bird, and offered burnt offerings on the altar. The LORD smelled the pleasant aroma.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:18-21",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx5",
+     "kind": "sfx",
+     "sound": "job-fire",
+     "cls": "action-interpreted",
+     "why": "The LORD smelled the pleasant aroma (8:21).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "3.3.start",
+     "offset": 23.4
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "gen-creeping",
+     "cls": "action-interpreted",
+     "why": "Every creeping thing... went out of the ship (8:19).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.3.start",
+     "offset": 7.0
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Noah went out, with his sons, his wife, and his sons' wives (8:18).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "3.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "job-offering",
+     "cls": "action-interpreted",
+     "why": "Noah built an altar to the LORD... and offered burnt offerings on the altar (8:20).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "3.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "gen-animals",
+     "cls": "action-interpreted",
+     "why": "Every animal... went out of the ship (8:19).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 6.0,
+     "at": "3.3.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[tender, resolved] I will not again curse the ground any more for man’s sake because the imagination of man’s heart is evil from his youth. I will never again strike every living thing, as I have done. While the earth remains, seed time and harvest, and cold and heat, and summer and winter, and day and night will not cease.",
+     "cls": "scripture-exact",
+     "ref": "GEN 8:21-22",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx6",
+     "kind": "sfx",
+     "sound": "rut-harvest",
+     "cls": "action-interpreted",
+     "why": "Seed time and harvest... will not cease (8:22).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "3.4.start",
+     "offset": 15.1,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_9: Episode = {
+ "id": "GEN-9",
+ "version": 3,
+ "title": "The Rainbow",
+ "translation": "WEB",
+ "refs": [
+  "GEN 9:1-29"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "God blesses Noah and his sons and makes a covenant with every living creature: never again a flood. The rainbow in the cloud is its sign. Then Noah plants a vineyard, and the story of his sons begins.",
+ "setting": "The new earth after the flood.",
+ "disclaimer": "The Rainbow is a dramatized adaptation inspired by Genesis chapter 9. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-lions-roar", "dan-wine", "gen-birds", "gen-celestial", "hos-vineyard", "job-court", "job-presence", "job-thunder", "loc-kt-cloth", "mus-hos-lament", "mus-job-blessing", "mus-job-worship", "rut-harvest", "sng-spring"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "lord": "the-lord@cinema",
+  "noah": "noah@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Be fruitful",
+   "ref": "GEN 9:1-7",
+   "purpose": "God blesses Noah and his sons; the value of every human life.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-blessing",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sng-spring",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Rainbow. A dramatized adaptation, inspired by Genesis chapter nine.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] God blessed Noah and his sons,",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, blessing] Be fruitful, multiply, and replenish the earth. The fear of you and the dread of you will be on every animal of the earth, and on every bird of the sky. Everything that moves along the ground, and all the fish of the sea, are delivered into your hand. Every moving thing that lives will be food for you. As I gave you the green herb, I have given everything to you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:1-3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "gen-birds",
+     "cls": "action-interpreted",
+     "why": "And on every bird of the sky (9:2).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 6.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "dan-lions-roar",
+     "cls": "action-interpreted",
+     "why": "The fear of you and the dread of you will be on every animal of the earth (9:2).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "1.2.start",
+     "offset": 3.4
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, blessing] But flesh with its life, that is, its blood, you shall not eat. I will surely require accounting for your life’s blood. At the hand of every animal I will require it. At the hand of man, even at the hand of every man’s brother, I will require the life of man. Whoever sheds man’s blood, his blood will be shed by man, for God made man in his own image.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:4-6",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, blessing] Be fruitful and multiply. Increase abundantly on the earth, and multiply in it.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The token of the covenant",
+   "ref": "GEN 9:8-17",
+   "purpose": "The covenant with every living creature, and the rainbow.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-worship",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-court",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] God spoke to Noah and to his sons with him,",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn, warm] As for me, behold, I establish my covenant with you, and with your offspring after you, and with every living creature that is with you: the birds, the livestock, and every animal of the earth with you, of all that go out of the ship, even every animal of the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:9-10",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn, warm] I will establish my covenant with you: All flesh will not be cut off any more by the waters of the flood. There will never again be a flood to destroy the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:11",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "There will never again be a flood to destroy the earth (9:11).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] This is the token of the covenant which I make between me and you and every living creature that is with you, for perpetual generations: I set my rainbow in the cloud, and it will be a sign of a covenant between me and the earth. When I bring a cloud over the earth, that the rainbow will be seen in the cloud,",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:12-14",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "gen-celestial",
+     "cls": "action-interpreted",
+     "why": "I set my rainbow in the cloud (9:13).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 7.0,
+     "at": "2.4.start",
+     "offset": 10.8
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "I set my rainbow in the cloud (9:13).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 6.0,
+     "at": "2.4.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] I will remember my covenant, which is between me and you and every living creature of all flesh, and the waters will no more become a flood to destroy all flesh. The rainbow will be in the cloud. I will look at it, that I may remember the everlasting covenant between God and every living creature of all flesh that is on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:15-16",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm] This is the token of the covenant which I have established between me and all flesh that is on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:17",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Noah's vineyard",
+   "ref": "GEN 9:18-29",
+   "purpose": "Noah's drunkenness, his sons, and his words over them.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-vineyard",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The sons of Noah who went out from the ship were Shem, Ham, and Japheth. Ham is the father of Canaan. These three were the sons of Noah, and from these the whole earth was populated. Noah began to be a farmer, and planted a vineyard. He drank of the wine and got drunk. He was uncovered within his tent. Ham, the father of Canaan, saw the nakedness of his father, and told his two brothers outside.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:18-22",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "rut-harvest",
+     "cls": "action-interpreted",
+     "why": "Noah began to be a farmer, and planted a vineyard (9:20).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "3.1.start",
+     "offset": 13.1
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "dan-wine",
+     "cls": "action-interpreted",
+     "why": "He drank of the wine and got drunk (9:21).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "3.1.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Shem and Japheth took a garment, and laid it on both their shoulders, went in backwards, and covered the nakedness of their father. Their faces were backwards, and they didn’t see their father’s nakedness. Noah awoke from his wine, and knew what his youngest son had done to him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:23-24",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-cloth",
+     "cls": "action-interpreted",
+     "why": "Shem and Japheth took a garment... and covered the nakedness of their father (9:23).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 4.0,
+     "at": "3.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "noah",
+     "text": "[grave] Canaan is cursed. He will be a servant of servants to his brothers.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:25",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "Canaan is cursed (9:25).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "3.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "noah",
+     "text": "[solemn] Blessed be the LORD, the God of Shem. Let Canaan be his servant. May God enlarge Japheth. Let him dwell in the tents of Shem. Let Canaan be his servant.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:26-27",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Noah lived three hundred fifty years after the flood. All the days of Noah were nine hundred fifty years, and then he died.",
+     "cls": "scripture-exact",
+     "ref": "GEN 9:28-29",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_10: Episode = {
+ "id": "GEN-10",
+ "version": 3,
+ "title": "The Nations",
+ "translation": "WEB",
+ "refs": [
+  "GEN 10:1-32"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The families of Noah's sons, Japheth, Ham and Shem, spread out over the earth after the flood, nation by nation and language by language. Among them is Nimrod, a mighty hunter before the LORD.",
+ "setting": "The lands of the nations after the flood.",
+ "disclaimer": "The Nations is a dramatized adaptation inspired by Genesis chapter 10. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-plain", "deu-plains", "exo-sea", "gen-hunt", "hag-building", "hos-market", "job-camels", "job-thunder", "mus-exo-motif", "mus-gen-motif", "neh-building"]),
+ "cast": {
+  "narrator": "narrator:george"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Japheth and Ham",
+   "ref": "GEN 10:1-14",
+   "purpose": "The sons of Japheth and of Ham; Nimrod and his kingdom.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Nations. A dramatized adaptation, inspired by Genesis chapter ten.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now this is the history of the generations of the sons of Noah and of Shem, Ham, and Japheth. Sons were born to them after the flood. The sons of Japheth were: Gomer, Magog, Madai, Javan, Tubal, Meshech, and Tiras. The sons of Gomer were: Ashkenaz, Riphath, and Togarmah. The sons of Javan were: Elishah, Tarshish, Kittim, and Dodanim.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:1-4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Of these were the islands of the nations divided in their lands, everyone after his language, after their families, in their nations. The sons of Ham were: Cush, Mizraim, Put, and Canaan. The sons of Cush were: Seba, Havilah, Sabtah, Raamah, and Sabteca. The sons of Raamah were: Sheba and Dedan. Cush became the father of Nimrod. He began to be a mighty one on the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:5-8",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "exo-sea",
+     "cls": "action-interpreted",
+     "why": "The islands of the nations were divided (10:5).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He was a mighty hunter before the LORD. Therefore it is said, like Nimrod, a mighty hunter before the LORD. The beginning of his kingdom was Babel, Erech, Accad, and Calneh, in the land of Shinar. Out of that land he went into Assyria, and built Nineveh, Rehoboth Ir, Calah, and Resen between Nineveh and the great city Calah. Mizraim became the father of Ludim, Anamim, Lehabim, Naphtuhim,",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:9-13",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "hag-building",
+     "cls": "action-interpreted",
+     "why": "He went out into Assyria, and built Nineveh (10:11).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 14.1
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "neh-building",
+     "cls": "action-interpreted",
+     "why": "The beginning of his kingdom was Babel (10:10).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 7.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "gen-hunt",
+     "cls": "action-interpreted",
+     "why": "He was a mighty hunter before the LORD (10:9).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Pathrusim, Casluhim (which the Philistines descended from), and Caphtorim.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:14",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Canaan and Shem",
+   "ref": "GEN 10:15-32",
+   "purpose": "The Canaanites and the sons of Shem.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-exo-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "dan-plain",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Canaan became the father of Sidon (his firstborn), Heth, the Jebusites, the Amorites, the Girgashites, the Hivites, the Arkites, the Sinites, the Arvadites, the Zemarites, and the Hamathites. Afterward the families of the Canaanites were spread abroad. The border of the Canaanites was from Sidon—as you go toward Gerar—to Gaza—as you go toward Sodom, Gomorrah, Admah, and Zeboiim—to Lasha.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:15-19",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "hos-market",
+     "cls": "action-interpreted",
+     "why": "The border of the Canaanites was from Sidon... to Gaza (10:19).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 18.1
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "These are the sons of Ham, after their families, according to their languages, in their lands and their nations. Children were also born to Shem (the elder brother of Japheth), the father of all the children of Eber. The sons of Shem were: Elam, Asshur, Arpachshad, Lud, and Aram. The sons of Aram were: Uz, Hul, Gether, and Mash. Arpachshad became the father of Shelah. Shelah became the father of Eber.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:20-24",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "To Eber were born two sons. The name of the one was Peleg, for in his days the earth was divided. His brother’s name was Joktan. Joktan became the father of Almodad, Sheleph, Hazarmaveth, Jerah, Hadoram, Uzal, Diklah, Obal, Abimael, Sheba, Ophir, Havilah, and Jobab. All these were the sons of Joktan. Their dwelling extended from Mesha, as you go toward Sephar, the mountain of the east.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:25-30",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "Their dwelling extended... to the mountain of the east (10:30).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 21.6
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "In his days the earth was divided (10:25).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "These are the sons of Shem, by their families, according to their languages, lands, and nations. These are the families of the sons of Noah, by their generations, according to their nations. The nations divided from these on the earth after the flood.",
+     "cls": "scripture-exact",
+     "ref": "GEN 10:31-32",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "hos-market",
+     "cls": "action-interpreted",
+     "why": "Of these were the nations divided in the earth after the flood (10:32).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.4.start",
+     "offset": 6.9,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_11: Episode = {
+ "id": "GEN-11",
+ "version": 2,
+ "title": "Babel",
+ "translation": "WEB",
+ "refs": [
+  "GEN 11:1-32"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "One people with one language build a city and a tower to reach the sky. The LORD comes down, confuses their language and scatters them. Then the line of Shem runs on to Terah, and to Abram and Sarai.",
+ "setting": "The plain in the land of Shinar, then the generations to Abram.",
+ "disclaimer": "Babel is a dramatized adaptation inspired by Genesis chapter 11. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-plain", "deu-plains", "gen-babble", "gen-kiln", "hag-building", "hos-baby-cry", "job-camels", "job-presence", "job-weep", "mus-gen-motif", "mus-hos-judgment", "neh-building", "sam-crowd-shout", "sam-journey"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "babel": "support:babel",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The tower",
+   "ref": "GEN 11:1-9",
+   "purpose": "A city and a tower; the LORD confuses their language.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-judgment",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "dan-plain",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Babel. A dramatized adaptation, inspired by Genesis chapter eleven.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The whole earth was of one language and of one speech. As they traveled east, they found a plain in the land of Shinar, and they lived there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "As they traveled east, they found a plain in the land of Shinar (11:2).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 3.9
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "babel",
+     "text": "[eager] Come, let’s make bricks, and burn them thoroughly.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "gen-kiln",
+     "cls": "action-interpreted",
+     "why": "Burn them thoroughly (11:3).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.2.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "neh-building",
+     "cls": "action-interpreted",
+     "why": "Come, let's make bricks, and burn them thoroughly (11:3).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "1.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They had brick for stone, and they used tar for mortar.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "babel",
+     "text": "[proud, rousing] Come, let’s build ourselves a city, and a tower whose top reaches to the sky, and let’s make a name for ourselves, lest we be scattered abroad on the surface of the whole earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "hag-building",
+     "cls": "action-interpreted",
+     "why": "A tower whose top reaches to the sky (11:4).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The LORD came down to see the city and the tower, which the children of men built.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD came down to see the city and the tower (11:5).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Behold, they are one people, and they all have one language, and this is what they begin to do. Now nothing will be withheld from them, which they intend to do. Come, let’s go down, and there confuse their language, that they may not understand one another’s speech.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:6-7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So the LORD scattered them abroad from there on the surface of all the earth. They stopped building the city. Therefore its name was called Babel, because there the LORD confused the language of all the earth. From there, the LORD scattered them abroad on the surface of all the earth.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:8-9",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx7",
+     "kind": "sfx",
+     "sound": "gen-babble",
+     "cls": "action-interpreted",
+     "why": "There the LORD confused the language of all the earth (11:9).",
+     "distance": "near",
+     "gain": -2,
+     "seconds": 7.0,
+     "at": "1.7.start",
+     "offset": 7.9
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "So the LORD scattered them abroad from there (11:8).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.7.start",
+     "offset": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "From Shem to Abram",
+   "ref": "GEN 11:10-32",
+   "purpose": "The generations of Shem, down to Terah, Abram and Sarai.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] This is the history of the generations of Shem: Shem was one hundred years old when he became the father of Arpachshad two years after the flood. Shem lived five hundred years after he became the father of Arpachshad, and became the father of more sons and daughters. Arpachshad lived thirty-five years and became the father of Shelah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:10-12",
+     "gap": 0.7
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Arpachshad lived four hundred three years after he became the father of Shelah, and became the father of more sons and daughters. Shelah lived thirty years, and became the father of Eber. Shelah lived four hundred three years after he became the father of Eber, and became the father of more sons and daughters. Eber lived thirty-four years, and became the father of Peleg.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:13-16",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Eber lived four hundred thirty years after he became the father of Peleg, and became the father of more sons and daughters. Peleg lived thirty years, and became the father of Reu. Peleg lived two hundred nine years after he became the father of Reu, and became the father of more sons and daughters. Reu lived thirty-two years, and became the father of Serug.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:17-20",
+     "gap": 0.7
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Reu lived two hundred seven years after he became the father of Serug, and became the father of more sons and daughters. Serug lived thirty years, and became the father of Nahor. Serug lived two hundred years after he became the father of Nahor, and became the father of more sons and daughters. Nahor lived twenty-nine years, and became the father of Terah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:21-24",
+     "gap": 0.7
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Nahor lived one hundred nineteen years after he became the father of Terah, and became the father of more sons and daughters. Terah lived seventy years, and became the father of Abram, Nahor, and Haran. Now this is the history of the generations of Terah. Terah became the father of Abram, Nahor, and Haran. Haran became the father of Lot.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:25-27",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Terah... became the father of Abram, Nahor, and Haran (11:26).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "2.5.start",
+     "offset": 9.0
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Haran died in the land of his birth, in Ur of the Chaldees, while his father Terah was still alive. Abram and Nahor married wives. The name of Abram’s wife was Sarai, and the name of Nahor’s wife was Milcah, the daughter of Haran, who was also the father of Iscah. Sarai was barren. She had no child.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:28-30",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "Haran died in the land of his birth (11:28).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "2.6.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Terah took Abram his son, Lot the son of Haran, his son’s son, and Sarai his daughter-in-law, his son Abram’s wife. They went from Ur of the Chaldees, to go into the land of Canaan. They came to Haran and lived there. The days of Terah were two hundred five years. Terah died in Haran.",
+     "cls": "scripture-exact",
+     "ref": "GEN 11:31-32",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "They went from Ur of the Chaldees, to go into the land of Canaan (11:31).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-journey",
+     "cls": "action-interpreted",
+     "why": "They went from Ur of the Chaldees, to go into the land of Canaan (11:31).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 0.5,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_12: Episode = {
+ "id": "GEN-12",
+ "version": 2,
+ "title": "Leave Your Country",
+ "translation": "WEB",
+ "refs": [
+  "GEN 12:1-20"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The LORD calls Abram to leave his country for a land he will show him, and promises to bless all the families of the earth through him. Abram goes, builds altars in Canaan, then goes down to Egypt in a famine.",
+ "setting": "Haran, the land of Canaan, and Egypt.",
+ "disclaimer": "Leave Your Country is a dramatized adaptation inspired by Genesis chapter 12. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-crowd-bow", "deu-plains", "exo-nile", "exo-plagues", "hos-east-wind", "job-camels", "job-offering", "job-presence", "loc-kt-away", "loc-kt-steps", "mus-exo-motif", "mus-gen-motif", "s2-forest", "sam-flocks"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema",
+  "pharaoh": "pharaoh@trailer"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The call",
+   "ref": "GEN 12:1-9",
+   "purpose": "The LORD's call and promise; Abram goes, and builds altars in Canaan.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Leave Your Country. A dramatized adaptation, inspired by Genesis chapter twelve.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic, calling] Leave your country, and your relatives, and your father’s house, and go to the land that I will show you. I will make of you a great nation. I will bless you and make your name great. You will be a blessing. I will bless those who bless you, and I will curse him who treats you with contempt. All the families of the earth will be blessed through you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:1-3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Now the LORD said to Abram (12:1).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Abram went, as the LORD had told him. Lot went with him. Abram was seventy-five years old when he departed from Haran. Abram took Sarai his wife, Lot his brother’s son, all their possessions that they had gathered, and the people whom they had acquired in Haran, and they went to go into the land of Canaan. They entered into the land of Canaan.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:4-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "So Abram went, as the LORD had told him (12:4).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "They went to go into the land of Canaan (12:5).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram passed through the land to the place of Shechem, to the oak of Moreh. At that time, Canaanites were in the land. The LORD appeared to Abram",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:6-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "s2-forest",
+     "cls": "action-interpreted",
+     "why": "Abram passed through the land... to the oak of Moreh (12:6).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, promising] I will give this land to your offspring.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He built an altar there to the LORD, who had appeared to him. He left from there to go to the mountain on the east of Bethel and pitched his tent, having Bethel on the west, and Ai on the east. There he built an altar to the LORD and called on the LORD’s name. Abram traveled, still going on toward the South.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:7-9",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "Abram traveled, still going on toward the South (12:9).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 18.6
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-offering",
+     "cls": "action-interpreted",
+     "why": "There he built an altar to the LORD and called on the LORD's name (12:8).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Down to Egypt",
+   "ref": "GEN 12:10-20",
+   "purpose": "In the famine Abram goes to Egypt, and says Sarai is his sister.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-exo-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "exo-nile",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] There was a famine in the land. Abram went down into Egypt to live as a foreigner there, for the famine was severe in the land. When he had come near to enter Egypt,",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:10-11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "hos-east-wind",
+     "cls": "action-interpreted",
+     "why": "There was a famine in the land (12:10).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[anxious, low] See now, I know that you are a beautiful woman to look at. It will happen that when the Egyptians see you, they will say, ‘This is his wife.’ They will kill me, but they will save you alive. Please say that you are my sister, that it may be well with me for your sake, and that my soul may live because of you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:11-13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Abram had come into Egypt, some Egyptians saw that the woman was very beautiful. The princes of Pharaoh saw her, and praised her to Pharaoh; and the woman was taken into Pharaoh’s house. He dealt well with Abram for her sake. He had sheep, cattle, male donkeys, male servants, female servants, female donkeys, and camels. The LORD afflicted Pharaoh and his house with great plagues because of Sarai, Abram’s wife.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:14-17",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Sheep, cattle, male donkeys (12:16).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 14.7
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "He had sheep, cattle, male donkeys... and camels (12:16).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 13.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "dan-crowd-bow",
+     "cls": "action-interpreted",
+     "why": "The princes of Pharaoh saw her, and praised her to Pharaoh (12:15).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 6.1
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "exo-plagues",
+     "cls": "action-interpreted",
+     "why": "The LORD afflicted Pharaoh and his house with great plagues (12:17).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Pharaoh called Abram",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:18",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "pharaoh",
+     "text": "[angry, cold] What is this that you have done to me? Why didn’t you tell me that she was your wife? Why did you say, ‘She is my sister,’ so that I took her to be my wife? Now therefore, see your wife, take her, and go your way.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:18-19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Pharaoh commanded men concerning him, and they escorted him away with his wife and all that he had.",
+     "cls": "scripture-exact",
+     "ref": "GEN 12:20",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "They escorted him away with his wife and all that he had (12:20).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "2.6.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_13: Episode = {
+ "id": "GEN-13",
+ "version": 2,
+ "title": "Lot Chooses",
+ "translation": "WEB",
+ "refs": [
+  "GEN 13:1-18"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Abram and Lot have too many flocks to live together. Abram lets Lot choose; Lot takes the well-watered plain toward Sodom. The LORD tells Abram to look north, south, east and west: all this land is his.",
+ "setting": "Between Bethel and Ai, then the oaks of Mamre at Hebron.",
+ "disclaimer": "Lot Chooses is a dramatized adaptation inspired by Genesis chapter 13. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["gen-herdsmen", "hos-silver", "job-camels", "job-field", "job-offering", "job-wind", "jos-river", "mus-gen-motif", "mus-job-blessing", "sam-flocks"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Let there be no strife",
+   "ref": "GEN 13:1-13",
+   "purpose": "The herdsmen quarrel; Abram lets Lot choose; Lot looks toward Sodom.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Lot Chooses. A dramatized adaptation, inspired by Genesis chapter thirteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Abram went up out of Egypt—he, his wife, all that he had, and Lot with him—into the South. Abram was very rich in livestock, in silver, and in gold. He went on his journeys from the South as far as Bethel, to the place where his tent had been at the beginning, between Bethel and Ai, to the place of the altar, which he had made there at the first. There Abram called on the LORD’s name.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:1-4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "hos-silver",
+     "cls": "action-interpreted",
+     "why": "Abram was very rich in livestock, in silver, and in gold (13:2).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 6.5
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Lot also, who went with Abram, had flocks, herds, and tents. The land was not able to bear them, that they might live together; for their possessions were so great that they couldn’t live together. There was strife between the herdsmen of Abram’s livestock and the herdsmen of Lot’s livestock. The Canaanites and the Perizzites lived in the land at that time.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:5-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "gen-herdsmen",
+     "cls": "action-interpreted",
+     "why": "There was strife between the herdsmen of Abram's livestock and the herdsmen of Lot's livestock (13:7).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 15.1
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "There was strife between the herdsmen of Abram's livestock and the herdsmen of Lot's livestock (13:7).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[gentle, generous] Please, let there be no strife between you and me, and between your herdsmen and my herdsmen; for we are relatives. Isn’t the whole land before you? Please separate yourself from me. If you go to the left hand, then I will go to the right. Or if you go to the right hand, then I will go to the left.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:8-9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Lot lifted up his eyes, and saw all the plain of the Jordan, that it was well-watered everywhere, before the LORD destroyed Sodom and Gomorrah, like the garden of the LORD, like the land of Egypt, as you go to Zoar. So Lot chose the Plain of the Jordan for himself. Lot traveled east, and they separated themselves from one another.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:10-11",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "Lot traveled east (13:11).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 15.4
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "jos-river",
+     "cls": "action-interpreted",
+     "why": "Lot... saw all the plain of the Jordan, that it was well-watered everywhere (13:10).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram lived in the land of Canaan, and Lot lived in the cities of the plain, and moved his tent as far as Sodom. Now the men of Sodom were exceedingly wicked and sinners against the LORD.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:12-13",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Lift up your eyes",
+   "ref": "GEN 13:14-18",
+   "purpose": "The LORD gives Abram the land; he settles by the oaks of Mamre.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-blessing",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-wind",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The LORD said to Abram, after Lot was separated from him,",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, majestic] Now, lift up your eyes, and look from the place where you are, northward and southward and eastward and westward, for I will give all the land which you see to you and to your offspring forever. I will make your offspring as the dust of the earth, so that if a man can count the dust of the earth, then your offspring may also be counted.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:14-16",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "Look from the place where you are, northward and southward and eastward and westward (13:14).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.2.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, majestic] Arise, walk through the land in its length and in its width; for I will give it to you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:17",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram moved his tent, and came and lived by the oaks of Mamre, which are in Hebron, and built an altar there to the LORD.",
+     "cls": "scripture-exact",
+     "ref": "GEN 13:18",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-offering",
+     "cls": "action-interpreted",
+     "why": "Abram moved his tent... and built an altar there to the LORD (13:18).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "2.4.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_14: Episode = {
+ "id": "GEN-14",
+ "version": 2,
+ "title": "Melchizedek",
+ "translation": "WEB",
+ "refs": [
+  "GEN 14:1-24"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Four kings defeat five and carry off Lot. Abram takes his trained men by night and rescues him. Melchizedek, king of Salem and priest of God Most High, brings bread and wine and blesses Abram, who will take nothing from the king of Sodom.",
+ "setting": "The valley of Siddim, the pursuit to Dan, and the King's Valley.",
+ "disclaimer": "Melchizedek is a dramatized adaptation inspired by Genesis chapter 14. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-march", "dan-plain", "dan-wine", "hos-silver", "hos-village", "job-camels", "job-raid", "job-runner", "jos-battle", "mus-jdg-motif", "mus-job-worship", "rut-night"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "king_sodom": "support:king-sodom",
+  "melchizedek": "support:melchizedek"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "War of the kings",
+   "ref": "GEN 14:1-12",
+   "purpose": "Four kings against five; Sodom falls, and Lot is taken.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "dan-plain",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Melchizedek. A dramatized adaptation, inspired by Genesis chapter fourteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] In the days of Amraphel, king of Shinar; Arioch, king of Ellasar; Chedorlaomer, king of Elam; and Tidal, king of Goiim, they made war with Bera, king of Sodom; Birsha, king of Gomorrah; Shinab, king of Admah; Shemeber, king of Zeboiim; and the king of Bela (also called Zoar). All these joined together in the valley of Siddim (also called the Salt Sea).",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:1-3",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They served Chedorlaomer for twelve years, and in the thirteenth year they rebelled. In the fourteenth year Chedorlaomer and the kings who were with him came and struck the Rephaim in Ashteroth Karnaim, the Zuzim in Ham, the Emim in Shaveh Kiriathaim, and the Horites in their Mount Seir, to El Paran, which is by the wilderness.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:4-6",
+     "gap": 0.7
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They returned, and came to En Mishpat (also called Kadesh), and struck all the country of the Amalekites, and also the Amorites, that lived in Hazazon Tamar. The king of Sodom, and the king of Gomorrah, the king of Admah, the king of Zeboiim, and the king of Bela (also called Zoar) went out; and they set the battle in array against them in the valley of Siddim",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:7-8",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "dan-march",
+     "cls": "action-interpreted",
+     "why": "They set the battle in array against them in the valley of Siddim (14:8).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 11.3
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "against Chedorlaomer king of Elam, Tidal king of Goiim, Amraphel king of Shinar, and Arioch king of Ellasar; four kings against the five. Now the valley of Siddim was full of tar pits; and the kings of Sodom and Gomorrah fled, and some fell there. Those who remained fled to the hills. They took all the goods of Sodom and Gomorrah, and all their food, and went their way.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:9-11",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-raid",
+     "cls": "action-interpreted",
+     "why": "They took all the goods of Sodom and Gomorrah (14:11).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 20.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "The kings of Sodom and Gomorrah fled, and some fell there (14:10).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 6.0,
+     "at": "1.4.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They took Lot, Abram’s brother’s son, who lived in Sodom, and his goods, and departed.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:12",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Abram's night attack",
+   "ref": "GEN 14:13-16",
+   "purpose": "Abram arms his trained men and rescues Lot by night.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "rut-night",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] One who had escaped came and told Abram, the Hebrew. At that time, he lived by the oaks of Mamre, the Amorite, brother of Eshcol and brother of Aner. They were allies of Abram. When Abram heard that his relative was taken captive, he led out his three hundred eighteen trained men, born in his house, and pursued as far as Dan.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:13-14",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "dan-march",
+     "cls": "action-interpreted",
+     "why": "He led out his three hundred eighteen trained men (14:14).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 12.6
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-runner",
+     "cls": "action-interpreted",
+     "why": "One who had escaped came and told Abram (14:13).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He divided himself against them by night, he and his servants, and struck them, and pursued them to Hobah, which is on the left hand of Damascus. He brought back all the goods, and also brought back his relative Lot and his goods, and the women also, and the other people.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:15-16",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "He brought back all the goods (14:16).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "2.2.start",
+     "offset": 10.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-raid",
+     "cls": "action-interpreted",
+     "why": "He divided himself against them by night... and struck them (14:15).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 6.0,
+     "at": "2.2.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Bread and wine",
+   "ref": "GEN 14:17-24",
+   "purpose": "Melchizedek blesses Abram; Abram refuses Sodom's goods.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-worship",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The king of Sodom went out to meet him after his return from the slaughter of Chedorlaomer and the kings who were with him, at the valley of Shaveh (that is, the King’s Valley). Melchizedek king of Salem brought out bread and wine. He was priest of God Most High. He blessed him,",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:17-19",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "dan-wine",
+     "cls": "action-interpreted",
+     "why": "Melchizedek king of Salem brought out bread and wine (14:18).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "3.1.start",
+     "offset": 12.7
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "melchizedek",
+     "text": "[solemn, blessing] Blessed be Abram of God Most High, possessor of heaven and earth. Blessed be God Most High, who has delivered your enemies into your hand.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:19-20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram gave him a tenth of all.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:20",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "hos-silver",
+     "cls": "action-interpreted",
+     "why": "Abram gave him a tenth of all (14:20).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "3.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "king_sodom",
+     "text": "[smooth, bargaining] Give me the people, and take the goods for yourself.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:21",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[firm] I have lifted up my hand to the LORD, God Most High, possessor of heaven and earth, that I will not take a thread nor a sandal strap nor anything that is yours, lest you should say, ‘I have made Abram rich.’ I will accept nothing from you except that which the young men have eaten, and the portion of the men who went with me: Aner, Eshcol, and Mamre. Let them take their portion.",
+     "cls": "scripture-exact",
+     "ref": "GEN 14:22-24",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_15: Episode = {
+ "id": "GEN-15",
+ "version": 2,
+ "title": "Count the Stars",
+ "translation": "WEB",
+ "refs": [
+  "GEN 15:1-21"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The LORD comes to Abram in a vision. Childless, Abram asks what God will give him. He is brought out to count the stars, so will your offspring be, and he believes the LORD. Then the covenant between the pieces.",
+ "setting": "Abram's tent by night, and the covenant at sunset.",
+ "disclaimer": "Count the Stars is a dramatized adaptation inspired by Genesis chapter 15. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1ki-fire", "dan-furnace", "hos-wilderness", "job-presence", "job-thunder", "loc-kt-insects", "mus-hos-hope", "mus-job-court", "rut-night", "s2-rizpah", "sam-sword-draw"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Count the stars",
+   "ref": "GEN 15:1-6",
+   "purpose": "Abram is brought outside to count the stars, and believes.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "rut-night",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Count the Stars. A dramatized adaptation, inspired by Genesis chapter fifteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] After these things the LORD’s word came to Abram in a vision,",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD's word came to Abram in a vision (15:1).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle, majestic] Don’t be afraid, Abram. I am your shield, your exceedingly great reward.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:1",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[weary, aching] Lord GOD, what will you give me, since I go childless, and he who will inherit my estate is Eliezer of Damascus?",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:2",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[aching] Behold, you have given no children to me: and, behold, one born in my house is my heir.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Behold, the LORD’s word came to him,",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm, warm] This man will not be your heir, but he who will come out of your own body will be your heir.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:4",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The LORD brought him outside,",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-insects",
+     "cls": "action-interpreted",
+     "why": "The LORD brought him outside (15:5).",
+     "distance": "near",
+     "gain": -15,
+     "seconds": 6.0,
+     "at": "1.7.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Look now toward the sky, and count the stars (15:5).",
+     "distance": "near",
+     "gain": -11,
+     "seconds": 6.0,
+     "at": "1.7.start",
+     "offset": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, wondering] Look now toward the sky, and count the stars, if you are able to count them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:5",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm] So your offspring will be.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:5",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He believed in the LORD, who credited it to him for righteousness.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:6",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Between the pieces",
+   "ref": "GEN 15:7-21",
+   "purpose": "The offering, the deep sleep, and the covenant sealed by a smoking furnace and a flaming torch.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic] I am the LORD who brought you out of Ur of the Chaldees, to give you this land to inherit it.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[asking] Lord GOD, how will I know that I will inherit it?",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] Bring me a heifer three years old, a female goat three years old, a ram three years old, a turtledove, and a young pigeon.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:9",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He brought him all these, and divided them in the middle, and laid each half opposite the other; but he didn’t divide the birds. The birds of prey came down on the carcasses, and Abram drove them away. When the sun was going down, a deep sleep fell on Abram. Now terror and great darkness fell on him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:10-12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "A deep sleep fell on Abram. Now terror and great darkness fell on him (15:12).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "2.4.start",
+     "offset": 14.4
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-sword-draw",
+     "cls": "action-interpreted",
+     "why": "He brought him all these, and divided them in the middle (15:10).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 2.0,
+     "at": "2.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "s2-rizpah",
+     "cls": "action-interpreted",
+     "why": "The birds of prey came down on the carcasses, and Abram drove them away (15:11).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "2.4.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Know for sure that your offspring will live as foreigners in a land that is not theirs, and will serve them. They will afflict them four hundred years. I will also judge that nation, whom they will serve. Afterward they will come out with great wealth; but you will go to your fathers in peace. You will be buried at a good old age.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:13-15",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] In the fourth generation they will come here again, for the iniquity of the Amorite is not yet full.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:16",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "It came to pass that, when the sun went down, and it was dark, behold, a smoking furnace and a flaming torch passed between these pieces. In that day the LORD made a covenant with Abram,",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:17-18",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "1ki-fire",
+     "cls": "action-interpreted",
+     "why": "A flaming torch passed between these pieces (15:17).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.7.start",
+     "offset": 3.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "dan-furnace",
+     "cls": "action-interpreted",
+     "why": "A smoking furnace and a flaming torch passed between these pieces (15:17).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn, majestic] I have given this land to your offspring, from the river of Egypt to the great river, the river Euphrates: the land of the Kenites, the Kenizzites, the Kadmonites, the Hittites, the Perizzites, the Rephaim, the Amorites, the Canaanites, the Girgashites, and the Jebusites.",
+     "cls": "scripture-exact",
+     "ref": "GEN 15:18-21",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_16: Episode = {
+ "id": "GEN-16",
+ "version": 2,
+ "title": "The God Who Sees",
+ "translation": "WEB",
+ "refs": [
+  "GEN 16:1-16"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Sarai gives her servant Hagar to Abram. Hagar conceives, there is bitterness, and she runs into the wilderness. The angel of the LORD finds her by a spring and promises her a son, Ishmael. She calls the LORD “a God who sees.”",
+ "setting": "Abram's tents, then a spring in the wilderness on the way to Shur.",
+ "disclaimer": "The God Who Sees is a dramatized adaptation inspired by Genesis chapter 16. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-baby-cry", "hos-wilderness", "job-presence", "loc-kt-away", "mus-hos-lament", "mus-hos-love", "num-camp", "sam-water"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "angel": "angel@cinema",
+  "hagar": "hagar@cinema",
+  "sarah": "sarah@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Sarai and Hagar",
+   "ref": "GEN 16:1-6",
+   "purpose": "Sarai gives Hagar to Abram; Hagar conceives and flees.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The God Who Sees. A dramatized adaptation, inspired by Genesis chapter sixteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now Sarai, Abram’s wife, bore him no children. She had a servant, an Egyptian, whose name was Hagar.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[weary, decided] See now, the LORD has restrained me from bearing. Please go in to my servant. It may be that I will obtain children by her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram listened to the voice of Sarai. Sarai, Abram’s wife, took Hagar the Egyptian, her servant, after Abram had lived ten years in the land of Canaan, and gave her to Abram her husband to be his wife. He went in to Hagar, and she conceived. When she saw that she had conceived, her mistress was despised in her eyes.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:2-4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[bitter] This wrong is your fault. I gave my servant into your bosom, and when she saw that she had conceived, she despised me. May the LORD judge between me and you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[tired] Behold, your maid is in your hand. Do to her whatever is good in your eyes.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Sarai dealt harshly with her, and she fled from her face.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:6",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "Sarai dealt harshly with her, and she fled from her face (16:6).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 4.0,
+     "at": "1.6.start",
+     "offset": 0.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "By the spring",
+   "ref": "GEN 16:7-16",
+   "purpose": "The angel of the LORD finds Hagar; Ishmael is promised.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The LORD’s angel found her by a fountain of water in the wilderness, by the fountain on the way to Shur.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:7",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "The LORD's angel found her by a fountain of water in the wilderness (16:7).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "angel",
+     "text": "[kind] Hagar, Sarai’s servant, where did you come from? Where are you going?",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "hagar",
+     "text": "[afraid, weeping] I am fleeing from the face of my mistress Sarai.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "angel",
+     "text": "[kind, firm] Return to your mistress, and submit yourself under her hands.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "angel",
+     "text": "[warm] I will greatly multiply your offspring, that they will not be counted for multitude.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:10",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "angel",
+     "text": "[warm] Behold, you are with child, and will bear a son. You shall call his name Ishmael, because the LORD has heard your affliction. He will be like a wild donkey among men. His hand will be against every man, and every man’s hand against him. He will live opposed to all of his brothers.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:11-12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She called the name of the LORD who spoke to her,",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:13",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "She called the name of the LORD who spoke to her (16:13).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "hagar",
+     "text": "[awed] You are a God who sees,",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:13",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "hagar",
+     "text": "[awed, quiet] Have I even stayed alive after seeing him?",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore the well was called Beer Lahai Roi. Behold, it is between Kadesh and Bered. Hagar bore a son for Abram. Abram called the name of his son, whom Hagar bore, Ishmael. Abram was eighty-six years old when Hagar bore Ishmael to Abram.",
+     "cls": "scripture-exact",
+     "ref": "GEN 16:14-16",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Hagar bore a son for Abram (16:15).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.10.start",
+     "offset": 6.1,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_17: Episode = {
+ "id": "GEN-17",
+ "version": 2,
+ "title": "God Almighty",
+ "translation": "WEB",
+ "refs": [
+  "GEN 17:1-27"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "When Abram is ninety-nine, God Almighty appears to him. His name becomes Abraham, father of many nations; Sarai becomes Sarah, and she will have a son, Isaac. Circumcision is the sign of the covenant.",
+ "setting": "Abraham's camp, when he was ninety-nine years old.",
+ "disclaimer": "God Almighty is a dramatized adaptation inspired by Genesis chapter 17. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["job-court", "job-presence", "mus-hos-hope", "mus-job-worship", "num-camp", "sam-laugh"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Father of many nations",
+   "ref": "GEN 17:1-14",
+   "purpose": "The covenant, the new name, and its sign.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-worship",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-court",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] God Almighty. A dramatized adaptation, inspired by Genesis chapter seventeen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] When Abram was ninety-nine years old,",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD appeared to Abram (17:1).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic] I am God Almighty. Walk before me and be blameless. I will make my covenant between me and you, and will multiply you exceedingly.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:1-2",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abram fell on his face. God talked with him,",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Abram fell on his face. God talked with him (17:3).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.3.start",
+     "offset": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic, warm] As for me, behold, my covenant is with you. You will be the father of a multitude of nations. Your name will no more be called Abram, but your name will be Abraham; for I have made you the father of a multitude of nations. I will make you exceedingly fruitful, and I will make nations of you. Kings will come out of you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:4-6",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic, warm] I will establish my covenant between me and you and your offspring after you throughout their generations for an everlasting covenant, to be a God to you and to your offspring after you. I will give to you, and to your offspring after you, the land where you are traveling, all the land of Canaan, for an everlasting possession. I will be their God.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:7-8",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] As for you, you shall keep my covenant, you and your offspring after you throughout their generations. This is my covenant, which you shall keep, between me and you and your offspring after you. Every male among you shall be circumcised. You shall be circumcised in the flesh of your foreskin. It will be a token of the covenant between me and you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:9-11",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] He who is eight days old shall be circumcised among you, every male throughout your generations, he who is born in the house, or bought with money from any foreigner who is not of your offspring. He who is born in your house, and he who is bought with your money, must be circumcised. My covenant shall be in your flesh for an everlasting covenant.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:12-13",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[solemn] The uncircumcised male who is not circumcised in the flesh of his foreskin, that soul shall be cut off from his people. He has broken my covenant.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:14",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Sarah will have a son",
+   "ref": "GEN 17:15-27",
+   "purpose": "Sarai becomes Sarah; Abraham laughs; Isaac is promised.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm] As for Sarai your wife, you shall not call her name Sarai, but her name shall be Sarah. I will bless her, and moreover I will give you a son by her. Yes, I will bless her, and she will be a mother of nations. Kings of peoples will come from her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:15-16",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Abraham fell on his face, and laughed,",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-laugh",
+     "cls": "action-interpreted",
+     "why": "Abraham fell on his face, and laughed (17:17).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[laughing quietly, wondering] Will a child be born to him who is one hundred years old? Will Sarah, who is ninety years old, give birth?",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:17",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[pleading] Oh that Ishmael might live before you!",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, firm] No, but Sarah, your wife, will bear you a son. You shall call his name Isaac. I will establish my covenant with him for an everlasting covenant for his offspring after him. As for Ishmael, I have heard you. Behold, I have blessed him, and will make him fruitful, and will multiply him exceedingly. He will become the father of twelve princes, and I will make him a great nation.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:19-20",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, firm] But I will establish my covenant with Isaac, whom Sarah will bear to you at this set time next year.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:21",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When he finished talking with him, God went up from Abraham. Abraham took Ishmael his son, all who were born in his house, and all who were bought with his money: every male among the men of Abraham’s house, and circumcised the flesh of their foreskin in the same day, as God had said to him. Abraham was ninety-nine years old when he was circumcised in the flesh of his foreskin.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:22-24",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "God went up from Abraham (17:22).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Ishmael, his son, was thirteen years old when he was circumcised in the flesh of his foreskin. In the same day both Abraham and Ishmael, his son, were circumcised. All the men of his house, those born in the house, and those bought with money from a foreigner, were circumcised with him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 17:25-27",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_18: Episode = {
+ "id": "GEN-18",
+ "version": 2,
+ "title": "Is Anything Too Hard?",
+ "translation": "WEB",
+ "refs": [
+  "GEN 18:1-33"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Three visitors come to Abraham's tent at Mamre. Sarah laughs at the promise of a son: is anything too hard for the LORD? Then Abraham stands before the LORD and pleads for Sodom, from fifty righteous down to ten.",
+ "setting": "Abraham's tent by the oaks of Mamre in the heat of the day, then the road above Sodom.",
+ "disclaimer": "Is Anything Too Hard? is a dramatized adaptation inspired by Genesis chapter 18. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["exo-cry", "gen-meal", "job-presence", "job-wind", "loc-kt-away", "loc-kt-insects", "loc-kt-steps", "mus-hos-love", "mus-job-court", "num-camp", "sam-flocks", "sam-laugh", "sam-meat", "sam-water"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema",
+  "sarah": "sarah@cinema",
+  "visitors": "angel@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Three visitors",
+   "ref": "GEN 18:1-15",
+   "purpose": "Abraham welcomes the visitors; the promise, and Sarah's laugh.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Is Anything Too Hard?. A dramatized adaptation, inspired by Genesis chapter eighteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The LORD appeared to him by the oaks of Mamre, as he sat in the tent door in the heat of the day. He lifted up his eyes and looked, and saw that three men stood near him. When he saw them, he ran to meet them from the tent door, and bowed himself to the earth,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "He ran to meet them from the tent door (18:2).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 10.0
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-insects",
+     "cls": "action-interpreted",
+     "why": "He sat in the tent door in the heat of the day (18:1).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 6.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[eager, humble] My lord, if now I have found favor in your sight, please don’t go away from your servant. Now let a little water be fetched, wash your feet, and rest yourselves under the tree. I will get a piece of bread so you can refresh your heart. After that you may go your way, now that you have come to your servant.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:3-5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "Now let a little water be fetched, wash your feet (18:4).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "1.2.start",
+     "offset": 6.4
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[calm, gracious] Very well, do as you have said.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham hurried into the tent to Sarah,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-meat",
+     "cls": "action-interpreted",
+     "why": "Quickly prepare three seahs of fine meal (18:6).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[urgent] Quickly prepare three seahs of fine meal, knead it, and make cakes.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham ran to the herd, and fetched a tender and good calf, and gave it to the servant. He hurried to dress it. He took butter, milk, and the calf which he had dressed, and set it before them. He stood by them under the tree, and they ate.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:7-8",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx7",
+     "kind": "sfx",
+     "sound": "gen-meal",
+     "cls": "action-interpreted",
+     "why": "He took butter, milk, and the calf which he had dressed, and set it before them (18:8).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.6.start",
+     "offset": 8.1
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Abraham ran to the herd, and fetched a tender and good calf (18:7).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.6.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[calm] Where is Sarah, your wife?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[warm] There, in the tent.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm] I will certainly return to you at about this time next year; and behold, Sarah your wife will have a son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:10",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Sarah heard in the tent door, which was behind him. Now Abraham and Sarah were old, well advanced in age. Sarah had passed the age of childbearing. Sarah laughed within herself,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:10-12",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-laugh",
+     "cls": "action-interpreted",
+     "why": "Sarah laughed within herself (18:12).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "1.10.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[laughing quietly, wry] After I have grown old will I have pleasure, my lord being old also?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "line",
+     "who": "lord",
+     "text": "[warm, searching] Why did Sarah laugh, saying, ‘Will I really bear a child when I am old?’ Is anything too hard for the LORD? At the set time I will return to you, when the season comes around, and Sarah will have a son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:13-14",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Sarah denied it,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:15",
+     "gap": 0.5
+    },
+    {
+     "id": "1.14",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[afraid] I didn’t laugh,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "for she was afraid.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:15",
+     "gap": 0.5
+    },
+    {
+     "id": "1.16",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle, firm] No, but you did laugh.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:15",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Fifty, forty, thirty… ten",
+   "ref": "GEN 18:16-33",
+   "purpose": "Abraham pleads with the LORD for Sodom.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-wind",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The men rose up from there, and looked toward Sodom. Abraham went with them to see them on their way.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "The men rose up from there, and looked toward Sodom (18:16).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[thoughtful, majestic] Will I hide from Abraham what I do, since Abraham will surely become a great and mighty nation, and all the nations of the earth will be blessed in him? For I have known him, to the end that he may command his children and his household after him, that they may keep the way of the LORD, to do righteousness and justice; to the end that the LORD may bring on Abraham that which he has spoken of him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:17-19",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Because the cry of Sodom and Gomorrah is great, and because their sin is very grievous, I will go down now, and see whether their deeds are as bad as the reports which have come to me. If not, I will know.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:20-21",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "exo-cry",
+     "cls": "action-interpreted",
+     "why": "The cry of Sodom and Gomorrah is great (18:20).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The men turned from there, and went toward Sodom, but Abraham stood yet before the LORD. Abraham came near,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:22-23",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "The men turned from there, and went toward Sodom (18:22).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "2.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[bold, pleading] Will you consume the righteous with the wicked? What if there are fifty righteous within the city? Will you consume and not spare the place for the fifty righteous who are in it? May it be far from you to do things like that, to kill the righteous with the wicked, so that the righteous should be like the wicked. May that be far from you. Shouldn’t the Judge of all the earth do right?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:23-25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "lord",
+     "text": "[patient] If I find in Sodom fifty righteous within the city, then I will spare the whole place for their sake.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:26",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[humble, pleading] See now, I have taken it on myself to speak to the Lord, although I am dust and ashes. What if there will lack five of the fifty righteous? Will you destroy all the city for lack of five?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:27-28",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[patient] I will not destroy it if I find forty-five there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:28",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He spoke to him yet again,",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:29",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[pleading] What if there are forty found there?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "lord",
+     "text": "[patient] I will not do it for the forty’s sake.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:29",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[careful] Oh don’t let the Lord be angry, and I will speak. What if there are thirty found there?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:30",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "lord",
+     "text": "[patient] I will not do it if I find thirty there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:30",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[careful] See now, I have taken it on myself to speak to the Lord. What if there are twenty found there?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:31",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.15",
+     "kind": "line",
+     "who": "lord",
+     "text": "[patient] I will not destroy it for the twenty’s sake.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:31",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.16",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[quiet, careful] Oh don’t let the Lord be angry, and I will speak just once more. What if ten are found there?",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.17",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle, patient] I will not destroy it for the ten’s sake.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:32",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.18",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The LORD went his way as soon as he had finished communing with Abraham, and Abraham returned to his place.",
+     "cls": "scripture-exact",
+     "ref": "GEN 18:33",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD went his way (18:33).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.18.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_19: Episode = {
+ "id": "GEN-19",
+ "version": 2,
+ "title": "Sodom and Gomorrah",
+ "translation": "WEB",
+ "refs": [
+  "GEN 19:1-38"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Two angels come to Sodom at evening, and Lot takes them in. The men of the city surround the house. At dawn the angels hurry Lot's family out, the LORD rains fire and sulfur on the cities, and Lot's wife looks back.",
+ "setting": "The gate and streets of Sodom at night, then the plain at dawn, and the cave above Zoar.",
+ "disclaimer": "Sodom and Gomorrah is a dramatized adaptation inspired by Genesis chapter 19. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1ki-fire", "2ki-burning", "dan-wine", "gen-blind", "gen-brimstone", "gen-cries-fade", "gen-meal", "gen-pounding-door", "gen-salt", "hos-baby-cry", "hos-door", "hos-east-wind", "hos-village", "hos-wilderness", "job-wind", "loc-kt-away", "loc-kt-steps", "mus-hos-judgment", "mus-hos-lament", "mus-job-calamity", "sam-crowd-shout"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "daughter": "support:lot-daughter",
+  "lot": "support:lot",
+  "sodom_men": "support:sodom-men",
+  "visitors": "angel@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Two angels at the gate",
+   "ref": "GEN 19:1-11",
+   "purpose": "Lot takes the visitors in; the men of Sodom surround the house.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-judgment",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Sodom and Gomorrah. A dramatized adaptation, inspired by Genesis chapter nineteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The two angels came to Sodom at evening. Lot sat in the gate of Sodom. Lot saw them, and rose up to meet them. He bowed himself with his face to the earth,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lot",
+     "text": "[urgent, courteous] See now, my lords, please come into your servant’s house, stay all night, wash your feet, and you can rise up early, and go on your way.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[calm] No, but we will stay in the street all night.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He urged them greatly, and they came in with him, and entered into his house. He made them a feast, and baked unleavened bread, and they ate. But before they lay down, the men of the city, the men of Sodom, surrounded the house, both young and old, all the people from every quarter. They called to Lot,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:3-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "gen-pounding-door",
+     "cls": "action-interpreted",
+     "why": "The men of the city... surrounded the house (19:4).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 13.1
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "gen-meal",
+     "cls": "action-interpreted",
+     "why": "He made them a feast, and baked unleavened bread (19:3).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "1.4.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "The men of the city... surrounded the house, both young and old, all the people (19:4).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 5.0,
+     "at": "1.4.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "sodom_men",
+     "text": "[shouting, menacing] Where are the men who came in to you this night? Bring them out to us, that we may have sex with them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Lot went out to them through the door, and shut the door after himself.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "lot",
+     "text": "[pleading] Please, my brothers, don’t act so wickedly. See now, I have two virgin daughters. Please let me bring them out to you, and you may do to them what seems good to you. Only don’t do anything to these men, because they have come under the shadow of my roof.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:7-8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "sodom_men",
+     "text": "[shouting] Stand back!",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "sodom_men",
+     "text": "[sneering, furious] This one fellow came in to live as a foreigner, and he appoints himself a judge. Now we will deal worse with you than with them!",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They pressed hard on the man Lot, and came near to break the door. But the men reached out their hand, and brought Lot into the house to them, and shut the door. They struck the men who were at the door of the house with blindness, both small and great, so that they wearied themselves to find the door.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:9-11",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "gen-blind",
+     "cls": "action-interpreted",
+     "why": "They struck the men who were at the door of the house with blindness (19:11).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.10.start",
+     "offset": 11.6
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "gen-pounding-door",
+     "cls": "action-interpreted",
+     "why": "They pressed hard on the man Lot, and came near to break the door (19:9).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 5.0,
+     "at": "1.10.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "hos-door",
+     "cls": "action-interpreted",
+     "why": "The men reached out their hand... and shut the door (19:10).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 2.0,
+     "at": "1.10.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Escape for your life",
+   "ref": "GEN 19:12-22",
+   "purpose": "At dawn the angels hurry Lot and his family out of the city.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-wind",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[urgent] Do you have anybody else here? Sons-in-law, your sons, your daughters, and whomever you have in the city, bring them out of the place: for we will destroy this place, because the outcry against them has grown so great before the LORD that the LORD has sent us to destroy it.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:12-13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Lot went out, and spoke to his sons-in-law, who were pledged to marry his daughters,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Lot went out, and spoke to his sons-in-law (19:14).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 3.0,
+     "at": "2.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "lot",
+     "text": "[urgent] Get up! Get out of this place, for the LORD will destroy the city!",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But he seemed to his sons-in-law to be joking. When the morning came, then the angels hurried Lot,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:14-15",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[urgent] Get up! Take your wife and your two daughters who are here, lest you be consumed in the iniquity of the city.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But he lingered; and the men grabbed his hand, his wife’s hand, and his two daughters’ hands, the LORD being merciful to him; and they took him out, and set him outside of the city. It came to pass, when they had taken them out,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:16-17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "The men grabbed his hand... and they brought him out (19:16).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.6.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[commanding] Escape for your life! Don’t look behind you, and don’t stay anywhere in the plain. Escape to the mountains, lest you be consumed!",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "lot",
+     "text": "[afraid, pleading] Oh, not so, my lord. See now, your servant has found favor in your sight, and you have magnified your loving kindness, which you have shown to me in saving my life. I can’t escape to the mountain, lest evil overtake me, and I die. See now, this city is near to flee to, and it is a little one. Oh let me escape there (isn’t it a little one?), and my soul will live.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:18-20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "visitors",
+     "text": "[firm] Behold, I have granted your request concerning this thing also, that I will not overthrow the city of which you have spoken. Hurry, escape there, for I can’t do anything until you get there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:21-22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore the name of the city was called Zoar.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:22",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Fire from the sky",
+   "ref": "GEN 19:23-29",
+   "purpose": "The LORD rains sulfur and fire on Sodom and Gomorrah; Lot's wife looks back.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-east-wind",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The sun had risen on the earth when Lot came to Zoar. Then the LORD rained on Sodom and on Gomorrah sulfur and fire from the LORD out of the sky. He overthrew those cities, all the plain, all the inhabitants of the cities, and that which grew on the ground. But Lot’s wife looked back from behind him, and she became a pillar of salt. Abraham went up early in the morning to the place where he had stood before the LORD.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:23-27",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx5",
+     "kind": "sfx",
+     "sound": "gen-salt",
+     "cls": "action-interpreted",
+     "why": "His wife looked back from behind him, and she became a pillar of salt (19:26).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "3.1.start",
+     "offset": 20.4
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "gen-cries-fade",
+     "cls": "action-interpreted",
+     "why": "He overthrew those cities, all the plain, and all the inhabitants of the cities (19:25).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 8.0,
+     "at": "3.1.start",
+     "offset": 10.4
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "gen-brimstone",
+     "cls": "action-interpreted",
+     "why": "The LORD rained on Sodom and on Gomorrah sulfur and fire (19:24).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 9.0,
+     "at": "3.1.start",
+     "offset": 4.9
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "1ki-fire",
+     "cls": "action-interpreted",
+     "why": "The LORD rained on Sodom and on Gomorrah sulfur and fire from the LORD out of the sky (19:24).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 6.0,
+     "at": "3.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He looked toward Sodom and Gomorrah, and toward all the land of the plain, and saw that the smoke of the land went up as the smoke of a furnace. When God destroyed the cities of the plain, God remembered Abraham, and sent Lot out of the middle of the overthrow, when he overthrew the cities in which Lot lived.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:28-29",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "2ki-burning",
+     "cls": "action-interpreted",
+     "why": "The smoke of the land went up as the smoke of a furnace (19:28).",
+     "distance": "near",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "3.2.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "The cave",
+   "ref": "GEN 19:30-38",
+   "purpose": "Lot and his daughters in the cave; Moab and Ammon.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b4-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "4.2"
+    },
+    {
+     "id": "b4-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -18,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "4.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Lot went up out of Zoar, and lived in the mountain, and his two daughters with him; for he was afraid to live in Zoar. He lived in a cave with his two daughters.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:30",
+     "gap": 0.5
+    },
+    {
+     "id": "4.2",
+     "kind": "line",
+     "who": "daughter",
+     "text": "[low, scheming] Our father is old, and there is not a man on the earth to come in to us in the way of all the earth. Come, let’s make our father drink wine, and we will lie with him, that we may preserve our father’s family line.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:31-32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They made their father drink wine that night: and the firstborn went in, and lay with her father. He didn’t know when she lay down, nor when she arose. It came to pass on the next day,",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:33-34",
+     "gap": 0.5
+    },
+    {
+     "id": "4.fx1",
+     "kind": "sfx",
+     "sound": "dan-wine",
+     "cls": "action-interpreted",
+     "why": "They made their father drink wine that night (19:33).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 3.0,
+     "at": "4.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "4.4",
+     "kind": "line",
+     "who": "daughter",
+     "text": "[low] Behold, I lay last night with my father. Let’s make him drink wine again tonight. You go in, and lie with him, that we may preserve our father’s family line.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:34",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They made their father drink wine that night also. The younger went and lay with him. He didn’t know when she lay down, nor when she got up. Thus both of Lot’s daughters were with child by their father. The firstborn bore a son, and named him Moab. He is the father of the Moabites to this day. The younger also bore a son, and called his name Ben Ammi. He is the father of the children of Ammon to this day.",
+     "cls": "scripture-exact",
+     "ref": "GEN 19:35-38",
+     "gap": 1.4
+    },
+    {
+     "id": "4.fx2",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "The firstborn bore a son, and named him Moab (19:37).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "4.5.start",
+     "offset": 14.5,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_20: Episode = {
+ "id": "GEN-20",
+ "version": 2,
+ "title": "Abimelech's Dream",
+ "translation": "WEB",
+ "refs": [
+  "GEN 20:1-18"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "In Gerar, Abraham again says Sarah is his sister, and King Abimelech takes her. God warns Abimelech in a dream. He returns Sarah with gifts, and Abraham prays for his house.",
+ "setting": "Gerar, in the land of the Philistines.",
+ "disclaimer": "Abimelech's Dream is a dramatized adaptation inspired by Genesis chapter 20. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-house", "hos-silver", "hos-village", "job-camels", "job-presence", "job-thunder", "loc-kt-steps", "mus-hos-hope", "mus-job-court", "sam-flocks"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abimelech": "support:abimelech",
+  "abraham": "abraham@trailer",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "A dream by night",
+   "ref": "GEN 20:1-7",
+   "purpose": "Abimelech takes Sarah; God warns him in a dream.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-house",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Abimelech's Dream. A dramatized adaptation, inspired by Genesis chapter twenty.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Abraham traveled from there toward the land of the South, and lived between Kadesh and Shur. He lived as a foreigner in Gerar.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "Abraham traveled from there toward the land of the South (20:1).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[careful] She is my sister.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abimelech king of Gerar sent, and took Sarah. But God came to Abimelech in a dream of the night,",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:2-3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "job-thunder",
+     "cls": "action-interpreted",
+     "why": "God came to Abimelech in a dream of the night (20:3).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.3.start",
+     "offset": 4.3
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[stern] Behold, you are a dead man, because of the woman whom you have taken; for she is a man’s wife.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Abimelech had not come near her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[afraid, protesting] Lord, will you kill even a righteous nation? Didn’t he tell me, ‘She is my sister’? She, even she herself, said, ‘He is my brother.’ I have done this in the integrity of my heart and the innocence of my hands.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:4-5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] Yes, I know that in the integrity of your heart you have done this, and I also withheld you from sinning against me. Therefore I didn’t allow you to touch her. Now therefore, restore the man’s wife. For he is a prophet, and he will pray for you, and you will live. If you don’t restore her, know for sure that you will die, you, and all who are yours.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:6-7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "What have you done?",
+   "ref": "GEN 20:8-18",
+   "purpose": "Abimelech confronts Abraham and restores Sarah; Abraham prays.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Abimelech rose early in the morning, and called all his servants, and told all these things in their ear. The men were very scared. Then Abimelech called Abraham,",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:8-9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Abimelech rose early in the morning, and called all his servants (20:8).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[angry, wounded] What have you done to us? How have I sinned against you, that you have brought on me and on my kingdom a great sin? You have done deeds to me that ought not to be done!",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[demanding] What did you see, that you have done this thing?",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[ashamed] Because I thought, ‘Surely the fear of God is not in this place. They will kill me for my wife’s sake.’ Besides, she is indeed my sister, the daughter of my father, but not the daughter of my mother; and she became my wife. When God caused me to wander from my father’s house, I said to her, ‘This is your kindness which you shall show to me. Everywhere that we go, say of me, He is my brother.’",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:11-13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abimelech took sheep and cattle, male servants and female servants, and gave them to Abraham, and restored Sarah, his wife, to him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Abimelech took sheep and cattle... and gave them to Abraham (20:14).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.5.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[generous] Behold, my land is before you. Dwell where it pleases you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:15",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[dry, gracious] Behold, I have given your brother a thousand pieces of silver. Behold, it is for you a covering of the eyes to all that are with you. In front of all you are vindicated.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "hos-silver",
+     "cls": "action-interpreted",
+     "why": "I have given your brother a thousand pieces of silver (20:16).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.7.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham prayed to God. So God healed Abimelech, his wife, and his female servants, and they bore children. For the LORD had closed up tight all the wombs of the house of Abimelech, because of Sarah, Abraham’s wife.",
+     "cls": "scripture-exact",
+     "ref": "GEN 20:17-18",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Abraham prayed to God. God healed Abimelech (20:17).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.8.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_21: Episode = {
+ "id": "GEN-21",
+ "version": 2,
+ "title": "Isaac Is Born",
+ "translation": "WEB",
+ "refs": [
+  "GEN 21:1-34"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The LORD does as he promised: Sarah bears Isaac in Abraham's old age and laughs for joy. Hagar and Ishmael are sent away; in the wilderness God hears the boy and opens her eyes to a well. Abraham makes a covenant at Beersheba.",
+ "setting": "Abraham's camp, the wilderness of Beersheba, and the well of the oath.",
+ "disclaimer": "Isaac Is Born is a dramatized adaptation inspired by Genesis chapter 21. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["deu-plains", "hos-baby-cry", "hos-east-wind", "hos-wilderness", "job-presence", "job-weep", "loc-kt-away", "mus-gen-motif", "mus-hos-lament", "mus-hos-love", "num-camp", "s2-forest", "sam-arrows", "sam-feast", "sam-flocks", "sam-water", "sam-well"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abimelech": "support:abimelech",
+  "abraham": "abraham@trailer",
+  "angel": "angel@cinema",
+  "hagar": "hagar@cinema",
+  "lord": "the-lord@cinema",
+  "sarah": "sarah@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "God has made me laugh",
+   "ref": "GEN 21:1-8",
+   "purpose": "Isaac is born; Sarah laughs; the feast.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Isaac Is Born. A dramatized adaptation, inspired by Genesis chapter twenty-one.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The LORD visited Sarah as he had said, and the LORD did to Sarah as he had spoken. Sarah conceived, and bore Abraham a son in his old age, at the set time of which God had spoken to him. Abraham called his son who was born to him, whom Sarah bore to him, Isaac. Abraham circumcised his son, Isaac, when he was eight days old, as God had commanded him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:1-4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "Sarah conceived, and bore Abraham a son in his old age (21:2).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 1.5
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham was one hundred years old when his son, Isaac, was born to him.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[laughing, joyful] God has made me laugh. Everyone who hears will laugh with me.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:6",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[wondering, joyful] Who would have said to Abraham that Sarah would nurse children? For I have borne him a son in his old age.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The child grew and was weaned. Abraham made a great feast on the day that Isaac was weaned.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:8",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-feast",
+     "cls": "action-interpreted",
+     "why": "Abraham made a great feast on the day that Isaac was weaned (21:8).",
+     "distance": "near",
+     "gain": -14,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "God heard the boy",
+   "ref": "GEN 21:9-21",
+   "purpose": "Hagar and Ishmael are sent away; God hears and shows her a well.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Sarah saw the son of Hagar the Egyptian, whom she had borne to Abraham, mocking.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "sarah",
+     "text": "[cold, decided] Cast out this servant and her son! For the son of this servant will not be heir with my son, Isaac.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The thing was very grievous in Abraham’s sight on account of his son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle, firm] Don’t let it be grievous in your sight because of the boy, and because of your servant. In all that Sarah says to you, listen to her voice. For your offspring will be named through Isaac. I will also make a nation of the son of the servant, because he is your child.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:12-13",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham rose up early in the morning, and took bread and a container of water, and gave it to Hagar, putting it on her shoulder; and gave her the child, and sent her away. She departed, and wandered in the wilderness of Beersheba. The water in the container was spent, and she put the child under one of the shrubs. She went and sat down opposite him, a good way off, about a bow shot away.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:14-16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "hos-east-wind",
+     "cls": "action-interpreted",
+     "why": "The water in the container was spent (21:15).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.5.start",
+     "offset": 16.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "And sent her away (21:14).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "2.5.start",
+     "offset": 6.0
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "Abraham... took bread and a container of water (21:14).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "2.5.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "She sat opposite him, and lifted up her voice, and wept (21:16).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.5.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "hagar",
+     "text": "[weeping] Don’t let me see the death of the child.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She sat opposite him, and lifted up her voice, and wept. God heard the voice of the boy. The angel of God called to Hagar out of the sky,",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:16-17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "God heard the voice of the boy (21:17).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 4.1
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "angel",
+     "text": "[kind, calling] What troubles you, Hagar? Don’t be afraid. For God has heard the voice of the boy where he is. Get up, lift up the boy, and hold him with your hand. For I will make him a great nation.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:17-18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "God opened her eyes, and she saw a well of water. She went, filled the container with water, and gave the boy a drink. God was with the boy, and he grew. He lived in the wilderness, and as he grew up, he became an archer. He lived in the wilderness of Paran. His mother got a wife for him out of the land of Egypt.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:19-21",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx7",
+     "kind": "sfx",
+     "sound": "sam-arrows",
+     "cls": "action-interpreted",
+     "why": "He grew up, lived in the wilderness, and became, as he grew up, an archer (21:20).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.9.start",
+     "offset": 8.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-well",
+     "cls": "action-interpreted",
+     "why": "God opened her eyes, and she saw a well of water (21:19).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.9.start",
+     "offset": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The well of the oath",
+   "ref": "GEN 21:22-34",
+   "purpose": "Abraham and Abimelech make a covenant at Beersheba.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] At that time, Abimelech and Phicol the captain of his army spoke to Abraham,",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:22",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[respectful] God is with you in all that you do. Now, therefore, swear to me here by God that you will not deal falsely with me, nor with my son, nor with my son’s son. But according to the kindness that I have done to you, you shall do to me, and to the land in which you have lived as a foreigner.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:22-23",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[firm] I will swear.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham complained to Abimelech because of a water well, which Abimelech’s servants had violently taken away.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:25",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "sam-well",
+     "cls": "action-interpreted",
+     "why": "A well of water, which Abimelech's servants had violently taken away (21:25).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[surprised] I don’t know who has done this thing. You didn’t tell me, and I didn’t hear of it until today.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:26",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham took sheep and cattle, and gave them to Abimelech. Those two made a covenant. Abraham set seven ewe lambs of the flock by themselves.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:27-28",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Abraham set seven ewe lambs of the flock by themselves (21:28).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.6.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "abimelech",
+     "text": "[puzzled] What do these seven ewe lambs, which you have set by themselves, mean?",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[solemn] You shall take these seven ewe lambs from my hand, that it may be a witness to me, that I have dug this well.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:30",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore he called that place Beersheba, because they both swore an oath there. So they made a covenant at Beersheba. Abimelech rose up with Phicol, the captain of his army, and they returned into the land of the Philistines. Abraham planted a tamarisk tree in Beersheba, and there he called on the name of the LORD, the Everlasting God. Abraham lived as a foreigner in the land of the Philistines many days.",
+     "cls": "scripture-exact",
+     "ref": "GEN 21:31-34",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "s2-forest",
+     "cls": "action-interpreted",
+     "why": "Abraham planted a tamarisk tree in Beersheba (21:33).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "3.9.start",
+     "offset": 16.2,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_22: Episode = {
+ "id": "GEN-22",
+ "version": 2,
+ "title": "The LORD Will Provide",
+ "translation": "WEB",
+ "refs": [
+  "GEN 22:1-24"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "God tests Abraham: take your son, your only son Isaac, whom you love. They climb the mountain in Moriah with the wood and the fire. “God will provide himself the lamb.” The angel of the LORD calls from the sky, and a ram is caught in a thicket.",
+ "setting": "Beersheba, the road, and a mountain in the land of Moriah.",
+ "disclaimer": "The LORD Will Provide is a dramatized adaptation inspired by Genesis chapter 22. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1sa-sling", "gen-ram", "gen-wood-split", "hos-wilderness", "job-court", "job-fire", "job-offering", "job-presence", "job-wind", "loc-kt-steps", "mus-job-blessing", "mus-job-calamity", "mus-job-court", "num-donkey", "rev-waters", "sam-journey", "sam-rope", "sam-stone", "sam-sword-draw"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "angel": "angel@cinema",
+  "courier": "support:courier",
+  "isaac": "isaac@trailer",
+  "lord": "the-lord@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Take your son",
+   "ref": "GEN 22:1-8",
+   "purpose": "God's command; three days' journey; father and son climb together.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The LORD Will Provide. A dramatized adaptation, inspired by Genesis chapter twenty-two.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] After these things, God tested Abraham,",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[calling, grave] Abraham!",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:1",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[ready] Here I am.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[slow, grave] Now take your son, your only son, Isaac, whom you love, and go into the land of Moriah. Offer him there as a burnt offering on one of the mountains which I will tell you of.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:2",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham rose early in the morning, and saddled his donkey; and took two of his young men with him, and Isaac his son. He split the wood for the burnt offering, and rose up, and went to the place of which God had told him. On the third day Abraham lifted up his eyes, and saw the place far off.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:3-4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "Abraham lifted up his eyes, and saw the place far off (22:4).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 15.9
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "gen-wood-split",
+     "cls": "action-interpreted",
+     "why": "He split the wood for the burnt offering (22:3).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 4.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-journey",
+     "cls": "action-interpreted",
+     "why": "Abraham rose early in the morning, and saddled his donkey (22:3).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[quiet, steady] Stay here with the donkey. The boy and I will go over there. We will worship, and come back to you.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham took the wood of the burnt offering and laid it on Isaac his son. He took in his hand the fire and the knife. They both went together. Isaac spoke to Abraham his father,",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:6-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx5",
+     "kind": "sfx",
+     "sound": "job-fire",
+     "cls": "action-interpreted",
+     "why": "He took in his hand the fire and the knife (22:6).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "1.7.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "1sa-sling",
+     "cls": "action-interpreted",
+     "why": "Abraham took the wood of the burnt offering and laid it on Isaac his son (22:6).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 2.0,
+     "at": "1.7.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "isaac",
+     "text": "[young, trusting] My father?",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[tender] Here I am, my son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "isaac",
+     "text": "[young, puzzled] Here is the fire and the wood, but where is the lamb for a burnt offering?",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[tender, steady] God will provide himself the lamb for a burnt offering, my son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So they both went together.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:8",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx6",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "So they both went together (22:8).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "1.12.start",
+     "offset": 2.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The ram in the thicket",
+   "ref": "GEN 22:9-14",
+   "purpose": "The altar, the knife, the angel's call, and the ram.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-wind",
+     "gain": -14,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] They came to the place which God had told him of. Abraham built the altar there, and laid the wood in order, bound Isaac his son, and laid him on the altar, on the wood. Abraham stretched out his hand, and took the knife to kill his son. The LORD’s angel called to him out of the sky,",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:9-11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "sam-rope",
+     "cls": "action-interpreted",
+     "why": "He bound Isaac his son, and laid him on the altar (22:9).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "2.1.start",
+     "offset": 4.0
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-stone",
+     "cls": "action-interpreted",
+     "why": "Abraham built the altar there (22:9).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "2.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-sword-draw",
+     "cls": "action-interpreted",
+     "why": "Abraham stretched out his hand, and took the knife (22:10).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 2.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "angel",
+     "text": "[urgent, calling] Abraham, Abraham!",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD's angel called to him out of the sky (22:11).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "2.2.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[breathless] Here I am.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "angel",
+     "text": "[urgent, then warm] Don’t lay your hand on the boy or do anything to him. For now I know that you fear God, since you have not withheld your son, your only son, from me.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham lifted up his eyes, and looked, and saw that behind him was a ram caught in the thicket by his horns. Abraham went and took the ram, and offered him up for a burnt offering instead of his son. Abraham called the name of that place The LORD Will Provide. As it is said to this day, On the LORD’s mountain, it will be provided.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:13-14",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx7",
+     "kind": "sfx",
+     "sound": "job-offering",
+     "cls": "action-interpreted",
+     "why": "He offered him up for a burnt offering instead of his son (22:13).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 5.0,
+     "at": "2.5.start",
+     "offset": 6.0
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "gen-ram",
+     "cls": "action-interpreted",
+     "why": "A ram caught in the thicket by his horns (22:13).",
+     "distance": "near",
+     "gain": -1,
+     "seconds": 5.0,
+     "at": "2.5.start",
+     "offset": 2.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "num-donkey",
+     "cls": "action-interpreted",
+     "why": "Behold, behind him was a ram caught in the thicket by his horns (22:13).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 3.0,
+     "at": "2.5.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "I have sworn by myself",
+   "ref": "GEN 22:15-24",
+   "purpose": "The LORD's oath of blessing; news of Nahor's family.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-blessing",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "job-court",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The LORD’s angel called to Abraham a second time out of the sky,",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:15",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The LORD's angel called to Abraham a second time out of the sky (22:15).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "3.1.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "angel",
+     "text": "[solemn, majestic] ‘I have sworn by myself,’ says the LORD, ‘because you have done this thing, and have not withheld your son, your only son, that I will bless you greatly, and I will multiply your offspring greatly like the stars of the heavens, and like the sand which is on the seashore. Your offspring will possess the gate of his enemies.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:16-17",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "rev-waters",
+     "cls": "action-interpreted",
+     "why": "As the sand which is on the seashore (22:17).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "3.2.start",
+     "offset": 12.8
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "angel",
+     "text": "[solemn, majestic] All the nations of the earth will be blessed by your offspring, because you have obeyed my voice.’",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Abraham returned to his young men, and they rose up and went together to Beersheba. Abraham lived at Beersheba. After these things,",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:19-20",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Abraham returned to his young men (22:19).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "3.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "courier",
+     "text": "[plain] Behold, Milcah, she also has borne children to your brother Nahor: Uz his firstborn, Buz his brother, Kemuel the father of Aram, Chesed, Hazo, Pildash, Jidlaph, and Bethuel.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:20-22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Bethuel became the father of Rebekah. These eight Milcah bore to Nahor, Abraham’s brother. His concubine, whose name was Reumah, also bore Tebah, Gaham, Tahash, and Maacah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 22:23-24",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_23: Episode = {
+ "id": "GEN-23",
+ "version": 2,
+ "title": "A Grave at Machpelah",
+ "translation": "WEB",
+ "refs": [
+  "GEN 23:1-20"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Sarah dies at Hebron, and Abraham mourns and weeps for her. He bargains courteously with the children of Heth and buys the field of Ephron with its cave at Machpelah, and there he buries Sarah.",
+ "setting": "Hebron, the city gate, and the cave of Machpelah facing Mamre.",
+ "disclaimer": "A Grave at Machpelah is a dramatized adaptation inspired by Genesis chapter 23. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-crowd-bow", "hos-market", "hos-silver", "hos-village", "job-weep", "mus-gen-motif", "mus-hos-lament", "num-camp", "sam-stone"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "ephron": "support:ephron",
+  "hittites": "support:hittites"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Sarah dies",
+   "ref": "GEN 23:1-2",
+   "purpose": "Sarah dies at Hebron, and Abraham mourns.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -16,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] A Grave at Machpelah. A dramatized adaptation, inspired by Genesis chapter twenty-three.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Sarah lived one hundred twenty-seven years. This was the length of Sarah’s life. Sarah died in Kiriath Arba (also called Hebron), in the land of Canaan. Abraham came to mourn for Sarah, and to weep for her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:1-2",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "Abraham came to mourn for Sarah, and to weep for her (23:2).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "At the city gate",
+   "ref": "GEN 23:3-20",
+   "purpose": "Abraham buys the field and cave of Machpelah, and buries Sarah.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Abraham rose up from before his dead and spoke to the children of Heth,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:3",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[grieving, courteous] I am a stranger and a foreigner living with you. Give me a possession of a burying-place with you, that I may bury my dead out of my sight.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The children of Heth answered Abraham,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:5",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "hittites",
+     "text": "[courteous] Hear us, my lord. You are a prince of God among us. Bury your dead in the best of our tombs. None of us will withhold from you his tomb. Bury your dead.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham rose up, and bowed himself to the people of the land, to the children of Heth. He talked with them,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:7-8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "dan-crowd-bow",
+     "cls": "action-interpreted",
+     "why": "Abraham rose up, and bowed himself to the people of the land (23:7).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.5.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[courteous] If you agree that I should bury my dead out of my sight, hear me, and entreat for me to Ephron the son of Zohar, that he may sell me the cave of Machpelah, which he has, which is in the end of his field. For the full price let him sell it to me among you as a possession for a burial place.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:8-9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Ephron was sitting in the middle of the children of Heth. Ephron the Hittite answered Abraham in the hearing of the children of Heth, even of all who went in at the gate of his city,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:10",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "hos-market",
+     "cls": "action-interpreted",
+     "why": "Ephron was sitting in the middle of the children of Heth (23:10).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "ephron",
+     "text": "[smooth, generous] No, my lord, hear me. I give you the field, and I give you the cave that is in it. In the presence of the children of my people I give it to you. Bury your dead.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham bowed himself down before the people of the land. He spoke to Ephron in the audience of the people of the land,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:12-13",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[firm, courteous] But if you will, please hear me. I will give the price of the field. Take it from me, and I will bury my dead there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Ephron answered Abraham,",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "ephron",
+     "text": "[smooth] My lord, listen to me. What is a piece of land worth four hundred shekels of silver between me and you? Therefore bury your dead.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abraham listened to Ephron. Abraham weighed to Ephron the silver which he had named in the hearing of the children of Heth, four hundred shekels of silver, according to the current merchants’ standard. So the field of Ephron, which was in Machpelah, which was before Mamre, the field, the cave which was in it, and all the trees that were in the field, that were in all of its borders, were deeded",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:16-17",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "hos-silver",
+     "cls": "action-interpreted",
+     "why": "Abraham weighed to Ephron the silver (23:16).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "2.13.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "to Abraham for a possession in the presence of the children of Heth, before all who went in at the gate of his city. After this, Abraham buried Sarah his wife in the cave of the field of Machpelah before Mamre (that is, Hebron), in the land of Canaan. The field, and the cave that is in it, were deeded to Abraham by the children of Heth as a possession for a burial place.",
+     "cls": "scripture-exact",
+     "ref": "GEN 23:18-20",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "sam-stone",
+     "cls": "action-interpreted",
+     "why": "The cave of the field of Machpelah (23:19).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.14.start",
+     "offset": 11.4
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "Abraham buried Sarah his wife in the cave (23:19).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "2.14.start",
+     "offset": 8.4,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_24: Episode = {
+ "id": "GEN-24",
+ "version": 2,
+ "title": "A Wife for Isaac",
+ "translation": "WEB",
+ "refs": [
+  "GEN 24:1-67"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Abraham sends his servant to his own family to find a wife for Isaac. At the well the servant prays, and Rebekah comes with her jar and waters his camels. Laban welcomes him, Rebekah says “I will go”, and Isaac takes her as his wife.",
+ "setting": "Abraham's camp, the well outside Nahor's city in Mesopotamia, and the field at evening in the Negev.",
+ "disclaimer": "A Wife for Isaac is a dramatized adaptation inspired by Genesis chapter 24. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["deu-plains", "gen-jewelry", "gen-meal", "hos-house", "hos-village", "job-camels", "job-field", "job-presence", "loc-kt-cloth", "loc-kt-insects", "loc-kt-steps", "mus-gen-motif", "mus-hos-hope", "mus-hos-love", "num-camp", "sam-flocks", "sam-water", "sam-well"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abraham": "abraham@trailer",
+  "laban": "laban@cinema",
+  "rebekah": "rebekah@cinema",
+  "servant": "support:abraham-servant"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The oath",
+   "ref": "GEN 24:1-9",
+   "purpose": "Abraham makes his servant swear to find a wife from his own family.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 30,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] A Wife for Isaac. A dramatized adaptation, inspired by Genesis chapter twenty-four.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Abraham was old, and well advanced in age. The LORD had blessed Abraham in all things. Abraham said to his servant, the elder of his house, who ruled over all that he had,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[old, solemn] Please put your hand under my thigh. I will make you swear by the LORD, the God of heaven and the God of the earth, that you shall not take a wife for my son of the daughters of the Canaanites, among whom I live. But you shall go to my country, and to my relatives, and take a wife for my son Isaac.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:2-4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "servant",
+     "text": "[careful] What if the woman isn’t willing to follow me to this land? Must I bring your son again to the land you came from?",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[firm] Beware that you don’t bring my son there again. The LORD, the God of heaven—who took me from my father’s house, and from the land of my birth, who spoke to me, and who swore to me, saying, ‘I will give this land to your offspring’—he will send his angel before you, and you shall take a wife for my son from there.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:6-7",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "abraham",
+     "text": "[firm] If the woman isn’t willing to follow you, then you shall be clear from this oath to me. Only you shall not bring my son there again.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The servant put his hand under the thigh of Abraham his master, and swore to him concerning this matter.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:9",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "At the well",
+   "ref": "GEN 24:10-27",
+   "purpose": "The servant prays at the well, and Rebekah waters his camels.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The servant took ten of his master’s camels, and departed, having a variety of good things of his master’s with him. He arose, and went to Mesopotamia, to the city of Nahor. He made the camels kneel down outside the city by the well of water at the time of evening, the time that women go out to draw water.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:10-11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "He made the camels kneel down outside the city by the well of water (24:11).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 12.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "The servant took ten of his master's camels, and departed (24:10).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "servant",
+     "text": "[praying, quiet] LORD, the God of my master Abraham, please give me success today, and show kindness to my master Abraham. Behold, I am standing by the spring of water. The daughters of the men of the city are coming out to draw water.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:12-13",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "servant",
+     "text": "[praying, quiet] Let it happen, that the young lady to whom I will say, ‘Please let down your pitcher, that I may drink,’ then she says, ‘Drink, and I will also give your camels a drink,’—let her be the one you have appointed for your servant Isaac. By this I will know that you have shown kindness to my master.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Before he had finished speaking, behold, Rebekah came out, who was born to Bethuel the son of Milcah, the wife of Nahor, Abraham’s brother, with her pitcher on her shoulder. The young lady was very beautiful to look at, a virgin. No man had known her. She went down to the spring, filled her pitcher, and came up. The servant ran to meet her,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:15-17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx5",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Rebekah came out... with her pitcher on her shoulder (24:15).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 3.0,
+     "at": "2.4.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "sam-well",
+     "cls": "action-interpreted",
+     "why": "She went down to the spring, filled her pitcher, and came up (24:16).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "2.4.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "servant",
+     "text": "[eager] Please give me a drink, a little water from your pitcher.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[warm, quick] Drink, my lord.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She hurried, and let down her pitcher on her hand, and gave him a drink. When she had finished giving him a drink,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:18-19",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[cheerful] I will also draw for your camels, until they have finished drinking.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She hurried, and emptied her pitcher into the trough, and ran again to the well to draw, and drew for all his camels. The man looked steadfastly at her, remaining silent, to know whether the LORD had made his journey prosperous or not. As the camels had finished drinking, the man took a golden ring of half a shekel weight, and two bracelets for her hands of ten shekels weight of gold,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:20-22",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx6",
+     "kind": "sfx",
+     "sound": "gen-jewelry",
+     "cls": "action-interpreted",
+     "why": "The man took a gold ring... and two bracelets for her hands (24:22).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 4.0,
+     "at": "2.9.start",
+     "offset": 16.9
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "She hurried, and emptied her pitcher into the trough, and ran again to the well to draw (24:20).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "2.9.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "servant",
+     "text": "[wondering] Whose daughter are you? Please tell me. Is there room in your father’s house for us to stay?",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:23",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[bright] I am the daughter of Bethuel the son of Milcah, whom she bore to Nahor.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:24",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[generous] We have both straw and feed enough, and room to lodge in.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The man bowed his head, and worshiped the LORD.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:26",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx7",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "The man bowed his head, and worshiped the LORD (24:26).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.13.start",
+     "offset": 0.0
+    },
+    {
+     "id": "2.14",
+     "kind": "line",
+     "who": "servant",
+     "text": "[overjoyed, praying] Blessed be the LORD, the God of my master Abraham, who has not forsaken his loving kindness and his truth toward my master. As for me, the LORD has led me on the way to the house of my master’s relatives.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:27",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The servant's story",
+   "ref": "GEN 24:28-49",
+   "purpose": "Laban welcomes him; the servant tells his whole errand.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-hos-hope",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-house",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The young lady ran, and told her mother’s house about these words. Rebekah had a brother, and his name was Laban. Laban ran out to the man, to the spring. When he saw the ring, and the bracelets on his sister’s hands, and when he heard the words of Rebekah his sister,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:28-30",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Laban ran out to the man, to the spring (24:29).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "3.1.start",
+     "offset": 4.8
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[excited] This is what the man said to me,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:30",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "he came to the man. Behold, he was standing by the camels at the spring.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:30",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "laban",
+     "text": "[hearty, welcoming] Come in, you blessed of the LORD. Why do you stand outside? For I have prepared the house, and room for the camels.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:31",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The man came into the house, and he unloaded the camels. He gave straw and feed for the camels, and water to wash his feet and the feet of the men who were with him. Food was set before him to eat,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:32-33",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "sam-water",
+     "cls": "action-interpreted",
+     "why": "And water to wash his feet (24:32).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "3.5.start",
+     "offset": 4.0
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "He unloaded the camels. He gave straw and feed for the camels (24:32).",
+     "distance": "near",
+     "gain": -5,
+     "seconds": 4.0,
+     "at": "3.5.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "servant",
+     "text": "[firm] I will not eat until I have told my message.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "laban",
+     "text": "[warm] Speak on.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, earnest] I am Abraham’s servant. The LORD has blessed my master greatly. He has become great. The LORD has given him flocks and herds, silver and gold, male servants and female servants, and camels and donkeys.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:34-35",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "He has given him flocks and herds (24:35).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "3.8.start",
+     "offset": 1.7
+    },
+    {
+     "id": "3.9",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, warm] Sarah, my master’s wife, bore a son to my master when she was old. He has given all that he has to him. My master made me swear, saying, ‘You shall not take a wife for my son from the daughters of the Canaanites, in whose land I live, but you shall go to my father’s house, and to my relatives, and take a wife for my son.’ I asked my master, ‘What if the woman will not follow me?’",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:36-39",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.10",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, warm] He said to me, ‘The LORD, before whom I walk, will send his angel with you, and prosper your way. You shall take a wife for my son from my relatives, and of my father’s house. Then you will be clear from my oath, when you come to my relatives. If they don’t give her to you, you shall be clear from my oath.’",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:40-41",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.11",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, earnest] I came today to the spring, and said, ‘The LORD, the God of my master Abraham, if now you do prosper my way which I go— behold, I am standing by this spring of water. Let it happen, that the maiden who comes out to draw, to whom I will say, Please give me a little water from your pitcher to drink,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:42-43",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.12",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, earnest] then she tells me, Drink, and I will also draw for your camels,—let her be the woman whom the LORD has appointed for my master’s son.’",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:44",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.13",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, amazed] Before I had finished speaking in my heart, behold, Rebekah came out with her pitcher on her shoulder. She went down to the spring, and drew. I said to her, ‘Please let me drink.’ She hurried and let down her pitcher from her shoulder, and said, ‘Drink, and I will also give your camels a drink.’ So I drank, and she also gave the camels a drink.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:45-46",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx5",
+     "kind": "sfx",
+     "sound": "sam-well",
+     "cls": "action-interpreted",
+     "why": "She went down to the spring, and drew (24:45).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 3.0,
+     "at": "3.13.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.14",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, amazed] I asked her, and said, ‘Whose daughter are you?’ She said, ‘The daughter of Bethuel, Nahor’s son, whom Milcah bore to him.’ I put the ring on her nose, and the bracelets on her hands. I bowed my head, and worshiped the LORD, and blessed the LORD, the God of my master Abraham, who had led me in the right way to take my master’s brother’s daughter for his son.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:47-48",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx6",
+     "kind": "sfx",
+     "sound": "gen-jewelry",
+     "cls": "action-interpreted",
+     "why": "I put the ring on her nose, and the bracelets on her hands (24:47).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "3.14.start",
+     "offset": 0.0
+    },
+    {
+     "id": "3.15",
+     "kind": "line",
+     "who": "servant",
+     "text": "[telling, amazed] Now if you will deal kindly and truly with my master, tell me. If not, tell me, that I may turn to the right hand, or to the left.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:49",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "I will go",
+   "ref": "GEN 24:50-67",
+   "purpose": "Rebekah goes with the servant; she meets Isaac in the field.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b4-mus",
+     "layer": "music",
+     "sound": "mus-hos-love",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "4.2"
+    },
+    {
+     "id": "b4-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -19,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "4.1",
+     "to": "4.10"
+    },
+    {
+     "id": "b4-env2",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -17,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "4.12"
+    }
+   ],
+   "beats": [
+    {
+     "id": "4.1",
+     "kind": "line",
+     "who": "laban",
+     "text": "[grave] The thing proceeds from the LORD. We can’t speak to you bad or good. Behold, Rebekah is before you. Take her, and go, and let her be your master’s son’s wife, as the LORD has spoken.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:50-51",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Abraham’s servant heard their words, he bowed himself down to the earth to the LORD. The servant brought out jewels of silver, and jewels of gold, and clothing, and gave them to Rebekah. He also gave precious things to her brother and her mother. They ate and drank, he and the men who were with him, and stayed all night. They rose up in the morning,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:52-54",
+     "gap": 0.5
+    },
+    {
+     "id": "4.fx3",
+     "kind": "sfx",
+     "sound": "gen-meal",
+     "cls": "action-interpreted",
+     "why": "They ate and drank (24:54).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 4.0,
+     "at": "4.2.start",
+     "offset": 18.0
+    },
+    {
+     "id": "4.fx2",
+     "kind": "sfx",
+     "sound": "gen-jewelry",
+     "cls": "action-interpreted",
+     "why": "The servant brought out jewels of silver, and jewels of gold, and clothing (24:53).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "4.2.start",
+     "offset": 6.4
+    },
+    {
+     "id": "4.3",
+     "kind": "line",
+     "who": "servant",
+     "text": "[eager] Send me away to my master.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:54",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.4",
+     "kind": "line",
+     "who": "laban",
+     "text": "[reluctant] Let the young lady stay with us a few days, at least ten. After that she will go.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:55",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.5",
+     "kind": "line",
+     "who": "servant",
+     "text": "[urgent] Don’t hinder me, since the LORD has prospered my way. Send me away that I may go to my master.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:56",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.6",
+     "kind": "line",
+     "who": "laban",
+     "text": "[calm] We will call the young lady, and ask her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:57",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They called Rebekah,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:58",
+     "gap": 0.5
+    },
+    {
+     "id": "4.8",
+     "kind": "line",
+     "who": "laban",
+     "text": "[gentle] Will you go with this man?",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:58",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.9",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[calm, decided] I will go.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:58",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They sent away Rebekah, their sister, with her nurse, Abraham’s servant, and his men. They blessed Rebekah,",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:59-60",
+     "gap": 0.5
+    },
+    {
+     "id": "4.11",
+     "kind": "line",
+     "who": "laban",
+     "text": "[blessing] Our sister, may you be the mother of thousands of ten thousands, and let your offspring possess the gate of those who hate them.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:60",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Rebekah arose with her ladies. They rode on the camels, and followed the man. The servant took Rebekah, and went his way. Isaac came from the way of Beer Lahai Roi, for he lived in the land of the South. Isaac went out to meditate in the field at the evening. He lifted up his eyes and looked. Behold, there were camels coming. Rebekah lifted up her eyes, and when she saw Isaac, she got off the camel.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:61-64",
+     "gap": 0.5
+    },
+    {
+     "id": "4.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-insects",
+     "cls": "action-interpreted",
+     "why": "Isaac went out to meditate in the field at the evening (24:63).",
+     "distance": "near",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "4.12.start",
+     "offset": 14.6
+    },
+    {
+     "id": "4.fx1",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "Rebekah arose with her ladies. They rode on the camels (24:61).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 5.0,
+     "at": "4.12.start",
+     "offset": 1.0
+    },
+    {
+     "id": "4.13",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[curious, shy] Who is the man who is walking in the field to meet us?",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:65",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.14",
+     "kind": "line",
+     "who": "servant",
+     "text": "[warm] It is my master.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:65",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She took her veil, and covered herself. The servant told Isaac all the things that he had done. Isaac brought her into his mother Sarah’s tent, and took Rebekah, and she became his wife. He loved her. So Isaac was comforted after his mother’s death.",
+     "cls": "scripture-exact",
+     "ref": "GEN 24:65-67",
+     "gap": 1.4
+    },
+    {
+     "id": "4.fx5",
+     "kind": "sfx",
+     "sound": "loc-kt-cloth",
+     "cls": "action-interpreted",
+     "why": "She took her veil, and covered herself (24:65).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 3.0,
+     "at": "4.15.start",
+     "offset": 0.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SGEN_25: Episode = {
+ "id": "GEN-25",
+ "version": 2,
+ "title": "Esau and Jacob",
+ "translation": "WEB",
+ "refs": [
+  "GEN 25:1-34"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Abraham dies old and full of years, and Isaac and Ishmael bury him. Rebekah's twins struggle within her; Esau is born red and hairy, Jacob holding his heel. Years later Esau, starving, sells his birthright for a bowl of red stew.",
+ "setting": "Abraham's last years, the cave of Machpelah, and Isaac's camp.",
+ "disclaimer": "Esau and Jacob is a dramatized adaptation inspired by Genesis chapter 25. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["deu-plains", "gen-hunt", "gen-meal", "hos-baby-cry", "job-camels", "job-field", "job-presence", "job-weep", "job-wind", "loc-kt-away", "loc-kt-steps", "mus-gen-motif", "mus-hos-lament", "mus-jdg-motif", "num-camp", "sam-meat", "sam-stone"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "esau": "esau@cinema",
+  "jacob": "jacob@trailer",
+  "lord": "the-lord@cinema",
+  "rebekah": "rebekah@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 9,
+  "musicGain": 9,
+  "environmentGain": 5,
+  "duckSfx": 8
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Abraham's last days",
+   "ref": "GEN 25:1-18",
+   "purpose": "Keturah's sons, Abraham's death and burial, the line of Ishmael.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-hos-lament",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Esau and Jacob. A dramatized adaptation, inspired by Genesis chapter twenty-five.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Abraham took another wife, and her name was Keturah. She bore him Zimran, Jokshan, Medan, Midian, Ishbak, and Shuah. Jokshan became the father of Sheba, and Dedan. The sons of Dedan were Asshurim, Letushim, and Leummim. The sons of Midian were Ephah, Epher, Hanoch, Abida, and Eldaah. All these were the children of Keturah. Abraham gave all that he had to Isaac,",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:1-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "but Abraham gave gifts to the sons of Abraham’s concubines. While he still lived, he sent them away from Isaac his son, eastward, to the east country. These are the days of the years of Abraham’s life which he lived: one hundred seventy-five years. Abraham gave up his spirit, and died at a good old age, an old man, and full of years, and was gathered to his people.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:6-8",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "job-weep",
+     "cls": "action-interpreted",
+     "why": "Abraham gave up his spirit, and died at a good old age (25:8).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.2.start",
+     "offset": 17.8
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Isaac and Ishmael, his sons, buried him in the cave of Machpelah, in the field of Ephron, the son of Zohar the Hittite, which is near Mamre, the field which Abraham purchased from the children of Heth. Abraham was buried there with Sarah, his wife. After the death of Abraham, God blessed Isaac, his son. Isaac lived by Beer Lahai Roi.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:9-11",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-stone",
+     "cls": "action-interpreted",
+     "why": "Isaac and Ishmael, his sons, buried him in the cave of Machpelah (25:9).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "1.3.start",
+     "offset": 0.0
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now this is the history of the generations of Ishmael, Abraham’s son, whom Hagar the Egyptian, Sarah’s servant, bore to Abraham. These are the names of the sons of Ishmael, by their names, according to the order of their birth: the firstborn of Ishmael, Nebaioth, then Kedar, Adbeel, Mibsam, Mishma, Dumah, Massa, Hadad, Tema, Jetur, Naphish, and Kedemah.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:12-15",
+     "gap": 0.7
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "These are the sons of Ishmael, and these are their names, by their villages, and by their encampments: twelve princes, according to their nations. These are the years of the life of Ishmael: one hundred thirty-seven years. He gave up his spirit and died, and was gathered to his people. They lived from Havilah to Shur that is before Egypt, as you go toward Assyria. He lived opposite all his relatives.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:16-18",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx4",
+     "kind": "sfx",
+     "sound": "job-camels",
+     "cls": "action-interpreted",
+     "why": "They lived from Havilah to Shur (25:18).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 20.5
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "job-wind",
+     "cls": "action-interpreted",
+     "why": "He gave up his spirit and died, and was gathered to his people (25:17).",
+     "distance": "near",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 10.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Two nations in your womb",
+   "ref": "GEN 25:19-28",
+   "purpose": "The twins struggle; Esau and Jacob are born.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-gen-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 45,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -15,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] This is the history of the generations of Isaac, Abraham’s son. Abraham became the father of Isaac. Isaac was forty years old when he took Rebekah, the daughter of Bethuel the Syrian of Paddan Aram, the sister of Laban the Syrian, to be his wife. Isaac entreated the LORD for his wife, because she was barren. The LORD was entreated by him, and Rebekah his wife conceived. The children struggled together within her.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:19-22",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "job-presence",
+     "cls": "action-interpreted",
+     "why": "Isaac entreated the LORD for his wife... The LORD was entreated by him (25:21).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 5.0,
+     "at": "2.1.start",
+     "offset": 17.6
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "rebekah",
+     "text": "[pained, anxious] If it is like this, why do I live?",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She went to inquire of the LORD.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:22",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[majestic, grave] Two nations are in your womb. Two peoples will be separated from your body. The one people will be stronger than the other people. The elder will serve the younger.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:23",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When her days to be delivered were fulfilled, behold, there were twins in her womb. The first came out red all over, like a hairy garment. They named him Esau. After that, his brother came out, and his hand had hold on Esau’s heel. He was named Jacob. Isaac was sixty years old when she bore them. The boys grew. Esau was a skillful hunter, a man of the field. Jacob was a quiet man, living in tents.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:24-27",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx4",
+     "kind": "sfx",
+     "sound": "gen-hunt",
+     "cls": "action-interpreted",
+     "why": "Esau was a skillful hunter, a man of the field (25:27).",
+     "distance": "near",
+     "gain": -3,
+     "seconds": 5.0,
+     "at": "2.5.start",
+     "offset": 21.3
+    },
+    {
+     "id": "2.fx3",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "His brother came out, and his hand had hold on Esau's heel (25:26).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "2.5.start",
+     "offset": 11.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "hos-baby-cry",
+     "cls": "action-interpreted",
+     "why": "The first came out red all over, like a hairy garment (25:25).",
+     "distance": "near",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "2.5.start",
+     "offset": 1.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Isaac loved Esau, because he ate his venison. Rebekah loved Jacob.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:28",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The red stew",
+   "ref": "GEN 25:29-34",
+   "purpose": "Esau sells his birthright for a bowl of stew.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "job-field",
+     "gain": -19,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Jacob boiled stew. Esau came in from the field, and he was famished.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:29",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Esau came in from the field (25:29).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 3.0,
+     "at": "3.1.start",
+     "offset": 3.0
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-meat",
+     "cls": "action-interpreted",
+     "why": "Jacob boiled stew. Esau came in from the field, and he was famished (25:29).",
+     "distance": "near",
+     "gain": -7,
+     "seconds": 4.0,
+     "at": "3.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "esau",
+     "text": "[ravenous, rough] Please feed me with some of that red stew, for I am famished.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:30",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore his name was called Edom.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:30",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "jacob",
+     "text": "[calm, sly] First, sell me your birthright.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:31",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "esau",
+     "text": "[impatient] Behold, I am about to die. What good is the birthright to me?",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "jacob",
+     "text": "[firm] Swear to me first.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He swore to him. He sold his birthright to Jacob. Jacob gave Esau bread and lentil stew. He ate and drank, rose up, and went his way. So Esau despised his birthright.",
+     "cls": "scripture-exact",
+     "ref": "GEN 25:33-34",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx4",
+     "kind": "sfx",
+     "sound": "loc-kt-away",
+     "cls": "action-interpreted",
+     "why": "Rose up, and went his way (25:34).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "3.7.start",
+     "offset": 8.6
+    },
+    {
+     "id": "3.fx3",
+     "kind": "sfx",
+     "sound": "gen-meal",
+     "cls": "action-interpreted",
+     "why": "Jacob gave Esau bread and lentil stew. He ate and drank (25:34).",
+     "distance": "near",
+     "gain": -4,
+     "seconds": 4.0,
+     "at": "3.7.start",
+     "offset": 3.6,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const GENESIS_EPISODES: Episode[] = [SGEN_1, SGEN_2, SGEN_3, SGEN_4, SGEN_5, SGEN_6, SGEN_7, SGEN_8, SGEN_9, SGEN_10, SGEN_11, SGEN_12, SGEN_13, SGEN_14, SGEN_15, SGEN_16, SGEN_17, SGEN_18, SGEN_19, SGEN_20, SGEN_21, SGEN_22, SGEN_23, SGEN_24, SGEN_25];
