@@ -375,6 +375,8 @@ CAST.push(
   cine("micaiah@cinema", "Micaiah", "onwK4e9ZLuTAKqWW03F9", "Daniel", "a prophet", "firm, grave", { portrait: "cast-micaiah", status: "proposed", settings: { stability: 0.45, similarity_boost: 0.8 } }),
   cine("support:syrian-captains", "The Syrian captains", "G17SuINrv2H9FC6nvetn", "Christopher", "chariot captains", "shouting", { portrait: "cast-syrian-captains", status: "proposed", settings: { stability: 0.42, similarity_boost: 0.8 } }),
   cine("support:ahaziah", "Ahaziah son of Ahab", "cjVigY5qzO86Huf0OWal", "Eric", "a king", "offering", { portrait: "cast-ahaziah", status: "proposed", settings: { stability: 0.42, similarity_boost: 0.8 } }),
+  // Bible Cinema, Genesis (30 Nov 2026): proposed until the owner hears them
+  cine("adam@cinema", "Adam", "IKne3meq5aSn9XLyUdCD", "Charlie", "the first man", "wondering, joyful", { personId: "adam", status: "proposed", settings: { stability: 0.42, similarity_boost: 0.8 } }),
   cine("the-lord@cinema", "The LORD", "XALcFq0WF65uNKzmpcZW", "Arthur", "ageless", "deep, majestic, unhurried; with the mix's divine treatment and a heavenly space", { status: "approved", portrait: "cast-the-lord", settings: { stability: 0.5, similarity_boost: 0.8, speed: 0.92 }, bio: "The LORD, before whom God's sons present themselves (Job 1:6–12). Shown only as light; no person is pictured.", note: "Owner's notes on Job 1 v1 (27 Nov 2026): a really deep voice with a tone, as John describes in Revelation. Arthur (also the herald in Daniel) plus the divine treatment." }),
   // Job 2–42 (scripts written 27 Nov 2026; proposed until the owner hears them): voices already on the account, none
   // shared with another speaker in the same episode
