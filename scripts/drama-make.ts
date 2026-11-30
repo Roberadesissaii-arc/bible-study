@@ -99,7 +99,9 @@ async function post(url: string, body: unknown): Promise<Response> {
         await new Promise((ok) => setTimeout(ok, 2000 * 2 ** attempt));
       }
       if (!(r instanceof Response) || !r.ok) throw new Error(`Fish verse ${drama.verses[i][0]}: ${r instanceof Response ? `${r.status} ${(await r.text()).slice(0, 200)}` : r.message}`);
-      writeFileSync(v.file, Buffer.from(await r.arrayBuffer()));
+      const audio = Buffer.from(await r.arrayBuffer());
+      if (!audio.length) throw new Error(`Fish verse ${drama.verses[i][0]}: empty audio`); // never cache an empty part
+      writeFileSync(v.file, audio);
       console.log(`  ✓ verse ${drama.verses[i][0]} (Fish)`);
       continue;
     }
