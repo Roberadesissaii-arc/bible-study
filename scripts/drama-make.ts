@@ -9,7 +9,7 @@
 // Each verse's recording is kept in .data/drama-parts/ by a hash of exactly what made it, so re-running only pays
 // for what changed. Server-side only: needs ELEVENLABS_API_KEY, SUPABASE_URL, SUPABASE_SECRET_KEY and ffmpeg.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { setRuntime, runtime } from "../server/runtime";
@@ -141,6 +141,7 @@ async function post(url: string, body: unknown): Promise<Response> {
   const j = JSON.parse(/\{[\s\S]*\}/.exec(stderrOf(["-i", raw, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"]))?.[0] ?? "{}") as Record<string, string>;
   ff(["-i", raw, "-af", `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "160k", mp3]);
   track.duration = Math.round(probe(mp3) * 10) / 10;
+  rmSync(raw, { force: true }); rmSync(gf, { force: true }); // the full-length WAV is only a step to the MP3 (about 100 MB a chapter)
   // the real shape of the narration, for the player's waveform (160 bars, 0–1)
   const pcm = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "4000", "-f", "s16le", "-"], { maxBuffer: 1 << 28 });
   const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2)), BARS = 160, per = Math.floor(samples.length / BARS);

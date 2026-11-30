@@ -20,6 +20,7 @@ import { SAMUEL2_TRAILER } from "./samuel2-trailer";
 import { PSALMS_TRAILER } from "./psalms-trailer";
 import { LUKE_TRAILER } from "./gospels-trailers";
 import { KIT_LOCAL } from "./trailer-kit";
+import { DANIEL_TRAILER } from "./daniel-trailer";
 
 const NEW: Sound[] = [
   { id: "sam-journey", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A family travelling on foot up a rocky hill path: sandals on stones, a donkey's hooves and a small bell, a far-off child without clear words, a light wind. No music, no words.", cls: "action-interpreted" },
@@ -46,8 +47,28 @@ const NEW: Sound[] = [
   { id: "sam-prophets", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A band of prophets coming down a hill playing a harp, a tambourine, a pipe and a lyre, singing ecstatically without clear words. No speech.", cls: "action-interpreted" },
   { id: "sam-lots", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Lots being shaken in a pouch and cast onto a wooden table before a hushed crowd, then a murmur. No music, no clear words.", cls: "action-interpreted" },
   { id: "sam-crowd-shout", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A great crowd of thousands shouting together with joy, ram's horns blasting. No music, no clear words.", cls: "action-interpreted" },
+  { id: "sam-oxen", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A yoke of oxen lowing and stamping, then a heavy blade cutting, and a crowd gasping in horror without clear words. No music.", cls: "action-interpreted" },
+  { id: "sam-forge", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A Philistine blacksmith's forge: a hammer ringing on an anvil, bellows breathing, a plowshare scraped on a grindstone. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-climb", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Two men climbing a steep rocky crag on hands and feet, stones sliding and falling, heavy breathing, then sudden clashing swords and shouts without words. No music.", cls: "action-interpreted" },
+  { id: "sam-panic-camp", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A great army camp seized by panic: the ground trembling and rumbling, men shouting in confusion, tents collapsing, running feet, no clear words. No music.", cls: "action-interpreted" },
+  { id: "sam-flocks", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A great flock of sheep and cattle being driven: bleating and lowing close by, hooves, herdsmen whistling. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-lyre", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A young shepherd playing a gentle, soothing melody on a small wooden lyre in a quiet stone room. Solo lyre only, no voices.", cls: "action-interpreted" },
+  { id: "sam-giant-steps", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A giant warrior striding forward in heavy bronze armor: huge thudding footsteps, scale armor clanking, a spear shaft knocking against a shield. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-armor", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Bronze armor and a heavy helmet being fastened on a young man, straps pulled, metal plates clinking, then set down again. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-stream", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A clear brook running over stones; a hand reaching into the water and lifting out smooth stones that click together. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-rope", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A rope paying out over a window ledge at night, a man sliding down a stone wall, a soft landing, then quick running steps. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-arrows", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Arrows shot from a bow: the bowstring's twang and the arrow whistling away, then a boy running through grass. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-sword-draw", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A heavy sword lifted out from behind a linen cloth, the blade ringing softly as it is drawn. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-scratch", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Fingernails scratching at the doors of a wooden gate, a man's strange mumbling and drooling without words, guards muttering. No music.", cls: "action-interpreted" },
+  { id: "sam-cave", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "Inside a large limestone cave in the desert: water dripping, a hollow echo, men breathing and shifting quietly in the dark, a faint wind at the entrance. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-chase", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Men running hard along rocky mountain paths, armor rattling, heavy breathing, stones sliding away beneath their feet. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-robe-cut", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "A knife quietly cutting through the edge of a heavy woolen robe in a dark cave, cloth tearing softly. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-stealth", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "Quiet footsteps moving among a sleeping army camp at night: men snoring, a spear pulled from the ground, a clay water jar lifted. No music, no words.", cls: "action-interpreted" },
+  { id: "sam-medium", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "A dim stone room at night: an oil lamp guttering, a low eerie wind under the door, faint whispering without clear words. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-burned", layer: "environment", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", seconds: 15, loop: true, prompt: "The smoking ruins of a burned town: embers crackling, a charred timber falling, ash blown by the wind, no voices. Seamless loop. No music, no clear words.", cls: "atmosphere" },
+  { id: "sam-sword", layer: "sfx", provenance: "elevenlabs", model: "eleven_text_to_sound_v3", prompt: "On a windswept mountainside after battle: a sword drawn, a heavy body falling onto rocky ground, then only the wind. No music, no words.", cls: "action-interpreted" },
 ];
-const POOL: Sound[] = [...NEW, ...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...KIT_LOCAL, ...[GENESIS_TRAILER, EXODUS_TRAILER, LEVITICUS_TRAILER, NUMBERS_TRAILER, DEUTERONOMY_TRAILER, JOSHUA_TRAILER, JUDGES_TRAILER, RUTH_TRAILER, SAMUEL1_TRAILER, SAMUEL2_TRAILER, PSALMS_TRAILER, LUKE_TRAILER].flatMap((e) => e.sounds)];
+const POOL: Sound[] = [...NEW, ...DANIEL_SOUNDS, ...JOB_SOUNDS, ...TRAILER_FX, ...HOSEA_SOUNDS, ...KIT_LOCAL, ...[DANIEL_TRAILER, GENESIS_TRAILER, EXODUS_TRAILER, LEVITICUS_TRAILER, NUMBERS_TRAILER, DEUTERONOMY_TRAILER, JOSHUA_TRAILER, JUDGES_TRAILER, RUTH_TRAILER, SAMUEL1_TRAILER, SAMUEL2_TRAILER, PSALMS_TRAILER, LUKE_TRAILER].flatMap((e) => e.sounds)];
 const pick = (ids: string[]): Sound[] => ids.map((id) => { const s = POOL.find((x) => x.id === id); if (!s) throw new Error(`Bible Cinema: unknown sound ${id}`); return s; });
 
 export const S1SA_1: Episode = {
@@ -1546,7 +1567,7 @@ export const S1SA_4: Episode = {
   "messenger": "support:battle-messenger",
   "philistines": "support:philistines",
   "phinehas_wife": "support:phinehas-wife",
-  "women": "support:midwives"
+  "women": "support:women-singers"
  },
  "mix": {
   "duckMusic": 9,
@@ -4430,4 +4451,8684 @@ export const S1SA_10: Episode = {
  ]
 };
 
-export const SAMUEL1_EPISODES: Episode[] = [S1SA_1, S1SA_2, S1SA_3, S1SA_4, S1SA_5, S1SA_6, S1SA_7, S1SA_8, S1SA_9, S1SA_10];
+export const S1SA_11: Episode = {
+ "id": "1SA-11",
+ "version": 1,
+ "title": "Jabesh Gilead",
+ "translation": "WEB",
+ "refs": [
+  "1SA 11:1-15"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The Ammonites threaten to put out the right eye of every man in Jabesh. The Spirit comes on Saul, Israel rallies, and the kingdom is renewed at Gilgal.",
+ "setting": "Jabesh Gilead across the Jordan, Saul's field at Gibeah, and Gilgal.",
+ "disclaimer": "Jabesh Gilead is a dramatized adaptation inspired by First Samuel chapter 11. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-village", "jos-battle", "mus-1sa-motif", "mus-jdg-motif", "mus-jos-motif", "num-camp", "sam-city-cry", "sam-crowd-shout", "sam-oxen"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "israel": "support:israel",
+  "jabesh": "support:jabesh",
+  "nahash": "support:nahash",
+  "samuel": "samuel@old",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Nahash at Jabesh",
+   "ref": "1SA 11:1-4",
+   "purpose": "An Ammonite threat: an eye for a covenant.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Jabesh Gilead. A dramatized adaptation, inspired by First Samuel chapter eleven.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Then Nahash the Ammonite came up and encamped against Jabesh Gilead;",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "jabesh",
+     "text": "[desperate] Make a covenant with us, and we will serve you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "nahash",
+     "text": "[cruel, mocking] On this condition I will make it with you, that all your right eyes be gouged out. I will make this dishonor all Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "jabesh",
+     "text": "[pleading] Give us seven days, that we may send messengers to all the borders of Israel; and then, if there is no one to save us, we will come out to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then the messengers came to Gibeah of Saul, and spoke these words in the ears of the people, then all the people lifted up their voice and wept.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:4",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "All the people lifted up their voice and wept (11:4).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.5,
+     "at": "1.5.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "jabesh",
+     "text": "[weeping, urgent] Seven days… and then our right eyes.",
+     "cls": "dramatized",
+     "ref": "1SA 11:3-4",
+     "why": "The messengers told the news, and all the people wept aloud (11:4).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Saul's call",
+   "ref": "1SA 11:5-11",
+   "purpose": "The Spirit comes on Saul; Israel gathers; the Ammonites are struck.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-jos-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Behold, Saul came following the oxen out of the field;",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:5",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[alarmed] What ails the people that they weep?",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They told him the words of the men of Jabesh. God’s Spirit came mightily on Saul when he heard those words, and his anger burned hot. He took a yoke of oxen and cut them in pieces, then sent them throughout all the borders of Israel by the hand of messengers,",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:5-7",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-oxen",
+     "cls": "action-interpreted",
+     "why": "He took a yoke of oxen and cut them in pieces (11:7).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[commanding, fierce] Whoever doesn’t come out after Saul and after Samuel, so shall it be done to his oxen.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The dread of the LORD fell on the people, and they came out as one man. He counted them in Bezek; and the children of Israel were three hundred thousand, and the men of Judah thirty thousand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:7-8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "israel",
+     "text": "[rallying] Tell the men of Jabesh Gilead, ‘Tomorrow, by the time the sun is hot, you will be rescued.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The messengers came and told the men of Jabesh; and they were glad.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "jabesh",
+     "text": "[sly, defiant] Tomorrow we will come out to you, and you shall do with us all that seems good to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "On the next day, Saul put the people in three companies; and they came into the middle of the camp in the morning watch, and struck the Ammonites until the heat of the day. Those who remained were scattered, so that no two of them were left together.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:11",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "They struck the Ammonites until the heat of the day (11:11).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "2.9.start",
+     "offset": 3.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[shouting] Now — into their camp!",
+     "cls": "dramatized",
+     "ref": "1SA 11:11",
+     "why": "Saul's men came into the camp in the morning watch (11:11).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Renew the kingdom",
+   "ref": "1SA 11:12-15",
+   "purpose": "Saul spares his critics; the kingdom is renewed at Gilgal.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[triumphant] Who is he who said, ‘Shall Saul reign over us?’ Bring those men, that we may put them to death!",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[generous, firm] No man shall be put to death today; for today the LORD has rescued Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[calling] Come! Let’s go to Gilgal, and renew the kingdom there.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All the people went to Gilgal; and there they made Saul king before the LORD in Gilgal. There they offered sacrifices of peace offerings before the LORD; and there Saul and all the men of Israel rejoiced greatly.",
+     "cls": "scripture-exact",
+     "ref": "1SA 11:15",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "Saul and all the men of Israel rejoiced greatly (11:15).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "3.4.start",
+     "offset": 4.0,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_12: Episode = {
+ "id": "1SA-12",
+ "version": 1,
+ "title": "Samuel's Farewell",
+ "translation": "WEB",
+ "refs": [
+  "1SA 12:1-25"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Samuel gives account of his life before all Israel, retells their story, and calls down thunder in the wheat harvest — then promises never to stop praying for them.",
+ "setting": "Gilgal, at the renewing of the kingdom.",
+ "disclaimer": "Samuel's Farewell is a dramatized adaptation inspired by First Samuel chapter 12. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-rain", "loc-kt-wind", "mus-1sa-motif", "mus-job-court", "mus-luk-motif", "num-camp", "rut-harvest", "sam-thunder"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "israel": "support:israel",
+  "samuel": "samuel@old"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Witness against me",
+   "ref": "1SA 12:1-5",
+   "purpose": "Samuel asks whether he has wronged anyone.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Samuel's Farewell. A dramatized adaptation, inspired by First Samuel chapter twelve.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[solemn, old] Behold, I have listened to your voice in all that you said to me, and have made a king over you. Now, behold, the king walks before you. I am old and gray-headed. Behold, my sons are with you. I have walked before you from my youth to this day.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:1-2",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[solemn, old] Here I am. Witness against me before the LORD and before his anointed. Whose ox have I taken? Whose donkey have I taken? Whom have I defrauded? Whom have I oppressed? Of whose hand have I taken a bribe to make me blind my eyes? I will restore it to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "israel",
+     "text": "[earnest] You have not defrauded us, nor oppressed us, neither have you taken anything from anyone’s hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[firm] The LORD is witness against you, and his anointed is witness today, that you have not found anything in my hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "israel",
+     "text": "[together] He is witness.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:5",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Thunder at harvest",
+   "ref": "1SA 12:6-18",
+   "purpose": "Israel's story retold, and a sign: thunder in the wheat harvest.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "rut-harvest",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] It is the LORD who appointed Moses and Aaron, and that brought your fathers up out of the land of Egypt. Now therefore stand still, that I may plead with you before the LORD concerning all the righteous acts of the LORD, which he did to you and to your fathers.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:6-7",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] When Jacob had come into Egypt, and your fathers cried to the LORD, then the LORD sent Moses and Aaron, who brought your fathers out of Egypt, and made them to dwell in this place. But they forgot the LORD their God; and he sold them into the hand of Sisera, captain of the army of Hazor, and into the hand of the Philistines, and into the hand of the king of Moab; and they fought against them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:8-9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] They cried to the LORD, and said, ‘We have sinned, because we have forsaken the LORD and have served the Baals and the Ashtaroth; but now deliver us out of the hand of our enemies, and we will serve you.’ The LORD sent Jerubbaal, Bedan, Jephthah, and Samuel, and delivered you out of the hand of your enemies on every side; and you lived in safety.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:10-11",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] When you saw that Nahash the king of the children of Ammon came against you, you said to me, ‘No, but a king shall reign over us,’ when the LORD your God was your king. Now therefore see the king whom you have chosen and whom you have asked for. Behold, the LORD has set a king over you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:12-13",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] If you will fear the LORD, and serve him, and listen to his voice, and not rebel against the commandment of the LORD, then both you and also the king who reigns over you are followers of the LORD your God. But if you will not listen to the LORD’s voice, but rebel against the commandment of the LORD, then the LORD’s hand will be against you, as it was against your fathers.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:14-15",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] Now therefore stand still and see this great thing, which the LORD will do before your eyes. Isn’t it wheat harvest today? I will call to the LORD, that he may send thunder and rain; and you will know and see that your wickedness is great, which you have done in the LORD’s sight, in asking for a king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:16-17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Samuel called to the LORD, and the LORD sent thunder and rain that day. Then all the people greatly feared the LORD and Samuel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:18",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "hos-rain",
+     "cls": "action-interpreted",
+     "why": "Rain in the harvest (12:18).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 8.0,
+     "at": "2.7.start",
+     "offset": 3.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-thunder",
+     "cls": "action-interpreted",
+     "why": "The LORD sent thunder and rain that day (12:18).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 6.0,
+     "at": "2.7.start",
+     "offset": 1.5
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[afraid, murmuring] Thunder… in the wheat harvest?",
+     "cls": "dramatized",
+     "ref": "1SA 12:17-18",
+     "why": "All the people greatly feared the LORD and Samuel (12:18).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Only fear the LORD",
+   "ref": "1SA 12:19-25",
+   "purpose": "The people are afraid; Samuel promises to pray for them.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[terrified] Pray for your servants to the LORD your God, that we not die; for we have added to all our sins this evil, to ask for a king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[gentle, firm] Don’t be afraid. You have indeed done all this evil; yet don’t turn away from following the LORD, but serve the LORD with all your heart. Don’t turn away to go after vain things which can’t profit or deliver, for they are vain. For the LORD will not forsake his people for his great name’s sake, because it has pleased the LORD to make you a people for himself.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:20-22",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[gentle, firm] Moreover, as for me, far be it from me that I should sin against the LORD in ceasing to pray for you; but I will instruct you in the good and the right way. Only fear the LORD, and serve him in truth with all your heart; for consider what great things he has done for you. But if you keep doing evil, you will be consumed, both you and your king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 12:23-25",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_13: Episode = {
+ "id": "1SA-13",
+ "version": 1,
+ "title": "Saul's Foolish Offering",
+ "translation": "WEB",
+ "refs": [
+  "1SA 13:1-23"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The Philistines gather at Michmash and Israel hides. Saul cannot wait for Samuel and offers the sacrifice himself — and hears that his kingdom will not last.",
+ "setting": "Michmash and Gilgal, with the Philistine raiders in the land.",
+ "disclaimer": "Saul's Foolish Offering is a dramatized adaptation inspired by First Samuel chapter 13. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-market", "jos-horns", "lev-altar", "loc-kt-steps", "loc-kt-wind", "mus-1sa-motif", "mus-jdg-motif", "mus-job-court", "num-camp", "num-murmur", "sam-forge"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "phil_guard": "support:philistine-guard",
+  "samuel": "samuel@old",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Gathering at Michmash",
+   "ref": "1SA 13:1-7",
+   "purpose": "Jonathan strikes a garrison; the Philistines gather; Israel hides.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Saul's Foolish Offering. A dramatized adaptation, inspired by First Samuel chapter thirteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Saul was thirty years old when he became king, and he reigned over Israel forty-two years. Saul chose for himself three thousand men of Israel, of which two thousand were with Saul in Michmash and in the Mount of Bethel, and one thousand were with Jonathan in Gibeah of Benjamin. He sent the rest of the people to their own tents.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:1-2",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-horns",
+     "cls": "action-interpreted",
+     "why": "Saul blew the trumpet throughout all the land (13:3).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 3.0,
+     "gap": 0.2
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan struck the garrison of the Philistines that was in Geba, and the Philistines heard of it. Saul blew the trumpet throughout all the land,",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[proclaiming] Let the Hebrews hear!",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All Israel heard that Saul had struck the garrison of the Philistines, and also that Israel was considered an abomination to the Philistines. The people were gathered together after Saul to Gilgal.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The Philistines assembled themselves together to fight with Israel: thirty thousand chariots, six thousand horsemen, and people as the sand which is on the seashore in multitude. They came up and encamped in Michmash, eastward of Beth Aven. When the men of Israel saw that they were in trouble (for the people were distressed), then the people hid themselves in caves, in thickets, in rocks, in tombs, and in pits.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:5-6",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "num-murmur",
+     "cls": "action-interpreted",
+     "why": "The people hid themselves in caves and thickets (13:6).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "1.5.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now some of the Hebrews had gone over the Jordan to the land of Gad and Gilead; but as for Saul, he was yet in Gilgal, and all the people followed him trembling.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:7",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Seven days",
+   "ref": "1SA 13:8-15",
+   "purpose": "Saul offers the sacrifice himself; Samuel arrives.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.p1"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] He stayed seven days, according to the time set by Samuel; but Samuel didn’t come to Gilgal, and the people were scattering from him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[restless, low] Seven days… and still no Samuel.",
+     "cls": "dramatized",
+     "ref": "1SA 13:8",
+     "why": "He waited seven days, but Samuel didn't come, and the people scattered (13:8).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[impatient] Bring the burnt offering to me here, and the peace offerings.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He offered the burnt offering. It came to pass that as soon as he had finished offering the burnt offering, behold, Samuel came; and Saul went out to meet him, that he might greet him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:9-10",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "lev-altar",
+     "cls": "action-interpreted",
+     "why": "He offered the burnt offering (13:9).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Samuel came (13:10).",
+     "distance": "mid",
+     "gain": -10,
+     "gap": 0.2
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[shocked] What have you done?",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "saul",
+     "text": "[defensive] Because I saw that the people were scattered from me, and that you didn’t come within the days appointed, and that the Philistines assembled themselves together at Michmash, therefore I said, ‘Now the Philistines will come down on me to Gilgal, and I haven’t entreated the favor of the LORD.’ I forced myself therefore, and offered the burnt offering.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:11-12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[stern] You have done foolishly. You have not kept the commandment of the LORD your God, which he commanded you; for now the LORD would have established your kingdom on Israel forever. But now your kingdom will not continue. The LORD has sought for himself a man after his own heart, and the LORD has appointed him to be prince over his people, because you have not kept that which the LORD commanded you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:13-14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Samuel arose, and went from Gilgal to Gibeah of Benjamin. Saul counted the people who were present with him, about six hundred men.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:15",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "No smith in Israel",
+   "ref": "1SA 13:16-23",
+   "purpose": "The raiders; no sword in Israel but Saul's and Jonathan's.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-market",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Saul, and Jonathan his son, and the people who were present with them, stayed in Geba of Benjamin; but the Philistines encamped in Michmash. The raiders came out of the camp of the Philistines in three companies: one company turned to the way that leads to Ophrah, to the land of Shual;",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:16-17",
+     "gap": 0.7
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "another company turned the way to Beth Horon; and another company turned the way of the border that looks down on the valley of Zeboim toward the wilderness. Now there was no blacksmith found throughout all the land of Israel,",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:18-19",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[scornful] Lest the Hebrews make themselves swords or spears",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "but all the Israelites went down to the Philistines, each man to sharpen his own plowshare, mattock, ax, and sickle. The price was one payim each to sharpen mattocks, plowshares, pitchforks, axes, and goads. So it came to pass in the day of battle that neither sword nor spear was found in the hand of any of the people who were with Saul and Jonathan; but Saul and Jonathan his son had them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:20-22",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-forge",
+     "cls": "action-interpreted",
+     "why": "All Israel went down to the Philistines to sharpen their tools (13:20).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "3.4.start",
+     "offset": 2.0
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The garrison of the Philistines went out to the pass of Michmash.",
+     "cls": "scripture-exact",
+     "ref": "1SA 13:23",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_14: Episode = {
+ "id": "1SA-14",
+ "version": 1,
+ "title": "Jonathan's Daring",
+ "translation": "WEB",
+ "refs": [
+  "1SA 14:1-52"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Jonathan and his armor bearer climb to a Philistine garrison alone, the earth quakes, and Israel routs the enemy — but Saul's rash oath almost costs his son his life.",
+ "setting": "The crags between Geba and Michmash, the forest, and the camp of Israel.",
+ "disclaimer": "Jonathan's Daring is a dramatized adaptation inspired by First Samuel chapter 14. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["deu-plains", "jos-battle", "loc-kt-wind", "mus-jdg-motif", "mus-job-court", "mus-jos-motif", "num-camp", "sam-climb", "sam-crowd-shout", "sam-lots", "sam-panic-camp"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "armor": "support:armor-bearer",
+  "israel": "support:israel",
+  "jonathan": "jonathan@cinema",
+  "phil_guard": "support:philistine-guard",
+  "priest": "support:ahijah",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Up the crag",
+   "ref": "1SA 14:1-15",
+   "purpose": "Jonathan and his armor bearer climb to the Philistine garrison.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jos-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Jonathan's Daring. A dramatized adaptation, inspired by First Samuel chapter fourteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[low, daring] Come! Let’s go over to the Philistines’ garrison that is on the other side.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But he didn’t tell his father. Saul stayed in the uttermost part of Gibeah under the pomegranate tree which is in Migron; and the people who were with him were about six hundred men, including Ahijah the son of Ahitub, Ichabod’s brother, the son of Phinehas, the son of Eli the priest of the LORD in Shiloh, wearing an ephod. The people didn’t know that Jonathan was gone.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:1-3",
+     "gap": 0.7
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Between the passes, by which Jonathan sought to go over to the Philistines’ garrison, there was a rocky crag on the one side and a rocky crag on the other side; and the name of the one was Bozez, and the name of the other Seneh. The one crag rose up on the north in front of Michmash, and the other on the south in front of Geba.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:4-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[eager] Come! Let’s go over to the garrison of these uncircumcised. It may be that the LORD will work for us, for there is no restraint on the LORD to save by many or by few.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "armor",
+     "text": "[loyal] Do all that is in your heart. Go, and behold, I am with you according to your heart.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[planning] Behold, we will pass over to the men, and we will reveal ourselves to them. If they say this to us, ‘Wait until we come to you!’ then we will stand still in our place and will not go up to them. But if they say this, ‘Come up to us!’ then we will go up, for the LORD has delivered them into our hand. This shall be the sign to us.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:8-10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Both of them revealed themselves to the garrison of the Philistines;",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:11",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[mocking] Behold, the Hebrews are coming out of the holes where they had hidden themselves!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The men of the garrison answered Jonathan and his armor bearer,",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:12",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[taunting] Come up to us, and we will show you something!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[eager] Come up after me, for the LORD has delivered them into the hand of Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan climbed up on his hands and on his feet, and his armor bearer after him, and they fell before Jonathan; and his armor bearer killed them after him. That first slaughter, which Jonathan and his armor bearer made, was about twenty men, within as it were half a furrow’s length in an acre of land.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:13-14",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-climb",
+     "cls": "action-interpreted",
+     "why": "Jonathan climbed up on his hands and feet (14:13).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "1.12.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "There was a trembling in the camp, in the field, and among all the people; the garrison and the raiders also trembled; and the earth quaked, so there was an exceedingly great trembling.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:15",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-panic-camp",
+     "cls": "action-interpreted",
+     "why": "There was a trembling in the camp… the earth quaked (14:15).",
+     "distance": "mid",
+     "gain": -7,
+     "seconds": 6.0,
+     "at": "1.13.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The rash oath",
+   "ref": "1SA 14:16-30",
+   "purpose": "The rout of the Philistines; Saul's curse; Jonathan tastes honey.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The watchmen of Saul in Gibeah of Benjamin looked; and behold, the multitude melted away and scattered.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[commanding] Count now, and see who is missing from us.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When they had counted, behold, Jonathan and his armor bearer were not there.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[urgent] Bring God’s ark here.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "For God’s ark was with the children of Israel at that time. While Saul talked to the priest, the tumult that was in the camp of the Philistines went on and increased;",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:18-19",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[abrupt] Withdraw your hand!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul and all the people who were with him were gathered together, and came to the battle; and behold, they were all striking each other with their swords in very great confusion. Now the Hebrews who were with the Philistines before and who went up with them into the camp from all around, even they also turned to be with the Israelites who were with Saul and Jonathan.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:20-21",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "Every man's sword was against his fellow (14:20).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "2.7.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Likewise all the men of Israel who had hidden themselves in the hill country of Ephraim, when they heard that the Philistines fled, even they also followed hard after them in the battle. So the LORD saved Israel that day; and the battle passed over by Beth Aven. The men of Israel were distressed that day; for Saul had adjured the people,",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:22-24",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "saul",
+     "text": "[stern] Cursed is the man who eats any food until it is evening, and I am avenged of my enemies.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So none of the people tasted food. All the people came into the forest; and there was honey on the ground. When the people had come to the forest, behold, honey was dripping, but no one put his hand to his mouth, for the people feared the oath.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:24-26",
+     "gap": 0.7
+    },
+    {
+     "id": "2.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But Jonathan didn’t hear when his father commanded the people with the oath. Therefore he put out the end of the rod that was in his hand and dipped it in the honeycomb, and put his hand to his mouth; and his eyes brightened. Then one of the people answered,",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:27-28",
+     "gap": 0.5
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[tasting, surprised] Honey… my eyes are brighter already.",
+     "cls": "dramatized",
+     "ref": "1SA 14:27",
+     "why": "He dipped the rod in the honeycomb, and his eyes brightened (14:27).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "israel",
+     "text": "[warning] Your father directly commanded the people with an oath, saying, ‘Cursed is the man who eats food today.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:28",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So the people were faint.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:28",
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[frustrated] My father has troubled the land. Please look how my eyes have brightened because I tasted a little of this honey. How much more, if perhaps the people had eaten freely today of the plunder of their enemies which they found? For now there has been no great slaughter among the Philistines.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:29-30",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Jonathan's life",
+   "ref": "1SA 14:31-52",
+   "purpose": "The lot falls on Jonathan; the people rescue him.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] They struck the Philistines that day from Michmash to Aijalon. The people were very faint; and the people pounced on the plunder, and took sheep, cattle, and calves, and killed them on the ground; and the people ate them with the blood. Then they told Saul,",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:31-33",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "israel",
+     "text": "[alarmed] Behold, the people are sinning against the LORD, in that they eat meat with the blood.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[angry] You have dealt treacherously. Roll a large stone to me today!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:33",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[commanding] Disperse yourselves among the people, and tell them, ‘Every man bring me here his ox, and every man his sheep, and kill them here, and eat; and don’t sin against the LORD in eating meat with the blood.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:34",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "All the people brought every man his ox with him that night, and killed them there. Saul built an altar to the LORD. This was the first altar that he built to the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:34-35",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[eager] Let’s go down after the Philistines by night, and take plunder among them until the morning light. Let’s not leave a man of them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:36",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "israel",
+     "text": "[agreeing] Do whatever seems good to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:36",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "priest",
+     "text": "[cautious] Let’s draw near here to God.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:36",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "line",
+     "who": "saul",
+     "text": "[praying] Shall I go down after the Philistines? Will you deliver them into the hand of Israel?",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:37",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But he didn’t answer him that day.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:37",
+     "gap": 0.5
+    },
+    {
+     "id": "3.11",
+     "kind": "line",
+     "who": "saul",
+     "text": "[grim] Draw near here, all you chiefs of the people, and know and see in whom this sin has been today. For as the LORD lives, who saves Israel, though it is in Jonathan my son, he shall surely die.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:38-39",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But there was not a man among all the people who answered him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:39",
+     "gap": 0.5
+    },
+    {
+     "id": "3.13",
+     "kind": "line",
+     "who": "saul",
+     "text": "[grim] You be on one side, and I and Jonathan my son will be on the other side.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:40",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.14",
+     "kind": "line",
+     "who": "israel",
+     "text": "[reluctant] Do what seems good to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:40",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.15",
+     "kind": "line",
+     "who": "saul",
+     "text": "[praying] Show the right.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:41",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.16",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan and Saul were chosen, but the people escaped.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:41",
+     "gap": 0.5
+    },
+    {
+     "id": "3.17",
+     "kind": "line",
+     "who": "saul",
+     "text": "[grim] Cast lots between me and Jonathan my son.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:42",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.18",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan was selected.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:42",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-lots",
+     "cls": "action-interpreted",
+     "why": "Cast lots between me and Jonathan my son (14:42).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "3.18.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.19",
+     "kind": "line",
+     "who": "saul",
+     "text": "[demanding] Tell me what you have done!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:43",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.20",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan told him,",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:43",
+     "gap": 0.5
+    },
+    {
+     "id": "3.21",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[quiet, honest] I certainly did taste a little honey with the end of the rod that was in my hand; and behold, I must die.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:43",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.22",
+     "kind": "line",
+     "who": "saul",
+     "text": "[cold] God do so and more also; for you shall surely die, Jonathan.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:44",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.23",
+     "kind": "line",
+     "who": "israel",
+     "text": "[defiant] Shall Jonathan die, who has worked this great salvation in Israel? Far from it! As the LORD lives, there shall not one hair of his head fall to the ground, for he has worked with God today!",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:45",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.24",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So the people rescued Jonathan, so he didn’t die. Then Saul went up from following the Philistines; and the Philistines went to their own place. Now when Saul had taken the kingdom over Israel, he fought against all his enemies on every side: against Moab, and against the children of Ammon, and against Edom, and against the kings of Zobah, and against the Philistines. Wherever he turned himself, he defeated them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:45-47",
+     "gap": 0.7
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "So the people rescued Jonathan (14:45).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "3.24.start",
+     "offset": 2.0
+    },
+    {
+     "id": "3.25",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He did valiantly and struck the Amalekites, and delivered Israel out of the hands of those who plundered them. Now the sons of Saul were Jonathan, Ishvi, and Malchishua; and the names of his two daughters were these: the name of the firstborn Merab, and the name of the younger Michal.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:48-49",
+     "gap": 0.7
+    },
+    {
+     "id": "3.26",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The name of Saul’s wife was Ahinoam the daughter of Ahimaaz. The name of the captain of his army was Abner the son of Ner, Saul’s uncle. Kish was the father of Saul, and Ner the father of Abner was the son of Abiel. There was severe war against the Philistines all the days of Saul; and when Saul saw any mighty man or any valiant man, he took him into his service.",
+     "cls": "scripture-exact",
+     "ref": "1SA 14:50-52",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_15: Episode = {
+ "id": "1SA-15",
+ "version": 1,
+ "title": "To Obey Is Better",
+ "translation": "WEB",
+ "refs": [
+  "1SA 15:1-35"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Sent to destroy Amalek, Saul spares the king and the best of the flocks. Samuel confronts him: to obey is better than sacrifice — and the kingdom is torn from him.",
+ "setting": "The wilderness of Amalek, Carmel, and Gilgal.",
+ "disclaimer": "To Obey Is Better is a dramatized adaptation inspired by First Samuel chapter 15. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-wilderness", "job-estate", "job-tear", "jos-battle", "loc-kt-wind", "mus-jdg-motif", "mus-job-calamity", "mus-job-court", "sam-flocks"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "agag": "support:agag",
+  "courier": "support:courier",
+  "lord": "the-lord@cinema",
+  "samuel": "samuel@old",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Amalek",
+   "ref": "1SA 15:1-9",
+   "purpose": "The command, the battle, and the best of the spoil spared.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] To Obey Is Better. A dramatized adaptation, inspired by First Samuel chapter fifteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[solemn] The LORD sent me to anoint you to be king over his people, over Israel. Now therefore listen to the voice of the LORD’s words. The LORD of Armies says, ‘I remember what Amalek did to Israel, how he set himself against him on the way when he came up out of Egypt.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:1-2",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[solemn] Now go and strike Amalek, and utterly destroy all that they have, and don’t spare them; but kill both man and woman, infant and nursing baby, ox and sheep, camel and donkey.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul summoned the people, and counted them in Telaim, two hundred thousand footmen and ten thousand men of Judah. Saul came to the city of Amalek, and set an ambush in the valley.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:4-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[urgent] Go, depart, go down from among the Amalekites, lest I destroy you with them; for you showed kindness to all the children of Israel when they came up out of Egypt.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So the Kenites departed from among the Amalekites. Saul struck the Amalekites, from Havilah as you go to Shur, which is before Egypt. He took Agag the king of the Amalekites alive, and utterly destroyed all the people with the edge of the sword.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:6-8",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "Saul struck the Amalekites (15:7).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "1.5.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But Saul and the people spared Agag and the best of the sheep, of the cattle, of the fat calves, of the lambs, and all that was good, and were not willing to utterly destroy them; but everything that was vile and refuse, that they destroyed utterly.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:9",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "Saul and the people spared the best of the sheep and cattle (15:9).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "1.6.start",
+     "offset": 2.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Bleating of the sheep",
+   "ref": "1SA 15:10-23",
+   "purpose": "Samuel confronts Saul: to obey is better than sacrifice.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "job-estate",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Then the LORD’s word came to Samuel,",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:10",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grieved] It grieves me that I have set up Saul to be king, for he has turned back from following me, and has not performed my commandments.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:11",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Samuel was angry; and he cried to the LORD all night. Samuel rose early to meet Saul in the morning; and Samuel was told,",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:11-12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "courier",
+     "text": "[reporting] Saul came to Carmel, and behold, he set up a monument for himself, turned, passed on, and went down to Gilgal.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Samuel came to Saul;",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:13",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[proud, cheerful] You are blessed by the LORD! I have performed the commandment of the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[sharp] Then what does this bleating of the sheep in my ears and the lowing of the cattle which I hear mean?",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-flocks",
+     "cls": "action-interpreted",
+     "why": "What then does this bleating of the sheep in my ears mean? (15:14).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "2.7.start",
+     "offset": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[evasive] They have brought them from the Amalekites; for the people spared the best of the sheep and of the cattle, to sacrifice to the LORD your God. We have utterly destroyed the rest.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[stern] Stay, and I will tell you what the LORD said to me last night.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "saul",
+     "text": "[uneasy] Say on.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] Though you were little in your own sight, weren’t you made the head of the tribes of Israel? The LORD anointed you king over Israel; and the LORD sent you on a journey, and said, ‘Go, and utterly destroy the sinners the Amalekites, and fight against them until they are consumed.’ Why then didn’t you obey the LORD’s voice, but took the plunder, and did that which was evil in the LORD’s sight?",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:17-19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "saul",
+     "text": "[defensive] But I have obeyed the LORD’s voice, and have gone the way which the LORD sent me, and have brought Agag the king of Amalek, and have utterly destroyed the Amalekites. But the people took of the plunder, sheep and cattle, the best of the devoted things, to sacrifice to the LORD your God in Gilgal.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:20-21",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[thundering] Has the LORD as great delight in burnt offerings and sacrifices, as in obeying the LORD’s voice? Behold, to obey is better than sacrifice, and to listen than the fat of rams. For rebellion is as the sin of witchcraft, and stubbornness is as idolatry and teraphim. Because you have rejected the LORD’s word, he has also rejected you from being king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:22-23",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The kingdom torn",
+   "ref": "1SA 15:24-35",
+   "purpose": "Saul's confession, the torn robe, and Agag.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[broken] I have sinned; for I have transgressed the commandment of the LORD and your words, because I feared the people and obeyed their voice. Now therefore, please pardon my sin, and turn again with me, that I may worship the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:24-25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[final] I will not return with you; for you have rejected the LORD’s word, and the LORD has rejected you from being king over Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:26",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "job-tear",
+     "cls": "action-interpreted",
+     "why": "He took hold of the skirt of his robe, and it tore (15:27).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 2.0,
+     "gap": 0.2
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "As Samuel turned around to go away, Saul grabbed the skirt of his robe, and it tore.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:27",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] The LORD has torn the kingdom of Israel from you today, and has given it to a neighbor of yours who is better than you. Also the Strength of Israel will not lie nor repent; for he is not a man, that he should repent.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:28-29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "saul",
+     "text": "[pleading] I have sinned; yet please honor me now before the elders of my people and before Israel, and come back with me, that I may worship the LORD your God.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:30",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Samuel went back with Saul; and Saul worshiped the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:31",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[cold] Bring Agag the king of the Amalekites here to me!",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Agag came to him cheerfully.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:32",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "line",
+     "who": "agag",
+     "text": "[hopeful] Surely the bitterness of death is past.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.10",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[terrible] As your sword has made women childless, so your mother will be childless among women!",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Samuel cut Agag in pieces before the LORD in Gilgal. Then Samuel went to Ramah; and Saul went up to his house to Gibeah of Saul. Samuel came no more to see Saul until the day of his death, but Samuel mourned for Saul. The LORD grieved that he had made Saul king over Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 15:33-35",
+     "gap": 1.4
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grieving, quiet] Saul… Saul.",
+     "cls": "dramatized",
+     "ref": "1SA 15:35",
+     "why": "Samuel mourned for Saul (15:35).",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_16: Episode = {
+ "id": "1SA-16",
+ "version": 1,
+ "title": "The LORD Looks at the Heart",
+ "translation": "WEB",
+ "refs": [
+  "1SA 16:1-23"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Samuel goes to Bethlehem to anoint a new king. One by one Jesse's sons pass by — until the youngest is called in from the sheep. Then David's harp soothes troubled Saul.",
+ "setting": "Bethlehem, at Jesse's house, then Saul's court at Gibeah.",
+ "disclaimer": "The LORD Looks at the Heart is a dramatized adaptation inspired by First Samuel chapter 16. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-night-palace", "job-estate", "loc-kt-steps", "mus-psa-motif", "mus-rut-motif", "sam-lyre", "sam-oil"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "israel": "support:israel",
+  "jesse": "support:jesse",
+  "lord": "the-lord@cinema",
+  "samuel": "samuel@old",
+  "saul": "saul@cinema",
+  "servants": "support:servants"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Anointed in Bethlehem",
+   "ref": "1SA 16:1-13",
+   "purpose": "Samuel goes to Jesse; the LORD looks at the heart; David is anointed.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-rut-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-estate",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The LORD Looks at the Heart. A dramatized adaptation, inspired by First Samuel chapter sixteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle, firm] How long will you mourn for Saul, since I have rejected him from being king over Israel? Fill your horn with oil, and go. I will send you to Jesse the Bethlehemite, for I have provided a king for myself among his sons.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:1",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[afraid] How can I go? If Saul hears it, he will kill me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "lord",
+     "text": "[calm] Take a heifer with you, and say, ‘I have come to sacrifice to the LORD.’ Call Jesse to the sacrifice, and I will show you what you shall do. You shall anoint to me him whom I name to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:2-3",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Samuel did that which the LORD spoke, and came to Bethlehem. The elders of the city came to meet him trembling,",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "israel",
+     "text": "[trembling] Do you come peaceably?",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[reassuring] Peaceably; I have come to sacrifice to the LORD. Sanctify yourselves, and come with me to the sacrifice.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He sanctified Jesse and his sons, and called them to the sacrifice. When they had come, he looked at Eliab,",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:5-6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[impressed] Surely the LORD’s anointed is before him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "lord",
+     "text": "[gentle] Don’t look on his face, or on the height of his stature, because I have rejected him; for I don’t see as man sees. For man looks at the outward appearance, but the LORD looks at the heart.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:7",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Jesse called Abinadab, and made him pass before Samuel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:8",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[quiet] The LORD has not chosen this one, either.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Jesse made Shammah to pass by.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:9",
+     "gap": 0.5
+    },
+    {
+     "id": "1.13",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[quiet] The LORD has not chosen this one, either.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jesse made seven of his sons to pass before Samuel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:10",
+     "gap": 0.5
+    },
+    {
+     "id": "1.15",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[puzzled] The LORD has not chosen these.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:10",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.16",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[searching] Are all your children here?",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.17",
+     "kind": "line",
+     "who": "jesse",
+     "text": "[surprised] There remains yet the youngest. Behold, he is keeping the sheep.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.18",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[firm] Send and get him, for we will not sit down until he comes here.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "He sent, and brought him in (16:12).",
+     "distance": "mid",
+     "gain": -10,
+     "gap": 0.2
+    },
+    {
+     "id": "1.19",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He sent, and brought him in. Now he was ruddy, with a handsome face and good appearance.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:12",
+     "gap": 0.5
+    },
+    {
+     "id": "1.20",
+     "kind": "line",
+     "who": "lord",
+     "text": "[joyful, sure] Arise! Anoint him, for this is he.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:12",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.21",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Samuel took the horn of oil and anointed him in the middle of his brothers. Then the LORD’s Spirit came mightily on David from that day forward. So Samuel rose up and went to Ramah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:13",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-oil",
+     "cls": "action-interpreted",
+     "why": "Samuel took the horn of oil (16:13).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "1.21.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "jesse",
+     "text": "[stunned, whispering] David… my youngest.",
+     "cls": "dramatized",
+     "ref": "1SA 16:13",
+     "why": "Samuel anointed him in the middle of his brothers (16:13).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The harp",
+   "ref": "1SA 16:14-23",
+   "purpose": "An evil spirit troubles Saul; David plays and Saul is refreshed.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-psa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Now the LORD’s Spirit departed from Saul, and an evil spirit from the LORD troubled him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "servants",
+     "text": "[worried] See now, an evil spirit from God troubles you. Let our lord now command your servants who are in front of you to seek out a man who is a skillful player on the harp. Then when the evil spirit from God is on you, he will play with his hand, and you will be well.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:15-16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[weary] Provide me now a man who can play well, and bring him to me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then one of the young men answered",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:18",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "servants",
+     "text": "[eager] Behold, I have seen a son of Jesse the Bethlehemite who is skillful in playing, a mighty man of valor, a man of war, prudent in speech, and a handsome person; and the LORD is with him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore Saul sent messengers to Jesse,",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:19",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "saul",
+     "text": "[commanding] Send me David your son, who is with the sheep.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jesse took a donkey loaded with bread, a container of wine, and a young goat, and sent them by David his son to Saul. David came to Saul and stood before him. He loved him greatly; and he became his armor bearer. Saul sent to Jesse,",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:20-22",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "saul",
+     "text": "[pleased] Please let David stand before me, for he has found favor in my sight.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the spirit from God was on Saul, David took the harp and played with his hand; so Saul was refreshed and was well, and the evil spirit departed from him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 16:23",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-lyre",
+     "cls": "action-interpreted",
+     "why": "David took the harp and played with his hand (16:23).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 8.0,
+     "at": "2.10.start",
+     "offset": 0.5,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_17: Episode = {
+ "id": "1SA-17",
+ "version": 1,
+ "title": "David and Goliath",
+ "translation": "WEB",
+ "refs": [
+  "1SA 17:1-58"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "For forty days a giant defies the armies of Israel. A shepherd boy brings bread to his brothers, hears the challenge, and goes out with a sling and five smooth stones — in the name of the LORD.",
+ "setting": "The valley of Elah, between the armies of Israel and the Philistines.",
+ "disclaimer": "David and Goliath is a dramatized adaptation inspired by First Samuel chapter 17. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1sa-sling", "1sa-valley", "jos-horns", "mus-jdg-motif", "mus-jos-motif", "mus-psa-motif", "mus-rut-motif", "num-camp", "sam-armor", "sam-crowd-shout", "sam-giant-steps", "sam-stream", "trailer-boom"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abner": "abner@cinema",
+  "david": "david@cinema",
+  "eliab": "support:eliab",
+  "goliath": "support:goliath",
+  "israel": "support:israel",
+  "jesse": "support:jesse",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The giant",
+   "ref": "1SA 17:1-11",
+   "purpose": "The armies face each other in the valley of Elah; Goliath's challenge.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "1sa-valley",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] David and Goliath. A dramatized adaptation, inspired by First Samuel chapter seventeen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now the Philistines gathered together their armies to battle; and they were gathered together at Socoh, which belongs to Judah, and encamped between Socoh and Azekah in Ephesdammim. Saul and the men of Israel were gathered together, and encamped in the valley of Elah, and set the battle in array against the Philistines.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:1-2",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The Philistines stood on the mountain on the one side, and Israel stood on the mountain on the other side: and there was a valley between them. A champion out of the camp of the Philistines named Goliath of Gath, whose height was six cubits and a span went out. He had a helmet of bronze on his head, and he wore a coat of mail; and the weight of the coat was five thousand shekels of bronze.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:3-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-giant-steps",
+     "cls": "action-interpreted",
+     "why": "A champion came out of the camp of the Philistines, named Goliath (17:4).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He had bronze shin armor on his legs and a bronze javelin between his shoulders. The staff of his spear was like a weaver’s beam; and his spear’s head weighed six hundred shekels of iron. His shield bearer went before him. He stood and cried to the armies of Israel,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:6-8",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "goliath",
+     "text": "[booming, mocking] Why have you come out to set your battle in array? Am I not a Philistine, and you servants to Saul? Choose a man for yourselves, and let him come down to me. If he is able to fight with me and kill me, then will we be your servants; but if I prevail against him and kill him, then you will be our servants and serve us.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:8-9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "goliath",
+     "text": "[roaring] I defy the armies of Israel today! Give me a man, that we may fight together!",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Saul and all Israel heard those words of the Philistine, they were dismayed and greatly afraid.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:11",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "David comes to the camp",
+   "ref": "1SA 17:12-30",
+   "purpose": "Jesse sends David with food; David hears the challenge.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-rut-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Now David was the son of that Ephrathite of Bethlehem Judah, whose name was Jesse; and he had eight sons. The man was an elderly old man in the days of Saul. The three oldest sons of Jesse had gone after Saul to the battle; and the names of his three sons who went to the battle were Eliab the firstborn, and next to him Abinadab, and the third Shammah. David was the youngest; and the three oldest followed Saul.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:12-14",
+     "gap": 0.7
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now David went back and forth from Saul to feed his father’s sheep at Bethlehem. The Philistine came near morning and evening, and presented himself forty days.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:15-16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "jesse",
+     "text": "[fatherly] Now take for your brothers an ephah of this parched grain and these ten loaves, and carry them quickly to the camp to your brothers; and bring these ten cheeses to the captain of their thousand; and see how your brothers are doing, and bring back news.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:17-18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Saul, and they, and all the men of Israel were in the valley of Elah, fighting with the Philistines. David rose up early in the morning and left the sheep with a keeper, and took the provisions and went, as Jesse had commanded him. He came to the place of the wagons as the army which was going out to the fight shouted for the battle. Israel and the Philistines put the battle in array, army against army.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:19-21",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "jos-horns",
+     "cls": "action-interpreted",
+     "why": "The army was going out to the battle line, shouting for the battle (17:20).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "2.4.start",
+     "offset": 3.0
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David left his baggage in the hand of the keeper of the baggage and ran to the army, and came and greeted his brothers. As he talked with them, behold, the champion, the Philistine of Gath, Goliath by name, came up out of the ranks of the Philistines, and said the same words; and David heard them. All the men of Israel, when they saw the man, fled from him and were terrified.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:22-24",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "israel",
+     "text": "[awed, frightened] Have you seen this man who has come up? He has surely come up to defy Israel. The king will give great riches to the man who kills him, and will give him his daughter, and will make his father’s house tax-free in Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David spoke to the men who stood by him,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:26",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[indignant] What shall be done to the man who kills this Philistine and takes away the reproach from Israel? For who is this uncircumcised Philistine, that he should defy the armies of the living God?",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:26",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The people answered him in this way,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:27",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "israel",
+     "text": "[telling] So shall it be done to the man who kills him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:27",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Eliab his oldest brother heard when he spoke to the men; and Eliab’s anger burned against David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:28",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "eliab",
+     "text": "[angry] Why have you come down? With whom have you left those few sheep in the wilderness? I know your pride and the evil of your heart; for you have come down that you might see the battle.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:28",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "david",
+     "text": "[innocent] What have I now done? Is there not a cause?",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He turned away from him toward another, and spoke like that again; and the people answered him again the same way.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:30",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Five smooth stones",
+   "ref": "1SA 17:31-40",
+   "purpose": "David before Saul; the lion and the bear; stones from the brook.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-psa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] When the words were heard which David spoke, they rehearsed them before Saul; and he sent for him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:31",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[brave] Let no man’s heart fail because of him. Your servant will go and fight with this Philistine.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[doubtful] You are not able to go against this Philistine to fight with him; for you are but a youth, and he a man of war from his youth.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:33",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "david",
+     "text": "[earnest] Your servant was keeping his father’s sheep; and when a lion or a bear came and took a lamb out of the flock, I went out after him, struck him, and rescued it out of his mouth. When he arose against me, I caught him by his beard, struck him, and killed him. Your servant struck both the lion and the bear. This uncircumcised Philistine shall be as one of them, since he has defied the armies of the living God.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:34-36",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[certain] The LORD, who delivered me out of the paw of the lion and out of the paw of the bear, will deliver me out of the hand of this Philistine.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:37",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[moved] Go! The LORD will be with you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:37",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul dressed David with his clothing. He put a helmet of bronze on his head, and he clad him with a coat of mail. David strapped his sword on his clothing and he tried to move, for he had not tested it.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:38-39",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-armor",
+     "cls": "action-interpreted",
+     "why": "Saul dressed David with his clothing, and a helmet of bronze (17:38).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "3.7.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[plain] I can’t go with these, for I have not tested them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:39",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David took them off. He took his staff in his hand, and chose for himself five smooth stones out of the brook, and put them in the pouch of his shepherd’s bag which he had. His sling was in his hand; and he came near to the Philistine.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:39-40",
+     "gap": 1.4
+    },
+    {
+     "id": "3.fx2",
+     "kind": "sfx",
+     "sound": "sam-stream",
+     "cls": "action-interpreted",
+     "why": "He chose five smooth stones out of the brook (17:40).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "3.9.start",
+     "offset": 2.0
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[quiet, choosing] One… two… three… four… five.",
+     "cls": "dramatized",
+     "ref": "1SA 17:40",
+     "why": "He chose for himself five smooth stones out of the brook (17:40).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "In the name of the LORD",
+   "ref": "1SA 17:41-58",
+   "purpose": "David faces Goliath; the stone; the giant falls.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b4-mus",
+     "layer": "music",
+     "sound": "mus-jos-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 30,
+     "tail": 3,
+     "from": "4.2"
+    },
+    {
+     "id": "b4-env",
+     "layer": "environment",
+     "sound": "1sa-valley",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "4.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] The Philistine walked and came near to David; and the man who bore the shield went before him. When the Philistine looked around and saw David, he disdained him; for he was but a youth, and ruddy, and had a good looking face.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:41-42",
+     "gap": 0.5
+    },
+    {
+     "id": "4.2",
+     "kind": "line",
+     "who": "goliath",
+     "text": "[scornful] Am I a dog, that you come to me with sticks?",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:43",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The Philistine cursed David by his gods.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:43",
+     "gap": 0.5
+    },
+    {
+     "id": "4.4",
+     "kind": "line",
+     "who": "goliath",
+     "text": "[threatening] Come to me, and I will give your flesh to the birds of the sky and to the animals of the field.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:44",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[ringing, bold] You come to me with a sword, with a spear, and with a javelin; but I come to you in the name of the LORD of Armies, the God of the armies of Israel, whom you have defied.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:45",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "4.6",
+     "kind": "line",
+     "who": "david",
+     "text": "[ringing, bold] Today, the LORD will deliver you into my hand. I will strike you and take your head from off you. I will give the dead bodies of the army of the Philistines today to the birds of the sky and to the wild animals of the earth, that all the earth may know that there is a God in Israel,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:46",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "4.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[ringing, bold] and that all this assembly may know that the LORD doesn’t save with sword and spear; for the battle is the LORD’s, and he will give you into our hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:47",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the Philistine arose, and walked and came near to meet David, David hurried and ran toward the army to meet the Philistine. David put his hand in his bag, took a stone and slung it, and struck the Philistine in his forehead. The stone sank into his forehead, and he fell on his face to the earth.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:48-49",
+     "gap": 0.7
+    },
+    {
+     "id": "4.fx2",
+     "kind": "sfx",
+     "sound": "trailer-boom",
+     "cls": "action-interpreted",
+     "why": "The stone sank into his forehead, and he fell on his face (17:49).",
+     "distance": "mid",
+     "gain": -8,
+     "at": "4.8.start",
+     "offset": 7.0
+    },
+    {
+     "id": "4.fx1",
+     "kind": "sfx",
+     "sound": "1sa-sling",
+     "cls": "action-interpreted",
+     "why": "David put his hand in his bag, took a stone, and slung it (17:49).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 3.0,
+     "at": "4.8.start",
+     "offset": 4.0
+    },
+    {
+     "id": "4.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David prevailed over the Philistine with a sling and with a stone, and struck the Philistine and killed him; but there was no sword in David’s hand. Then David ran, stood over the Philistine, took his sword, drew it out of its sheath, killed him, and cut off his head with it. When the Philistines saw that their champion was dead, they fled.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:50-51",
+     "gap": 0.7
+    },
+    {
+     "id": "4.p1",
+     "kind": "line",
+     "who": "israel",
+     "text": "[stunned, then roaring] He's down — the giant is down!",
+     "cls": "dramatized",
+     "ref": "1SA 17:51-52",
+     "why": "The Philistines saw their champion was dead; the men of Israel shouted (17:51–52).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "4.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The men of Israel and of Judah arose and shouted, and pursued the Philistines as far as Gai and to the gates of Ekron. The wounded of the Philistines fell down by the way to Shaaraim, even to Gath and to Ekron. The children of Israel returned from chasing after the Philistines, and they plundered their camp. David took the head of the Philistine and brought it to Jerusalem, but he put his armor in his tent.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:52-54",
+     "gap": 0.7
+    },
+    {
+     "id": "4.fx3",
+     "kind": "sfx",
+     "sound": "sam-crowd-shout",
+     "cls": "action-interpreted",
+     "why": "The men of Israel and of Judah arose and shouted (17:52).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 4.0,
+     "at": "4.10.start",
+     "offset": 0.5
+    },
+    {
+     "id": "4.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Saul saw David go out against the Philistine,",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:55",
+     "gap": 0.5
+    },
+    {
+     "id": "4.12",
+     "kind": "line",
+     "who": "saul",
+     "text": "[curious] Abner, whose son is this youth?",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:55",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.13",
+     "kind": "line",
+     "who": "abner",
+     "text": "[unsure] As your soul lives, O king, I can’t tell.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:55",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.14",
+     "kind": "line",
+     "who": "saul",
+     "text": "[sharp] Inquire whose son the young man is!",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:56",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "As David returned from the slaughter of the Philistine, Abner took him and brought him before Saul with the head of the Philistine in his hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:57",
+     "gap": 0.5
+    },
+    {
+     "id": "4.16",
+     "kind": "line",
+     "who": "saul",
+     "text": "[warm, curious] Whose son are you, you young man?",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:58",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "4.17",
+     "kind": "line",
+     "who": "david",
+     "text": "[humble] I am the son of your servant Jesse the Bethlehemite.",
+     "cls": "scripture-exact",
+     "ref": "1SA 17:58",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_18: Episode = {
+ "id": "1SA-18",
+ "version": 1,
+ "title": "Saul Has Slain His Thousands",
+ "translation": "WEB",
+ "refs": [
+  "1SA 18:1-30"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Jonathan loves David as his own soul. The women sing of David's ten thousands, and Saul's jealousy turns to spears and schemes.",
+ "setting": "Saul's house at Gibeah, and the towns of Israel after the battle.",
+ "disclaimer": "Saul Has Slain His Thousands is a dramatized adaptation inspired by First Samuel chapter 18. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1sa-spear", "2sa-dance", "dan-night-palace", "hos-village", "loc-kt-cloth", "mus-1sa-motif", "mus-job-calamity", "mus-psa-motif", "sam-lyre"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "david": "david@cinema",
+  "michal": "michal@cinema",
+  "saul": "saul@cinema",
+  "servants": "support:servants",
+  "women": "support:women-singers"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "His thousands",
+   "ref": "1SA 18:1-9",
+   "purpose": "Jonathan's covenant; the women's song; Saul's jealousy.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-psa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-village",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Saul Has Slain His Thousands. A dramatized adaptation, inspired by First Samuel chapter eighteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] When he had finished speaking to Saul, the soul of Jonathan was knit with the soul of David, and Jonathan loved him as his own soul. Saul took him that day, and wouldn’t let him go home to his father’s house any more. Then Jonathan and David made a covenant, because he loved him as his own soul.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:1-3",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan stripped himself of the robe that was on him and gave it to David with his clothing, even including his sword, his bow, and his sash. David went out wherever Saul sent him, and behaved himself wisely; and Saul set him over the men of war. It was good in the sight of all the people, and also in the sight of Saul’s servants.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:4-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-cloth",
+     "cls": "action-interpreted",
+     "why": "Jonathan stripped himself of his robe and gave it to David (18:4).",
+     "distance": "mid",
+     "gain": -9,
+     "at": "1.2.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "As they came, when David returned from the slaughter of the Philistine, the women came out of all the cities of Israel, singing and dancing, to meet King Saul with tambourines, with joy, and with instruments of music. The women sang to one another as they played,",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:6-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "2sa-dance",
+     "cls": "action-interpreted",
+     "why": "The women came out singing and dancing, with tambourines (18:6).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 6.0,
+     "at": "1.3.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "women",
+     "text": "[singing, joyful] Saul has slain his thousands, and David his ten thousands.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul was very angry, and this saying displeased him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:8",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[bitter] They have credited David with ten thousands, and they have only credited me with thousands. What can he have more but the kingdom?",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul watched David from that day and forward.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:9",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The spear",
+   "ref": "1SA 18:10-16",
+   "purpose": "An evil spirit; Saul throws his spear twice.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] On the next day, an evil spirit from God came mightily on Saul, and he prophesied in the middle of the house. David played with his hand, as he did day by day. Saul had his spear in his hand; and Saul threw the spear,",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:10-11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "1sa-spear",
+     "cls": "action-interpreted",
+     "why": "Saul threw the spear (18:11).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 2.0,
+     "at": "2.1.start",
+     "offset": 9.0
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-lyre",
+     "cls": "action-interpreted",
+     "why": "David played with his hand, as he did day by day (18:10).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 6.0,
+     "at": "2.1.start",
+     "offset": 5.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[muttering] I will pin David to the wall!",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David escaped from his presence twice. Saul was afraid of David, because the LORD was with him, and had departed from Saul. Therefore Saul removed him from his presence, and made him his captain over a thousand; and he went out and came in before the people.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:11-13",
+     "gap": 0.7
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David behaved himself wisely in all his ways; and the LORD was with him. When Saul saw that he behaved himself very wisely, he stood in awe of him. But all Israel and Judah loved David; for he went out and came in before them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:14-16",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Michal",
+   "ref": "1SA 18:17-30",
+   "purpose": "Saul offers his daughters, for a dowry of Philistines.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[cunning] Behold, my elder daughter Merab. I will give her to you as wife. Only be valiant for me, and fight the LORD’s battles.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:17",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[to himself] Don’t let my hand be on him, but let the hand of the Philistines be on him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[humble] Who am I, and what is my life, or my father’s family in Israel, that I should be son-in-law to the king?",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But at the time when Merab, Saul’s daughter, should have been given to David, she was given to Adriel the Meholathite as wife. Michal, Saul’s daughter, loved David; and they told Saul, and the thing pleased him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:19-20",
+     "gap": 0.5
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "michal",
+     "text": "[shy, smiling] David…",
+     "cls": "dramatized",
+     "ref": "1SA 18:20",
+     "why": "Michal, Saul's daughter, loved David (18:20).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "saul",
+     "text": "[to himself] I will give her to him, that she may be a snare to him and that the hand of the Philistines may be against him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:21",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[smooth] You shall today be my son-in-law.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:21",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul commanded his servants,",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:22",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[scheming] Talk with David secretly, and say, ‘Behold, the king has delight in you, and all his servants love you. Now therefore be the king’s son-in-law.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul’s servants spoke those words in the ears of David.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:23",
+     "gap": 0.5
+    },
+    {
+     "id": "3.10",
+     "kind": "line",
+     "who": "david",
+     "text": "[humble] Does it seem to you a light thing to be the king’s son-in-law, since I am a poor man and little known?",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:23",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The servants of Saul told him,",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:24",
+     "gap": 0.5
+    },
+    {
+     "id": "3.12",
+     "kind": "line",
+     "who": "servants",
+     "text": "[reporting] David spoke like this.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.13",
+     "kind": "line",
+     "who": "saul",
+     "text": "[cunning] Tell David, ‘The king desires no dowry except one hundred foreskins of the Philistines, to be avenged of the king’s enemies.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Saul thought he would make David fall by the hand of the Philistines. When his servants told David these words, it pleased David well to be the king’s son-in-law. Before the deadline,",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:25-26",
+     "gap": 0.7
+    },
+    {
+     "id": "3.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David arose and went, he and his men, and killed two hundred men of the Philistines. Then David brought their foreskins, and they gave them in full number to the king, that he might be the king’s son-in-law. Then Saul gave him Michal his daughter as wife. Saul saw and knew that the LORD was with David; and Michal, Saul’s daughter, loved him. Saul was even more afraid of David; and Saul was David’s enemy continually.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:27-29",
+     "gap": 0.7
+    },
+    {
+     "id": "3.16",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then the princes of the Philistines went out; and as often as they went out, David behaved himself more wisely than all the servants of Saul, so that his name was highly esteemed.",
+     "cls": "scripture-exact",
+     "ref": "1SA 18:30",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_19: Episode = {
+ "id": "1SA-19",
+ "version": 1,
+ "title": "Through the Window",
+ "translation": "WEB",
+ "refs": [
+  "1SA 19:1-24"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Jonathan pleads for David, Saul swears and breaks his oath, and Michal lets David down through a window. At Naioth even Saul is overcome by the Spirit.",
+ "setting": "Saul's house at Gibeah, David's house at night, and Naioth in Ramah.",
+ "disclaimer": "Through the Window is a dramatized adaptation inspired by First Samuel chapter 19. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1sa-spear", "dan-night-palace", "deu-plains", "loc-kt-insects", "mus-1sa-motif", "mus-job-calamity", "mus-psa-motif", "sam-lyre", "sam-prophets", "sam-rope"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "bystander": "support:bystander",
+  "david": "david@cinema",
+  "israel": "support:israel",
+  "jonathan": "jonathan@cinema",
+  "michal": "michal@cinema",
+  "saul": "saul@cinema",
+  "servants": "support:servants"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The spear again",
+   "ref": "1SA 19:1-10",
+   "purpose": "Jonathan pleads; Saul swears, then throws his spear.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "dan-night-palace",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Through the Window. A dramatized adaptation, inspired by First Samuel chapter nineteen.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Saul spoke to Jonathan his son and to all his servants, that they should kill David. But Jonathan, Saul’s son, greatly delighted in David. Jonathan told David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[urgent, low] Saul my father seeks to kill you. Now therefore, please take care of yourself in the morning, live in a secret place, and hide yourself. I will go out and stand beside my father in the field where you are, and I will talk with my father about you; and if I see anything, I will tell you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:2-3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan spoke good of David to Saul his father,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[pleading] Don’t let the king sin against his servant, against David; because he has not sinned against you, and because his works have been very good toward you; for he put his life in his hand and struck the Philistine, and the LORD worked a great victory for all Israel. You saw it and rejoiced. Why then will you sin against innocent blood, to kill David without a cause?",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:4-5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul listened to the voice of Jonathan; and Saul swore,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[swearing] As the LORD lives, he shall not be put to death.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan called David, and Jonathan showed him all those things. Then Jonathan brought David to Saul, and he was in his presence as before. There was war again. David went out and fought with the Philistines, and killed them with a great slaughter; and they fled before him. An evil spirit from the LORD was on Saul as he sat in his house with his spear in his hand; and David was playing music with his hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:7-9",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-lyre",
+     "cls": "action-interpreted",
+     "why": "David was playing music with his hand (19:9).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "1.7.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul sought to pin David to the wall with the spear, but he slipped away out of Saul’s presence; and he stuck the spear into the wall. David fled and escaped that night.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:10",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "1sa-spear",
+     "cls": "action-interpreted",
+     "why": "Saul sought to pin David to the wall with the spear (19:10).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 2.0,
+     "at": "1.8.start",
+     "offset": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Through the window",
+   "ref": "1SA 19:11-17",
+   "purpose": "Michal lets David down and deceives Saul's men.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-insects",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Saul sent messengers to David’s house to watch him and to kill him in the morning. Michal, David’s wife, told him,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "michal",
+     "text": "[urgent] If you don’t save your life tonight, tomorrow you will be killed.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Michal let David down through the window. He went away, fled, and escaped. Michal took the teraphim and laid it in the bed, and put a pillow of goats’ hair at its head and covered it with clothes. When Saul sent messengers to take David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:12-14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-rope",
+     "cls": "action-interpreted",
+     "why": "Michal let David down through the window (19:12).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[whispering, hurried] Michal… go back inside.",
+     "cls": "dramatized",
+     "ref": "1SA 19:12",
+     "why": "He went, fled, and escaped (19:12).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "michal",
+     "text": "[calm, lying] He is sick.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul sent the messengers to see David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:15",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[furious] Bring him up to me in the bed, that I may kill him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the messengers came in, behold, the teraphim was in the bed, with the pillow of goats’ hair at its head.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[angry] Why have you deceived me like this and let my enemy go, so that he has escaped?",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "michal",
+     "text": "[frightened] He said to me, ‘Let me go! Why should I kill you?’",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:17",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Among the prophets",
+   "ref": "1SA 19:18-24",
+   "purpose": "Saul's messengers, then Saul himself, prophesy at Naioth.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-psa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Now David fled and escaped, and came to Samuel at Ramah, and told him all that Saul had done to him. He and Samuel went and lived in Naioth. Saul was told,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:18-19",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "servants",
+     "text": "[reporting] Behold, David is at Naioth in Ramah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul sent messengers to seize David; and when they saw the company of the prophets prophesying, and Samuel standing as head over them, God’s Spirit came on Saul’s messengers, and they also prophesied. When Saul was told, he sent other messengers, and they also prophesied. Saul sent messengers again the third time, and they also prophesied. Then he also went to Ramah, and came to the great well that is in Secu:",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:20-22",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-prophets",
+     "cls": "action-interpreted",
+     "why": "The company of the prophets prophesying (19:20).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 6.0,
+     "at": "3.3.start",
+     "offset": 3.0
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[demanding] Where are Samuel and David?",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "bystander",
+     "text": "[pointing] Behold, they are at Naioth in Ramah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He went there to Naioth in Ramah. Then God’s Spirit came on him also, and he went on, and prophesied, until he came to Naioth in Ramah. He also stripped off his clothes. He also prophesied before Samuel and lay down naked all that day and all that night. Therefore they say,",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:23-24",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "israel",
+     "text": "[wondering] Is Saul also among the prophets?",
+     "cls": "scripture-exact",
+     "ref": "1SA 19:24",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_20: Episode = {
+ "id": "1SA-20",
+ "version": 1,
+ "title": "Jonathan and David",
+ "translation": "WEB",
+ "refs": [
+  "1SA 20:1-42"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Two friends make a covenant before the LORD. At the new moon feast Saul's fury shows itself, and in a field Jonathan's arrows say goodbye.",
+ "setting": "Near Saul's house, the king's table at the new moon, and a field with a stone.",
+ "disclaimer": "Jonathan and David is a dramatized adaptation inspired by First Samuel chapter 20. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["1sa-spear", "loc-kt-wind", "mus-job-calamity", "mus-luk-motif", "sam-arrows", "sam-feast"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "david": "david@cinema",
+  "jonathan": "jonathan@cinema",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "A covenant",
+   "ref": "1SA 20:1-23",
+   "purpose": "David and Jonathan's plan, and their covenant before the LORD.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Jonathan and David. A dramatized adaptation, inspired by First Samuel chapter twenty.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] David fled from Naioth in Ramah, and came",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[desperate] What have I done? What is my iniquity? What is my sin before your father, that he seeks my life?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[reassuring] Far from it; you will not die. Behold, my father does nothing either great or small, but that he discloses it to me. Why would my father hide this thing from me? It is not so.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David swore moreover,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[urgent] Your father knows well that I have found favor in your eyes; and he says, ‘Don’t let Jonathan know this, lest he be grieved;’ but truly as the LORD lives, and as your soul lives, there is but a step between me and death.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[loyal] Whatever your soul desires, I will even do it for you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[planning] Behold, tomorrow is the new moon, and I should not fail to dine with the king; but let me go, that I may hide myself in the field to the third day at evening. If your father misses me at all, then say, ‘David earnestly asked leave of me that he might run to Bethlehem, his city; for it is the yearly sacrifice there for all the family.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:5-6",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[planning] If he says, ‘It is well,’ your servant shall have peace; but if he is angry, then know that evil is determined by him. Therefore deal kindly with your servant, for you have brought your servant into a covenant of the LORD with you; but if there is iniquity in me, kill me yourself, for why should you bring me to your father?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:7-8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[firm] Far be it from you; for if I should at all know that evil were determined by my father to come on you, then wouldn’t I tell you that?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "david",
+     "text": "[worried] Who will tell me if your father answers you roughly?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[low] Come! Let’s go out into the field.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They both went out into the field.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:11",
+     "gap": 0.5
+    },
+    {
+     "id": "1.13",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[solemn] By the LORD, the God of Israel, when I have sounded out my father about this time tomorrow, or the third day, behold, if there is good toward David, won’t I then send to you and disclose it to you? The LORD do so to Jonathan and more also, should it please my father to do you evil, if I don’t disclose it to you and send you away, that you may go in peace. May the LORD be with you as he has been with my father.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:12-13",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.14",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[solemn] You shall not only show me the loving kindness of the LORD while I still live, that I not die; but you shall also not cut off your kindness from my house forever, no, not when the LORD has cut off every one of the enemies of David from the surface of the earth.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:14-15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Jonathan made a covenant with David’s house,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:16",
+     "gap": 0.5
+    },
+    {
+     "id": "1.16",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[solemn] The LORD will require it at the hand of David’s enemies.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.17",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan caused David to swear again, for the love that he had for him; for he loved him as he loved his own soul.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:17",
+     "gap": 0.5
+    },
+    {
+     "id": "1.18",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[planning] Tomorrow is the new moon, and you will be missed, because your seat will be empty. When you have stayed three days, go down quickly and come to the place where you hid yourself when this started, and remain by the stone Ezel. I will shoot three arrows on its side, as though I shot at a mark.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:18-20",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.19",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[planning] Behold, I will send the boy, saying, ‘Go, find the arrows!’ If I tell the boy, ‘Behold, the arrows are on this side of you. Take them;’ then come, for there is peace to you and no danger, as the LORD lives. But if I say this to the boy, ‘Behold, the arrows are beyond you,’ then go your way, for the LORD has sent you away.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:21-22",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.20",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[planning] Concerning the matter which you and I have spoken of, behold, the LORD is between you and me forever.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:23",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The new moon feast",
+   "ref": "1SA 20:24-34",
+   "purpose": "David's seat is empty; Saul's fury; a spear thrown at Jonathan.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "sam-feast",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] So David hid himself in the field. When the new moon had come, the king sat himself down to eat food. The king sat on his seat, as at other times, even on the seat by the wall; and Jonathan stood up, and Abner sat by Saul’s side, but David’s place was empty. Nevertheless Saul didn’t say anything that day, for he thought,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:24-26",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[thinking] Something has happened to him. He is not clean. Surely he is not clean.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:26",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "On the next day after the new moon, the second day, David’s place was empty.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:27",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[suspicious] Why didn’t the son of Jesse come to eat, either yesterday, or today?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:27",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[careful] David earnestly asked permission of me to go to Bethlehem. He said, ‘Please let me go, for our family has a sacrifice in the city. My brother has commanded me to be there. Now, if I have found favor in your eyes, please let me go away and see my brothers.’ Therefore he has not come to the king’s table.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:28-29",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Saul’s anger burned against Jonathan,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:30",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "saul",
+     "text": "[furious] You son of a perverse rebellious woman, don’t I know that you have chosen the son of Jesse to your own shame, and to the shame of your mother’s nakedness? For as long as the son of Jesse lives on the earth, you will not be established, nor will your kingdom. Therefore now send and bring him to me, for he shall surely die!",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:30-31",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan answered Saul his father,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:32",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[pleading] Why should he be put to death? What has he done?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:32",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul cast his spear at him to strike him. By this Jonathan knew that his father was determined to put David to death. So Jonathan arose from the table in fierce anger, and ate no food the second day of the month; for he was grieved for David, because his father had treated him shamefully.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:33-34",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "1sa-spear",
+     "cls": "action-interpreted",
+     "why": "Saul threw his spear at him to strike him (20:33).",
+     "distance": "mid",
+     "gain": -6,
+     "seconds": 2.0,
+     "at": "2.10.start",
+     "offset": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The arrows",
+   "ref": "1SA 20:35-42",
+   "purpose": "Jonathan's signal in the field, and a tearful farewell.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] In the morning, Jonathan went out into the field at the time appointed with David, and a little boy with him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:35",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[calling] Run, find now the arrows which I shoot.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:36",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "As the boy ran, he shot an arrow beyond him. When the boy had come to the place of the arrow which Jonathan had shot, Jonathan cried after the boy,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:36-37",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-arrows",
+     "cls": "action-interpreted",
+     "why": "As the boy ran, he shot an arrow beyond him (20:36).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 4.0,
+     "at": "3.3.start",
+     "offset": 2.0
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[calling] Isn’t the arrow beyond you?",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:37",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[urgent] Go fast! Hurry! Don’t delay!",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:38",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Jonathan’s boy gathered up the arrows, and came to his master. But the boy didn’t know anything. Only Jonathan and David knew the matter. Jonathan gave his weapons to his boy,",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:38-40",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[quiet] Go, carry them to the city.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:40",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "As soon as the boy was gone, David arose out of the south, and fell on his face to the ground, and bowed himself three times. They kissed one another and wept with one another, and David wept the most.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:41",
+     "gap": 0.5
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[weeping] Jonathan…",
+     "cls": "dramatized",
+     "ref": "1SA 20:41",
+     "why": "They kissed one another and wept with one another (20:41).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.9",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[tearful] Go in peace, because we have both sworn in the LORD’s name, saying, ‘The LORD is between me and you, and between my offspring and your offspring, forever.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:42",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He arose and departed; and Jonathan went into the city.",
+     "cls": "scripture-exact",
+     "ref": "1SA 20:42",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_21: Episode = {
+ "id": "1SA-21",
+ "version": 1,
+ "title": "The Holy Bread",
+ "translation": "WEB",
+ "refs": [
+  "1SA 21:1-15"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Running for his life, David asks the priest Ahimelech for bread and receives the holy bread and Goliath's sword. In Gath he must pretend to be mad.",
+ "setting": "The sanctuary at Nob, then the gate of Gath.",
+ "disclaimer": "The Holy Bread is a dramatized adaptation inspired by First Samuel chapter 21. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-market", "mus-1sa-motif", "mus-job-calamity", "sam-scratch", "sam-shiloh", "sam-sword-draw"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "achish": "achish@cinema",
+  "ahimelech": "support:ahimelech",
+  "david": "david@cinema",
+  "phil_guard": "support:philistine-guard"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "At Nob",
+   "ref": "1SA 21:1-9",
+   "purpose": "Ahimelech gives David the holy bread and Goliath's sword.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-shiloh",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Holy Bread. A dramatized adaptation, inspired by First Samuel chapter twenty-one.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Then David came to Nob to Ahimelech the priest. Ahimelech came to meet David trembling,",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "ahimelech",
+     "text": "[trembling] Why are you alone, and no man with you?",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[evasive] The king has commanded me to do something, and has said to me, ‘Let no one know anything about the business about which I send you, and what I have commanded you. I have sent the young men to a certain place.’ Now therefore what is under your hand? Please give me five loaves of bread in my hand, or whatever is available.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:2-3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "The priest answered David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "ahimelech",
+     "text": "[careful] I have no common bread, but there is holy bread; if only the young men have kept themselves from women.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David answered the priest,",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[assuring] Truly, women have been kept from us as usual these three days. When I came out, the vessels of the young men were holy, though it was only a common journey. How much more then today shall their vessels be holy?",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So the priest gave him holy bread; for there was no bread there but the show bread that was taken from before the LORD, to be replaced with hot bread in the day when it was taken away. Now a certain man of the servants of Saul was there that day, detained before the LORD; and his name was Doeg the Edomite, the best of the herdsmen who belonged to Saul.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:6-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "david",
+     "text": "[urgent] Isn’t there here under your hand spear or sword? For I haven’t brought my sword or my weapons with me, because the king’s business required haste.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "ahimelech",
+     "text": "[slow] Behold, the sword of Goliath the Philistine, whom you killed in the valley of Elah, is here wrapped in a cloth behind the ephod. If you would like to take that, take it, for there is no other except that here.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-sword-draw",
+     "cls": "action-interpreted",
+     "why": "It is here wrapped in a cloth behind the ephod (21:9).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 2.0,
+     "at": "1.10.start",
+     "offset": 3.0
+    },
+    {
+     "id": "1.11",
+     "kind": "line",
+     "who": "david",
+     "text": "[eager] There is none like that. Give it to me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:9",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Feigning madness",
+   "ref": "1SA 21:10-15",
+   "purpose": "David flees to Achish of Gath and pretends to be mad.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-market",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] David arose and fled that day for fear of Saul, and went to Achish the king of Gath.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:10",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[suspicious] Isn’t this David the king of the land? Didn’t they sing to one another about him in dances, saying, ‘Saul has slain his thousands, and David his ten thousands’?",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David laid up these words in his heart, and was very afraid of Achish the king of Gath. He changed his behavior before them and pretended to be insane in their hands, and scribbled on the doors of the gate, and let his spittle fall down on his beard.",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:12-13",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-scratch",
+     "cls": "action-interpreted",
+     "why": "He scribbled on the doors of the gate, and let his spittle fall (21:13).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.3.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[whispering, afraid] They know me…",
+     "cls": "dramatized",
+     "ref": "1SA 21:12",
+     "why": "David laid up these words in his heart, and was very afraid of Achish (21:12).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "achish",
+     "text": "[irritated] Look, you see the man is insane. Why then have you brought him to me? Do I lack madmen, that you have brought this fellow to play the madman in my presence? Should this fellow come into my house?",
+     "cls": "scripture-exact",
+     "ref": "1SA 21:14-15",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_22: Episode = {
+ "id": "1SA-22",
+ "version": 1,
+ "title": "The Cave and the Priests",
+ "translation": "WEB",
+ "refs": [
+  "1SA 22:1-23"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Everyone in distress gathers to David at the cave of Adullam. Doeg the Edomite betrays the priests of Nob, and Saul has them killed; one priest escapes to David.",
+ "setting": "The cave of Adullam, Mizpeh of Moab, and Saul's court under the tamarisk at Gibeah.",
+ "disclaimer": "The Cave and the Priests is a dramatized adaptation inspired by First Samuel chapter 22. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["loc-kt-wind", "mus-job-calamity", "mus-luk-motif", "mus-psa-motif", "sam-cave", "sam-city-cry"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "ahimelech": "support:ahimelech",
+  "david": "david@cinema",
+  "doeg": "support:doeg",
+  "gad": "support:gad",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The cave",
+   "ref": "1SA 22:1-5",
+   "purpose": "David's family and the distressed gather to him at Adullam.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-psa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-cave",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Cave and the Priests. A dramatized adaptation, inspired by First Samuel chapter twenty-two.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] David therefore departed from there and escaped to Adullam’s cave. When his brothers and all his father’s house heard it, they went down there to him. Everyone who was in distress, everyone who was in debt, and everyone who was discontented gathered themselves to him; and he became captain over them. There were with him about four hundred men. David went from there to Mizpeh of Moab;",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:1-3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[gentle] Please let my father and my mother come out to you, until I know what God will do for me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He brought them before the king of Moab; and they lived with him all the time that David was in the stronghold.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "gad",
+     "text": "[urgent] Don’t stay in the stronghold. Depart, and go into the land of Judah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David departed, and came into the forest of Hereth.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:5",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Doeg the Edomite",
+   "ref": "1SA 22:6-19",
+   "purpose": "Saul accuses his servants; Doeg betrays the priests of Nob.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Saul heard that David was discovered, with the men who were with him. Now Saul was sitting in Gibeah, under the tamarisk tree in Ramah, with his spear in his hand, and all his servants were standing around him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:6",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[bitter] Hear now, you Benjamites! Will the son of Jesse give everyone of you fields and vineyards? Will he make you all captains of thousands and captains of hundreds?",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:7",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[bitter] Is that why all of you have conspired against me, and there is no one who discloses to me when my son makes a treaty with the son of Jesse, and there is none of you who is sorry for me, or discloses to me that my son has stirred up my servant against me, to lie in wait, as it is today?",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Doeg the Edomite, who stood by the servants of Saul, answered",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "doeg",
+     "text": "[sly] I saw the son of Jesse coming to Nob, to Ahimelech the son of Ahitub. He inquired of the LORD for him, gave him food, and gave him the sword of Goliath the Philistine.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:9-10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then the king sent to call Ahimelech the priest, the son of Ahitub, and all his father’s house, the priests who were in Nob; and they all came to the king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "saul",
+     "text": "[cold] Hear now, you son of Ahitub.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "ahimelech",
+     "text": "[calm] Here I am, my lord.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "saul",
+     "text": "[accusing] Why have you conspired against me, you and the son of Jesse, in that you have given him bread, and a sword, and have inquired of God for him, that he should rise against me, to lie in wait, as it is today?",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Ahimelech answered the king,",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "ahimelech",
+     "text": "[sincere] Who among all your servants is so faithful as David, who is the king’s son-in-law, captain of your body guard, and honored in your house? Have I today begun to inquire of God for him? Be it far from me! Don’t let the king impute anything to his servant, nor to all the house of my father; for your servant knew nothing of all this, less or more.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:14-15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "saul",
+     "text": "[merciless] You shall surely die, Ahimelech, you and all your father’s house.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:16",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "saul",
+     "text": "[commanding] Turn and kill the priests of the LORD, because their hand also is with David, and because they knew that he fled and didn’t disclose it to me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But the servants of the king wouldn’t put out their hand to fall on the priests of the LORD.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.15",
+     "kind": "line",
+     "who": "saul",
+     "text": "[cold] Turn and attack the priests!",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:18",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.16",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Doeg the Edomite turned, and he attacked the priests, and he killed on that day eighty-five people who wore a linen ephod. He struck Nob, the city of the priests, with the edge of the sword—both men and women, children and nursing babies, and cattle, donkeys, and sheep, with the edge of the sword.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:18-19",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "Doeg struck the priests (22:18–19).",
+     "distance": "mid",
+     "gain": -12,
+     "seconds": 4.0,
+     "at": "2.16.start",
+     "offset": 4.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Abiathar",
+   "ref": "1SA 22:20-23",
+   "purpose": "One priest escapes to David.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sam-cave",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] One of the sons of Ahimelech the son of Ahitub, named Abiathar, escaped and fled after David. Abiathar told David that Saul had slain the LORD’s priests.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:20-21",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[grieving] I knew on that day, when Doeg the Edomite was there, that he would surely tell Saul. I am responsible for the death of all the persons of your father’s house. Stay with me. Don’t be afraid, for he who seeks my life seeks your life. You will be safe with me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 22:22-23",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_23: Episode = {
+ "id": "1SA-23",
+ "version": 1,
+ "title": "The Rock of Escape",
+ "translation": "WEB",
+ "refs": [
+  "1SA 23:1-29"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "David saves Keilah but must flee; Jonathan comes to strengthen him; the Ziphites betray him, and Saul closes in until a messenger calls Saul away.",
+ "setting": "Keilah, the wilderness of Ziph, and the mountain in the wilderness of Maon.",
+ "disclaimer": "The Rock of Escape is a dramatized adaptation inspired by First Samuel chapter 23. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["deu-plains", "hos-wilderness", "jos-battle", "mus-jdg-motif", "mus-job-calamity", "mus-luk-motif", "sam-chase"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "courier": "support:courier",
+  "david": "david@cinema",
+  "davids_men": "support:davids-men",
+  "jonathan": "jonathan@cinema",
+  "lord": "the-lord@cinema",
+  "saul": "saul@cinema",
+  "ziphites": "support:ziphites"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Keilah",
+   "ref": "1SA 23:1-14",
+   "purpose": "David saves Keilah, then escapes before Saul arrives.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "deu-plains",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Rock of Escape. A dramatized adaptation, inspired by First Samuel chapter twenty-three.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] David was told,",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "courier",
+     "text": "[urgent] Behold, the Philistines are fighting against Keilah, and are robbing the threshing floors.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Therefore David inquired of the LORD,",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "david",
+     "text": "[praying] Shall I go and strike these Philistines?",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm] Go strike the Philistines, and save Keilah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:2",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "davids_men",
+     "text": "[afraid] Behold, we are afraid here in Judah. How much more then if we go to Keilah against the armies of the Philistines?",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David inquired of the LORD yet again. The LORD answered him,",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm] Arise, go down to Keilah; for I will deliver the Philistines into your hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:4",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David and his men went to Keilah and fought with the Philistines, and brought away their livestock, and killed them with a great slaughter. So David saved the inhabitants of Keilah. When Abiathar the son of Ahimelech fled to David to Keilah, he came down with an ephod in his hand. Saul was told that David had come to Keilah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:5-7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "David fought with the Philistines (23:5).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "1.9.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "saul",
+     "text": "[eager] God has delivered him into my hand, for he is shut in by entering into a town that has gates and bars.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul summoned all the people to war, to go down to Keilah to besiege David and his men. David knew that Saul was devising mischief against him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:8-9",
+     "gap": 0.5
+    },
+    {
+     "id": "1.12",
+     "kind": "line",
+     "who": "david",
+     "text": "[urgent] Bring the ephod here.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.13",
+     "kind": "line",
+     "who": "david",
+     "text": "[praying] O LORD, the God of Israel, your servant has surely heard that Saul seeks to come to Keilah to destroy the city for my sake. Will the men of Keilah deliver me up into his hand? Will Saul come down, as your servant has heard? LORD, the God of Israel, I beg you, tell your servant.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:10-11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.14",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] He will come down.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:11",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.15",
+     "kind": "line",
+     "who": "david",
+     "text": "[praying] Will the men of Keilah deliver me and my men into the hand of Saul?",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.16",
+     "kind": "line",
+     "who": "lord",
+     "text": "[grave] They will deliver you up.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:12",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "1.17",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David and his men, who were about six hundred, arose and departed out of Keilah and went wherever they could go. Saul was told that David had escaped from Keilah; and he gave up going there. David stayed in the wilderness in the strongholds, and remained in the hill country in the wilderness of Ziph. Saul sought him every day, but God didn’t deliver him into his hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:13-14",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Jonathan's last visit",
+   "ref": "1SA 23:15-18",
+   "purpose": "Jonathan strengthens David's hand in God.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] David saw that Saul had come out to seek his life. David was in the wilderness of Ziph in the woods. Jonathan, Saul’s son, arose and went to David into the woods, and strengthened his hand in God.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:15-16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "jonathan",
+     "text": "[encouraging] Don’t be afraid, for the hand of Saul my father won’t find you; and you will be king over Israel, and I will be next to you; and Saul my father knows that also.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They both made a covenant before the LORD. Then David stayed in the woods and Jonathan went to his house.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:18",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The rock of escape",
+   "ref": "1SA 23:19-29",
+   "purpose": "The Ziphites betray him; Saul closes in; a messenger saves David.",
+   "preset": "dry",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Then the Ziphites came up to Saul to Gibeah,",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:19",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "ziphites",
+     "text": "[sly] Doesn’t David hide himself with us in the strongholds in the woods, in the hill of Hachilah, which is on the south of the desert? Now therefore, O king, come down. According to all the desire of your soul to come down; and our part will be to deliver him up into the king’s hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:19-20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "saul",
+     "text": "[pleased] You are blessed by the LORD, for you have had compassion on me. Please go make yet more sure, and know and see his place where his haunt is, and who has seen him there; for I have been told that he is very cunning.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:21-22",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[pleased] See therefore, and take knowledge of all the lurking places where he hides himself; and come again to me with certainty, and I will go with you. It shall happen, if he is in the land, that I will search him out among all the thousands of Judah.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:23",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They arose, and went to Ziph before Saul; but David and his men were in the wilderness of Maon, in the Arabah on the south of the desert. Saul and his men went to seek him. When David was told, he went down to the rock, and stayed in the wilderness of Maon. When Saul heard that, he pursued David in the wilderness of Maon.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:24-25",
+     "gap": 0.7
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul went on this side of the mountain, and David and his men on that side of the mountain; and David hurried to get away for fear of Saul, for Saul and his men surrounded David and his men to take them. But a messenger came to Saul,",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:26-27",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-chase",
+     "cls": "action-interpreted",
+     "why": "David hurried to get away from Saul (23:26).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 5.0,
+     "at": "3.6.start",
+     "offset": 1.0
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "courier",
+     "text": "[urgent] Hurry and come, for the Philistines have made a raid on the land!",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:27",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So Saul returned from pursuing David, and went against the Philistines. Therefore they called that place Sela Hammahlekoth. David went up from there and lived in the strongholds of En Gedi.",
+     "cls": "scripture-exact",
+     "ref": "1SA 23:28-29",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_24: Episode = {
+ "id": "1SA-24",
+ "version": 1,
+ "title": "In the Cave at En Gedi",
+ "translation": "WEB",
+ "refs": [
+  "1SA 24:1-22"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Saul walks into the very cave where David hides. David cuts off the edge of his robe and spares him — then calls after him, and Saul weeps.",
+ "setting": "The wild goats' rocks at En Gedi.",
+ "disclaimer": "In the Cave at En Gedi is a dramatized adaptation inspired by First Samuel chapter 24. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-wilderness", "loc-kt-steps", "mus-job-calamity", "mus-luk-motif", "sam-cave", "sam-robe-cut"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "courier": "support:courier",
+  "david": "david@cinema",
+  "davids_men": "support:davids-men",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The robe",
+   "ref": "1SA 24:1-7",
+   "purpose": "Saul enters the cave; David cuts off the edge of his robe.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-cave",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] In the Cave at En Gedi. A dramatized adaptation, inspired by First Samuel chapter twenty-four.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] When Saul had returned from following the Philistines, he was told,",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "courier",
+     "text": "[reporting] Behold, David is in the wilderness of En Gedi.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Saul took three thousand chosen men out of all Israel, and went to seek David and his men on the rocks of the wild goats. He came to the sheep pens by the way, where there was a cave; and Saul went in to relieve himself. Now David and his men were staying in the innermost parts of the cave.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:2-3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Saul went in to relieve himself (24:3).",
+     "distance": "mid",
+     "gain": -11,
+     "gap": 0.2
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "davids_men",
+     "text": "[whispering, eager] Behold, the day of which the LORD said to you, ‘Behold, I will deliver your enemy into your hand, and you shall do to him as it shall seem good to you.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David arose and cut off the skirt of Saul’s robe secretly. Afterward, David’s heart struck him because he had cut off Saul’s skirt.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:4-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-robe-cut",
+     "cls": "action-interpreted",
+     "why": "David cut off the skirt of Saul's robe secretly (24:4).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "1.5.start",
+     "offset": 6.0
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[whispering, troubled] What have I done…",
+     "cls": "dramatized",
+     "ref": "1SA 24:5",
+     "why": "David's heart struck him, because he had cut off Saul's skirt (24:5).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "david",
+     "text": "[ashamed] The LORD forbid that I should do this thing to my lord, the LORD’s anointed, to stretch out my hand against him, since he is the LORD’s anointed.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David checked his men with these words, and didn’t allow them to rise against Saul. Saul rose up out of the cave, and went on his way.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:7",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "My lord the king",
+   "ref": "1SA 24:8-22",
+   "purpose": "David calls after Saul; Saul weeps.",
+   "preset": "dry",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] David also arose afterward, and went out of the cave and cried after Saul,",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] My lord the king!",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Saul looked behind him, David bowed with his face to the earth, and showed respect.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "david",
+     "text": "[earnest] Why do you listen to men’s words, saying, ‘Behold, David seeks to harm you’? Behold, today your eyes have seen how the LORD had delivered you today into my hand in the cave. Some urged me to kill you, but I spared you. I said, ‘I will not stretch out my hand against my lord, for he is the LORD’s anointed.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:9-10",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[earnest] Moreover, my father, behold, yes, see the skirt of your robe in my hand; for in that I cut off the skirt of your robe and didn’t kill you, know and see that there is neither evil nor disobedience in my hand. I have not sinned against you, though you hunt for my life to take it. May the LORD judge between me and you, and may the LORD avenge me of you; but my hand will not be on you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:11-12",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "david",
+     "text": "[earnest] As the proverb of the ancients says, ‘Out of the wicked comes wickedness;’ but my hand will not be on you. Against whom has the king of Israel come out? Whom do you pursue? A dead dog? A flea? May the LORD therefore be judge, and give sentence between me and you, and see, and plead my cause, and deliver me out of your hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:13-15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "It came to pass, when David had finished speaking these words to Saul,",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[weeping] Is that your voice, my son David?",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul lifted up his voice and wept.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:16",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "saul",
+     "text": "[broken] You are more righteous than I; for you have done good to me, whereas I have done evil to you. You have declared today how you have dealt well with me, because when the LORD had delivered me up into your hand, you didn’t kill me. For if a man finds his enemy, will he let him go away unharmed? Therefore may the LORD reward you good for that which you have done to me today.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:17-19",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "saul",
+     "text": "[broken] Now, behold, I know that you will surely be king, and that the kingdom of Israel will be established in your hand. Swear now therefore to me by the LORD that you will not cut off my offspring after me, and that you will not destroy my name out of my father’s house.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:20-21",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David swore to Saul. Saul went home, but David and his men went up to the stronghold.",
+     "cls": "scripture-exact",
+     "ref": "1SA 24:22",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_25: Episode = {
+ "id": "1SA-25",
+ "version": 1,
+ "title": "Abigail",
+ "translation": "WEB",
+ "refs": [
+  "1SA 25:1-44"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Samuel dies. Nabal insults David's men, and David sets out for revenge — until Nabal's wise wife Abigail meets him on the road with gifts and turns him from bloodshed.",
+ "setting": "The wilderness of Paran, Carmel at sheep-shearing time, and Nabal's house.",
+ "disclaimer": "Abigail is a dramatized adaptation inspired by First Samuel chapter 25. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-wilderness", "job-estate", "loc-kt-wind", "mus-1sa-motif", "mus-luk-motif", "mus-rut-motif", "num-donkey", "sam-city-cry", "sam-feast"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abigail": "abigail@cinema",
+  "david": "david@cinema",
+  "davids_men": "support:davids-men",
+  "nabal": "nabal@cinema",
+  "nabal_servant": "support:nabal-servant"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Nabal",
+   "ref": "1SA 25:1-13",
+   "purpose": "Samuel dies; David asks Nabal for food at the shearing; Nabal refuses.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-rut-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "job-estate",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Abigail. A dramatized adaptation, inspired by First Samuel chapter twenty-five.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Samuel died; and all Israel gathered themselves together and mourned for him, and buried him at his house at Ramah. Then David arose and went down to the wilderness of Paran. There was a man in Maon whose possessions were in Carmel; and the man was very great. He had three thousand sheep and a thousand goats; and he was shearing his sheep in Carmel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:1-2",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "All Israel gathered and mourned for Samuel (25:1).",
+     "distance": "mid",
+     "gain": -13,
+     "seconds": 4.0,
+     "at": "1.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now the name of the man was Nabal; and the name of his wife Abigail. This woman was intelligent and had a beautiful face; but the man was surly and evil in his doings. He was of the house of Caleb. David heard in the wilderness that Nabal was shearing his sheep. David sent ten young men;",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:3-5",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[warm] Go up to Carmel, and go to Nabal, and greet him in my name. Tell him, ‘Long life to you! Peace be to you! Peace be to your house! Peace be to all that you have! Now I have heard that you have shearers. Your shepherds have now been with us, and we didn’t harm them. Nothing was missing from them all the time they were in Carmel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:5-7",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "david",
+     "text": "[warm] Ask your young men, and they will tell you. Therefore let the young men find favor in your eyes, for we come on a good day. Please give whatever comes to your hand to your servants and to your son David.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When David’s young men came, they spoke to Nabal all those words in the name of David, and waited. Nabal answered David’s servants",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:9-10",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "nabal",
+     "text": "[sneering] Who is David? Who is the son of Jesse? There are many servants who break away from their masters these days. Shall I then take my bread, my water, and my meat that I have killed for my shearers, and give it to men who I don’t know where they come from?",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:10-11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David’s young men turned on their way and went back, and came and told him all these words.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:12",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[furious] Every man put on his sword!",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Every man put on his sword. David also put on his sword. About four hundred men followed David, and two hundred stayed by the baggage.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:13",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Abigail",
+   "ref": "1SA 25:14-35",
+   "purpose": "Abigail rides out with gifts and turns David from bloodshed.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] But one of the young men told Abigail, Nabal’s wife,",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "nabal_servant",
+     "text": "[urgent] Behold, David sent messengers out of the wilderness to greet our master; and he insulted them. But the men were very good to us, and we were not harmed, and we didn’t miss anything as long as we went with them, when we were in the fields. They were a wall to us both by night and by day, all the while we were with them keeping the sheep.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:14-16",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "nabal_servant",
+     "text": "[urgent] Now therefore know and consider what you will do; for evil is determined against our master and against all his house, for he is such a worthless fellow that one can’t speak to him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Abigail hurried and took two hundred loaves of bread, two containers of wine, five sheep ready dressed, five seahs of parched grain, one hundred clusters of raisins, and two hundred cakes of figs, and laid them on donkeys.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:18",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "num-donkey",
+     "cls": "action-interpreted",
+     "why": "She laid them on donkeys (25:18).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 3.0,
+     "at": "2.4.start",
+     "offset": 4.0
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[quick, firm] Go on before me. Behold, I am coming after you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:19",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But she didn’t tell her husband, Nabal. As she rode on her donkey, and came down hidden by the mountain, behold, David and his men came down toward her, and she met them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:19-20",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[bitter] Surely in vain I have kept all that this fellow has in the wilderness, so that nothing was missed of all that pertained to him. He has returned me evil for good. God do so to the enemies of David, and more also, if I leave of all that belongs to him by the morning light so much as one who urinates on a wall.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:21-22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Abigail saw David, she hurried and got off her donkey, and fell before David on her face and bowed herself to the ground. She fell at his feet",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:23-24",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[pleading] On me, my lord, on me be the blame! Please let your servant speak in your ears. Hear the words of your servant. Please don’t let my lord pay attention to this worthless fellow, Nabal, for as his name is, so is he. Nabal is his name, and folly is with him; but I, your servant, didn’t see my lord’s young men whom you sent.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:24-25",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[pleading] Now therefore, my lord, as the LORD lives and as your soul lives, since the LORD has withheld you from blood guiltiness and from avenging yourself with your own hand, now therefore let your enemies and those who seek evil to my lord be as Nabal. Now this present which your servant has brought to my lord, let it be given to the young men who follow my lord.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:26-27",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[pleading] Please forgive the trespass of your servant. For the LORD will certainly make my lord a sure house, because my lord fights the LORD’s battles. Evil will not be found in you all your days. Though men may rise up to pursue you and to seek your soul, yet the soul of my lord will be bound in the bundle of life with the LORD your God. He will sling out the souls of your enemies as from a sling’s pocket.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:28-29",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[pleading] It will come to pass, when the LORD has done to my lord according to all the good that he has spoken concerning you, and has appointed you prince over Israel, that this shall be no grief to you, nor offense of heart to my lord, either that you have shed blood without cause, or that my lord has avenged himself. When the LORD has dealt well with my lord, then remember your servant.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:30-31",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "david",
+     "text": "[moved] Blessed is the LORD, the God of Israel, who sent you today to meet me! Blessed is your discretion, and blessed are you, who have kept me today from blood guiltiness, and from avenging myself with my own hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:32-33",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.14",
+     "kind": "line",
+     "who": "david",
+     "text": "[moved] For indeed, as the LORD the God of Israel lives, who has withheld me from harming you, unless you had hurried and come to meet me, surely there wouldn’t have been left to Nabal by the morning light so much as one who urinates on a wall.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:34",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.15",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David received from her hand that which she had brought him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:35",
+     "gap": 0.5
+    },
+    {
+     "id": "2.16",
+     "kind": "line",
+     "who": "david",
+     "text": "[gentle] Go up in peace to your house. Behold, I have listened to your voice and have granted your request.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:35",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "The LORD repaid",
+   "ref": "1SA 25:36-44",
+   "purpose": "Nabal's feast and death; David takes Abigail as his wife.",
+   "preset": "palace-hall",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.p1"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sam-feast",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.1",
+     "to": "3.p1"
+    },
+    {
+     "id": "b3-env2",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -22,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true,
+     "from": "3.2"
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Abigail came to Nabal; and behold, he held a feast in his house like the feast of a king. Nabal’s heart was merry within him, for he was very drunk. Therefore she told him nothing until the morning light. In the morning, when the wine had gone out of Nabal, his wife told him these things; and his heart died within him, and he became as a stone. About ten days later, the LORD struck Nabal, so that he died.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:36-38",
+     "gap": 0.7
+    },
+    {
+     "id": "3.p1",
+     "kind": "line",
+     "who": "nabal",
+     "text": "[drunk, laughing] More wine! A feast fit for a king!",
+     "cls": "dramatized",
+     "ref": "1SA 25:36",
+     "why": "He held a feast like the feast of a king, and was very drunk (25:36).",
+     "distance": "near",
+     "gap": 0.6
+    },
+    {
+     "id": "3.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When David heard that Nabal was dead,",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:39",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[thankful] Blessed is the LORD, who has pleaded the cause of my reproach from the hand of Nabal, and has kept back his servant from evil. The LORD has returned the evildoing of Nabal on his own head.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:39",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David sent and spoke concerning Abigail, to take her to himself as wife. When David’s servants had come to Abigail to Carmel, they spoke to her,",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:39-40",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "davids_men",
+     "text": "[respectful] David has sent us to you, to take you to him as wife.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:40",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "She arose and bowed herself with her face to the earth,",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:41",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "line",
+     "who": "abigail",
+     "text": "[humble] Behold, your servant is a servant to wash the feet of the servants of my lord.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:41",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abigail hurriedly arose and rode on a donkey with her five maids who followed her; and she went after the messengers of David, and became his wife. David also took Ahinoam of Jezreel; and they both became his wives. Now Saul had given Michal his daughter, David’s wife, to Palti the son of Laish, who was of Gallim.",
+     "cls": "scripture-exact",
+     "ref": "1SA 25:42-44",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_26: Episode = {
+ "id": "1SA-26",
+ "version": 1,
+ "title": "The Spear and the Jug",
+ "translation": "WEB",
+ "refs": [
+  "1SA 26:1-25"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Once more David could kill Saul as he sleeps. He takes only the king's spear and water jar, and calls across the valley: the LORD's anointed is safe in his hands.",
+ "setting": "The hill of Hachilah in the wilderness of Ziph, at night.",
+ "disclaimer": "The Spear and the Jug is a dramatized adaptation inspired by First Samuel chapter 26. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["loc-kt-insects", "loc-kt-wind", "mus-job-calamity", "mus-luk-motif", "sam-stealth"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "abishai": "abishai@cinema",
+  "abner": "abner@cinema",
+  "david": "david@cinema",
+  "saul": "saul@cinema",
+  "ziphites": "support:ziphites"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The sleeping camp",
+   "ref": "1SA 26:1-12",
+   "purpose": "David and Abishai go down among Saul's sleeping army.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "loc-kt-insects",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Spear and the Jug. A dramatized adaptation, inspired by First Samuel chapter twenty-six.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] The Ziphites came to Saul to Gibeah,",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "ziphites",
+     "text": "[sly] Doesn’t David hide himself in the hill of Hachilah, which is before the desert?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Saul arose and went down to the wilderness of Ziph, having three thousand chosen men of Israel with him, to seek David in the wilderness of Ziph. Saul encamped in the hill of Hachilah, which is before the desert, by the way. But David stayed in the wilderness, and he saw that Saul came after him into the wilderness. David therefore sent out spies, and understood that Saul had certainly come.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:2-4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then David arose and came to the place where Saul had encamped; and David saw the place where Saul lay, with Abner the son of Ner, the captain of his army. Saul lay within the place of the wagons, and the people were encamped around him. Then David answered and said to Ahimelech the Hittite, and to Abishai the son of Zeruiah, brother of Joab,",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:5-6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[asking] Who will go down with me to Saul to the camp?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "line",
+     "who": "abishai",
+     "text": "[eager] I will go down with you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:6",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David and Abishai came to the people by night; and, behold, Saul lay sleeping within the place of the wagons, with his spear stuck in the ground at his head; and Abner and the people lay around him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:7",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-stealth",
+     "cls": "action-interpreted",
+     "why": "Saul lay sleeping, his spear stuck in the ground (26:7).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 6.0,
+     "at": "1.7.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "abishai",
+     "text": "[whispering, eager] God has delivered up your enemy into your hand today. Now therefore please let me strike him with the spear to the earth at one stroke, and I will not strike him the second time.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "david",
+     "text": "[firm, low] Don’t destroy him, for who can stretch out his hand against the LORD’s anointed, and be guiltless?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:9",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "1.10",
+     "kind": "line",
+     "who": "david",
+     "text": "[quiet] As the LORD lives, the LORD will strike him; or his day shall come to die, or he shall go down into battle and perish. The LORD forbid that I should stretch out my hand against the LORD’s anointed; but now please take the spear that is at his head and the jar of water, and let’s go.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:10-11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David took the spear and the jar of water from Saul’s head, and they went away. No man saw it, or knew it, nor did any awake; for they were all asleep, because a deep sleep from the LORD had fallen on them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:12",
+     "gap": 1.4
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-stealth",
+     "cls": "action-interpreted",
+     "why": "David took the spear and the jar of water (26:12).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "1.11.start",
+     "offset": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "From the hilltop",
+   "ref": "1SA 26:13-25",
+   "purpose": "David calls across to Abner and Saul.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] Then David went over to the other side, and stood on the top of the mountain far away, a great space being between them; and David cried to the people, and to Abner the son of Ner,",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:13-14",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] Don’t you answer, Abner?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "abner",
+     "text": "[startled] Who are you who calls to the king?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "david",
+     "text": "[mocking] Aren’t you a man? Who is like you in Israel? Why then have you not kept watch over your lord the king? For one of the people came in to destroy your lord the king. This thing isn’t good that you have done. As the LORD lives, you are worthy to die, because you have not kept watch over your lord, the LORD’s anointed. Now see where the king’s spear is, and the jar of water that was at his head.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:15-16",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul recognized David’s voice,",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:17",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "line",
+     "who": "saul",
+     "text": "[unsure] Is this your voice, my son David?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:17",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] It is my voice, my lord, O king.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:17",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] Why does my lord pursue his servant? For what have I done? What evil is in my hand?",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:18",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] Now therefore, please let my lord the king hear the words of his servant. If it is so that the LORD has stirred you up against me, let him accept an offering. But if it is the children of men, they are cursed before the LORD; for they have driven me out today that I shouldn’t cling to the LORD’s inheritance, saying, ‘Go, serve other gods!’",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:19",
+     "distance": "near",
+     "gap": 0.7
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "david",
+     "text": "[calling] Now therefore, don’t let my blood fall to the earth away from the presence of the LORD; for the king of Israel has come out to seek a flea, as when one hunts a partridge in the mountains.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:20",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "saul",
+     "text": "[ashamed] I have sinned. Return, my son David; for I will no more do you harm, because my life was precious in your eyes today. Behold, I have played the fool, and have erred exceedingly.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:21",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "david",
+     "text": "[firm] Behold the spear, O king! Let one of the young men come over and get it. The LORD will give to every man his righteousness and his faithfulness; because the LORD delivered you into my hand today, and I wouldn’t stretch out my hand against the LORD’s anointed. Behold, as your life was respected today in my eyes, so let my life be respected in the LORD’s eyes, and let him deliver me out of all oppression.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:22-24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "saul",
+     "text": "[blessing] You are blessed, my son David. You will both do mightily, and will surely prevail.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:25",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David went his way, and Saul returned to his place.",
+     "cls": "scripture-exact",
+     "ref": "1SA 26:25",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_27: Episode = {
+ "id": "1SA-27",
+ "version": 1,
+ "title": "In Philistine Land",
+ "translation": "WEB",
+ "refs": [
+  "1SA 27:1-12"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Weary of running, David goes over to Achish king of Gath, is given Ziklag, and raids Israel's enemies while Achish thinks he raids Judah.",
+ "setting": "Gath and Ziklag, in the land of the Philistines.",
+ "disclaimer": "In Philistine Land is a dramatized adaptation inspired by First Samuel chapter 27. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-market", "hos-wilderness", "jos-battle", "mus-1sa-motif", "mus-jdg-motif"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "achish": "achish@cinema",
+  "david": "david@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Ziklag",
+   "ref": "1SA 27:1-7",
+   "purpose": "David goes over to Achish and is given Ziklag.",
+   "preset": "city-street-stone",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "hos-market",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] In Philistine Land. A dramatized adaptation, inspired by First Samuel chapter twenty-seven.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "line",
+     "who": "david",
+     "text": "[weary] I will now perish one day by the hand of Saul. There is nothing better for me than that I should escape into the land of the Philistines; and Saul will despair of me, to seek me any more in all the borders of Israel. So I will escape out of his hand.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David arose and passed over, he and the six hundred men who were with him, to Achish the son of Maoch, king of Gath. David lived with Achish at Gath, he and his men, every man with his household, even David with his two wives, Ahinoam the Jezreelitess and Abigail the Carmelitess, Nabal’s wife. Saul was told that David had fled to Gath, so he stopped looking for him.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:2-4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[careful] If now I have found favor in your eyes, let them give me a place in one of the cities in the country, that I may dwell there. For why should your servant dwell in the royal city with you?",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Achish gave him Ziklag that day: therefore Ziklag belongs to the kings of Judah to this day. The number of the days that David lived in the country of the Philistines was a full year and four months.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:6-7",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Raids",
+   "ref": "1SA 27:8-12",
+   "purpose": "David raids the Geshurites and the Amalekites.",
+   "preset": "dry",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-jdg-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] David and his men went up and raided the Geshurites, the Girzites, and the Amalekites; for those were the inhabitants of the land who were of old, on the way to Shur, even to the land of Egypt. David struck the land, and saved no man or woman alive, and took away the sheep, the cattle, the donkeys, the camels, and the clothing. Then he returned, and came to Achish.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:8-9",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "David and his men went up and raided (27:8).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 4.0,
+     "at": "2.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "achish",
+     "text": "[curious] Against whom have you made a raid today?",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[evasive] Against the South of Judah, against the South of the Jerahmeelites, and against the South of the Kenites.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David saved neither man nor woman alive to bring them to Gath,",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:11",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[low] Lest they should tell about us, saying, ‘David did this, and this has been his way all the time he has lived in the country of the Philistines.’",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Achish believed David,",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "achish",
+     "text": "[pleased] He has made his people Israel utterly to abhor him. Therefore he will be my servant forever.",
+     "cls": "scripture-exact",
+     "ref": "1SA 27:12",
+     "distance": "near",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_28: Episode = {
+ "id": "1SA-28",
+ "version": 1,
+ "title": "The Woman at Endor",
+ "translation": "WEB",
+ "refs": [
+  "1SA 28:1-25"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "The Philistines gather and the LORD is silent. Saul, in disguise, goes by night to a medium — and the dead Samuel speaks his last word to him.",
+ "setting": "The Philistine camp at Shunem, and a medium's house at Endor, by night.",
+ "disclaimer": "The Woman at Endor is a dramatized adaptation inspired by First Samuel chapter 28. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["loc-kt-steps", "mus-job-calamity", "mus-job-court", "num-camp", "sam-fall", "sam-medium", "trailer-riser"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "achish": "achish@cinema",
+  "david": "david@cinema",
+  "medium": "support:medium",
+  "samuel": "samuel@old",
+  "saul": "saul@cinema",
+  "servants": "support:servants"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Silence from heaven",
+   "ref": "1SA 28:1-6",
+   "purpose": "The Philistines gather; the LORD does not answer Saul.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] The Woman at Endor. A dramatized adaptation, inspired by First Samuel chapter twenty-eight.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] In those days, the Philistines gathered their armies together for warfare, to fight with Israel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:1",
+     "gap": 0.5
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "achish",
+     "text": "[firm] Know assuredly that you will go out with me in the army, you and your men.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:1",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[careful] Therefore you will know what your servant can do.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "line",
+     "who": "achish",
+     "text": "[pleased] Therefore I will make you my bodyguard forever.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:2",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Now Samuel was dead, and all Israel had mourned for him and buried him in Ramah, even in his own city. Saul had sent away those who had familiar spirits and the wizards out of the land. The Philistines gathered themselves together, and came and encamped in Shunem; and Saul gathered all Israel together, and they encamped in Gilboa.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:3-4",
+     "gap": 0.7
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When Saul saw the army of the Philistines, he was afraid, and his heart trembled greatly. When Saul inquired of the LORD, the LORD didn’t answer him by dreams, by Urim, or by prophets.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:5-6",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The woman at Endor",
+   "ref": "1SA 28:7-14",
+   "purpose": "Saul goes in disguise by night to a medium.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-job-court",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "sam-medium",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "saul",
+     "text": "[desperate] Seek for me a woman who has a familiar spirit, that I may go to her and inquire of her.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "line",
+     "who": "servants",
+     "text": "[hesitant] Behold, there is a woman who has a familiar spirit at Endor.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "Saul disguised himself and went by night (28:8).",
+     "distance": "mid",
+     "gain": -11,
+     "gap": 0.2
+    },
+    {
+     "id": "2.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul disguised himself and put on other clothing, and went, he and two men with him, and they came to the woman by night.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "saul",
+     "text": "[low] Please consult for me by the familiar spirit, and bring me up whomever I shall name to you.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "line",
+     "who": "medium",
+     "text": "[suspicious] Behold, you know what Saul has done, how he has cut off those who have familiar spirits and the wizards out of the land. Why then do you lay a snare for my life, to cause me to die?",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:9",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul swore to her by the LORD,",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:10",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "saul",
+     "text": "[swearing] As the LORD lives, no punishment will happen to you for this thing.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "medium",
+     "text": "[wary] Whom shall I bring up to you?",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "saul",
+     "text": "[urgent] Bring Samuel up for me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:11",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.fx2",
+     "kind": "sfx",
+     "sound": "trailer-riser",
+     "cls": "action-interpreted",
+     "why": "When the woman saw Samuel, she cried with a loud voice (28:12).",
+     "distance": "mid",
+     "gain": -9,
+     "gap": 0.2
+    },
+    {
+     "id": "2.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the woman saw Samuel, she cried with a loud voice; and the woman spoke to Saul,",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "line",
+     "who": "medium",
+     "text": "[shrieking] Why have you deceived me? For you are Saul!",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:12",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.12",
+     "kind": "line",
+     "who": "saul",
+     "text": "[afraid] Don’t be afraid! What do you see?",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "medium",
+     "text": "[trembling] I see a god coming up out of the earth.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.14",
+     "kind": "line",
+     "who": "saul",
+     "text": "[urgent] What does he look like?",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.15",
+     "kind": "line",
+     "who": "medium",
+     "text": "[awed] An old man comes up. He is covered with a robe.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.16",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Saul perceived that it was Samuel, and he bowed with his face to the ground, and showed respect.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:14",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Samuel's word",
+   "ref": "1SA 28:15-25",
+   "purpose": "The dead prophet's sentence; Saul falls to the ground.",
+   "preset": "small-house",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "sam-medium",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[heavy, grave] Why have you disturbed me, to bring me up?",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:15",
+     "distance": "near",
+     "gap": 0.5,
+     "space": "heavenly"
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[desperate] I am very distressed; for the Philistines make war against me, and God has departed from me, and answers me no more, by prophets, or by dreams. Therefore I have called you, that you may make known to me what I shall do.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] Why then do you ask me, since the LORD has departed from you and has become your adversary? The LORD has done to you as he spoke by me. The LORD has torn the kingdom out of your hand and given it to your neighbor, even to David. Because you didn’t obey the LORD’s voice, and didn’t execute his fierce wrath on Amalek, therefore the LORD has done this thing to you today.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:16-18",
+     "distance": "near",
+     "gap": 0.7,
+     "space": "heavenly"
+    },
+    {
+     "id": "3.4",
+     "kind": "line",
+     "who": "samuel",
+     "text": "[grave] Moreover the LORD will deliver Israel also with you into the hand of the Philistines; and tomorrow you and your sons will be with me. The LORD will deliver the army of Israel also into the hand of the Philistines.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:19",
+     "distance": "near",
+     "gap": 0.5,
+     "space": "heavenly"
+    },
+    {
+     "id": "3.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Saul fell immediately his full length on the earth, and was terrified, because of Samuel’s words. There was no strength in him, for he had eaten no bread all day long or all night long. The woman came to Saul and saw that he was very troubled,",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:20-21",
+     "gap": 0.5
+    },
+    {
+     "id": "3.fx1",
+     "kind": "sfx",
+     "sound": "sam-fall",
+     "cls": "action-interpreted",
+     "why": "Saul fell at once full length on the ground (28:20).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 3.0,
+     "at": "3.5.start",
+     "offset": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "line",
+     "who": "medium",
+     "text": "[kind] Behold, your servant has listened to your voice, and I have put my life in my hand, and have listened to your words which you spoke to me. Now therefore, please listen also to the voice of your servant, and let me set a morsel of bread before you. Eat, that you may have strength when you go on your way.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:21-22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But he refused,",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:23",
+     "gap": 0.5
+    },
+    {
+     "id": "3.8",
+     "kind": "line",
+     "who": "saul",
+     "text": "[broken] I will not eat.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:23",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.9",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But his servants, together with the woman, constrained him; and he listened to their voice. So he arose from the earth and sat on the bed. The woman had a fattened calf in the house. She hurried and killed it; and she took flour and kneaded it, and baked unleavened bread of it. She brought it before Saul and before his servants, and they ate. Then they rose up and went away that night.",
+     "cls": "scripture-exact",
+     "ref": "1SA 28:23-25",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_29: Episode = {
+ "id": "1SA-29",
+ "version": 1,
+ "title": "Sent Back",
+ "translation": "WEB",
+ "refs": [
+  "1SA 29:1-11"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "As the Philistines march to battle, their lords refuse to let David come with them. Achish sends him back — and so keeps him out of the battle against Saul.",
+ "setting": "The Philistine muster at Aphek.",
+ "disclaimer": "Sent Back is a dramatized adaptation inspired by First Samuel chapter 29. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["dan-march", "mus-1sa-motif", "num-camp"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "achish": "achish@cinema",
+  "david": "david@cinema",
+  "phil_guard": "support:philistine-guard"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Not to the battle",
+   "ref": "1SA 29:1-11",
+   "purpose": "The Philistine lords refuse David; Achish sends him back.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "lead": 1.0,
+     "tail": 3
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Sent Back. A dramatized adaptation, inspired by First Samuel chapter twenty-nine.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now the Philistines gathered together all their armies to Aphek; and the Israelites encamped by the spring which is in Jezreel. The lords of the Philistines passed on by hundreds and by thousands; and David and his men passed on in the rear with Achish.",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:1-2",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "dan-march",
+     "cls": "action-interpreted",
+     "why": "The lords of the Philistines passed on by hundreds and by thousands (29:2).",
+     "distance": "mid",
+     "gain": -11,
+     "seconds": 5.0,
+     "at": "1.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[suspicious] What about these Hebrews?",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "line",
+     "who": "achish",
+     "text": "[defending] Isn’t this David, the servant of Saul the king of Israel, who has been with me these days, or rather these years? I have found no fault in him since he fell away until today.",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:3",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But the princes of the Philistines were angry with him;",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:4",
+     "gap": 0.5
+    },
+    {
+     "id": "1.5",
+     "kind": "line",
+     "who": "phil_guard",
+     "text": "[angry] Make the man return, that he may go back to his place where you have appointed him, and let him not go down with us to battle, lest in the battle he become an adversary to us. For with what should this fellow reconcile himself to his lord? Should it not be with the heads of these men? Isn’t this David, of whom people sang to one another in dances, saying, ‘Saul has slain his thousands, and David his ten thousands’?",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:4-5",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Then Achish called David",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:6",
+     "gap": 0.5
+    },
+    {
+     "id": "1.7",
+     "kind": "line",
+     "who": "achish",
+     "text": "[apologetic] As the LORD lives, you have been upright, and your going out and your coming in with me in the army is good in my sight; for I have not found evil in you since the day of your coming to me to this day. Nevertheless, the lords don’t favor you. Therefore now return, and go in peace, that you not displease the lords of the Philistines.",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:6-7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.8",
+     "kind": "line",
+     "who": "david",
+     "text": "[protesting] But what have I done? What have you found in your servant so long as I have been before you to this day, that I may not go and fight against the enemies of my lord the king?",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.9",
+     "kind": "line",
+     "who": "achish",
+     "text": "[regretful] I know that you are good in my sight, as an angel of God. Notwithstanding, the princes of the Philistines have said, ‘He shall not go up with us to the battle.’ Therefore now rise up early in the morning with the servants of your lord who have come with you; and as soon as you are up early in the morning and have light, depart.",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:9-10",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.10",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David rose up early, he and his men, to depart in the morning, to return into the land of the Philistines; and the Philistines went up to Jezreel.",
+     "cls": "scripture-exact",
+     "ref": "1SA 29:11",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_30: Episode = {
+ "id": "1SA-30",
+ "version": 1,
+ "title": "Ziklag",
+ "translation": "WEB",
+ "refs": [
+  "1SA 30:1-31"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "David comes home to find Ziklag burned and every family taken. He strengthens himself in the LORD, pursues, recovers all — and shares the plunder with those who stayed behind.",
+ "setting": "Ziklag in ruins, the brook Besor, and the Amalekite camp.",
+ "disclaimer": "Ziklag is a dramatized adaptation inspired by First Samuel chapter 30. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["hos-wilderness", "jos-battle", "mus-1sa-motif", "mus-job-calamity", "mus-jos-motif", "num-camp", "sam-burned", "sam-city-cry"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "david": "david@cinema",
+  "davids_men": "support:davids-men",
+  "egyptian": "support:egyptian",
+  "lord": "the-lord@cinema",
+  "worthless": "support:worthless"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Ziklag burned",
+   "ref": "1SA 30:1-6",
+   "purpose": "David returns to find the city burned and the families taken.",
+   "preset": "dry",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "sam-burned",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Ziklag. A dramatized adaptation, inspired by First Samuel chapter thirty.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] When David and his men had come to Ziklag on the third day, the Amalekites had made a raid on the South and on Ziklag, and had struck Ziklag and burned it with fire, and had taken captive the women and all who were in it, both small and great. They didn’t kill any, but carried them off and went their way.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:1-2",
+     "gap": 0.7
+    },
+    {
+     "id": "1.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When David and his men came to the city, behold, it was burned with fire; and their wives, their sons, and their daughters were taken captive. Then David and the people who were with him lifted up their voice and wept until they had no more power to weep. David’s two wives were taken captive, Ahinoam the Jezreelitess, and Abigail the wife of Nabal the Carmelite.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:3-5",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "sam-city-cry",
+     "cls": "action-interpreted",
+     "why": "David and the people wept until they had no more power to weep (30:4).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "1.2.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David was greatly distressed, for the people spoke of stoning him, because the souls of all the people were grieved, every man for his sons and for his daughters; but David strengthened himself in the LORD his God.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:6",
+     "gap": 1.4
+    },
+    {
+     "id": "1.p1",
+     "kind": "line",
+     "who": "david",
+     "text": "[broken, then rising] LORD… my God…",
+     "cls": "dramatized",
+     "ref": "1SA 30:6",
+     "why": "David strengthened himself in the LORD his God (30:6).",
+     "distance": "near",
+     "gap": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "The pursuit",
+   "ref": "1SA 30:7-20",
+   "purpose": "David pursues, and recovers all.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-jos-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "skip": 15,
+     "from": "2.2"
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "hos-wilderness",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "line",
+     "who": "david",
+     "text": "[urgent] Please bring the ephod here to me.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:7",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "Abiathar brought the ephod to David. David inquired of the LORD,",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:7-8",
+     "gap": 0.5
+    },
+    {
+     "id": "2.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[praying] If I pursue after this troop, will I overtake them?",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:8",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.4",
+     "kind": "line",
+     "who": "lord",
+     "text": "[firm] Pursue, for you will surely overtake them, and will without fail recover all.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:8",
+     "distance": "close",
+     "space": "heavenly",
+     "voiceFx": "divine",
+     "gain": 4,
+     "gap": 0.5
+    },
+    {
+     "id": "2.5",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "So David went, he and the six hundred men who were with him, and came to the brook Besor, where those who were left behind stayed. But David pursued, he and four hundred men; for two hundred stayed behind, who were so faint that they couldn’t go over the brook Besor. They found an Egyptian in the field, and brought him to David, and gave him bread, and he ate; and they gave him water to drink.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:9-11",
+     "gap": 0.7
+    },
+    {
+     "id": "2.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "They gave him a piece of a cake of figs and two clusters of raisins. When he had eaten, his spirit came again to him; for he had eaten no bread, and drank no water for three days and three nights.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:12",
+     "gap": 0.5
+    },
+    {
+     "id": "2.7",
+     "kind": "line",
+     "who": "david",
+     "text": "[sharp] To whom do you belong? Where are you from?",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:13",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.8",
+     "kind": "line",
+     "who": "egyptian",
+     "text": "[weak] I am a young man of Egypt, servant to an Amalekite; and my master left me, because three days ago I got sick. We made a raid on the South of the Cherethites, and on that which belongs to Judah, and on the South of Caleb; and we burned Ziklag with fire.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:13-14",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.9",
+     "kind": "line",
+     "who": "david",
+     "text": "[urgent] Will you bring me down to this troop?",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.10",
+     "kind": "line",
+     "who": "egyptian",
+     "text": "[afraid] Swear to me by God that you will not kill me and not deliver me up into the hands of my master, and I will bring you down to this troop.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:15",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "2.11",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When he had brought him down, behold, they were spread around over all the ground, eating, drinking, and dancing, because of all the great plunder that they had taken out of the land of the Philistines, and out of the land of Judah. David struck them from the twilight even to the evening of the next day. Not a man of them escaped from there, except four hundred young men who rode on camels and fled.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:16-17",
+     "gap": 0.7
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "David struck them from the twilight even to the evening (30:17).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "2.11.start",
+     "offset": 1.0
+    },
+    {
+     "id": "2.12",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "David recovered all that the Amalekites had taken, and David rescued his two wives. There was nothing lacking to them, neither small nor great, neither sons nor daughters, neither plunder, nor anything that they had taken. David brought them all back. David took all the flocks and the herds, which they drove before those other livestock,",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:18-20",
+     "gap": 0.5
+    },
+    {
+     "id": "2.13",
+     "kind": "line",
+     "who": "davids_men",
+     "text": "[triumphant] This is David’s plunder.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:20",
+     "distance": "near",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Share and share alike",
+   "ref": "1SA 30:21-31",
+   "purpose": "Those who stayed with the baggage share the plunder.",
+   "preset": "camp-morning",
+   "beds": [
+    {
+     "id": "b3-mus",
+     "layer": "music",
+     "sound": "mus-1sa-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3,
+     "from": "3.2"
+    },
+    {
+     "id": "b3-env",
+     "layer": "environment",
+     "sound": "num-camp",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "3.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] David came to the two hundred men, who were so faint that they could not follow David, whom also they had made to stay at the brook Besor; and they went out to meet David, and to meet the people who were with him. When David came near to the people, he greeted them. Then all the wicked men and worthless fellows of those who went with David answered",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:21-22",
+     "gap": 0.5
+    },
+    {
+     "id": "3.2",
+     "kind": "line",
+     "who": "worthless",
+     "text": "[grudging] Because they didn’t go with us, we will not give them anything of the plunder that we have recovered, except to every man his wife and his children, that he may lead them away and depart.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:22",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.3",
+     "kind": "line",
+     "who": "david",
+     "text": "[firm] Do not do so, my brothers, with that which the LORD has given to us, who has preserved us, and delivered the troop that came against us into our hand. Who will listen to you in this matter? For as his share is who goes down to the battle, so shall his share be who stays with the baggage. They shall share alike.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:23-24",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "It was so from that day forward that he made it a statute and an ordinance for Israel to this day. When David came to Ziklag, he sent some of the plunder to the elders of Judah, even to his friends,",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:25-26",
+     "gap": 0.5
+    },
+    {
+     "id": "3.5",
+     "kind": "line",
+     "who": "david",
+     "text": "[generous] Behold, a present for you from the plunder of the LORD’s enemies.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:26",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "3.6",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "He sent it to those who were in Bethel, to those who were in Ramoth of the South, to those who were in Jattir, to those who were in Aroer, to those who were in Siphmoth, to those who were in Eshtemoa, to those who were in Racal, to those who were in the cities of the Jerahmeelites, to those who were in the cities of the Kenites,",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:27-29",
+     "gap": 0.7
+    },
+    {
+     "id": "3.7",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "to those who were in Hormah, to those who were in Borashan, to those who were in Athach, to those who were in Hebron, and to all the places where David himself and his men used to stay.",
+     "cls": "scripture-exact",
+     "ref": "1SA 30:30-31",
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const S1SA_31: Episode = {
+ "id": "1SA-31",
+ "version": 1,
+ "title": "Death on Gilboa",
+ "translation": "WEB",
+ "refs": [
+  "1SA 31:1-13"
+ ],
+ "genre": "historical-narrative",
+ "status": "script-approved",
+ "synopsis": "Israel is routed on Mount Gilboa. Jonathan and his brothers fall, Saul falls on his own sword, and the men of Jabesh Gilead remember the king who once saved them.",
+ "setting": "Mount Gilboa, the wall of Beth Shan, and Jabesh Gilead.",
+ "disclaimer": "Death on Gilboa is a dramatized adaptation inspired by First Samuel chapter 31. It is not a word-for-word reading of the Bible.",
+ "sounds": pick(["jos-battle", "loc-kt-insects", "loc-kt-steps", "loc-kt-wind", "mus-job-calamity", "mus-luk-motif", "sam-arrows", "sam-sword"]),
+ "cast": {
+  "narrator": "narrator:george",
+  "saul": "saul@cinema"
+ },
+ "mix": {
+  "duckMusic": 9,
+  "duckEnvironment": 6,
+  "musicGain": 9,
+  "environmentGain": 5
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "Mount Gilboa",
+   "ref": "1SA 31:1-7",
+   "purpose": "The battle is lost; Jonathan falls; Saul falls on his sword.",
+   "preset": "mountain",
+   "beds": [
+    {
+     "id": "b1-mus",
+     "layer": "music",
+     "sound": "mus-job-calamity",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 3,
+     "duck": true,
+     "lead": 1.0
+    },
+    {
+     "id": "b1-env",
+     "layer": "environment",
+     "sound": "loc-kt-wind",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "1.0",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm, inviting] Death on Gilboa. A dramatized adaptation, inspired by First Samuel chapter thirty-one.",
+     "cls": "dramatized",
+     "why": "Required disclaimer, read as the title in a full voice, not whispered (owner, 29 Nov 2026).",
+     "gap": 1.6
+    },
+    {
+     "id": "1.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[slow, deliberate] Now the Philistines fought against Israel; and the men of Israel fled from before the Philistines, and fell down slain on Mount Gilboa. The Philistines overtook Saul and his sons; and the Philistines killed Jonathan, Abinadab, and Malchishua, the sons of Saul. The battle went hard against Saul, and the archers overtook him; and he was greatly distressed by reason of the archers.",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:1-3",
+     "gap": 0.5
+    },
+    {
+     "id": "1.fx2",
+     "kind": "sfx",
+     "sound": "sam-arrows",
+     "cls": "action-interpreted",
+     "why": "The archers overtook him (31:3).",
+     "distance": "mid",
+     "gain": -10,
+     "seconds": 3.0,
+     "at": "1.1.start",
+     "offset": 2.0
+    },
+    {
+     "id": "1.fx1",
+     "kind": "sfx",
+     "sound": "jos-battle",
+     "cls": "action-interpreted",
+     "why": "The men of Israel fled and fell slain on Mount Gilboa (31:1).",
+     "distance": "mid",
+     "gain": -9,
+     "seconds": 6.0,
+     "at": "1.1.start",
+     "offset": 1.0
+    },
+    {
+     "id": "1.2",
+     "kind": "line",
+     "who": "saul",
+     "text": "[dying, desperate] Draw your sword, and thrust me through with it, lest these uncircumcised come and thrust me through and abuse me!",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:4",
+     "distance": "near",
+     "gap": 0.5
+    },
+    {
+     "id": "1.3",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "But his armor bearer would not, for he was terrified. Therefore Saul took his sword and fell on it. When his armor bearer saw that Saul was dead, he likewise fell on his sword, and died with him. So Saul died with his three sons, his armor bearer, and all his men that same day together.",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:4-6",
+     "gap": 0.7
+    },
+    {
+     "id": "1.fx3",
+     "kind": "sfx",
+     "sound": "sam-sword",
+     "cls": "action-interpreted",
+     "why": "Saul took his sword and fell on it (31:4).",
+     "distance": "mid",
+     "gain": -8,
+     "seconds": 3.0,
+     "at": "1.3.start",
+     "offset": 6.0
+    },
+    {
+     "id": "1.4",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the men of Israel who were on the other side of the valley, and those who were beyond the Jordan, saw that the men of Israel fled and that Saul and his sons were dead, they abandoned the cities and fled; and the Philistines came and lived in them.",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:7",
+     "gap": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Jabesh Gilead remembers",
+   "ref": "1SA 31:8-13",
+   "purpose": "The men of Jabesh take down the bodies, bury them, and fast seven days.",
+   "preset": "open-plain-night",
+   "beds": [
+    {
+     "id": "b2-mus",
+     "layer": "music",
+     "sound": "mus-luk-motif",
+     "gain": -18,
+     "fadeIn": 3,
+     "fadeOut": 4,
+     "duck": true,
+     "skip": 15,
+     "tail": 3
+    },
+    {
+     "id": "b2-env",
+     "layer": "environment",
+     "sound": "loc-kt-insects",
+     "gain": -21,
+     "lead": 0.5,
+     "fadeIn": 1.5,
+     "fadeOut": 1.5,
+     "duck": true,
+     "loop": true
+    }
+   ],
+   "beats": [
+    {
+     "id": "2.1",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "[warm] On the next day, when the Philistines came to strip the slain, they found Saul and his three sons fallen on Mount Gilboa. They cut off his head, stripped off his armor, and sent into the land of the Philistines all around, to carry the news to the house of their idols and to the people. They put his armor in the house of the Ashtaroth, and they fastened his body to the wall of Beth Shan.",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:8-10",
+     "gap": 0.7
+    },
+    {
+     "id": "2.2",
+     "kind": "narration",
+     "who": "narrator",
+     "text": "When the inhabitants of Jabesh Gilead heard what the Philistines had done to Saul, all the valiant men arose, went all night, and took the body of Saul and the bodies of his sons from the wall of Beth Shan; and they came to Jabesh and burned them there. They took their bones and buried them under the tamarisk tree in Jabesh, and fasted seven days.",
+     "cls": "scripture-exact",
+     "ref": "1SA 31:11-13",
+     "gap": 1.4
+    },
+    {
+     "id": "2.fx1",
+     "kind": "sfx",
+     "sound": "loc-kt-steps",
+     "cls": "action-interpreted",
+     "why": "All the valiant men arose and went all night (31:12).",
+     "distance": "mid",
+     "gain": -11,
+     "gap": 3.0
+    }
+   ]
+  }
+ ]
+};
+
+export const SAMUEL1_EPISODES: Episode[] = [S1SA_1, S1SA_2, S1SA_3, S1SA_4, S1SA_5, S1SA_6, S1SA_7, S1SA_8, S1SA_9, S1SA_10, S1SA_11, S1SA_12, S1SA_13, S1SA_14, S1SA_15, S1SA_16, S1SA_17, S1SA_18, S1SA_19, S1SA_20, S1SA_21, S1SA_22, S1SA_23, S1SA_24, S1SA_25, S1SA_26, S1SA_27, S1SA_28, S1SA_29, S1SA_30, S1SA_31];
