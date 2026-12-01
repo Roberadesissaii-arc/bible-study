@@ -39,8 +39,13 @@ services:
         sync: false
       - key: XAI_API_KEY
         sync: false
-      # phone notifications: the public key is built into the page; sending happens from this computer (npm run push)
+      # notifications: the public key is built into the page; the private key lets the server send "test notification"
+      # (System check). Announcements are sent from this computer (npm run push). Copy all three from .env.local.
       - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
         sync: false
       # per-minute limits shared across restarts (Upstash Redis); without them they are counted in memory
       - key: UPSTASH_REDIS_REST_URL

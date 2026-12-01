@@ -11,6 +11,7 @@ import { LIMITS, type WireMessage } from "../src/lib/guide/spec";
 type Spec = Pick<typeof STATIC_SPEC, "GUIDE_TOOLS" | "TOOL_NAMES" | "systemPrompt">;
 import { mountPlanImages } from "./plan-images";
 import { mountVoice } from "./voice";
+import { mountPush } from "./push";
 import { mountDrama } from "./drama";
 import { mountNoteAssist } from "./note-assist";
 import { mountCinema } from "./cinema";
@@ -154,6 +155,7 @@ function mountHealth(mount: (path: string, fn: Mw) => void, env: Record<string, 
       pictures: has("XAI_API_KEY"),
       storage: has("SUPABASE_URL") && (has("SUPABASE_SECRET_KEY") || has("SUPABASE_SERVICE_ROLE_KEY")),
       sharedLimits: has("UPSTASH_REDIS_REST_URL") && has("UPSTASH_REDIS_REST_TOKEN"),
+      notifications: has("VITE_VAPID_PUBLIC_KEY") && has("VAPID_PRIVATE_KEY"),
     });
   });
 }
@@ -180,6 +182,7 @@ export function guideApi(env: Record<string, string>): Plugin {
     mountDrama((p, fn) => server.middlewares.use(p, fn));
     mountNoteAssist((p, fn) => server.middlewares.use(p, fn), env);
     mountHealth((p, fn) => server.middlewares.use(p, fn), env);
+    mountPush((p, fn) => server.middlewares.use(p, fn), env);
     mountUsageLocal((p, fn) => server.middlewares.use(p, fn));
     // local renders can be previewed only on this computer's dev server, never on the hosted site
     mountCinema((p, fn) => server.middlewares.use(p, fn), { preview: !!server.ssrLoadModule });
@@ -198,6 +201,7 @@ export function apiHandler(env: Record<string, string>): (req: IncomingMessage, 
   mountDrama(add);
   mountNoteAssist(add, env);
   mountHealth(add, env);
+  mountPush(add, env);
   mountCinema(add, { preview: false });
   return (req, res) => {
     const url = req.url ?? "/";

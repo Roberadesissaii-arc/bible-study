@@ -1,26 +1,33 @@
+// Home loads with the app; every other page is its own file, fetched when it is first opened (Shell shows a short
+// skeleton meanwhile), so the first load stays small.
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Shell from "@/components/Shell";
 import Home from "@/pages/Home";
-import Reader from "@/pages/Reader";
-import Studio from "@/pages/Studio";
-import { PlanDetail, PlansIndex } from "@/pages/Plans";
-import Notes from "@/pages/Notes";
-import { GuidePage, LibraryIndex } from "@/pages/Library";
-import Atlas from "@/pages/Atlas";
-import { PersonPage } from "@/pages/People";
-import { ScenePage } from "@/pages/Scenes";
-import { FamilyPage } from "@/pages/Family";
-import { ToolPage } from "@/pages/Tools";
-import Practice from "@/pages/Practice";
-import Play, { TvPage } from "@/pages/Huddle";
-import Admin from "@/pages/Admin";
-import Profile from "@/pages/Profile";
+const Reader = lazy(() => import("@/pages/Reader"));
+const Studio = lazy(() => import("@/pages/Studio"));
+const PlansIndex = lazy(() => import("@/pages/Plans").then((m) => ({ default: m.PlansIndex })));
+const PlanDetail = lazy(() => import("@/pages/Plans").then((m) => ({ default: m.PlanDetail })));
+const Notes = lazy(() => import("@/pages/Notes"));
+const LibraryIndex = lazy(() => import("@/pages/Library").then((m) => ({ default: m.LibraryIndex })));
+const GuidePage = lazy(() => import("@/pages/Library").then((m) => ({ default: m.GuidePage })));
+const Atlas = lazy(() => import("@/pages/Atlas"));
+const PersonPage = lazy(() => import("@/pages/People").then((m) => ({ default: m.PersonPage })));
+const ScenePage = lazy(() => import("@/pages/Scenes").then((m) => ({ default: m.ScenePage })));
+const FamilyPage = lazy(() => import("@/pages/Family").then((m) => ({ default: m.FamilyPage })));
+const ToolPage = lazy(() => import("@/pages/Tools").then((m) => ({ default: m.ToolPage })));
+const Practice = lazy(() => import("@/pages/Practice"));
+const Play = lazy(() => import("@/pages/Huddle"));
+const TvPage = lazy(() => import("@/pages/Huddle").then((m) => ({ default: m.TvPage })));
+const Admin = lazy(() => import("@/pages/Admin"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const Check = lazy(() => import("@/pages/Check"));
 
 export default function App() {
   return (
     <Routes>
       {/* a TV showing a Huddle game: the whole screen, without the app's frame */}
-      <Route path="tv" element={<TvPage />} />
+      <Route path="tv" element={<Suspense fallback={null}><TvPage /></Suspense>} />
       <Route element={<Shell />}>
         <Route index element={<Home />} />
         <Route path="read" element={<Reader />} />
@@ -44,6 +51,7 @@ export default function App() {
         <Route path="play/:gameId" element={<Play />} />
         <Route path="admin" element={<Admin />} />
         <Route path="me" element={<Profile />} />
+        <Route path="check" element={<Check />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

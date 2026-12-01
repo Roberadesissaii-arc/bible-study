@@ -2,7 +2,7 @@
 // things about you; the study places are shortcuts on Home. Grouped lists like the iPhone's Settings.
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Bell, ChevronRight, Cloud, CloudOff, LogIn, LogOut, RefreshCw, SlidersHorizontal, User, UserPlus } from "lucide-react";
+import { Activity, BarChart3, Bell, ChevronRight, Cloud, CloudOff, LogIn, LogOut, RefreshCw, SlidersHorizontal, User, UserPlus } from "lucide-react";
 import { signOut, useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { resetAllStores } from "@/lib/store";
@@ -48,8 +48,10 @@ function Notifications() {
   const on = push.status === "on";
   const run = (f: () => Promise<unknown>) => f().catch((e: Error) => toast(e.message || "Couldn’t change notifications"));
   const note = push.status === "unavailable" ? push.reason
-    : push.status === "blocked" ? "Notifications are blocked for this site. Allow them in your browser or phone settings, then come back."
-    : "We only send a note when something new is published.";
+    : push.status === "blocked" ? "Notifications are blocked for this site. Click the lock icon at the left of the address bar (or open your phone’s settings for this app), allow Notifications, then come back."
+    : push.status === "working" ? push.step
+    : push.status === "off" && push.step ? push.step
+    : "We only send a note when something new is published. To try it, open System check and send yourself a test.";
   // where they can't work, say so plainly instead of showing a switch that can't move
   if (push.status === "unavailable" || push.status === "blocked") return (
     <Group title="NOTIFICATIONS" note={note}>
@@ -61,7 +63,7 @@ function Notifications() {
   );
   return (
     <Group title="NOTIFICATIONS" note={note}>
-      <Switch icon={<Bell size={18} />} title="Notifications" hint={on ? "On for this device" : push.status === "working" ? "Turning on…" : "Off"} checked={on} disabled={push.status === "working"}
+      <Switch icon={<Bell size={18} />} title="Notifications" hint={on ? "On for this device" : push.status === "working" ? "Working…" : "Off"} checked={on} disabled={push.status === "working"}
         onChange={(v) => run(() => (v ? push.enable() : push.disable()))} />
       {on && TOPICS.map((t) => (
         <Switch key={t.id} title={t.title} hint={t.hint} checked={push.topics.includes(t.id)} onChange={(v) => run(() => push.setTopic(t.id, v))} />
@@ -124,6 +126,7 @@ export default function Profile() {
 
       <Group title="SETTINGS">
         <Row icon={<SlidersHorizontal size={18} />} title="Reading settings" sub="Text size, line length, listening, edition" onClick={ui.openSettings} />
+        <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device: speed, audio, notifications" to="/check" />
       </Group>
 
       <Notifications />

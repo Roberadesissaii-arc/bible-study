@@ -435,3 +435,28 @@ label.rs-row:active { background: #f4f4f6; }
 /* the passage pill: the open book's cover fills the circle, with a thin pink ring */
 .pill .badge.has-cover { position: relative; overflow: hidden; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); }
 .pill .badge.has-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* System check (/check, src/pages/Check.tsx): a summary card, then grouped rows with a status dot — charcoal for
+   passed, grey for a note, pink for failed (house colours only) — and how long each check took */
+.ck-page .page-title .sub { margin-top: 6px; }
+.ck-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--line, #e6e6ea); border-radius: 20px; background: #fff; }
+.ck-sum-ic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; color: #fff; background: #1c1c1e; }
+.ck-sum.has-fail .ck-sum-ic { background: var(--accent); }
+.ck-sum-tx { display: grid; gap: 3px; min-width: 0; }
+.ck-sum-tx strong { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.ck-sum-tx small { font-size: 13px; color: #6e6e73; }
+.ck-sum-act { display: flex; gap: 8px; margin-left: auto; }
+.ck-row { align-items: flex-start; justify-content: flex-start; }
+.ck-row .rs-tx { flex: 1; min-width: 0; }
+.ck-row .rs-tx span { white-space: normal; }
+.ck-dot { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; color: #fff; background: #1c1c1e; }
+.ck-row.is-warn .ck-dot { color: #1c1c1e; background: #ececf0; }
+.ck-row.is-fail .ck-dot { background: var(--accent); }
+.ck-row.is-run .ck-dot { color: #8e8e93; background: #f2f2f4; }
+.ck-push .ck-dot { color: var(--accent); background: #fde8ec; }
+.ck-ms { flex: none; margin-left: auto; padding-top: 2px; font-size: 12.5px; color: #8e8e93; font-variant-numeric: tabular-nums; }
+.ck-push .btn { flex: none; align-self: center; }
+@media (max-width: 600px) {
+  .ck-sum-act { width: 100%; margin-left: 0; }
+  .ck-sum-act .btn { flex: 1; justify-content: center; }
+}

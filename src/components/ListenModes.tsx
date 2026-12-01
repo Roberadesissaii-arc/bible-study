@@ -4,12 +4,35 @@
 //   The Big Picture — a short cinematic trailer for the whole book, on every chapter of a book that has one
 // The choice is remembered.
 import type { ReactNode, RefObject } from "react";
-import { BookOpenText, Clapperboard, Film } from "lucide-react";
-import { episodeFor, trailerFor } from "@/content/cinema";
+import { BookOpenText, Clapperboard, Film, Headphones } from "lucide-react";
+import type { ListenData } from "@/lib/listenData";
 import { setListenMode, useListenMode } from "@/lib/listen";
 import { CinemaPanel, NotProduced } from "./CinemaPlayer";
+import { SkeletonControls } from "./DramaPlayer";
 
-export function ListenModes({ book, bookName, ch, root, scripture, next }: { book: string; bookName: string; ch: number; root: RefObject<HTMLElement | null>; scripture: ReactNode; next?: { book: string; ch: number; go: () => void } }) {
+/** while the listen data loads (lib/listenData.ts): the switch and a player-shaped placeholder, so nothing jumps */
+export function ListenSkeleton() {
+  return (
+    <div className="listen" aria-busy="true" aria-label="Loading the listening options">
+      <div className="listen-switch segmented" aria-hidden>
+        <button disabled><BookOpenText size={15} /> <span className="ls-long">Scripture Audio</span><span className="ls-short">Scripture</span></button>
+        <button disabled><Clapperboard size={15} /> <span className="ls-long">Bible Cinema</span><span className="ls-short">Cinema</span></button>
+      </div>
+      <section className="drama is-loading" aria-hidden>
+        <div className="drama-shade" />
+        <div className="drama-head">
+          <span className="drama-kicker"><Headphones size={14} /> Loading…</span>
+          <h2><span className="sk-text">Loading the chapter</span></h2>
+          <p><span className="sk-text">The narrated chapter and the dramatized episode are on their way.</span></p>
+        </div>
+        <SkeletonControls />
+      </section>
+    </div>
+  );
+}
+
+export function ListenModes({ data, book, bookName, ch, root, scripture, next }: { data: ListenData; book: string; bookName: string; ch: number; root: RefObject<HTMLElement | null>; scripture: ReactNode; next?: { book: string; ch: number; go: () => void } }) {
+  const { episodeFor, trailerFor } = data;
   const chosen = useListenMode();
   const ep = episodeFor(book, ch);
   // for "Next chapter" in Bible Cinema: the next chapter's episode, if it has one

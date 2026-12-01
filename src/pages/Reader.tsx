@@ -6,9 +6,9 @@ import { Select } from "@/components/Select";
 import { ListenButton } from "@/components/ListenButton";
 import { DramaPlayer } from "@/components/DramaPlayer";
 import { ChapterCard } from "@/components/ChapterCard";
-import { ListenModes } from "@/components/ListenModes";
+import { ListenModes, ListenSkeleton } from "@/components/ListenModes";
 import { InkNotes } from "@/components/InkNotes";
-import { dramaFor } from "@/content/dramas";
+import { useListenData } from "@/lib/listenData";
 import { charactersFor, getCharacter, portrait, speakersIn } from "@/content/characters";
 import { authorOf } from "@/content/authors";
 import { namesFor, splitNames } from "@/content/names";
@@ -57,6 +57,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
   const [noteDlg, setNoteDlg] = useState<null | { note?: Note }>(null);
   const [about, setAbout] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const listen = useListenData();
   const internal = useRef(false);
   const edition = getEdition(parsed.ok ? parsed.ref.ed : prefs.edition);
 
@@ -266,11 +267,12 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
             <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation})<span className="ed-variant"> · {edition.variant}</span></button></p>
           </header>
 
-          {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} next={next ? { book: next.book, ch: next.ch, go: () => nav(chRef(next)) } : undefined} scripture={(() => {
-            const d = dramaFor(r.book, r.ch);
+          {chap && !listen && <ListenSkeleton />}
+          {chap && listen && <ListenModes data={listen} book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} next={next ? { book: next.book, ch: next.ch, go: () => nav(chRef(next)) } : undefined} scripture={(() => {
+            const d = listen.dramaFor(r.book, r.ch);
             const card = <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;
             if (d) {
-              const nd = next ? dramaFor(next.book, next.ch) : undefined;
+              const nd = next ? listen.dramaFor(next.book, next.ch) : undefined;
               const label = next ? `${getBook(next.book)!.name} ${next.ch}` : "";
               return <DramaPlayer key={d.id} drama={d} root={rootRef} next={next ? { label, dramaId: nd?.id, go: () => nav(chRef(next)) } : undefined} fallback={card} />;
             }

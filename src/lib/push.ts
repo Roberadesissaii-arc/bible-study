@@ -49,7 +49,13 @@ async function store(sub: PushSubscription, topics: Topic[]) {
   if (error) throw new Error(error.message === "too_many_devices" ? "Notifications are on for 10 devices already. Turn them off on one first." : "Couldn’t save the notification setting. Check your connection and try again.");
 }
 
-export type PushState = { status: "unavailable" | "off" | "on" | "blocked" | "working"; reason?: string; topics: Topic[] };
+export type PushState = { status: "unavailable" | "off" | "on" | "blocked" | "working"; reason?: string; topics: Topic[]; step?: string };
+
+/** a promise that gives up with a plain message after ms */
+function within<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error(message)), ms); })]).finally(() => clearTimeout(t));
+}
 
 /** the Profile switch: current state, and on / off / topic changes */
 export function usePush() {
@@ -64,21 +70,33 @@ export function usePush() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
+  // Turning on goes through four steps, each with its own time limit and message, so the switch never just hangs.
   const enable = useCallback(async (topics: Topic[] = savedTopics()) => {
-    setState((s) => ({ ...s, status: "working" }));
+    const step = (text: string) => setState((s) => ({ ...s, status: "working", step: text }));
     try {
-      // asked from the tap itself (iPhone only allows it then)
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") return setState({ status: perm === "denied" ? "blocked" : "off", topics });
-      // the worker should be ready at once; never leave the switch waiting
-      const reg = await Promise.race([navigator.serviceWorker.ready,
-        new Promise<never>((_, no) => setTimeout(() => no(new Error("Notifications couldn’t start on this page. Reload it and try again.")), 10_000))]);
-      const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY!) as BufferSource });
-      await store(sub, topics);
+      // 1. permission, asked from the tap itself (iPhone only allows it then). Chrome and Edge may show only a small
+      //    bell or lock in the address bar instead of a pop-up, and the request waits until it is answered.
+      step("Asking your browser for permission…");
+      const nudge = setTimeout(() => step("Waiting for you to allow notifications — look for the bell or lock icon at the left of the address bar."), 4000);
+      const perm = await within(Notification.requestPermission(), 90_000, "The browser didn’t ask for permission. Click the lock icon at the left of the address bar, allow Notifications, then try again.").finally(() => clearTimeout(nudge));
+      if (perm !== "granted") return setState({ status: perm === "denied" ? "blocked" : "off", topics, step: perm === "default" ? "Permission wasn’t given. Try again and choose Allow." : undefined });
+      // 2. the service worker (registered when the page loads)
+      step("Starting the notification service…");
+      const reg = await within(navigator.serviceWorker.ready, 10_000, "Notifications couldn’t start on this page. Reload it and try again.");
+      // 3. the browser's own push service (Google, Microsoft, Mozilla or Apple) gives this device an address
+      step("Registering this device with the browser’s push service…");
+      const sub = (await reg.pushManager.getSubscription()) ?? await within(
+        reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY!) as BufferSource }), 20_000,
+        "The browser’s push service didn’t answer. Check the connection; some browsers (Brave, or Chrome with Google services blocked) turn push off.")
+        .catch((e: Error) => { throw /push service|AbortError|not supported|disabled/i.test(`${e.name} ${e.message}`) ? new Error("This browser’s push service refused. In Brave turn on “Use Google services for push messaging”; otherwise try Chrome or Edge.") : e; });
+      // 4. saved to the app's database
+      step("Saving…");
+      await within(store(sub, topics), 15_000, "Couldn’t reach the app’s database. Check your connection and try again.");
       saveTopics(topics);
       setState({ status: "on", topics });
     } catch (e) {
       await refresh();
+      setState((s) => ({ ...s, step: (e as Error).message }));
       throw e;
     }
   }, [refresh]);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, X } from "lucide-react";
 import { BRAND } from "@/brand";
@@ -93,6 +93,11 @@ function RecentsMenu() {
   );
 }
 
+/** while a page's own file loads (App.tsx lazy routes): a quiet page-shaped placeholder */
+function PageLoading() {
+  return <div className="page" aria-busy="true" aria-label="Loading"><div className="skeleton">{Array.from({ length: 6 }, (_, i) => <i key={i} style={{ width: `${60 + ((i * 37) % 35)}%` }} />)}</div></div>;
+}
+
 export default function Shell() {
   const account = useAccount();
   const inbox = useStudyNotifications(account.status === "signed-in" ? account.uid : null);
@@ -164,7 +169,7 @@ export default function Shell() {
               <span className="ctx-label">{ctxLabel}</span>
               <ChevronDown size={16} aria-hidden />
             </button>
-            <div className="crumb crumb-wrap" aria-label="Breadcrumb"><ChevronRight size={16} aria-hidden /><span aria-current="page">{here.label}</span></div>
+            <div className="crumb crumb-wrap" aria-label="Breadcrumb"><ChevronRight size={16} aria-hidden /><span aria-current="page">{pathname.startsWith("/check") ? "System check" : pathname.startsWith("/me") ? "Profile" : pathname.startsWith("/admin") ? "Usage dashboard" : here.label}</span></div>
             <div className="spacer" />
             <RecentsMenu />
             <button className="top-round" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog" aria-expanded={dlg === "settings"} onClick={ui.openSettings}><SlidersHorizontal size={18} /></button>
@@ -178,7 +183,7 @@ export default function Shell() {
           </header>
           <main id="main" ref={mainRef} tabIndex={-1} style={{ outline: "none", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "clip" }}>
             {saveErr && <div role="alert" className="tiny" style={{ margin: "0 var(--pad) 8px", color: "var(--danger)" }}>This device could not save your latest changes ({saveErr}). Export your data from Notes &amp; Saves to keep a copy.</div>}
-            <Outlet context={inbox} />
+            <Suspense fallback={<PageLoading />}><Outlet context={inbox} /></Suspense>
           </main>
         </div>
       </div>
