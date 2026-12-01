@@ -65,13 +65,20 @@ export default function Profile() {
         {!local && !signedIn && <p className="me-note">An account lets you use the Study Guide, voices and pictures, and keeps your notes and studies on every device. Nothing you have now is lost.</p>}
       </section>
 
-      {signedIn && usage && (
-        <Group title="TODAY" note={usage.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}>
-          <div className="me-usage">
-            <Meter label="Study Guide messages" used={usage.used.guide} limit={usage.limits.guide} />
-            <Meter label="Listening" used={usage.used.voice_chars} limit={usage.limits.voice_chars} unit={minutes} />
-            <Meter label="Pictures" used={usage.used.pictures} limit={usage.limits.pictures} />
-          </div>
+      {signedIn && (
+        <Group title="TODAY" note={usage?.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}>
+          {usage ? (
+            <div className="me-usage">
+              <Meter label="Study Guide messages" used={usage.used.guide} limit={usage.limits.guide} />
+              <Meter label="Listening" used={usage.used.voice_chars} limit={usage.limits.voice_chars} unit={minutes} />
+              <Meter label="Pictures" used={usage.used.pictures} limit={usage.limits.pictures} />
+            </div>
+          ) : (
+            // still loading: the three meters' shape as a shimmering placeholder, so nothing jumps in
+            <div className="me-usage" aria-busy="true" aria-label="Loading today’s use">
+              {[0, 1, 2].map((i) => <div key={i} className="acct-meter me-skel" aria-hidden><div className="acct-meter-row"><span /><b /></div><div className="acct-meter-bar" /></div>)}
+            </div>
+          )}
         </Group>
       )}
 

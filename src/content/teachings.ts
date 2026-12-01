@@ -170,6 +170,32 @@ export const TEACHINGS: Teaching[] = [
     peaks: [0.85, 0.88, 0.84, 0.58, 0.73, 0.61, 0.91, 0.78, 0.84, 0.83, 0.7, 0.73, 0.5, 0.87, 0.66, 0.83, 0.83, 0.74, 0.78, 0.76, 0.62, 0.43, 0.79, 0.54, 0.9, 0.58, 0.25, 0.86, 1, 0.62, 0.83, 0.84, 0.38, 0.74, 0.57, 0.73, 0.63, 0.69, 0.59, 0.97, 0.62, 0.86, 0.59, 0.77, 0.72, 0.54, 0.77, 0.61, 0.54, 0.78, 0.91, 0.67, 0.89, 0.68, 0.71, 0.69, 0.58, 0.51, 0.53, 0.69],
     text: textOf("do-not-awaken-love"),
   },
+  {
+    kind: "teaching", id: "the-sword-before-the-battle", title: "The Sword Before the Battle", level: "All levels",
+    subtitle: "Why we keep falling into the same sin, and how the Word prepares us before temptation comes.",
+    category: "Sin and Temptation",
+    blurb: "We pray, we promise, and we fall again. From the young man without understanding in Proverbs 7 to Jesus answering “It is written” in the wilderness: why spiritual strength needs daily discipline, and why the sword is taken up before the battle.",
+    refs: [R("Psalms 119:9-11"), R("Proverbs 7:1-27"), R("Proverbs 4:23"), R("Ephesians 6:10-17"), R("Matthew 4:1-11"), R("Psalms 1:1-2"), R("James 1:22-25")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/the-sword-before-the-battle.mp3", seconds: 438.3, image: "/teachings/the-sword-before-the-battle.webp", published: "2026-12-01T06:27:00Z",
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.63, 0.68, 0.25, 0.48, 0.45, 0.69, 0.55, 0.6, 0.55, 0.63, 0.39, 0.63, 0.59, 0.56, 0.54, 0.48, 0.47, 0.5, 0.58, 0.45, 0.41, 0.55, 0.61, 0.46, 0.26, 0.48, 0.33, 0.98, 0.97, 0.65, 0.56, 0.57, 0.53, 0.7, 0.83, 0.49, 0.72, 0.73, 0.57, 0.76, 0.27, 0.35, 0.44, 0.42, 0.38, 0.46, 0.56, 0.43, 0.52, 0.52, 0.39, 0.7, 1, 0.98, 0.67, 0.59, 0.43, 0.87, 0.59, 0.6],
+    text: textOf("the-sword-before-the-battle"),
+  },
+  {
+    kind: "teaching", id: "hidden-in-my-heart", title: "Hidden in My Heart", level: "All levels",
+    subtitle: "Psalm 119:9–11: keeping our way pure by living, seeking and storing God's word.",
+    category: "God's Word",
+    blurb: "How can a young man keep his way pure? The psalmist's answer is not only knowing God's word but living it, seeking God with his whole heart, and hiding the word in his heart. Why the heart, and why a lamp is no use if we won't walk by its light.",
+    refs: [R("Psalms 119:9-11"), R("Psalms 119:105"), R("Proverbs 4:23")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/hidden-in-my-heart.mp3", seconds: 352.7, image: "/teachings/hidden-in-my-heart.webp", published: "2026-12-01T06:28:00Z",
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.66, 0.31, 0.35, 0.54, 0.48, 0.4, 0.6, 0.48, 0.76, 0.65, 0.74, 0.47, 0.45, 0.25, 0.37, 0.64, 0.55, 0.52, 0.59, 0.42, 0.5, 0.5, 0.65, 0.6, 0.61, 0.27, 0.27, 0.55, 0.41, 0.47, 0.51, 0.38, 0.44, 0.31, 0.41, 0.43, 0.62, 0.37, 0.62, 0.4, 0.37, 0.54, 0.5, 0.36, 0.44, 0.39, 0.46, 0.58, 0.63, 0.67, 0.45, 0.38, 0.44, 0.68, 1, 0.79, 0.81, 0.72, 0.55, 0.7],
+    text: textOf("hidden-in-my-heart"),
+  },
 ];
 export const PODCAST_SHOWS: PodcastShow[] = [];
 export const PODCAST_EPISODES: PodcastEpisode[] = [];

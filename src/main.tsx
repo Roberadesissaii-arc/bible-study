@@ -54,27 +54,40 @@ if (import.meta.env.PROD && import.meta.env.MODE !== "e2e" && "serviceWorker" in
 //   bar's height (innerHeight, 100% and 100dvh all fall short), and anything pinned to the screen is clipped there.
 //   It is the shortfall, used only on iOS and only when it equals the top safe area (that bug); 0 everywhere else.
 // --vvh / --vvt: the part of the screen really visible, for the full-screen Study Guide chat. With the keyboard open
-//   that is the space above it (and iPhone pans the screen up by offsetTop, which the chat follows).
+//   that is the space above it, and iPhone pans the screen up (offsetTop) and may also scroll the page or the app.
+//   While the keyboard is open, html.kb-open pins the chat to the screen (phone.css) at offsetTop, so whatever
+//   iPhone scrolls, the chat stays over the visible part; closed, it fills the whole screen again.
 const vv = window.visualViewport;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const probe = document.createElement("div");
 probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)";
 document.documentElement.append(probe);
+// iPhone can shrink innerHeight itself while the keyboard is open, so the keyboard is judged against the tallest
+// height seen at this width (reset when the width changes, e.g. on rotation), and the gap is only re-measured with the
+// keyboard closed; otherwise typing would drop the home-screen layout and move everything.
+let tallest = 0, lastWidth = 0, gap = 0;
 const fitScreen = () => {
   const s = document.documentElement.style;
-  let gap = 0;
-  if (ios && standalone) {
-    const full = window.innerHeight >= window.innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    const short = full - window.innerHeight, top = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-    if (top > 0 && Math.abs(short - top) <= 2) gap = short;
+  if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; tallest = 0; }
+  tallest = Math.max(tallest, window.innerHeight);
+  const keyboard = !!vv && vv.height < tallest - 120;
+  if (!keyboard) {
+    gap = 0;
+    if (ios && standalone) {
+      const full = window.innerHeight >= window.innerWidth ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      const short = full - window.innerHeight, top = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      if (top > 0 && Math.abs(short - top) <= 2) gap = short;
+    }
+    s.setProperty("--ios-gap", `${gap}px`);
+    document.documentElement.classList.toggle("ios-gap", gap > 0); // phone.css then lays the app out inside a full-height page
   }
-  s.setProperty("--ios-gap", `${gap}px`);
-  document.documentElement.classList.toggle("ios-gap", gap > 0); // phone.css then lays the app out inside a full-height page
   if (vv) {
-    const keyboard = vv.height < window.innerHeight - 120;
     s.setProperty("--vvh", `${keyboard ? vv.height : window.innerHeight + gap}px`);
     s.setProperty("--vvt", `${keyboard ? vv.offsetTop : 0}px`);
+    document.documentElement.classList.toggle("kb-open", keyboard);
+    // the app never scrolls as a page: once the keyboard has gone, put back any scroll iPhone made to show the field
+    if (!keyboard && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0, 0);
   }
 };
 fitScreen();
@@ -82,6 +95,12 @@ window.addEventListener("resize", fitScreen);
 window.addEventListener("orientationchange", () => setTimeout(fitScreen, 300));
 vv?.addEventListener("resize", fitScreen);
 vv?.addEventListener("scroll", fitScreen);
+window.addEventListener("scroll", fitScreen, { passive: true });
+// iPhone's events can lag behind the keyboard sliding in or out, so for a second after a field gains or loses focus the
+// measurements are taken every frame as well
+const follow = () => { const end = performance.now() + 1000; const step = () => { fitScreen(); if (performance.now() < end) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+document.addEventListener("focusin", follow);
+document.addEventListener("focusout", follow);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

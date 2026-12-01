@@ -18,6 +18,7 @@ The text is the World English Bible (public domain). Authored material is always
 
 - **Development:** `npm run dev` serves the app at http://127.0.0.1:5173. The API routes run inside Vite (`server/guide-api.ts`).
 - **Production:** `npm run build && npm run build:server && npm start` (`server/prod.ts`). It reads `.env.local` itself.
+- **Hosting (owner chose Render, 1 Dec 2026):** `render.yaml` (one Node web service, `0.5c-512mb`, region `oregon` next to Supabase in AWS us-west-2, auto-deploy on every push to `master`, health check `/api/health`) and `.node-version` (24). Setup steps in README → Deploying → Render. Not created on Render yet: the owner signs in and adds the Blueprint and keys.
 - **Health:** `/api/health` shows `true` or `false` for each service key. It never shows a value.
 
 ## 2. The owner's rules (follow them always)
@@ -814,14 +815,19 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Checked** with Edge's safe-area emulation (`Emulation.setSafeAreaInsetsOverride`, top 47 and bottom 34, as on an iPhone 16e) at 390, 375 and 360 on 12 pages. Not checked on the phone itself.
   - **All text fields are 16 px on phones,** so iPhone never zooms the page into a field.
 - **Bottom menu bar (owner's request, same day: "instead of having sidebar… a menu bar at the bottom… maybe five… medium round… padding from the bottom"):**
-  - **What it is:** `TabBar` in `Shell.tsx`: Home, Read, Library, Notes and **Profile** (30 Nov 2026, owner: "When I press more, it will list like a sidebar… change that one, maybe profile or setting"). Profile opens the page `/me` (`src/pages/Profile.tsx`, `.me-*` in `phone.css`), and there is no drawer on phones any more:
+  - **What it is:** `TabBar` in `Shell.tsx`: Home, Read, Library, Notes and **Plans** (since 30 Nov 2026; before that the fifth tab was More and then Profile). There is no drawer on phones.
+  - **Profile** (`/me`, `src/pages/Profile.tsx`, `.me-*` in `phone.css`; owner: "change that one, maybe profile or setting", then "remove [Profile from the bar]… the setting at the top should send us there… the icon should be exactly the same") opens from the **sliders icon at the top**. On phones that icon is a link to `/me` (`.topbar .me-link`, pink while you're there); on computers it still opens the Reading settings dialog. The page:
     - **Account:** a dark card with your photo or initial (or the guest icon), name and plan, and the sync line. Guests get Create a free account / Sign in; with the cloud off it says "This device".
     - **Below it, iPhone-style grouped lists** (the Reading settings `.rs-*` pieces): Today's use (signed in), **Settings** → Reading settings, and Account → Usage dashboard (admins) and Sign out.
+    - **Today's use loads with a skeleton** (owner: "first I see empty space and then it shows"): while `useMyUsage` is still loading, the group shows the three meters' shape as shimmering bars (`.me-skel`), so nothing jumps in. Checked by placing the same markup on the page, since the cloud-off server has no signed-in account.
     - **Only things about you** (owner, 30 Nov: "This is a profile… don't add [study] right there"): Study Plans and Practice are reached from the Home shortcuts, not from Profile.
     - **The page also works on computers** (one centred column), but only phones link to it.
   - **Study Studio and Maps & Timelines aren't reachable from the phone's navigation** (owner: "we don't need the study studio, and the map timeline"). The Studio card on Home is hidden on phones too. Their pages still work if opened directly.
-  - **Home shortcuts:** Study Plans and Practice are two cards right under the hero (`.ov-shortcuts`, phones only; hidden on computers, which have the rail). The row must span the Home grid (`grid-column: 1 / -1`); without it the cards were squeezed into one of 12 columns. Their icon tiles are solid pink with white icons (owner: "solid color… the icon can be white… it should be visible").
-  - **Top bar on phones:** **Reading settings** takes History's place (`.recent-btn` is hidden; the recent chapters are on the Home hero), next to Search and the Study Guide.
+  - **Home shortcuts:** two cards right under the hero (`.ov-shortcuts`, phones only; hidden on computers, which have the rail). The row must span the Home grid (`grid-column: 1 / -1`); without it the cards were squeezed into one of 12 columns.
+    - **Practice:** a solid pink icon tile with a white icon (owner: "solid color… the icon can be white… it should be visible"), and since 30 Nov the same charcoal-and-pink card as Huddle (`.ov-sc-dark`, shared by both; owner: "that color should be on the practice… beside the Huddle").
+    - **Huddle** (since Study Plans moved into the bar; owner: "Huddle… is harder to find… give it a style"): `/practice?tab=huddle`, a charcoal card with a pink glow, a pulsing pink **LIVE** badge and "Quiz with your group" (`.ov-sc-dark`, `.ov-sc-live`).
+    - **The Practice queue card** stays white (the owner tried it in the Huddle style and asked for the original back); on phones only its number badges and its Practise button are pink.
+  - **Top bar on phones:** the sliders icon takes History's place (`.recent-btn` is hidden; the recent chapters are on the Home hero), next to Search and the Study Guide. It opens Profile (see above).
   - **The drawer:** the phone-only extras added for More (`.in-tabs`, `only-phone`, `kb-help`) were removed; tablets (601–1023 px) keep the original full drawer.
   - **Look (owner's later rounds):** dark glass, a little darker since 30 Nov (`rgba(12,12,12,.93)` with a blur; it was `rgba(22,22,22,.86)`), 64 px tall, 12 px in from the sides, with 20 px corners (26 px until 30 Nov; owner: "decrease it… a small curve, don't make it square").
     - **Position:** `--tab-bottom` = `max(8px, safe-area-bottom − 10px)` above the bottom, so 24 px on an iPhone (just above the home indicator) and 8 px elsewhere.
@@ -863,6 +869,22 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Study Guide on phones** (owner: "its own page… white… like a chat page", then "design it in really good style"): a full-screen white chat page.
     - **Size and position:** it uses `top: var(--vvt)` and `height: var(--vvh)`, from a `visualViewport` listener in `main.tsx`.
     - **The bug this fixes:** on the owner's iPhone, tapping the message box made the chat "disappear and show a different page". iPhone pans the screen up when the keyboard opens, and the panel stayed at the old top, so the page underneath showed through below it. Now it follows the visible area.
+    - **Second round (30 Nov, owner: "every time I try to type… it's gone… it goes somewhere else"):** after the bottom-gap fix the chat sits inside the page in the home-screen app (`html.ios-gap`, `position: absolute`), but its top was still the screen-based `offsetTop`. When iPhone also scrolls the page to show the field, the two disagree and the chat slides off.
+      - **First fix (not enough):** `--vvt` became `visualViewport.pageTop`, so the chat followed the page's scroll. The owner still saw it move ("try again"), probably because iPhone can also scroll other parts of the app to show the field.
+      - **Second fix (not enough):** while the keyboard is open, `html.kb-open` pins the chat to the screen (`position: fixed`) at `offsetTop` with the visible height. The owner still saw the page below the chat.
+      - **The real cause (third round, 1 Dec, owner: "the whole page get pulled up… I can see the previous page from the bottom"):** iPhone can shrink `innerHeight` itself while the keyboard is open. The keyboard test (`vv.height < innerHeight − 120`) then said "no keyboard", and the gap check saw a "shortfall" equal to the keyboard. So typing dropped `ios-gap` (the whole layout changed), reset the scroll and left the chat at the top while iPhone panned the screen down. Reproduced in Edge by shrinking `innerHeight` with the stand-in keyboard: the chat sat at 0–400 while the visible area was 250–650.
+      - **Current fix (`main.tsx`):**
+        - the keyboard is judged against the tallest `innerHeight` seen at this width (reset on a width change, such as rotation);
+        - the gap and `ios-gap` are re-measured only with the keyboard closed;
+        - for one second after a field gains or loses focus, the measurements are taken every frame too, because iPhone's events can lag behind the keyboard's slide.
+      - **`phone.css`:** with the keyboard open the chat is fixed, and it spreads white around itself (`box-shadow: 0 0 0 100vmax #fff`), so the page never shows, even while the chat is catching up.
+      - **Reset:** once the keyboard has gone, any page scroll iPhone made is put back to 0, because the app never scrolls as a page.
+      - **Tested in Edge** with a stand-in `visualViewport` (400 px visible, page scrolled 40; then shifted 250 and scrolled 20), with `innerHeight` shrinking along with the keyboard and without:
+        - the chat matched the visible area each time, with the message box just above the keyboard, and returned to full screen afterwards;
+        - `ios-gap` stayed on;
+        - with the events held back, the space below the chat was white.
+
+        Only the owner's phone can confirm it.
     - **Design (CSS only, in `phone.css`):**
       - a 56 px header with round grey buttons (new conversation, close);
       - the empty page sits low, near the thumb: a 64 px orb, a centred 28 px "What shall we explore?", and the starters as two columns of soft grey tiles;
@@ -878,7 +900,7 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
     - both steps share one height (80 dvh).
 
     Computers keep the original picker.
-  - **Search on phones:** it hangs from the top, so the keyboard can't cover it. There's a **Cancel** button (`.sr-cancel`) and no Esc or arrow-key hints, the field is 16 px (so iPhone doesn't zoom in), and the results are at most 46 dvh.
+  - **Search on phones:** a floating pop-up card 10 px under the status bar, 12 px in from the sides and rounded all round (30 Nov; owner's iPhone screenshot showed it hanging from the top edge and looking cut off under the clock). It stays near the top, so the keyboard can't cover it. There's a **Cancel** button (`.sr-cancel`) and no Esc or arrow-key hints, the field is 16 px (so iPhone doesn't zoom in), and the results are at most 46 dvh.
 - **Smaller fixes:**
   - **Bible Cinema player on phones** (owner's requests, three rounds):
     - **One row:** the first character (a long name gets "…"), "+N more" with two faces, and **Scenes** on the right. `CastChips` in `CinemaPlayer.tsx` shows 1 chip instead of 2 at ≤ 600 px.
@@ -913,7 +935,7 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Hidden on phones:** drawing tools, Focus mode, undo/redo (removing a card still offers Undo in its toast), the menu chevrons, and the Outline's x/y and nudge arrows.
   - **Inspector:** a bottom sheet (74 dvh, with a handle).
   - **"Connect to another card"** in the inspector now switches to the Canvas (and on phones closes the sheet) so the second card can be tapped. Before, it did nothing from the Outline; this also applies on computers.
-- **e2e:** at 390 the studio step now opens the Outline and taps a card title, instead of tapping a canvas card. It checks that the phone opens in the Outline and that the inspector sheet is open and on screen. The phone step now checks the bottom bar (Home, Read, Library, Notes, Profile), the two Home shortcuts (`/plans`, `/practice`), and that Profile (`/me`) lists Reading settings and no study places. It is still 51 checks.
+- **e2e:** at 390 the studio step now opens the Outline and taps a card title, instead of tapping a canvas card. It checks that the phone opens in the Outline and that the inspector sheet is open and on screen. The phone step now checks the bottom bar (Home, Read, Library, Notes, Plans), the two Home shortcuts (`/practice`, `/practice?tab=huddle`), and that the top sliders icon opens Profile (`/me`) with Reading settings. It is still 51 checks.
 - **Studio dock on phones:** its menus open as a sheet just above it (`bottom: 164px`). It is centred with `margin-inline: auto`, not a `transform`. A transform made the dock the reference box for its fixed-position menus, which then opened only as wide as the dock.
 - **Checks on 28 Nov:** tsc clean; eslint has only the known `StudioCanvas.tsx` warning; 343 unit tests pass; `build` and `build:server` pass; e2e 51 of 51. Screenshots at 390, 360, 768, 1024 and 1440 are in the session notes folder.
 
@@ -998,6 +1020,23 @@ The owner liked the plan cards and asked for three changes on `/plans` (`PlansIn
 - **How it works:** `ListenModes` gets the Reader's next chapter and passes that chapter's episode to the Cinema player. When an episode ends with Next chapter on, the player checks that the next episode is published (its manifest). If it is, the Reader goes there and the episode starts (`requestAutoplay("cinema:<id>")`).
 - **Development double-mount:** the signal is read a moment after mounting (`setTimeout 0`). Otherwise React's development double-mount used it up and then paused.
 - **Checked:** Genesis 1's episode ending moved the Reader to Genesis 2, whose episode was playing 6 s in.
+
+### Bible Cinema, Ruth 1–4 and Song of Solomon 1–8; new John cover (1 Dec 2026; owner: "gebereate new cover for John and generate bible cinema for the book of ruth and song of solomon")
+
+- **John cover (1 xAI call):** the old one had lettering painted in, with a word missing ("I AM THE LIGHT THE WORLD"), plus "BOOK OF John"; it is kept in `assets/replaced/covers/JHN.webp` (and `thumb/`). The new one is John 21:7 at dawn on the Sea of Galilee: the risen Jesus (as `x-jesus`) by a charcoal fire with fish and bread, Peter wading ashore, the young John pointing from the boat, the net full of fish. No lettering. `FOCUS` has `JHN: "86% 50%"`, because the cards show less than half the picture's width and Jesus sits at the right. Checked in the Library at 1440 and 375.
+- **Song of Solomon cover (1 xAI call, owner asked for one image):** the old one was a modern-looking cartoon couple; it is kept in `assets/replaced/covers/SNG.webp` (and `thumb/`). The new one is Song 2:8–12: the bride (as `cast-bride`) at a lattice window, the bridegroom (as `cast-beloved`, with a shepherd's staff) reaching up from a spring garden, turtledoves on the wall, a gazelle on the hill, terraced vineyards. No lettering. `FOCUS` has `SNG: "70% 50%"` (both stay in the card at 375).
+- **Why 7 pictures for the John request:** the John cover was 1; the other 6 were portraits for the new Ruth and Song speakers (the rule that every Cinema speaker has a picture). The owner asked why; say beforehand when a request will also paint portraits.
+- **Scripts:** `plan_rut.py` → `src/content/cinema/ruth-cinema.ts` (`RUTH_EPISODES`) and `plan_sng.py` → `song-cinema.ts` (`SONG_EPISODES`), both registered in `cinema/index.ts`; all 12 validate with 0 errors. Every verse word for word; only cached music and places (or free local beds such as `loc-kt-insects`), no new sounds.
+  - **Ruth:** George narrates in the 1 Samuel style; Ruth (Alice), Naomi (Lily), Boaz (Roger) and the women of Bethlehem (Bella) from the Ruth trailer, plus new `support:reapers` (Will), `support:reaper-overseer` (Charlie), `support:near-kinsman` (Christopher) and `support:gate-elders` (Bill Adams).
+  - **Song of Solomon:** no quotation marks in the WEB, but speaker headings (Beloved, Lover, Friends, Brothers). `plan_sng.py` reads them from `public/data/web/SNG.json` and gives each verse to that voice: the beloved = `support:the-beloved-bride` (Sarah), the lover = `support:the-beloved` (Eric), new `support:daughters-jerusalem` "The friends" (Jessica) and `support:her-brothers` (Charlie). Where a heading changes inside a verse (1:4, 5:1, 6:13, 8:5) the verse is split there. Unheaded passages follow the common reading: 3:1–5 and 8:1–4 the beloved, 3:6–11 the friends, 7:1–9 the lover. George reads only the title line and 1:1.
+  - **`gen.py` additions (opt-in; existing books generate byte-identical output):** `parts` (a verse split between speakers; the pieces must make up the verse), `merge_whole` (a speaker's consecutive `whole` verses with the same direction become one line, up to 420 characters) and a module `GENRE`. The pre-change copy is `gen.before-parts.py`.
+  - **Portraits (6 xAI calls):** `cast-reapers`, `cast-reaper-overseer`, `cast-near-kinsman`, `cast-gate-elders`, `cast-daughters-jerusalem`, `cast-her-brothers`; `noface.mts` reports 0 of 773 slots without a picture.
+- **Credit:** the account first read 1,041 of 10,000 (renewing 31 Dec), then 6,284 at the batch start; the guard stopped after Ruth 1 (1,430 credits) at the floor. Moments later the account read **7,714 of 126,489, renewing 2027-01-01** (plan upgraded). The ledger was moved to that period (`periodStart` 2026-12-01T06:18:55Z, `periodLimit` 126,489, `renewDay` 1, outside spend 7,714; old copy `ledger.before-dec-upgrade.json`).
+- **Engine estimate ignores the cache:** `npm run cinema -- <id> estimate` lists music and places even when they are cached (it does so for the published Isaiah 41). For the real cost, add the narration/dialogue rows and the transcript check: about 1,100–1,500 a Ruth chapter and 700–950 a Song chapter.
+- **Jobs:** `ruth-cinema-2026-12` (cap raised 6,500 → 8,000) and `song-cinema-2026-12` (7,000 → 8,500), Gates 1, 3 and 4 in `approvals.json`. The caps stopped Ruth 4 and Song 8 once each, because the ledger books above the real cost.
+- **All 12 PUBLISHED (v1, 1 Dec 2026; owner: "Okay, now I want you to push, publish, and commit everything").** Every render passes all 8 checks. Lengths: Ruth 3:51 / 3:54 / 2:57 / 3:56; Song 2:19 / 2:25 / 1:51 / 2:32 / 2:49 / 2:02 / 1:56 / 2:21. Transcripts 98.3–99.8%, no directions heard; `check.mts` shows every verse spoken (the differences are numbers as figures, "En Gedi", "Shulammite", "locked up", and "rose" heard for "roes").
+- **Cost:** about 13,100 credits measured on the account for both books, transcript checks included (Ruth 1 1,430; then 7,714 → 19,429 for the rest). The account then read 19,429 of 126,489.
+- **Scripture Audio for Ruth and Song (owner chose Drama 3 and to top up Fish API credit):** `RUT-1`…`RUT-4` and `SNG-1`…`SNG-8` in `dramas.ts`, written by `.data/cinema/tools/rut_sng_scripture.mts` (Adrian, `drama-3`, titles and scene chips from the Cinema episodes, two-word directions at the turns). `tests/dramas.test.ts` passes word for word (238). Recording runs through `fish-book.ps1` (log `.data/cinema/tools/tmp/rut-sng-fish.log`), which waits for API credit; Fish API credit was at zero on 1 Dec (Exodus waiting at chapter 32). Until a chapter is recorded the Reader shows the ordinary chapter card for it.
 
 ### Scripture Audio: Genesis finished, Exodus recording (30 Nov 2026)
 
@@ -1084,6 +1123,12 @@ The owner liked the plan cards and asked for three changes on `/plans` (`PlansIn
   - **Scripture:** checked against the WEB. Song 2:7/3:5/8:4 is close to the WEB ("that you not stir up, nor awaken love, until it so desires"); Proverbs 21:19 is word for word; Ecclesiastes 1:2, 1 Kings 11:3–4, Deuteronomy 17:17 and 1 Corinthians 13:4 are close. The quotations aren't in “…” marks, so the quotation test doesn't apply; the notice says "quotes and paraphrases". 13 refs, so the card shows two and "+11 more".
   - **Picture** (1 xAI call, `TE()` brief): the aged Solomon (his portrait, older) on a palace terrace at dusk, smoke from the high places on the hills (1 Kings 11:7), and below a closed garden gate with lilies and two resting roe deer (Song 2:7). No lettering.
   - **On the page:** newest, so it shows first with the New badge; 8 teachings. Checked at 1440 (all cards 382 tall, pictures load) and 375 (nothing spills).
+- **Robera's own teachings are credited to Robera (owner, 1 Dec 2026: "Those are mine… my voice"):** Sin at the Door and Do Not Awaken Love have speaker `{ name: "Robera", role: "Teacher" }` (no `aiVoice`) and notices beginning "Taught by Robera." The test now asks an AI-voiced teaching to say "AI voice" and any other to name its speakers. The Teachings line under the title no longer says "read by an AI voice".
+- **Two more of Robera's teachings (1 Dec 2026, owner: "here is new teaching"; raw ElevenLabs files, voice "Robera 2", not cleaned in Adobe Podcast):**
+  - **"The Sword Before the Battle"** (7:18): why we keep falling into the same sin; Psalm 119:9–11, Proverbs 7, Proverbs 4:23, Ephesians 6:10–17, Matthew 4:1–11, Psalm 1:2, James 1:22. Picture: Jesus in the wilderness at dawn refusing the hooded tempter beside the loaf-shaped stones.
+  - **"Hidden in My Heart"** (5:53): Psalm 119:9–11 and 119:105, Proverbs 4:23. Picture: a young man on a dark mountain path at night, a lamp lighting the next steps and the drop beside them. It is the newest (New badge).
+  - **Text:** no transcript came with them, so `teachings-text.json` holds the local Whisper (`base.en`) transcript, sentence by sentence (raw in `.data/teach/<id>.raw.txt`). Psalm 119:9 and 119:11 are word for word in the WEB; the rest is paraphrase.
+  - **Import:** `--intro`, −27.5/−28.5 → −16.1 LUFS, −1.6 dBTP; uploaded. 2 xAI calls (`TE()` briefs), 1 picture each.
 - **The Plans page:** the Teachings tab no longer says "Soon", and its line reads "2 short teachings on a passage…". Podcasts still show the coming-soon page.
 
 ### Drama 3 or the free model: mixed by chapter (owner, 30 Nov 2026)

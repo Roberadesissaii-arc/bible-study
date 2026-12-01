@@ -248,6 +248,31 @@ Set the server variables from [Configuration](#configuration) on the host. Audio
 
 **Check the setup:** open `/api/health` on the running site (for example http://127.0.0.1:5173/api/health). It shows which services have keys — `true` or `false` only, never a value. If `studyGuideAI` is `false`, the Study Guide falls back to the built-in helper.
 
+
+### Render (the chosen host)
+
+The app runs on [Render](https://render.com) as one always-on Node web service, from `render.yaml` in this repository. Every push to `master` builds and deploys by itself. Vercel would need the server split into functions, and its function responses are too small for the audio.
+
+**Settings in `render.yaml`:**
+- **Plan:** `0.5c-512mb` (always on; the free plan sleeps and takes about a minute to wake).
+- **Region:** `oregon`, next to the Supabase project (AWS us-west-2). It can't be changed later.
+- **Build:** `npm ci && npm run build && npm run build:server` (Render installs devDependencies, since it sets `NODE_ENV=production` only at runtime).
+- **Start:** `npm start`, on the `PORT` Render gives. **Health check:** `/api/health`.
+- **Node:** `.node-version` (24).
+
+**First time (about 15 minutes):**
+1. Sign in at render.com with GitHub and allow it to read `Roberadesissaii-arc/bible-study`.
+2. **New → Blueprint**, pick the repository. Render reads `render.yaml` and asks for each key. Copy them from `.env.local` (same names). Never set `SUPABASE_DB_URL`, `CINEMA_ALLOW_PAID` or any other key on the host; they are for this computer only.
+3. Paid features: leave `ELEVENLABS_API_KEY`, `FISH_API_KEY` or `XAI_API_KEY` empty to switch that feature off for visitors.
+4. Create. The first build takes a few minutes (the site is about 515 MB, mostly pictures).
+5. Open `https://<name>.onrender.com/api/health`: `studyGuideAI`, `storage` and `sharedLimits` should be `true`.
+6. **Supabase → Authentication → URL Configuration:** set the Site URL to the Render address (or your domain) and add it under Redirect URLs, so sign-in comes back to the site.
+7. **Your own domain (optional):** Render → the service → Settings → Custom Domains, then add the DNS record it shows. https is included. Add the domain in Supabase too (step 6).
+
+**After that:** commit and push to `master`; Render deploys it. Changing a `VITE_` value needs a new deploy (Manual Deploy → Deploy latest commit), because those are built into the page. `npm start` reads `.env.local` only when it exists, so on Render the dashboard values are used.
+
+**Checked locally (1 Dec 2026):** a fresh clone of `master` with no `.env.local` built with exactly these commands and served `/`, `/plans`, the manifest, covers, teaching pictures, `sw.js` and Bible data on `PORT=10000`; `/api/health` answered with every service `false`, as expected without keys.
+
 ---
 
 ## Known limitations

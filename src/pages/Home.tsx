@@ -2,7 +2,7 @@
 // then the books of the Bible (8) with the practice queue (4), and three cards along the bottom.
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Highlighter, Layers, ListChecks, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Highlighter, Layers, NotebookPen, Sparkles, Users } from "lucide-react";
 import { BookCover, coverSrc } from "@/components/BookCover";
 import { usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
@@ -214,10 +214,11 @@ export default function Home() {
           </div>
         </section>
 
-        {/* phones: the study places that aren't in the bottom bar (computers have them in the side rail, so it's hidden there) */}
-        <nav className="ov-shortcuts" aria-label="Study shortcuts">
-          <Link to="/plans" className="ov-sc"><span className="ov-sc-ic"><ListChecks size={20} /></span><span className="ov-sc-tx"><b>Study Plans</b><small>{PLANS.length} guided plans</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
-          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{QUESTIONS.length} questions · games</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
+        {/* phones: Practice and Huddle (the live group quiz, otherwise a tab inside Practice), which aren't in the bottom bar;
+            computers have them in the side rail, so it's hidden there */}
+        <nav className="ov-shortcuts" aria-label="Practice shortcuts">
+          <Link to="/practice" className="ov-sc ov-sc-dark"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{QUESTIONS.length} questions · games</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
+          <Link to="/practice?tab=huddle" className="ov-sc ov-sc-dark"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-live"><i aria-hidden />Live</span><span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span></Link>
         </nav>
 
         {/* right column, matched to the hero */}

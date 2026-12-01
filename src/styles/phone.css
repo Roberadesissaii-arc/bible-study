@@ -10,7 +10,7 @@
 .toasts { bottom: calc(22px + env(safe-area-inset-bottom)); }
 .drawer { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
 
-.tabbar, .sr-cancel, .ov-shortcuts, .ov-shelf-nav { display: none; }
+.tabbar, .sr-cancel, .ov-shortcuts, .ov-shelf-nav, .topbar .me-link { display: none; }
 .ov-shelf-wrap { display: contents; } /* the phone books row's frame for its arrows; no box on computers */
 
 @media (max-width: 600px) {
@@ -42,8 +42,11 @@
   .topbar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; padding: 0 12px; pointer-events: none; }
   .topbar > * { pointer-events: auto; }
   .topbar :is(.pill, .top-round, .search-pill, .ask-pill) { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 22px -10px rgba(0,0,0,.35); }
-  /* the menu is the bottom bar, and the recent chapters are on Home, so Reading settings takes History's place here */
-  .topbar :is(.menu-btn, .recent-btn) { display: none; }
+  /* the menu is the bottom bar, and the recent chapters are on Home, so the settings icon takes History's place; on
+     phones it opens Profile (Reading settings and the account), with the same sliders icon */
+  .topbar :is(.menu-btn, .recent-btn, button[aria-label="Reading settings"]) { display: none; }
+  .topbar .me-link { display: grid; }
+  .topbar .me-link[aria-current="page"] { color: var(--accent); }
   .page { padding-top: calc(env(safe-area-inset-top) + var(--top-h) + 2px); }
   .page.flush { padding-top: calc(env(safe-area-inset-top) + var(--top-h)); }
 
@@ -121,7 +124,18 @@
   .ov-sc-tx b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.015em; }
   .ov-sc-tx small { font-size: 12.5px; color: var(--ink-2); }
   .ov-sc-go { position: absolute; top: 16px; right: 14px; color: var(--ink-3); }
+  /* Practice and Huddle: charcoal with a pink glow (owner liked Huddle's look and asked for it on Practice too); Huddle
+     also has a live badge, like the "Live" tag on its Practice tab */
+  .ov-sc-dark { overflow: hidden; isolation: isolate; color: #fff; background: radial-gradient(120% 110% at 100% 0%, #4a0f1d 0%, #1c1c1c 55%, #121212 100%); box-shadow: 0 14px 30px -16px rgba(0,0,0,.6); }
+  .ov-sc-dark::after { content: ""; position: absolute; z-index: -1; right: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: var(--accent); opacity: .22; filter: blur(30px); }
+  .ov-sc-dark .ov-sc-tx small { color: rgba(255,255,255,.7); }
+  .ov-sc-dark .ov-sc-go { color: rgba(255,255,255,.7); }
+  .ov-sc-live { position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(253,24,67,.9); }
+  .ov-sc-live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: sc-live 1.6s ease-in-out infinite; }
   .ov-grid > .ov-studio { display: none; }
+  /* the Practice queue keeps its white card; its numbers and its Practise button are pink */
+  .ov-queue .ov-n { color: #fff; background: var(--accent); }
+  .ov-queue .ov-pill.dark { color: #fff; background: var(--accent); }
   /* books: one row that scrolls sideways instead of four rows of tall covers */
   /* exactly two books wide (it no longer bleeds into the card's padding, where half a third book showed), with 4 px of
      room all round so the pink ring on the book being read isn't clipped by the scroll area */
@@ -156,8 +170,10 @@
   /* segmented switches (Both / Old / New Testament, Canvas / Outline…) get finger-sized segments */
   .seg2 button, .seg3 button { min-height: 40px; }
   /* Search: hangs from the top so the keyboard never covers it; Cancel instead of the Esc and arrow-key hints */
-  .overlay:not(.center):has(.sr-box) { place-items: start stretch; padding: env(safe-area-inset-top) 0 0; }
-  .overlay:not(.center) > .dialog:has(.sr-box) { border-radius: 0 0 24px 24px; padding-bottom: 0; animation-name: sheet-down; }
+  /* a floating pop-up card just under the status bar, rounded all round (it used to hang from the top edge and looked
+     cut off under the clock) */
+  .overlay:not(.center):has(.sr-box) { place-items: start stretch; padding: calc(env(safe-area-inset-top) + 10px) 12px 0; }
+  .overlay:not(.center) > .dialog:has(.sr-box) { border-radius: 24px; padding-bottom: 0; box-shadow: 0 24px 60px -20px rgba(0,0,0,.55); animation-name: sheet-down; }
   .sr-box { padding: 10px 12px 10px 16px !important; }
   .sr-box input { font-size: 16px !important; min-height: 44px !important; } /* 16 px: iPhone doesn't zoom into the field */
   .sr-esc, .sr-keys { display: none; }
@@ -172,6 +188,10 @@
      above the keys. The greeting and starters sit low, near the thumb; replies read like a chat ── */
   .ai-panel { left: 0; right: 0; top: var(--vvt, 0px); bottom: auto; height: var(--vvh, 100dvh); padding: env(safe-area-inset-top) 0 0;
     border-radius: 0; background: #fff; box-shadow: none; animation: guide-page .2s ease-out; }
+  /* keyboard open (html.kb-open, main.tsx): pinned to the screen at the visible area, so a page or app scroll that
+     iPhone makes to show the message box can't carry the chat away (the clipping of fixed things in the home-screen
+     app only affects the bottom of the screen, which the keyboard covers then) */
+  html.kb-open .ai-panel { position: fixed; animation: none; box-shadow: 0 0 0 100vmax #fff; } /* the white spread hides the page even for the moment the chat lags behind the keyboard */
   .ai-head { min-height: 56px; padding: 6px 10px 6px 14px; gap: 10px; }
   .ai-name { font-size: 17px; }
   .ai-hbtn { width: 40px; height: 40px; background: var(--surface-2); color: var(--ink); }
@@ -351,6 +371,8 @@
   .studio-insp::before { content: ""; position: absolute; top: 10px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); }
   .insp-close { width: 40px; height: 40px; }
 }
+@keyframes sc-live { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ov-sc-live i { animation: none; } }
 @keyframes sheet-up { from { transform: translateY(32px); opacity: .5; } }
 @keyframes guide-page { from { opacity: 0; transform: translateY(14px); } }
 @keyframes sheet-down { from { transform: translateY(-24px); opacity: .5; } }
@@ -378,6 +400,13 @@
 .me-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
 .me-chev { flex: none; color: #c4c4c8; }
 .me-usage { display: grid; gap: 12px; padding: 14px 16px; }
+/* while today's use loads: the meters' own shape, shimmering, so the group doesn't appear out of nowhere */
+.me-skel .acct-meter-row { align-items: center; height: 18px; }
+.me-skel .acct-meter-row :is(span, b) { display: block; height: 11px; border-radius: 6px; }
+.me-skel .acct-meter-row span { width: 52%; } .me-skel .acct-meter-row b { width: 46px; }
+.me-skel :is(.acct-meter-row span, .acct-meter-row b, .acct-meter-bar) { background: linear-gradient(90deg, #ececef 0%, #f6f6f8 45%, #ececef 90%) 0 0 / 200% 100%; animation: me-shimmer 1.3s linear infinite; }
+@keyframes me-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .me-skel :is(.acct-meter-row span, .acct-meter-row b, .acct-meter-bar) { animation: none; } }
 
 /* the phone passage picker: a book, then a chapter (only rendered on phones) */
 .pk { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }

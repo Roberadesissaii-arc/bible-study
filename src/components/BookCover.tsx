@@ -4,7 +4,7 @@ import { getBook } from "@/lib/refs";
 
 const MAP = covers as Record<string, string>;
 // where to aim the crop in tall cards, for covers whose people sit well right of centre (default: the middle)
-const FOCUS: Record<string, string> = { COL: "76% 50%", "1TH": "74% 50%", HOS: "76% 50%", JOB: "62% 50%", DAN: "80% 50%", "1SA": "70% 50%", PSA: "68% 50%" };
+const FOCUS: Record<string, string> = { COL: "76% 50%", "1TH": "74% 50%", HOS: "76% 50%", JOB: "62% 50%", DAN: "80% 50%", "1SA": "70% 50%", PSA: "68% 50%", JHN: "86% 50%", SNG: "70% 50%" };
 export const coverSrc = (book: string, size: "thumb" | "full" = "thumb") => {
   const id = MAP[book];
   return id ? (size === "thumb" ? `/covers/thumb/${id}.webp` : `/covers/${id}.webp`) : null;

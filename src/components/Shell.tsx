@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, X } from "lucide-react";
 import { BRAND } from "@/brand";
 import { NAV, navFor } from "@/nav";
 import { UiContext } from "@/ui";
@@ -47,9 +47,9 @@ function Rail({ onHelp }: { onHelp: () => void }) {
   );
 }
 
-/* phones: a floating menu bar at the bottom (four places and Profile: the account, Reading settings and the other study
-   places) instead of the side rail */
-const TABS: [string, string][] = [["/", "Home"], ["/read", "Read"], ["/library", "Library"], ["/notes", "Notes"]];
+/* phones: a floating menu bar at the bottom instead of the side rail. Profile (the account and Reading settings) opens
+   from the settings button at the top; Practice and Huddle are shortcuts on Home. */
+const TABS: [string, string][] = [["/", "Home"], ["/read", "Read"], ["/library", "Library"], ["/notes", "Notes"], ["/plans", "Plans"]];
 function TabBar() {
   const { pathname } = useLocation();
   return (
@@ -59,7 +59,6 @@ function TabBar() {
         const Icon = n.icon;
         return <NavLink key={to} to={to} aria-label={n.label} aria-current={n.match(pathname) ? "page" : undefined}><span className="tb-ic"><Icon size={21} strokeWidth={1.9} /></span><span>{label}</span></NavLink>;
       })}
-      <NavLink to="/me" aria-label="Profile and settings" aria-current={pathname === "/me" ? "page" : undefined}><span className="tb-ic"><UserRound size={21} strokeWidth={1.9} /></span><span>Profile</span></NavLink>
     </nav>
   );
 }
@@ -169,6 +168,8 @@ export default function Shell() {
             <div className="spacer" />
             <RecentsMenu />
             <button className="top-round" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog" aria-expanded={dlg === "settings"} onClick={ui.openSettings}><SlidersHorizontal size={18} /></button>
+            {/* phones: the same icon opens Profile, where Reading settings and the account are */}
+            <Link className="top-round me-link" to="/me" aria-label="Settings and profile" title="Settings and profile" aria-current={pathname === "/me" ? "page" : undefined}><SlidersHorizontal size={18} /></Link>
             <button className="search-pill" onClick={() => ui.openSearch()} aria-label="Search passages, guides and plans">
               <Search size={18} aria-hidden /><span className="t">Search passages, guides…</span>
               <span className="keys" aria-hidden><span className="kbd">{mac ? "⌘" : "Ctrl"}</span><span className="kbd">K</span></span>

@@ -1,0 +1,46 @@
+# Render Blueprint: the whole app (the site and every /api route) as one Node web service.
+# Render → New → Blueprint → pick this repository. Every push to master deploys by itself.
+# Keys are never written here: Render asks for each `sync: false` value when the Blueprint is first created,
+# and they can be changed later under the service's Environment tab. See README → Deploying → Render.
+services:
+  - type: web
+    name: bible-study
+    runtime: node
+    # 0.5 CPU / 512 MB, always on (the free plan sleeps and takes about a minute to wake)
+    plan: 0.5c-512mb
+    # can't be changed after creation: next to the Supabase project (AWS us-west-2, Oregon)
+    region: oregon
+    branch: master
+    autoDeployTrigger: commit
+    # Render sets NODE_ENV=production only at runtime, so the build still installs Vite and esbuild
+    buildCommand: npm ci && npm run build && npm run build:server
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # ── built into the page (VITE_), needed at build time ──
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      # ── server only ──
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY # the Study Guide
+        sync: false
+      # paid features for signed-in people (voice clips, painted pictures), limited per account by the server;
+      # leave one empty to switch that feature off
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: FISH_API_KEY
+        sync: false
+      - key: FISH_VOICE_ID
+        sync: false
+      - key: XAI_API_KEY
+        sync: false
+      # per-minute limits shared across restarts (Upstash Redis); without them they are counted in memory
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
