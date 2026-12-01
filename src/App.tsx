@@ -14,6 +14,7 @@ import { ToolPage } from "@/pages/Tools";
 import Practice from "@/pages/Practice";
 import Play, { TvPage } from "@/pages/Huddle";
 import Admin from "@/pages/Admin";
+import Profile from "@/pages/Profile";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="play" element={<Play />} />
         <Route path="play/:gameId" element={<Play />} />
         <Route path="admin" element={<Admin />} />
+        <Route path="me" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

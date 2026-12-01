@@ -246,3 +246,47 @@
   .ms-example { padding: 30px 18px 24px; }
 }
 @media (max-width: 340px) { .pl-switch button svg { display: none; } }
+
+/* ── Teachings (components/Teachings.tsx): cards built on the layout preview ── */
+.tc-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.tc-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 26px 50px -34px rgba(0,0,0,.45); }
+.tc-card.is-playing { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.tc-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #151515; }
+.tc-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a light fade only behind the chip, so the picture stays clear */
+.tc-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(0deg, rgba(15,15,15,.45), transparent); pointer-events: none; }
+.tc-kind { position: absolute; z-index: 1; left: 12px; bottom: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: #fff; background: var(--accent); box-shadow: 0 8px 20px -8px rgba(253,24,67,.7); }
+/* the newest teaching: a small dark-glass badge at the top right of its picture */
+.tc-new { position: absolute; z-index: 1; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(15,15,15,.5); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 6px 16px -6px rgba(0,0,0,.5); }
+.tc-new::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.tc-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 14px; }
+.tc-body h3 { margin: 0; font-size: 17px; font-weight: 680; letter-spacing: -.03em; line-height: 1.15; }
+.tc-blurb { overflow: hidden; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); white-space: nowrap; text-overflow: ellipsis; }
+.tc-chips { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+/* the passage chips give way (with …); "+N more" always shows in full */
+.tc-chips .tc-chip.link { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tc-chips .tc-chip:not(.link) { flex: none; }
+.tc-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 560; color: var(--ink-2); background: var(--surface-2); white-space: nowrap; }
+.tc-chip svg { color: var(--ink-3); }
+.tc-chip.link { color: var(--ink); text-decoration: none; transition: background .15s, color .15s; }
+.tc-chip.link:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.tc-chip.link:hover svg { color: var(--accent); }
+.tc-player { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.tc-play { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: var(--accent); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 80%, transparent); transition: transform .15s; }
+.tc-play:hover { transform: scale(1.05); }
+.tc-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.tc-wave { display: flex; flex: 1; min-width: 0; align-items: center; gap: 1px; height: 26px; cursor: pointer; border-radius: 6px; }
+.tc-wave i { flex: 1; min-width: 1px; border-radius: 2px; background: var(--line-strong); transition: background .2s; }
+.tc-wave i.on { background: var(--accent); }
+.tc-wave:hover i:not(.on) { background: #c4c4c4; }
+.tc-wave:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tc-time { display: inline-flex; align-items: center; gap: 3px; flex: none; min-width: 34px; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: right; }
+.tc-notice { margin: auto 0 0; padding-top: 4px; font-size: 10.5px; line-height: 1.45; color: var(--ink-3); }
+@media (max-width: 1279px) { .tc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .tc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .tc-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .tc-body h3 { font-size: 18px; }
+  .tc-wave { gap: 1px; }
+  .tc-player { gap: 10px; }
+}

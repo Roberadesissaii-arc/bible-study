@@ -1,7 +1,8 @@
 // Serves the audio dramas made by scripts/drama-make.ts from storage (Supabase's media bucket when hosted):
 //   GET /api/drama/DAN-3.json   when each scene and verse starts
 //   GET /api/drama/DAN-3.mp3    the audio (with seeking)
-// Nothing is made here, so playing costs nothing; recently played dramas are kept in memory.
+//   GET /api/teaching/<id>.mp3  a teaching (teachings/<id>.mp3)
+// Nothing is made here, so playing costs nothing; recently played files are kept in memory.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
 
@@ -11,20 +12,20 @@ const mem = new Map<string, { data: Buffer; at: number }>();
 const MEM_MAX = 80 * 1024 * 1024, FRESH = 5 * 60_000;
 let memSize = 0;
 
-async function file(name: string): Promise<Buffer | null> {
-  const hit = mem.get(name);
+async function file(name: string, dir = "drama"): Promise<Buffer | null> {
+  const key = `${dir}/${name}`, hit = mem.get(key);
   if (hit && Date.now() - hit.at < FRESH) return hit.data;
-  const data = await runtime().get(`drama/${name}`);
-  if (hit) { mem.delete(name); memSize -= hit.data.length; }
+  const data = await runtime().get(key);
+  if (hit) { mem.delete(key); memSize -= hit.data.length; }
   if (!data) return null;
-  mem.set(name, { data, at: Date.now() }); memSize += data.length;
+  mem.set(key, { data, at: Date.now() }); memSize += data.length;
   for (const [k, v] of mem) { if (memSize <= MEM_MAX) break; mem.delete(k); memSize -= v.data.length; }
   return data;
 }
 
-async function serve(req: IncomingMessage, res: ServerResponse) {
+async function serve(req: IncomingMessage, res: ServerResponse, dir = "drama", pattern = NAME) {
   const name = (req.url ?? "").replace(/^\//, "").split("?")[0];
-  const data = NAME.test(name) ? await file(name) : null;
+  const data = pattern.test(name) ? await file(name, dir) : null;
   if (!data) { res.statusCode = 404; return res.end(); }
   const json = name.endsWith(".json");
   res.setHeader("Content-Type", json ? "application/json" : "audio/mpeg");
@@ -46,5 +47,10 @@ export function mountDrama(mount: (path: string, fn: Mw) => void) {
   mount("/api/drama", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     serve(req, res).catch(() => { res.statusCode = 500; res.end(); });
+  });
+  // teachings (src/content/teachings.ts), recorded by scripts/teaching-make.mts:  GET /api/teaching/<id>.mp3
+  mount("/api/teaching", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    serve(req, res, "teachings", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { res.statusCode = 500; res.end(); });
   });
 }

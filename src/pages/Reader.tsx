@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Feather, Focus, Highlighter, Info, Layers, Maximize2, Minus, NotebookPen, Plus, X } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Feather, Focus, Highlighter, Info, Languages, Layers, Maximize2, Minus, NotebookPen, Plus, X } from "lucide-react";
 import { Dialog } from "@/components/Dialog";
 import { Select } from "@/components/Select";
 import { ListenButton } from "@/components/ListenButton";
@@ -26,6 +26,12 @@ import { crossRefsFor, sendPassageToStudio } from "@/lib/studio";
 import manifest from "@/data/web-manifest.json";
 
 const START = R("Hebrews 11");
+/** the Reader's language: English for now; the others are listed as coming, and can't be chosen yet */
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  ...["Español", "Français", "Português", "Deutsch", "Kiswahili", "አማርኛ", "Afaan Oromoo", "العربية", "中文", "हिन्दी", "한국어"]
+    .map((label) => ({ value: label, label, hint: "Coming soon", disabled: true })),
+];
 
 export default function Reader() {
   const { book, chapter, verses } = useParams();
@@ -242,7 +248,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
         <div className="rb-group">
           <Link className="icon-btn sm" to={prev ? chRef(prev) : "#"} aria-label="Previous chapter" aria-disabled={!prev} onClick={(e) => !prev && e.preventDefault()}><ChevronLeft size={17} /></Link>
           <Link className="icon-btn sm" to={next ? chRef(next) : "#"} aria-label="Next chapter" aria-disabled={!next} onClick={(e) => !next && e.preventDefault()}><ChevronRight size={17} /></Link>
-          <ListenButton id={chapterSpeechId} label="Listen" className="btn sm listen-btn" parts={() => (chap ? chapterVerses(chap) : []).map((v) => ({ key: String(v.v), text: v.text }))} />
+          <Select label="Language" size="sm" value="en" onChange={() => {}} icon={<Languages size={15} aria-hidden />} align="end" minWidth={260} className="w-lang" options={LANGUAGES} />
           <span className="rb-sep" />
           <button className="icon-btn sm" aria-label="Smaller text" disabled={prefs.textSize === 0} onClick={() => prefsStore.set((s) => ({ ...s, textSize: Math.max(0, s.textSize - 1) }))}><Minus size={15} /></button>
           <span className="tiny" style={{ minWidth: 34, textAlign: "center" }} aria-live="polite">{fs}px</span>
@@ -260,7 +266,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
             <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation})<span className="ed-variant"> · {edition.variant}</span></button></p>
           </header>
 
-          {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} scripture={(() => {
+          {chap && <ListenModes book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} next={next ? { book: next.book, ch: next.ch, go: () => nav(chRef(next)) } : undefined} scripture={(() => {
             const d = dramaFor(r.book, r.ch);
             const card = <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;
             if (d) {

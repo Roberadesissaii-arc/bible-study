@@ -100,7 +100,6 @@ dl.about code { font-size: 12px; background: var(--surface-2); padding: 1px 5px;
 .reader-bar .w-v { min-width: 104px; }
 @media (max-width: 640px) { .reader-bar .w-book { min-width: 0; flex: 1; } }
 .vs.speaking { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 2px 0 var(--accent); }
-.listen-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 /* Who wrote this book */
 .side-author .sa-card { display: flex; align-items: center; gap: 12px; margin-top: 8px; }

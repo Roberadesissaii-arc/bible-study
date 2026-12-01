@@ -10,7 +10,8 @@
 .toasts { bottom: calc(22px + env(safe-area-inset-bottom)); }
 .drawer { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
 
-.tabbar, .sr-cancel, .drawer button.nav.only-phone { display: none; }
+.tabbar, .sr-cancel, .ov-shortcuts, .ov-shelf-nav { display: none; }
+.ov-shelf-wrap { display: contents; } /* the phone books row's frame for its arrows; no box on computers */
 
 @media (max-width: 600px) {
   /* ── the frame: edge to edge, no grey window border around the app ── */
@@ -41,18 +42,17 @@
   .topbar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; padding: 0 12px; pointer-events: none; }
   .topbar > * { pointer-events: auto; }
   .topbar :is(.pill, .top-round, .search-pill, .ask-pill) { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 22px -10px rgba(0,0,0,.35); }
-  .topbar :is(.menu-btn, button[aria-label="Reading settings"]) { display: none; } /* both live in the bottom bar's More */
+  /* the menu is the bottom bar, and the recent chapters are on Home, so Reading settings takes History's place here */
+  .topbar :is(.menu-btn, .recent-btn) { display: none; }
   .page { padding-top: calc(env(safe-area-inset-top) + var(--top-h) + 2px); }
   .page.flush { padding-top: calc(env(safe-area-inset-top) + var(--top-h)); }
-  .drawer button.nav.only-phone { display: flex; }
-  .drawer button.nav.kb-help, .drawer a.in-tabs { display: none; }
 
-  /* ── the bottom menu bar: Home, Read, Library, Notes and More (the drawer with every place). It floats: the page
-     scrolls on underneath it (and gets room at its end to clear it); dark glass, medium-round corners, the current
-     place shown by a pink icon in a soft pink pill ── */
+  /* ── the bottom menu bar: Home, Read, Library, Notes and Profile (/me: the account, Reading settings, Study Plans and
+     Practice). It floats: the page scrolls on underneath it (and gets room at its end to clear it); a darker glass,
+     medium-round corners, the current place shown by a pink icon and label ── */
   .tabbar { position: fixed; z-index: 36; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: var(--tab-bottom);
-    display: flex; height: var(--tab-h); padding: 0 6px; border-radius: 26px;
-    background: rgba(22, 22, 22, .86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    display: flex; height: var(--tab-h); padding: 0 6px; border-radius: 20px;
+    background: rgba(12, 12, 12, .93); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
     box-shadow: 0 20px 40px -18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.07); }
   .tabbar > :is(a, button) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     color: rgba(255,255,255,.6); font-size: 11px; font-weight: 600; letter-spacing: .01em; transition: color .15s; -webkit-tap-highlight-color: transparent; }
@@ -110,11 +110,34 @@
   .ov-seg::before { content: "Recent"; flex: none; margin-right: 2px; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
   .ov-seg button { flex: none; height: 40px; padding: 0 16px; font-size: 14px; background: rgba(255,255,255,.12); }
   .ov-seg:has(> button:only-of-type) { display: none; }
+  /* Study Plans and Practice as two shortcut cards under the hero (they're not in the bottom bar); the Studio card is left
+     out on phones, like Studio and Maps & Timelines themselves (owner: "we don't need the study studio and the map") */
+  .ov-grid > .ov-shortcuts { order: -3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ov-sc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 116px; padding: 16px; border-radius: 22px; color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(21,21,21,.03), 0 10px 28px -18px rgba(21,21,21,.14); }
+  .ov-sc:hover, .ov-sc:active { text-decoration: none; }
+  .ov-sc:active { transform: scale(.98); }
+  .ov-sc-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: var(--accent); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .ov-sc-tx { display: grid; gap: 2px; margin-top: auto; }
+  .ov-sc-tx b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.015em; }
+  .ov-sc-tx small { font-size: 12.5px; color: var(--ink-2); }
+  .ov-sc-go { position: absolute; top: 16px; right: 14px; color: var(--ink-3); }
+  .ov-grid > .ov-studio { display: none; }
   /* books: one row that scrolls sideways instead of four rows of tall covers */
-  .ov-shelf { display: flex; gap: 10px; margin: 14px -18px 0; padding: 0 18px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: none; }
+  /* exactly two books wide (it no longer bleeds into the card's padding, where half a third book showed), with 4 px of
+     room all round so the pink ring on the book being read isn't clipped by the scroll area */
+  .ov-shelf { display: flex; gap: 10px; margin: 10px -4px 0; padding: 4px 4px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scrollbar-width: none; }
   .ov-shelf::-webkit-scrollbar { display: none; }
-  .ov-shelf li { flex: none; width: 118px; scroll-snap-align: start; }
-  .ov-book { height: 160px; min-height: 0; }
+  /* two books at a time (owner: the third was half covered), with round arrows over the pictures that step one book and
+     wrap around, so both always show */
+  .ov-shelf-wrap { position: relative; display: block; }
+  .ov-shelf li { flex: none; width: calc((100% - 10px) / 2); scroll-snap-align: start; }
+  .ov-book { height: 210px; min-height: 0; }
+  .ov-shelf-nav { position: absolute; z-index: 2; top: 99px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff;
+    background: rgba(12,12,12,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 16px -6px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.14); transition: opacity .2s; }
+  .ov-shelf-nav.prev { left: -6px; }
+  .ov-shelf-nav.next { right: -6px; }
+  .ov-shelf-nav:active { transform: scale(.94); }
+
   .ov-queue li a { min-height: 56px; }
   .ov-round { width: 44px; height: 44px; }
 
@@ -132,11 +155,6 @@
   .dialog-head .icon-btn.sm { width: 40px; height: 40px; }
   /* segmented switches (Both / Old / New Testament, Canvas / Outline…) get finger-sized segments */
   .seg2 button, .seg3 button { min-height: 40px; }
-  /* the passage picker: books and chapters side by side in two equal columns, each scrolling on its own */
-  .picker-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 12px !important; }
-  .picker-cols > div { max-height: 50vh !important; max-height: 50dvh !important; scrollbar-width: none; }
-  .picker-cols > div::-webkit-scrollbar { display: none; }
-  .picker-cols .menu-item { min-height: 44px; }
   /* Search: hangs from the top so the keyboard never covers it; Cancel instead of the Esc and arrow-key hints */
   .overlay:not(.center):has(.sr-box) { place-items: start stretch; padding: env(safe-area-inset-top) 0 0; }
   .overlay:not(.center) > .dialog:has(.sr-box) { border-radius: 0 0 24px 24px; padding-bottom: 0; animation-name: sheet-down; }
@@ -275,6 +293,31 @@
   .pp-q-text, .pp-q-text .scripture-inline, .pp-q-text .scripture-inline span { font-size: 16px; }
   .pp-hero > .pp-stats { position: relative; z-index: 2; margin: 0; padding: 0 16px; }
 
+  /* ── Library: the search fields, the testament switch, the People menus and the Scenes categories match the tab bar
+     above them (owner: "the
+     search is not the same as the filter"): full-width white pills with the same height, shadow and charcoal choice ── */
+  .lx-toolbar { display: grid; gap: 10px; margin-bottom: 14px; }
+  .lx-toolbar .search-field { max-width: none !important; min-height: 54px; padding: 0 18px; gap: 10px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .lx-toolbar .search-field:focus-within { box-shadow: var(--shadow-card), 0 0 0 2px var(--accent); }
+  .lx-toolbar .search-field svg { flex: none; color: var(--ink-3); }
+  .lx-toolbar .seg2 { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .lx-toolbar .seg2 button { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 42px; padding: 0 8px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink-2); }
+  .lx-toolbar .seg2 button[aria-pressed="true"] { color: #fff; background: var(--graphite); box-shadow: none; }
+  .lx-toolbar .lib-toggle { padding: 0 6px; }
+  /* People: the same search pill, and the two menus as white pills under it (no box around them) */
+  .people-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .people-find { grid-column: 1 / -1; min-height: 54px; padding: 0 18px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .people-find input { height: 52px; }
+  .people-tools .select-btn { min-height: 48px; padding-inline: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
+  /* Scenes: the categories as one white pill bar that scrolls sideways, like the Books · People · Scenes tabs */
+  .people-filter { flex-wrap: nowrap; gap: 4px; margin-bottom: 18px; padding: 6px; overflow-x: auto; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-card); scrollbar-width: none; }
+  .people-filter::-webkit-scrollbar { display: none; }
+  .people-filter button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .people-filter button span { margin: 0; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); }
+  .people-filter button[aria-selected="true"] { color: #fff; background: var(--graphite); }
+  .people-filter button[aria-selected="true"]::after { display: none; }
+  .people-filter button[aria-selected="true"] span { color: #fff; background: var(--accent); }
+
   /* ── People: the "in their words" quotes kept their content width and pushed the page sideways at 360 px ── */
   .speaks { grid-template-columns: minmax(0, 1fr); }
 
@@ -311,6 +354,30 @@
 @keyframes sheet-up { from { transform: translateY(32px); opacity: .5; } }
 @keyframes guide-page { from { opacity: 0; transform: translateY(14px); } }
 @keyframes sheet-down { from { transform: translateY(-24px); opacity: .5; } }
+
+/* Profile (/me; the phone's bottom bar opens it): the account on a dark card, then iPhone-style grouped lists (the
+   Reading settings .rs-* pieces). It works at any width, in one centred column. */
+.me-page > * { width: min(100%, 640px); margin-left: auto; margin-right: auto; }
+.me-hero { display: grid; justify-items: center; gap: 10px; margin-bottom: 24px; padding: 28px 20px 24px; border-radius: 26px; text-align: center; color: #fff;
+  background: radial-gradient(120% 120% at 100% 0%, #2a0d14 0%, #151515 50%, #0f0f0f 100%); }
+.me-av { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; font-size: 34px; font-weight: 650; color: #fff; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+.me-av img { width: 100%; height: 100%; object-fit: cover; }
+.me-who { display: grid; gap: 3px; }
+.me-who strong { font-size: 23px; font-weight: 650; letter-spacing: -0.025em; }
+.me-who small { font-size: 13.5px; color: rgba(255,255,255,.7); }
+.me-sync { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); }
+.me-cta { display: grid; gap: 8px; width: 100%; max-width: 360px; margin-top: 6px; }
+.me-cta .btn { justify-content: center; min-height: 48px; }
+.btn.me-ghost { color: #fff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); }
+.me-note { max-width: 36ch; margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,.6); }
+.me-group { margin-bottom: 24px; }
+.me-row { justify-content: flex-start; width: 100%; color: inherit; text-align: left; transition: background .12s; }
+.me-row:hover { text-decoration: none; background: #f7f7f9; }
+.me-row:active { background: #f0f0f3; }
+.me-row .rs-tx { flex: 1; }
+.me-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
+.me-chev { flex: none; color: #c4c4c8; }
+.me-usage { display: grid; gap: 12px; padding: 14px 16px; }
 
 /* the phone passage picker: a book, then a chapter (only rendered on phones) */
 .pk { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }

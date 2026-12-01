@@ -1,8 +1,8 @@
 // Overview, laid out like LIMN's: a greeting, a dark hero (8) with two matched cards beside it (4),
 // then the books of the Bible (8) with the practice queue (4), and three cards along the bottom.
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, Highlighter, Layers, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Highlighter, Layers, ListChecks, NotebookPen, Sparkles } from "lucide-react";
 import { BookCover, coverSrc } from "@/components/BookCover";
 import { usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
@@ -68,6 +68,28 @@ function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
         <Link className="ov-round" to={`/library/people/${person.id}`} aria-label={`Open ${person.name}’s page`}><ArrowRight size={17} /></Link>
       </div>
     </section>
+  );
+}
+
+/** The books row. On phones it shows exactly two books, with arrows over the pictures that step one book left or right
+ *  and wrap around (past the last comes the first, before the first the last). On computers the wrapper and arrows
+ *  don't exist in the layout (display: contents / none). */
+function Shelf({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const step = (dir: -1 | 1) => {
+    const el = ref.current, li = el?.querySelector("li");
+    if (!el || !li) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (dir > 0 && el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
+    else if (dir < 0 && el.scrollLeft <= 4) el.scrollTo({ left: max, behavior: "smooth" });
+    else el.scrollBy({ left: dir * (li.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 10)), behavior: "smooth" });
+  };
+  return (
+    <div className="ov-shelf-wrap">
+      <ul ref={ref} className="ov-shelf">{children}</ul>
+      <button type="button" className="ov-shelf-nav prev" aria-label="Previous book" onClick={() => step(-1)}><ChevronLeft size={20} /></button>
+      <button type="button" className="ov-shelf-nav next" aria-label="Next book" onClick={() => step(1)}><ChevronRight size={20} /></button>
+    </div>
   );
 }
 
@@ -192,6 +214,12 @@ export default function Home() {
           </div>
         </section>
 
+        {/* phones: the study places that aren't in the bottom bar (computers have them in the side rail, so it's hidden there) */}
+        <nav className="ov-shortcuts" aria-label="Study shortcuts">
+          <Link to="/plans" className="ov-sc"><span className="ov-sc-ic"><ListChecks size={20} /></span><span className="ov-sc-tx"><b>Study Plans</b><small>{PLANS.length} guided plans</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
+          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{QUESTIONS.length} questions · games</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
+        </nav>
+
         {/* right column, matched to the hero */}
         <div className="ov-side c4">
           <section className="ov-card ov-plan">
@@ -221,7 +249,7 @@ export default function Home() {
         {/* books of the Bible, like a periodic table */}
         <section className="ov-card ov-books c8" aria-labelledby="books-h">
           <div className="ov-row"><h3 id="books-h" className="ov-h-serif">Books <span className="serif">of the Bible</span></h3><Link className="ov-link" to="/library">Explore all 66 <ArrowUpRight size={15} /></Link></div>
-          <ul className="ov-shelf">
+          <Shelf>
             {TOP_BOOKS.map((id) => getBook(id)!).map((b) => (
               <li key={b.id}>
                 <Link to={refToPath({ book: b.id, ch: b.id === book.id ? cur.ref.ch : 1, ed: cur.ref.ed })} aria-label={`${b.name}, ${b.chapters} chapter${b.chapters > 1 ? "s" : ""}`}
@@ -232,7 +260,7 @@ export default function Home() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </Shelf>
           <Link className="ov-explore" to="/library"><span><b>Explore the Library</b><small>All 66 books · 39 Old Testament · 27 New Testament</small></span><ArrowRight size={18} /></Link>
         </section>
 

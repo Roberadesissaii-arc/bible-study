@@ -261,17 +261,16 @@ try {
     await shot(`studio-${w}x${h}`);
     if (w === 390 || w === 1440) { await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await shot(`overview-${w}x${h}`); }
   }
-  // phone drawer exposes the same eight destinations
+  // phones: a bottom menu bar (Home, Read, Library, Notes, Profile); Home has shortcuts to Study Plans and Practice, and
+  // Profile is only about you (the account and Reading settings)
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(BASE + "/", { waitUntil: "networkidle0" });
-  // phones: a bottom menu bar (Home, Read, Library, Notes, More); More opens the drawer with every destination
   const tabs = await page.$$eval(".tabbar > *", (t) => t.map((x) => x.textContent.trim()));
-  await page.click(".tabbar .menu-btn");
-  await page.waitForSelector(".drawer");
-  // More lists only what the bar doesn't (the four in the bar are hidden there), so between them all eight are one tap away
-  const drawer = await page.$$eval(".drawer a", (a) => a.filter((x) => x.offsetParent).map((x) => x.textContent.trim()));
-  check("mobile bottom bar (Home, Read, Library, Notes, More); More adds the other four destinations", tabs.join() === "Home,Read,Library,Notes,More" && drawer.join() === "Study Plans,Study Studio,Maps & Timelines,Practice & Review", tabs.join(", ") + " | " + drawer.join(", "));
-  await page.keyboard.press("Escape");
+  const shortcuts = await page.$$eval(".ov-shortcuts a", (a) => a.filter((x) => x.offsetParent).map((x) => x.getAttribute("href")));
+  await page.click('.tabbar a[href="/me"]');
+  await page.waitForSelector(".me-page");
+  const me = await page.$$eval(".me-row", (r) => r.map((x) => x.querySelector("strong")?.textContent.trim()));
+  check("mobile bottom bar (Home, Read, Library, Notes, Profile); Home shortcuts reach Study Plans and Practice; Profile has Reading settings", tabs.join() === "Home,Read,Library,Notes,Profile" && shortcuts.join() === "/plans,/practice" && me.includes("Reading settings") && !me.includes("Study Plans") && page.url().endsWith("/me"), tabs.join(", ") + " | " + shortcuts.join(", ") + " | " + me.join(", "));
 
   // Reader listening modes: Scripture Audio by default; Bible Cinema shows real availability and never plays what isn't published
   await page.goto(BASE + "/read/joshua/2", { waitUntil: "networkidle0" });

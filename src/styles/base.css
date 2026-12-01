@@ -78,6 +78,9 @@ label.lbl { display: block; font-size: 12.5px; font-weight: 550; color: var(--in
 .select-opt.active { background: var(--surface-2); }
 .select-opt.sel { color: var(--accent-ink); font-weight: 600; }
 .select-opt svg { color: var(--accent); flex: none; }
+.select-opt.off { cursor: default; color: var(--ink-3); }
+.select-opt.off.active { background: transparent; }
+.select-opt.off small { padding: 2px 8px; border-radius: 999px; background: var(--surface-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .select-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 2px; }
 .select-grid .select-opt { justify-content: center; padding: 8px 0; text-align: center; font-variant-numeric: tabular-nums; background: var(--surface-2); }
 .select-grid .select-opt span { flex: none; }

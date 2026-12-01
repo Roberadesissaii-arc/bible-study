@@ -12,3 +12,5 @@ dist-e2e/
 brag-output/
 # Supabase CLI scratch
 supabase/.temp/
+# finished files handed to the owner (e.g. teaching MP3s); the app serves them from Storage
+deliverables/

@@ -5,6 +5,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { FastForward, Headphones, Pause, Play, Rewind } from "lucide-react";
 import { speechSupported, stopSpeaking, toggleSpeak, useSpeech } from "@/lib/speech";
 import { chapterImage } from "@/content/chapter-images";
+import { useFollowAlong } from "@/lib/listen";
 
 type Titles = Record<string, [string, string][]>;
 let titles: Titles | null = null;
@@ -20,7 +21,7 @@ export function ChapterCard({ book, bookName, ch, verses, speechId, root }: {
   book: string; bookName: string; ch: number; verses: { v: number; text: string }[]; speechId: string; root: RefObject<HTMLElement | null>;
 }) {
   const speech = useSpeech();
-  const [follow, setFollow] = useState(true);
+  const follow = useFollowAlong(); // a Reading setting
   const [hover, setHover] = useState<number | null>(null);
   const title = useChapterTitle(book, ch);
   const pic = chapterImage(book, ch);
@@ -85,7 +86,6 @@ export function ChapterCard({ book, bookName, ch, verses, speechId, root }: {
 
       <div className="drama-foot">
         <span className="drama-cast">Your device’s voice · World English Bible{title ? " · title and summary written for this app" : ""}</span>
-        <label className="drama-follow"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /><i aria-hidden /> Follow along</label>
       </div>
     </section>
   );

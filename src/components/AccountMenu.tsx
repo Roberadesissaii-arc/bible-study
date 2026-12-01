@@ -13,7 +13,7 @@ import { toast } from "./Toast";
 const ago = (t: number | null) => { if (!t) return ""; const s = Math.round((Date.now() - t) / 1000); return s < 10 ? "just now" : s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
 const minutes = (chars: number) => `${Math.round(chars / 1000)} min`;
 
-function Meter({ label, used, limit, unit }: { label: string; used: number; limit: number; unit?: (n: number) => string }) {
+export function Meter({ label, used, limit, unit }: { label: string; used: number; limit: number; unit?: (n: number) => string }) {
   const pct = limit ? Math.min(100, (used / limit) * 100) : 100, f = unit ?? String;
   return (
     <div className={`acct-meter${pct >= 100 ? " full" : pct >= 80 ? " near" : ""}`}>

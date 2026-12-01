@@ -28,7 +28,12 @@ const env: Record<string, string> = {};
 for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const m = /^([A-Z0-9_]+)=(.*)$/.exec(line); if (m) env[m[1]] = m[2].trim(); }
 const KEY = env.ELEVENLABS_API_KEY, MODEL = "eleven_v4", SETTINGS = { stability: drama.narrator.stability, similarity_boost: 0.8 };
 // Fish Audio (owner, 29 Nov 2026): one plain voice, the free model; it bills by the UTF-8 bytes of the text
-const FISH = drama.engine === "fish", FISH_MODEL = env.FISH_TTS_MODEL?.trim() || FREE_MODEL;
+const FISH = drama.engine === "fish", FISH_MODEL = drama.model ?? (env.FISH_TTS_MODEL?.trim() || FREE_MODEL);
+// Drama 3 (30 Nov 2026) performs natural-language [directions], so they are sent with the words; the free model reads
+// them aloud, so they are left out. Paid Fish models bill API credit (USD per million UTF-8 bytes, Fish's price list).
+const DIRECTED = FISH && FISH_MODEL.startsWith("drama");
+const sent = (text: string) => (DIRECTED ? text.replace(/\s+/g, " ").trim() : spokenText(text));
+const FISH_PRICE = FISH_MODEL === "drama-3" ? (Date.now() < Date.parse("2026-12-01T08:00:00Z") ? 10 : 50) : FISH_MODEL === FREE_MODEL ? 0 : 15;
 const LOCAL = args.includes("--local"), CHECK = FISH ? args.includes("--check") : true;
 const bytes = (s: string) => Buffer.byteLength(s, "utf8");
 // --sample 13-18: record and mix only those verses into <id>.sample.mp3 (for approving a new direction); not uploaded
@@ -46,15 +51,15 @@ const stderrOf = (a: string[]) => spawnSync("ffmpeg", ["-hide_banner", "-nostats
 const verseFile = (i: number) => {
   const [, text] = drama.verses[i];
   const prev = i > 0 ? spokenText(drama.verses[i - 1][1]) : "", next = i < drama.verses.length - 1 ? spokenText(drama.verses[i + 1][1]) : "";
-  if (FISH) return { text, prev, next, file: join(PARTS, `f-${hash(`fish|${FISH_MODEL}|${drama.narrator.voice}|${spokenText(text)}`)}.mp3`) };
+  if (FISH) return { text, prev, next, file: join(PARTS, `f-${hash(`fish|${FISH_MODEL}|${drama.narrator.voice}|${sent(text)}`)}.mp3`) };
   return { text, prev, next, file: join(PARTS, `n-${hash(`${MODEL}|${drama.narrator.voice}|${JSON.stringify(SETTINGS)}|${text}|${prev.slice(-300)}|${next.slice(0, 300)}`)}.mp3`) };
 };
 const introFile = join(PARTS, `i-${hash(`${drama.intro.prompt}|${drama.intro.seconds}`)}.mp3`);
 const todo = drama.verses.map((_, i) => verseFile(i)).filter((v, i) => inSample(drama.verses[i][0]) && !existsSync(v.file));
 const estimate = FISH ? (existsSync(introFile) ? 0 : drama.intro.seconds * RATE.sfxSec) + (CHECK && !SAMPLE ? 7 * 60 * RATE.sttSec : 0)
   : Math.ceil(todo.reduce((n, v) => n + v.text.length, 0) * RATE.char + (existsSync(introFile) ? 0 : drama.intro.seconds * RATE.sfxSec) + (SAMPLE ? 0 : 7 * 60 * RATE.sttSec));
-const fishBytes = todo.reduce((n, v) => n + bytes(spokenText(v.text)), 0);
-console.log(FISH ? `${drama.title}: ${drama.verses.length} verses, ${todo.length} to record on Fish (${FISH_MODEL}) — ${fishBytes} bytes of text; ElevenLabs about ${Math.ceil(estimate)} credits`
+const fishBytes = todo.reduce((n, v) => n + bytes(sent(v.text)), 0), fishUsd = (fishBytes / 1e6) * FISH_PRICE;
+console.log(FISH ? `${drama.title}: ${drama.verses.length} verses, ${todo.length} to record on Fish (${FISH_MODEL}) — ${fishBytes} bytes of text${FISH_PRICE ? `, about $${fishUsd.toFixed(2)} at $${FISH_PRICE}/M bytes` : ""}; ElevenLabs about ${Math.ceil(estimate)} credits`
   : `${drama.title}: ${drama.verses.length} verses, ${todo.length} to record — about ${estimate} credits (incl. the transcript check)`);
 /** the Fish free allowance left (the package balance; the free model bills it) */
 async function fishLeft(): Promise<number> {
@@ -62,7 +67,19 @@ async function fishLeft(): Promise<number> {
   if (!r.ok) throw new Error(`Fish balance unavailable (${r.status})`);
   return Number(((await r.json()) as { balance?: number }).balance ?? 0);
 }
-if (FISH && todo.length) { const left = await fishLeft(); console.log(`Fish free allowance left: ${left}`); if (fishBytes > left) { console.error(`Stopping: ${fishBytes} bytes needed, ${left} left on Fish.`); process.exit(1); } }
+/** the Fish API credit available (USD); paid models draw on it, not on the subscription package */
+async function fishCredit(): Promise<number> {
+  const r = await fetch("https://api.fish.audio/wallet/self/api-credit", { headers: { Authorization: `Bearer ${env.FISH_API_KEY}` } });
+  if (!r.ok) throw new Error(`Fish API credit unavailable (${r.status})`);
+  return Number(((await r.json()) as { available_credit?: string }).available_credit ?? 0);
+}
+if (FISH && todo.length && !FISH_PRICE) { const left = await fishLeft(); console.log(`Fish free allowance left: ${left}`); if (fishBytes > left) { console.error(`Stopping: ${fishBytes} bytes needed, ${left} left on Fish.`); process.exit(1); } }
+if (FISH && todo.length && FISH_PRICE) {
+  const credit = await fishCredit(), cap = Number(opt("--usd") ?? NaN);
+  console.log(`Fish API credit available: $${credit.toFixed(2)}`);
+  if (fishUsd > credit) { console.error(`Stopping: about $${fishUsd.toFixed(2)} needed, $${credit.toFixed(2)} of Fish API credit available.`); process.exit(1); }
+  if (!dry && !(fishUsd <= cap)) { console.error(`A paid Fish model needs --usd <cap> of at least $${fishUsd.toFixed(2)}.`); process.exit(1); }
+}
 if (dry) process.exit(0);
 const budget = Number(opt("--budget") ?? (FISH && estimate === 0 ? "1" : ""));
 if (!(budget > 0)) { console.error("A --budget (credits) is required."); process.exit(1); }
@@ -90,7 +107,7 @@ async function post(url: string, body: unknown): Promise<Response> {
     const v = verseFile(i);
     if (existsSync(v.file) || !inSample(drama.verses[i][0])) continue;
     if (FISH) {
-      const { url, init } = buildTts(spokenText(v.text), env.FISH_API_KEY, drama.narrator.voice, FISH_MODEL);
+      const { url, init } = buildTts(sent(v.text), env.FISH_API_KEY, drama.narrator.voice, FISH_MODEL);
       let r: Response | Error = new Error("not tried");
       for (let attempt = 0; attempt < 4; attempt++) {
         r = await fetch(url, { ...(init as RequestInit), signal: AbortSignal.timeout(180_000) }).catch((e: Error) => e);

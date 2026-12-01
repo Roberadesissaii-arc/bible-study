@@ -24,6 +24,36 @@ describe("plan covers", () => {
 });
 
 describe("teachings and podcasts", () => {
-  // nothing is listed until a real recording exists and the owner has approved it (see src/content/teachings.ts)
-  it("list nothing yet", () => { expect([TEACHINGS.length, PODCAST_SHOWS.length, PODCAST_EPISODES.length]).toEqual([0, 0, 0]); });
+  const web = (book: string) => {
+    const w = JSON.parse(readFileSync(join(root, "public", "data", "web", `${book}.json`), "utf8")) as { chapters: { blocks: { s?: { t: string }[] }[] }[] };
+    return w.chapters.flatMap((c) => c.blocks.flatMap((b) => (b.s ?? []).map((x) => x.t))).join(" ").replace(/⟦\d+⟧/g, " ");
+  };
+  const norm = (s: string) => s.replace(/[“”‘’"]/g, "").replace(/\s+/g, " ").trim();
+  it("every teaching has its picture, recording, waveform and labelled notice", () => {
+    const plans = new Set(PLANS.map((p) => p.id));
+    for (const t of TEACHINGS) {
+      expect(t.image && existsSync(join(root, "public", t.image)), t.id).toBe(true);
+      expect(existsSync(join(root, "public", "teachings", "thumb", `${t.id}.webp`)), `thumb ${t.id}`).toBe(true);
+      expect(t.audio, t.id).toBe(`teachings/${t.id}.mp3`);
+      expect(t.seconds, t.id).toBeGreaterThan(60);
+      expect(t.peaks?.length, t.id).toBe(60);
+      // read by an AI voice, or by a named teacher in their own voice (owner, 1 Dec 2026: Robera's teachings)
+      if (t.speakers.every((s) => s.aiVoice)) expect(t.notice, t.id).toMatch(/AI voice/);
+      else for (const s of t.speakers) expect(t.notice, t.id).toContain(s.name);
+      expect(t.notice, t.id).toMatch(/not Scripture/);
+      if (t.planId) expect(plans.has(t.planId), t.planId).toBe(true);
+    }
+  });
+  it("every quotation in a teaching is the WEB word for word", () => {
+    for (const t of TEACHINGS) {
+      const src = norm(web(t.refs[0].book));
+      for (const q of (t.text ?? []).join(" ").matchAll(/“([^”]+)”/g)) expect(src.includes(norm(q[1])), `${t.id}: ${q[1].slice(0, 60)}`).toBe(true);
+    }
+  });
+  it("every teaching has its own publish time, so exactly one is the newest", () => {
+    const times = TEACHINGS.map((t) => Date.parse(t.published));
+    for (const [i, t] of times.entries()) expect(Number.isFinite(t), TEACHINGS[i].id).toBe(true);
+    expect(new Set(times).size).toBe(times.length);
+  });
+  it("lists no podcasts yet", () => { expect([PODCAST_SHOWS.length, PODCAST_EPISODES.length]).toEqual([0, 0]); });
 });

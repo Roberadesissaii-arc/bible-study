@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 export type ListenMode = "scripture" | "cinema" | "trailer";
-const KEY = { mode: "listen.mode", speed: "listen.speed", pos: "listen.pos.", next: "listen.continuous", autoplay: "listen.autoplay" };
+const KEY = { mode: "listen.mode", speed: "listen.speed", pos: "listen.pos.", next: "listen.continuous", autoplay: "listen.autoplay", follow: "listen.follow", music: "listen.music" };
 const subs = new Set<() => void>();
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v === null ? d : (JSON.parse(v) as T); } catch { return d; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } subs.forEach((f) => f()); };
@@ -18,6 +18,13 @@ export const nextSpeed = (s: number) => write(KEY.speed, SPEEDS[(SPEEDS.indexOf(
 
 export const useContinuous = () => useSyncExternalStore(subscribe, () => read<boolean>(KEY.next, false), () => false);
 export const setContinuous = (v: boolean) => write(KEY.next, v);
+/** Scripture Audio scrolls the text to the verse being heard (on by default) */
+export const useFollowAlong = () => useSyncExternalStore(subscribe, () => read<boolean>(KEY.follow, true), () => true);
+export const setFollowAlong = (v: boolean) => write(KEY.follow, v);
+/** soft background music under Scripture Audio (off by default; lib/bed.ts plays it) */
+export const useBackgroundMusic = () => useSyncExternalStore(subscribe, () => read<boolean>(KEY.music, false), () => false);
+export const setBackgroundMusic = (v: boolean) => write(KEY.music, v);
+export const backgroundMusicOn = () => read<boolean>(KEY.music, false);
 /** ask the next chapter's player to start on its own (continuous play) */
 export const requestAutoplay = (id: string) => { try { sessionStorage.setItem(KEY.autoplay, id); } catch { /* ignore */ } };
 export const takeAutoplay = (id: string) => { try { const yes = sessionStorage.getItem(KEY.autoplay) === id; if (yes) sessionStorage.removeItem(KEY.autoplay); return yes; } catch { return false; } };

@@ -7,8 +7,9 @@ import { FastForward, Headphones, Pause, Play, Rewind, SkipForward } from "lucid
 import type { Drama } from "@/content/dramas";
 import { stopSpeaking } from "@/lib/speech";
 import { chapterImage } from "@/content/chapter-images";
-import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, setContinuous, takeAutoplay, useContinuous, useProgressView, useSpeed } from "@/lib/listen";
+import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, takeAutoplay, useBackgroundMusic, backgroundMusicOn, useContinuous, useFollowAlong, useProgressView, useSpeed } from "@/lib/listen";
 import { ViewSwitch } from "./ViewSwitch";
+import { startBed, stopBed } from "@/lib/bed";
 
 /** what the waveform needs: Scripture Audio tracks and Cinema manifests both have this shape */
 export interface Track { duration: number; scenes: { id: string; title: string; t: number }[]; verses?: { v: number; t: number }[]; peaks?: number[] }
@@ -21,7 +22,7 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
   const [missing, setMissing] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [at, setAt] = useState(0);
-  const [follow, setFollow] = useState(true);
+  const follow = useFollowAlong(); // a Reading setting
   const [loading, setLoading] = useState(false);
   const [resumeAt, setResumeAt] = useState(() => savedPosition(drama.id));
   const speed = useSpeed(), continuous = useContinuous(), view = useProgressView();
@@ -36,7 +37,10 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
     return () => { on = false; };
   }, [drama.id]);
   // stop when leaving the chapter
-  useEffect(() => () => { audio.current?.pause(); }, []);
+  useEffect(() => () => { audio.current?.pause(); stopBed(); }, []);
+  // background music (a Reading setting): under the narration while it plays, faded out when it stops
+  const music = useBackgroundMusic(), freshBed = useRef(true);
+  useEffect(() => { if (playing && music) { startBed(freshBed.current); freshBed.current = false; } else stopBed(); }, [playing, music]);
   useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed]);
 
   const scene = useMemo(() => (track ? [...track.scenes].reverse().find((s) => s.t <= at + 0.05) ?? track.scenes[0] : null), [track, at]);
@@ -78,11 +82,15 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
     }
     return audio.current;
   }
-  const play = (a: HTMLAudioElement) => { stopSpeaking(); setLoading(a.readyState < 3); void a.play().catch(() => setLoading(false)); };
+  const play = (a: HTMLAudioElement) => {
+    stopSpeaking(); setLoading(a.readyState < 3); void a.play().catch(() => { setLoading(false); stopBed(); });
+    // started here, inside the click, because phones only allow sound to start from a tap
+    if (backgroundMusicOn()) { startBed(freshBed.current); freshBed.current = false; }
+  };
   // continuous play: the previous chapter asked this one to start on its own
   useEffect(() => { if (track && takeAutoplay(drama.id)) play(get()); }, [track]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!track) return missing ? <>{fallback}</> : null; // not made yet: the ordinary listening card instead
+  if (!track) return missing ? <>{fallback}</> : <DramaSkeleton drama={drama} next={next} />; // not made yet: the ordinary listening card instead
 
   const toggle = () => { const a = get(); if (a.paused) { if (resumeAt && a.currentTime < 1) a.currentTime = resumeAt; play(a); } else a.pause(); };
   const seek = (t: number) => { const a = get(); a.currentTime = Math.max(0, Math.min(track.duration - 0.1, t)); setAt(a.currentTime); if (a.paused) play(a); };
@@ -125,12 +133,55 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
         <span className="drama-cast">Read by {drama.narrator.name} · World English Bible, word for word</span>
         <span className="drama-opts">
           <ViewSwitch />
-          {next?.dramaId && <label className="drama-follow"><input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} /><i aria-hidden /> Then {next.label}</label>}
           {next && !next.dramaId && <button className="drama-next" onClick={next.go}><SkipForward size={13} /> {next.label}</button>}
-          <label className="drama-follow"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /><i aria-hidden /> Follow along</label>
         </span>
       </div>
     </section>
+  );
+}
+
+/** While a chapter's recording is looked up: the player's own layout with shimmering placeholders, so nothing jumps
+ *  when it arrives (the title and blurb are text-shaped bars of the chapter's own wording). */
+function DramaSkeleton({ drama, next }: { drama: Drama; next?: NextChapter }) {
+  const [first, ...rest] = drama.title.split(" ");
+  const art = chapterImage(drama.book, drama.ch);
+  return (
+    <section className="drama is-loading" aria-busy="true" aria-label="Loading Scripture Audio">
+      <img className={`drama-art${art ? " own" : ""}`} src={art ?? `/covers/${drama.book}.webp`} alt="" aria-hidden />
+      <div className="drama-shade" aria-hidden />
+      <div className="drama-glow" aria-hidden />
+      <div className="drama-head" aria-hidden>
+        <span className="drama-kicker"><Headphones size={14} /> Narrated chapter · Loading…</span>
+        <h2><span className="sk-text">{first} <span className="serif">{rest.join(" ")}</span></span></h2>
+        <p><span className="sk-text">{drama.blurb}</span></p>
+      </div>
+      <SkeletonControls />
+      <div className="drama-foot" aria-hidden>
+        <span className="drama-cast">Read by {drama.narrator.name} · World English Bible, word for word</span>
+        <span className="drama-opts">
+          <ViewSwitch />
+          {next && !next.dramaId && <span className="drama-next"><SkipForward size={13} /> {next.label}</span>}
+        </span>
+      </div>
+    </section>
+  );
+}
+const SK_WAVE = Array.from({ length: 120 }, (_, i) => 0.3 + 0.3 * Math.abs(Math.sin(i * 0.7)) + 0.15 * Math.abs(Math.sin(i * 0.23)));
+/** the middle of a loading player (both Scripture Audio and Bible Cinema): play button, what's playing, the controls
+ *  and a dim waveform with its time row */
+export function SkeletonControls() {
+  return (
+    <>
+      <div className="drama-main" aria-hidden>
+        <span className="drama-play sk" />
+        <div className="drama-now"><b><i className="sk sk-line" style={{ width: "34%" }} /></b><span><i className="sk sk-line" style={{ width: "52%" }} /></span></div>
+        <div className="drama-skip"><i className="sk sk-round" /><i className="sk sk-round" /><i className="sk sk-round sk-speed" /></div>
+      </div>
+      <div className="dw" aria-hidden>
+        <div className="dw-wave sk-wave"><div className="dw-bars">{SK_WAVE.map((p, i) => <i key={i} style={{ height: `${p * 100}%` }} />)}</div></div>
+        <div className="drama-times"><i className="sk sk-line" style={{ width: 30 }} /><i className="sk sk-line" style={{ width: 36 }} /></div>
+      </div>
+    </>
   );
 }
 

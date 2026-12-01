@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { Check, ChevronLeft, Search, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Dialog } from "./Dialog";
 import { BOOKS, DEFAULT_EDITION, formatRef, parseRef, refToPath, type Book } from "@/lib/refs";
@@ -61,45 +61,60 @@ export function PassagePicker({ onClose }: { onClose: () => void }) {
       </Dialog>
     );
   }
+  const here = last && book && last.book === book.id ? last.ch : null;
   return (
     <Dialog title="Choose a passage" onClose={onClose} wide>
-      <form onSubmit={submit} style={{ marginBottom: 14 }}>
-        <label className="lbl" htmlFor="pp-ref">Type a reference</label>
-        <div style={{ display: "flex", gap: 10 }}>
-          <input id="pp-ref" data-autofocus className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Hebrews 11, Heb 11:1–3, Jn 3:16, 1 Cor 13" autoComplete="off" aria-describedby="pp-msg" aria-invalid={parsed ? !parsed.ok : undefined} />
-          <button className="btn primary" type="submit" disabled={!parsed?.ok}>Open</button>
-        </div>
-        <div id="pp-msg" aria-live="polite" className="tiny" style={{ minHeight: 22, marginTop: 6, color: parsed && !parsed.ok ? "var(--danger)" : undefined }}>
-          {parsed?.ok && <>Opens <strong>{formatRef(parsed.ref)}</strong></>}
+      <div className="pp">
+        <form className="pp-search" onSubmit={submit}>
+          <label className="sr-only" htmlFor="pp-ref">Type a reference</label>
+          <span className="pp-field">
+            <Search size={17} aria-hidden />
+            <input id="pp-ref" data-autofocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a reference: Hebrews 11, Jn 3:16, 1 Cor 13" autoComplete="off" aria-describedby="pp-msg" aria-invalid={parsed ? !parsed.ok : undefined} />
+            {text && <button type="button" className="pp-clear" aria-label="Clear" onClick={() => setText("")}><X size={13} strokeWidth={2.6} /></button>}
+          </span>
+          <button className="pp-open" type="submit" disabled={!parsed?.ok}>Open</button>
+        </form>
+        <div id="pp-msg" aria-live="polite" className={`pp-msg${parsed && !parsed.ok ? " bad" : ""}`}>
+          {!parsed && <>Or choose a book and a chapter below.</>}
+          {parsed?.ok && <>Opens <strong>{formatRef(parsed.ref)}</strong> · press Enter</>}
           {parsed && !parsed.ok && (
-            <>{parsed.error} {parsed.suggestions.map((b) => <button key={b.id} type="button" className="chip" style={{ marginLeft: 6 }} onClick={() => setText(b.name + " 1")}>{b.name}</button>)}</>
+            <>{parsed.error} {parsed.suggestions.map((b) => <button key={b.id} type="button" className="pp-sug" onClick={() => setText(b.name + " 1")}>{b.name}</button>)}</>
           )}
         </div>
-      </form>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, 1fr) minmax(0, 1.6fr)", gap: 18, minHeight: 0 }} className="picker-cols">
-        <div style={{ overflow: "auto", maxHeight: "44vh", paddingRight: 6 }} role="group" aria-label="Books">
-          {(["OT", "NT"] as const).map((t) => (
-            <div key={t}>
-              <div className="eyebrow" style={{ margin: "6px 4px" }}>{t === "OT" ? "Old Testament" : "New Testament"}</div>
-              {BOOKS.filter((b) => b.testament === t).map((b) => (
-                <button key={b.id} className="menu-item" aria-pressed={book?.id === b.id} style={book?.id === b.id ? { background: "var(--accent-soft)", color: "var(--accent-ink)", fontWeight: 600 } : undefined} onClick={() => setBook(b)}>
-                  {b.name}<small>{b.chapters}</small>
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div style={{ overflow: "auto", maxHeight: "44vh" }}>
-          {book && (
-            <>
-              <h3 style={{ fontSize: 16, marginBottom: 10 }}>{book.name} <span className="muted" style={{ fontWeight: 400 }}>· {book.chapters} chapter{book.chapters > 1 ? "s" : ""}</span></h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(46px, 1fr))", gap: 8 }}>
-                {Array.from({ length: book.chapters }, (_, i) => i + 1).map((c) => (
-                  <button key={c} className="btn sm" style={{ minHeight: 42, padding: 0 }} aria-label={`${book.name} ${c}`} onClick={() => go(refToPath({ book: book.id, ch: c, ed: ed ?? DEFAULT_EDITION }))}>{c}</button>
+
+        <div className="pp-cols">
+          <div className="pp-card pp-books" role="group" aria-label="Books">
+            {(["OT", "NT"] as const).map((t) => (
+              <div key={t} className="pp-sec">
+                <div className="pp-sec-h">{t === "OT" ? "Old Testament" : "New Testament"}</div>
+                {BOOKS.filter((b) => b.testament === t).map((b) => (
+                  <button key={b.id} className={`pp-book${book?.id === b.id ? " on" : ""}`} aria-pressed={book?.id === b.id} onClick={() => setBook(b)}>
+                    <span>{b.name}</span>
+                    {book?.id === b.id ? <Check size={16} strokeWidth={2.5} aria-hidden /> : <small>{b.chapters}</small>}
+                  </button>
                 ))}
               </div>
-            </>
-          )}
+            ))}
+          </div>
+          <div className="pp-card pp-chapters">
+            {book && (
+              <>
+                <div className="pp-bookhead">
+                  <img src={`/covers/thumb/${book.id}.webp`} alt="" />
+                  <span>
+                    <small>{book.testament === "OT" ? "Old Testament" : "New Testament"}</small>
+                    <h3>{book.name}</h3>
+                    <em>{book.chapters} chapter{book.chapters > 1 ? "s" : ""}{here ? ` · you were in chapter ${here}` : ""}</em>
+                  </span>
+                </div>
+                <div className="pp-chs" role="group" aria-label={`Chapters of ${book.name}`}>
+                  {Array.from({ length: book.chapters }, (_, i) => i + 1).map((c) => (
+                    <button key={c} className={c === here ? "on" : undefined} aria-label={`${book.name} ${c}`} onClick={() => open(book, c)}>{c}</button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </Dialog>

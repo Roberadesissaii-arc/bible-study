@@ -814,13 +814,20 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Checked** with Edge's safe-area emulation (`Emulation.setSafeAreaInsetsOverride`, top 47 and bottom 34, as on an iPhone 16e) at 390, 375 and 360 on 12 pages. Not checked on the phone itself.
   - **All text fields are 16 px on phones,** so iPhone never zooms the page into a field.
 - **Bottom menu bar (owner's request, same day: "instead of having sidebar… a menu bar at the bottom… maybe five… medium round… padding from the bottom"):**
-  - **What it is:** `TabBar` in `Shell.tsx`: Home, Read, Library, Notes and **More**. More opens the drawer and is pink when you're on a page outside the four.
-  - **The drawer on phones:** it leaves out the four places in the bar (`.in-tabs`), so it lists Study Plans, Study Studio, Maps & Timelines and Practice & Review. It gains **Reading settings** (`only-phone`) and drops Keyboard help (`kb-help`). Tablets (601–1023 px) keep the full drawer.
-  - **Look (owner's later rounds):** dark glass (`rgba(22,22,22,.86)` with a blur), 64 px tall, 12 px in from the sides, with 26 px corners.
+  - **What it is:** `TabBar` in `Shell.tsx`: Home, Read, Library, Notes and **Profile** (30 Nov 2026, owner: "When I press more, it will list like a sidebar… change that one, maybe profile or setting"). Profile opens the page `/me` (`src/pages/Profile.tsx`, `.me-*` in `phone.css`), and there is no drawer on phones any more:
+    - **Account:** a dark card with your photo or initial (or the guest icon), name and plan, and the sync line. Guests get Create a free account / Sign in; with the cloud off it says "This device".
+    - **Below it, iPhone-style grouped lists** (the Reading settings `.rs-*` pieces): Today's use (signed in), **Settings** → Reading settings, and Account → Usage dashboard (admins) and Sign out.
+    - **Only things about you** (owner, 30 Nov: "This is a profile… don't add [study] right there"): Study Plans and Practice are reached from the Home shortcuts, not from Profile.
+    - **The page also works on computers** (one centred column), but only phones link to it.
+  - **Study Studio and Maps & Timelines aren't reachable from the phone's navigation** (owner: "we don't need the study studio, and the map timeline"). The Studio card on Home is hidden on phones too. Their pages still work if opened directly.
+  - **Home shortcuts:** Study Plans and Practice are two cards right under the hero (`.ov-shortcuts`, phones only; hidden on computers, which have the rail). The row must span the Home grid (`grid-column: 1 / -1`); without it the cards were squeezed into one of 12 columns. Their icon tiles are solid pink with white icons (owner: "solid color… the icon can be white… it should be visible").
+  - **Top bar on phones:** **Reading settings** takes History's place (`.recent-btn` is hidden; the recent chapters are on the Home hero), next to Search and the Study Guide.
+  - **The drawer:** the phone-only extras added for More (`.in-tabs`, `only-phone`, `kb-help`) were removed; tablets (601–1023 px) keep the original full drawer.
+  - **Look (owner's later rounds):** dark glass, a little darker since 30 Nov (`rgba(12,12,12,.93)` with a blur; it was `rgba(22,22,22,.86)`), 64 px tall, 12 px in from the sides, with 20 px corners (26 px until 30 Nov; owner: "decrease it… a small curve, don't make it square").
     - **Position:** `--tab-bottom` = `max(8px, safe-area-bottom − 10px)` above the bottom, so 24 px on an iPhone (just above the home indicator) and 8 px elsewhere.
     - **The current place:** a pink icon and label only. The owner asked twice for no pill or border around it.
   - **It floats:** the page scrolls on underneath it. Earlier the workspace ended above it, which left a visible band, and the owner said "there's another container". `.app.has-tabs .page` gets room at its end, flush pages (Studio) end above it, and the Reader's selection bar and toasts sit above it.
-  - **Top bar:** the top buttons also float over the page, with no band. `.topbar` is absolute and `.page` starts 60 px down. The hamburger and **Reading settings** are hidden there on phones; settings is in More.
+  - **Top bar:** the top buttons also float over the page, with no band. `.topbar` is absolute and `.page` starts 60 px down. The hamburger and History are hidden there on phones; Reading settings shows.
   - **Huddle:** a Huddle game (`/play/<id>`) has no bar.
   - **Desktop:** the bar is hidden there (`.tabbar { display: none }` outside the phone query).
 - **Page titles:** 31 px. The serif accent is `inline-block`, so it moves to the next line as a whole phrase ("Notes & Saves / *yours, on this device*") instead of splitting mid-phrase, and short ones ("Genesis *guide*") stay on one line.
@@ -840,6 +847,11 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
     - **Checked** at 390 and 360 with the safe areas on: on a 390 × 844 phone the whole hero sits above the menu bar. Desktop Home is pixel-identical.
   - **Order:** the daily items come first (hero, plan and person of the day, verse for today), then books, practice and the rest.
   - **Books:** the 12 books are one sideways-scrolling row instead of four rows of tall covers.
+    - **Two at a time, with arrows (30 Nov, owner: "show me two… an arrow from left and right… on top of the image"):** each book is half the row (`calc((100% - 10px) / 2)`, 210 px tall), so two show in full instead of two and a half.
+    - **The arrows:** round dark-glass buttons over the pictures at the left and right step one book (`Shelf` in `Home.tsx`, `.ov-shelf-nav`). Both always show and the row **loops** (owner: "it should go in loop"): Next on the last book goes to the first, Previous on the first to the last.
+    - **Exactly two, and the reading ring whole (owner, from the phone: half of the next book showed on the right, and the pink ring on the book being read was cut at the top):** the row used to bleed into the card's padding (`margin: 0 -18px`), which let a third book peek in. Now it is `margin: 10px -4px 0; padding: 4px 4px 6px`, exactly two books wide, with 4 px of room all round, so the 2 px ring isn't clipped by the scroll area.
+    - **Computers:** the wrapper is `display: contents` and the arrows are `display: none`, so the 6 × 2 grid is unchanged (checked at 1440: 12 books, 6 columns, 2 rows; the e2e Home grid check passes).
+    - **Checked** at 390 and 360: two books fully visible and none partly, each press moves one book (166 / 151 px), Previous at the start jumps to the end and Next at the end to the start, and the reading book has 4 px of room above and beside it.
 - **Reader:** the control bar (`.reader-bar`) is **hidden on phones** (owner: "you don't need that navigation"). Nothing is lost:
   - the passage pill at the top picks the book and chapter;
   - the player plays the chapter;
@@ -877,6 +889,11 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Voice strips** (Person of the Day): the second line now shortens with an ellipsis before the waveform instead of running into it.
   - **Plans:** the category and progress filters stay on one line and scroll sideways.
   - **Library:** the five numbers sit in one even row, with no empty band under the portraits.
+  - **Library filters match the tab bar** (30 Nov, owner: "the search is not the same as the filter… same as for the Old Testament, New Testament"). On phones each is a full-width white pill with the tab bar's shadow, and the chosen item is charcoal:
+    - **Books:** the "Find a book" search (54 px) and the Both · Old Testament · New Testament switch (`.lx-toolbar`, equal segments).
+    - **People:** the "Find a person" search, with the two menus (Everyone, By era) as white pills under it; `.people-tools` loses its box.
+    - **Scenes:** the categories (`.people-filter`) are one sideways-scrolling pill bar, like the Books · People · Scenes tabs, with the counts in chips (pink on the chosen one). They used to be underlined links wrapping onto three rows.
+    - **Checked** at 390 and 360; desktop is pixel-identical.
   - **People:** the person page no longer scrolls sideways at 360 px (`.speaks` grid).
   - **Sign in / create account on phones** (owner: "the same design, but full page instead of floating in the centre"):
     - **Layout:** `AuthDialog` fills the screen. The pink (create account) or charcoal (sign in) panel is on top with the logo, headline, line of text and perks; the Psalm 119 verse card is left out on phones. The tabs, heading and form follow, and the whole page scrolls as one. The panel runs under the status bar.
@@ -896,7 +913,7 @@ The owner asked for the app to feel made for phones and to be installable. Deskt
   - **Hidden on phones:** drawing tools, Focus mode, undo/redo (removing a card still offers Undo in its toast), the menu chevrons, and the Outline's x/y and nudge arrows.
   - **Inspector:** a bottom sheet (74 dvh, with a handle).
   - **"Connect to another card"** in the inspector now switches to the Canvas (and on phones closes the sheet) so the second card can be tapped. Before, it did nothing from the Outline; this also applies on computers.
-- **e2e:** at 390 the studio step now opens the Outline and taps a card title, instead of tapping a canvas card. It checks that the phone opens in the Outline and that the inspector sheet is open and on screen. The drawer step now checks the bottom bar (Home, Read, Library, Notes, More), opens the drawer from More (`.tabbar .menu-btn`) and checks that it shows the other four places. It is still 51 checks.
+- **e2e:** at 390 the studio step now opens the Outline and taps a card title, instead of tapping a canvas card. It checks that the phone opens in the Outline and that the inspector sheet is open and on screen. The phone step now checks the bottom bar (Home, Read, Library, Notes, Profile), the two Home shortcuts (`/plans`, `/practice`), and that Profile (`/me`) lists Reading settings and no study places. It is still 51 checks.
 - **Studio dock on phones:** its menus open as a sheet just above it (`bottom: 164px`). It is centred with `margin-inline: auto`, not a `transform`. A transform made the dock the reference box for its fixed-position menus, which then opened only as wide as the dock.
 - **Checks on 28 Nov:** tsc clean; eslint has only the known `StudioCanvas.tsx` warning; 343 unit tests pass; `build` and `build:server` pass; e2e 51 of 51. Screenshots at 390, 360, 768, 1024 and 1440 are in the session notes folder.
 
@@ -930,6 +947,205 @@ The owner liked the plan cards and asked for three changes on `/plans` (`PlansIn
 - **Git:** `brag-output/` (the 83 MB launch video) and `supabase/.temp/` are ignored. ESLint now ignores `.data`, `assets`, `brag-output` and the build folders, so a scratch file can't fail `npx eslint .`.
 - **Still not made (needs credit or the owner's choice):** Cinema Job 3–42 and 1 Kings 8–22 (after the 30 Dec renewal); Scripture Audio Job 18–42 (the owner hasn't decided: Fish now, which changes the narrator at chapter 18, or George later); the Hebrews and Revelation trailers (held back for their flaws; The Big Picture is off on master); Joshua 2 (Gate 2).
 - **Bible Cinema loading skeleton:** while an episode is looked up, `CinemaSkeleton` (`CinemaPlayer.tsx`, `.cinema.is-loading` in `drama.css`) draws the player's own layout with shimmering placeholders; the title and synopsis are text-shaped bars of the episode's real wording. Measured on Genesis 7: 436 vs 437 px at 1440 and 482 vs 482 px at 390, so the card doesn't jump when the episode arrives.
+
+### Scripture Audio on Fish Drama 3: Hebrews 1–13 recorded and PUBLISHED (30 Nov 2026)
+
+- **Owner:** added $1 of Fish API credit ("Credit added, go"), then "Yes, all of Hebrews" after hearing Hebrews 1.
+- **Published:** all 13, in `drama/HEB-n.*` in Storage. The Reader plays them "read by Adrian" (checked on Hebrews 1 and 11). Together they run 53:46, from 2:25 (Hebrews 5) to 7:25 (Hebrews 11), at about −16.5 LUFS with peaks around −1.9 dB.
+- **Transcripts** (`.data/cinema/tools/fish-asr.mts <id>`, Fish speech-to-text, paid from Fish API credit; reports in `.data/drama/<id>.fish-transcript.json`):
+  - 98.7–100% match; every verse was spoken, and **no direction word was heard aloud** in any chapter.
+  - The only differences are compound spellings: "fullgrown", "anyone", "lampstand", "showbread", "underfoot", "wellpleasing", "seashore", "onlyborn", "sheepskins", "goatskins".
+- **Cost:** Fish API credit went from $1.00 to $0.28, so **$0.72**. About $0.40 of that was speech at the launch price and the rest the transcripts (each about $0.02–0.03; the balance updates late, so some showed $0). From 1 Dec 08:00 UTC speech costs 5× as much.
+- **Recording:** record a chapter with `--local` first, transcribe it, then publish by running it again without `--local`. The second run reuses the cached parts, so it only remixes and uploads.
+
+### Bible Cinema, Isaiah 41–45 (30 Nov 2026; owner: "generate Bible Cinema for chapter like 41 to 45. Like used all the credit that we have")
+
+- **Account:** the app's ElevenLabs key now points to an account reading 32,659 of 40,000, renewing on the **26th** (this morning's read 37,828 and renewed on the 30th). The ledger got a new period from 2026-11-30T16:59:17Z with `renewDay` 26 and outside spend 32,659; the old ledger is in `ledger.before-isaiah-period.json`.
+- **Script:** `plan_isa.py` → `src/content/cinema/isaiah-cinema.ts` (`ISAIAH_EPISODES`). Every verse is word for word.
+  - **Voices:** the LORD (`the-lord@cinema`, divine treatment) speaks almost all of it; George narrates the frame and the prophet's own passages (42:10–13, the idol satire 44:9–20).
+  - **New cast** (proposed, reusing portraits, so no painting): `support:idol-maker` ("The idol makers", Callum, `cast-babel-builders`; 41:6–7, 44:16–20) and `support:nations` ("The nations", Callum, `cast-hittites`; 43:9).
+  - **Sound:** only cached music and sounds. Four uncached music cues (`mus-job-restoration`, `mus-job-hope`, `mus-job-debate`) were swapped for `mus-hos-hope`, `mus-psa-motif` and `mus-jer-motif`, so the credit went on voices.
+- **Isaiah 41, 42, 43: recorded, verified and PUBLISHED (v1).**
+  - **Render checks:** all 8 pass for each. Lengths are 5:28, 4:18 and 4:45, and `masking.py` shows every line clear.
+  - **Transcripts:** checked in 30 s pieces: 99.4 / 99.4 / 96.5%. The differences are words split at piece boundaries, "Chapter 41" heard as figures, and 43:17's parenthesis (which the checker skips in the script but the voice reads).
+  - **The two doubtful spots** (41:5 "the ends", 43:15 "the") were checked on the full mix with `check-window.mts`: every word heard, 9 credits.
+  - **Cost:** about 4,937 for voices (1,777 + 831 + 1,218 measured, the balance lagging) plus about 250 for checks. The job cap was raised from 5,300 to 5,500 for the window checks.
+- **Isaiah 44–45: NOT made.** The guard stopped 44 before its first line (job cap); the account then read 37,780 of 40,000, 220 above the floor. Run `.data/cinema/tools/tmp/isa-run.ps1` again after the 26 Dec renewal, once the job cap has been raised.
+
+### Reading settings, redesigned (30 Nov 2026; owner: "make it really good… I like the Apple theme… I don't actually like the icon… redesign it, everything")
+
+- **Look:** inset grouped lists, as in the iPhone's Settings (`SettingsDialog`, `.rs-*` in `shell.css`). A soft grey sheet (`#f2f2f4`); section titles above white rounded cards; rows with hairlines inset 16 px; no icons; iOS-proportioned switches (51×31) in the house pink; one column that scrolls.
+- **Text section:** the verse preview sits in the card, with "Hebrews 11:1 · 20 px" under it. Under that, a stepped slider (small "A" to large "A", a tick per size, track filled in pink) replaced the six size buttons, and an iOS segmented control sets Line length. The preview's width shows the line length (72%, 86% or 100%).
+- **Other sections:** Reading view; Listening (Follow along, Next chapter, Background music, with a note that the music is Scripture Audio only); Edition (installed edition with a pink check, More editions "Coming soon").
+- **Phones:** a sheet rising from the bottom (92dvh, rounded top), whose body scrolls.
+- **Old styles removed:** the old `.set-preview`, `.set-size`, `.set-view-option`, `.set-listen*`, `.set-edition-list`, `.set-row`/`.set-ic`/`.set-tx`/`.set-status` and their phone rules. The Keyboard shortcuts dialog keeps `.settings`, `.set-group` and `.kb-row`.
+- **Checked** at 1440, 768 and 390: nothing overflows and every title stays on one line. The slider works by click and with the arrow keys.
+
+### Reader bar: Language instead of Listen; Choose a passage restyled (30 Nov 2026)
+
+- **Language menu:** the top bar's Listen button (the device voice for the whole chapter) was removed (owner: "We don't need that one"). Chapters without a recording still have the device-voice card in the listen area.
+  - In its place is a Language `Select` (`LANGUAGES` in `Reader.tsx`). English is chosen; Español, Français, Português, Deutsch, Kiswahili, አማርኛ, Afaan Oromoo, العربية, 中文, हिन्दी and 한국어 show "Coming soon" and can't be chosen.
+  - `SelectOption` gained an optional `disabled`, shown dimmed (`.select-opt.off`) and never chosen, by click or keyboard.
+- **Choose a passage (computers, `.pp-*` in `shell.css`):** the same grouped style as Reading settings.
+  - A white search field with a magnifier, a clear button and a pink Open button; under it the hint ("Opens John 3:16 · press Enter").
+  - Two white cards of one height (`min(50vh, 460px)`), each scrolling inside. Books form a grouped list with sticky testament headers; the chosen book is pink with a check.
+  - Chapters sit under the book's cover, name and "you were in chapter N", as soft grey round buttons; the current chapter is solid pink.
+  - The old `.picker-cols` phone rules were removed. Phones keep their own book-then-chapter picker (`.pk-*`).
+- **Checked** at 1440 and 1024: the bar stays on one row; nothing overflows.
+
+### "Next chapter" plays on in Bible Cinema too (30 Nov 2026)
+
+- **How it works:** `ListenModes` gets the Reader's next chapter and passes that chapter's episode to the Cinema player. When an episode ends with Next chapter on, the player checks that the next episode is published (its manifest). If it is, the Reader goes there and the episode starts (`requestAutoplay("cinema:<id>")`).
+- **Development double-mount:** the signal is read a moment after mounting (`setTimeout 0`). Otherwise React's development double-mount used it up and then paused.
+- **Checked:** Genesis 1's episode ending moved the Reader to Genesis 2, whose episode was playing 6 s in.
+
+### Scripture Audio: Genesis finished, Exodus recording (30 Nov 2026)
+
+- **Genesis 1–50: all PUBLISHED** (4 h 37 min). Four chapters were held and then checked by hand:
+  - Genesis 36: name spellings only ("Ada" for Adah, "Basmath" for Basemath), no word missing or added.
+  - Genesis 24, 31 and 41: over 10 minutes, the limit for one Fish transcription. `fish-asr.mts` now sends long recordings in pieces of about 5 minutes; they then read 99.1%, 99.7% and 99.5%.
+  - A dropped connection (`ECONNRESET`) on one check was simply retried.
+- **Cost of Genesis:** about $3.50 of Fish API credit ($2 speech at the launch price, $1.50 transcripts). $1.78 was left.
+- **Exodus 1–40** (owner: "if we finish and then if we still have a credit, you have to move to the second one"): written by `.data/cinema/tools/exo_scripture.mts`. Exodus has no Cinema episodes, so its titles, synopses, scene chips and directions are all in its `M` table. Adrian, `drama-3`, 162,214 bytes; `tests/dramas.test.ts` passes (226).
+  - **Recording:** `fish-book.ps1 -Book EXO -From 1 -To 40` (log `.data/cinema/tools/tmp/exo-fish.log`). It publishes each chapter that checks out and waits for credit when it runs short.
+  - **Cost:** about $1.70 of speech at the launch price (until 1 Dec 08:00 UTC; about $8.50 after) plus about $1.20 of transcripts. $1.78 covers roughly 25 chapters.
+
+### Teachings: the first two (30 Nov 2026; owner: "work on the teaching… create one teaching, generate maybe an audio… one more teaching… generate really good image")
+
+- **The two teachings** (`TEACHINGS` in `src/content/teachings.ts`; the talks themselves in `src/content/teachings-text.json`):
+  - **"Do Not Be Afraid":** Isaiah 43:1–3 and 41:8–10, 3:52.
+  - **"Sure of What We Cannot See":** Hebrews 11:1–16 and 12:1–2, 3:55. It links to the plan `hebrews-11`.
+  - Each is authored teaching. Its notice says "read by an AI voice… everything else is teaching, not Scripture"; the speaker is "The teacher", `aiVoice: true`.
+  - Every quotation is the WEB word for word. `tests/plan-covers.test.ts` checks that, along with each teaching's picture, thumbnail, recording, waveform, notice, questions and plan.
+- **Audio:** `scripts/teaching-make.mts <id> [--local]`.
+  - **Voice:** Fish's free model (`s2.1-pro-free`, no cost) in the voice "calm storyteller male" (`e686ae649ee44f219a108aacba206c1a`). That was the owner's runner-up narrator and is deliberately not a Scripture narrator.
+  - **Mix:** one request per paragraph (cached in `.data/teach-parts/`), the Scripture Audio opening sound under the first words, 0.7 s between paragraphs, −16 LUFS. Measured: −17.0 and −16.9 LUFS, peaks −1.8 dB.
+  - **Waveform:** 60 bars from the RMS of each slice.
+  - **Storage:** uploaded as `teachings/<id>.mp3` and served by `GET /api/teaching/<id>.mp3` (`server/drama.ts`, with seeking).
+  - **Transcripts, checked locally for free** (owner OK'd the download of Whisper `base.en`, 141 MB, into the Hugging Face cache): `.data/cinema/tools/whisper-check.py teaching <id>` decodes with FFmpeg (the installed PyAV doesn't match faster-whisper's own reader) and compares word by word. "Sure of What We Cannot See" 100% (700 words); "Do Not Be Afraid" 99.9% ("chapters" heard as "chapter"). Set `PYTHONIOENCODING=utf-8` on Windows, or printing the differences fails. Fish's paid checker answered 402 (no API credit).
+- **Pictures:** 2 xAI calls (`TE()` briefs in `scripts/paint-missing.mjs`, kind `teachings` → `public/teachings/<id>.webp` + `thumb/`). Exiles wading a river at dawn under breaking light; Abraham under the stars with Sarah at the tent door and a faint city on the horizon. Sarah looks younger than she should.
+- **Cards** (`src/components/Teachings.tsx`, `.tc-*` at the end of `plans2.css`), built on the layout preview the owner liked:
+  - **Layout:** the painting with a pink "Teaching" chip; title, a two-line summary, then passage (opens the Reader), length and plan chips on one row.
+  - **Player:** pink play button, the real waveform (click to seek, arrow keys), and the time. Only one teaching plays at a time.
+  - **Below the player:** two halves, "Questions" and "Read along" (the talk in the reading serif), then the notice.
+  - **Grid** (owner: "make it smaller… 3 in a row"): three equal columns at 1440 (407 × 486 px), two from 1100 px down, one below 640 px. Smaller title (17 px), chips, play button (38 px) and waveform. Siblings are the same height with players aligned; on phones the waveform thins so the time fits. Checked at 1440, 1024, 390 and 360.
+- **Card refinements (owner: "if the paragraph is longer… use …", passages "show 2… plus more", "question and reading along… stretched the card", images "not clear"):**
+  - **Summary:** one line with an ellipsis; the full text shows on hover.
+  - **Passages:** one row of at most two chips, then "+N more" (the rest on hover). The length moved into the player's time; the plan link was dropped from the card (`planId` stays in the data).
+  - **Audio only** (owner: "for the teaching, it should be like only audio… I don't actually want to open different side"). The Questions and Read along buttons and their panel were removed, and the `questions` were taken out of the data. The talk text stays in `teachings-text.json`: the recording is made from it and the test checks its quotations. The card is the picture, title, one-line summary, passages and the player, then the notice (two lines). It measures 427 × 407 px at 1440 and 400 px tall at 390, with both cards aligned.
+  - **Why the pictures looked soft:** the painter enlarged xAI's 1280 × 720 to 1600 at quality 78; the card loaded the 640 px thumbnail, cropped 16:9 to 16:8 (a 12% zoom), zoomed another 4% while playing, and darkened two-thirds of it.
+    - **The painter now:** teachings are kept at their own 1280 px (never enlarged), quality 88, with an 800 px thumbnail at quality 82, both scaled with lanczos. Other kinds are unchanged.
+    - **Re-encoded:** both pictures were re-encoded from `assets/generated/`, with no new calls.
+    - **The card now:** the picture at 16:9 (no crop) with `srcset` 800w/1280w and sizes matching the grid, no zoom, and a light fade only behind the chip.
+- **Two more teachings (owner: "Want to add more teaching. The card… at least it should be 4"), four in all:**
+  - **"The LORD Is My Shepherd":** Psalm 23, 3:13. Local word check 99.5% ("best known" joined, "honoured" spelled the American way).
+  - **"While He Was Still Far Off":** Luke 15:11–32, 3:18. Whole-file check 98.1%. Checked paragraph by paragraph (`tmp/para-check.py`, each cached piece on its own), every word was spoken; the rest are sound-alikes ("bred", "his mind" for "is mine"), spellings and numbers. Whole-file checks of long audio with `base.en` add false differences, so check by paragraph when in doubt. "For Jesus' first listeners" sounded like "Jesus' our"; it was reworded to "For the people listening to Jesus" and re-recorded (free).
+  - **Pictures:** 2 xAI calls, saved at 1280 px quality 88 by the new painter settings. The young shepherd carrying a lamb through a dark ravine toward still water; the father embracing his ragged son on the road, servants with robe and sandals, the elder brother watching far off.
+  - **The quotations:** all 12 are the WEB word for word (the test checks them).
+  - **Grid:** four columns at 1280 px and up (303 × 383 at 1440), three from 1024 (272 × 366), two from 641 (347 × 393), one below (358 × 400). Rows are equal height; nothing overflows at any of them.
+- **A fifth teaching on Gemini TTS (owner: "this time we want to use different voice… Google Gemini… really good voice control"):** "Jesus Wept" (John 11:17–44, 3:47).
+  - **Voice and setup:** `gemini-3.8-flash-tts` through the REST Interactions API (`POST https://generativelanguage.googleapis.com/v1beta/interactions`, header `x-goog-api-key`, the key `GEMINI_API_KEY` from `.env.local`; no SDK installed). The voice is the prebuilt **Alnilam** ("firm, direct, commanding"); **Algenib** ("gravelly, dramatic narration") is the alternative.
+  - **The text:** in `teachings-text.json` a Gemini paragraph is `{ style, text }`. The style goes to `speech_metadata.style` ("aching, slow", "hushed, reverent", "commanding and powerful, then awed"…); the text holds inline tags (`<short pause>`, `<long pause>`, `<breath>`) that are performed, not read (checked: 0.46 s and 1.3 s pauses, no tag heard).
+  - **How it's recorded:** `teaching-make.mts` lists Gemini teachings in `GEMINI` (id → voice) and caches each paragraph as `.data/teach-parts/g-*.wav`. `teachings.ts` (`textOf`) and `whisper-check.py` strip the tags.
+  - **Cost:** 5,404 Gemini audio output tokens for the whole teaching.
+  - **Measured:** loudness range 6.2 LU against about 4 for the free Fish voice, so the delivery varies more; −16.2 LUFS, peaks −1.5 dB.
+  - **Word check:** 99.0%. The only "missing" words were the title, which the whole-file check skipped after the opening music; checked on its own, it is there at −17.4 LUFS.
+  - **Picture:** Jesus calling at the open tomb, Lazarus stepping out in grave wrappings, Martha, Mary and the mourners in awe (1 xAI call). 10 quotations, all WEB word for word.
+- **Filter bar on Teachings and Podcasts** (owner: "filtering section should be everywhere, like inside the plan, teaching, and podcast"): `ShelfFilters.tsx`, built from the Plans pieces (`.pl-filters`, `.pl-seg`, `Select`, `.pl-status`, `.nf-clear`).
+  - **Controls:** a testament switch (All · Old Testament · New Testament, with counts; "All · Old · New" on phones), a Book `Select` listing the teachings' books, and the status line "5 teachings" / "2 of 5 teachings · Old Testament" with Clear filters.
+  - **When nothing matches:** an empty result offers "Show all teachings".
+  - **Podcasts** shows the same bar with 0 episodes and the book menu disabled until episodes exist.
+  - **Checked** at 1440 and 390.
+- **Newest first, with a New badge (owner: "Always the new generator should come at the top… top right corner… a badge called new… always the latest one new"):** `published` is now an ISO date and time (each teaching's real recording time; "Do Not Be Afraid" kept before "Sure of What We Cannot See", which was rebuilt in the same minute). `TeachingList` sorts by it, newest first, and only the newest gets the dark-glass "NEW" badge (white letters, pink dot; owner: "make the glassy look dark") at the top right of its picture (`.tc-new`). A test requires every time to be valid and unique, so there is always exactly one newest. **Give every new teaching the time it is published.**
+- **"The Kingdom That Will Never Fall" (Daniel 2), from the owner's production brief (30 Nov 2026):** Gemini `gemini-3.8-flash-tts`, voice **Sadaltager** ("knowledgeable and steady"), 7 sections with the brief's own styles and words (`teachings-text.json`).
+  - **How it was made:** the REST Interactions API with `response_format { type: "audio", mime_type: "audio/wav", sample_rate: 24000 }`; the brief named `@google/genai`, which isn't installed (same API). An opening sample came first.
+  - **Gemini's free tier allows 10 TTS requests a day:** section 1 was made, then 429; the owner turned billing on and sections 2–7 followed. Gemini reported 6,553 audio output tokens for sections 2–7 (section 1's count was lost to the 429 run).
+  - **Mastering** (`POLISH` in `teaching-make.mts`, this teaching only): 15/40 ms fades per section; each section moved 60% toward the median loudness (they came in at −16.7 to −19.5 LUFS); the Scripture Audio opening at 0.32 under the first words; a two-pass linear loudnorm; 192 kbps.
+  - **Measured:** 4:56.9, −16.5 LUFS, true peak −1.7 dBTP, LRA 4.6 LU, 134 words/min overall and 151 while speaking. The largest sample jumps are consonant bursts inside loud speech in Gemini's own audio, not clicks at joins.
+  - **Words:** the whole file read 98.6%. Checked section by section and over wider windows (one "Daniel chapter eight" needed a 5 s window), every word is spoken.
+  - **Scripture:** no direct quotations, only paraphrase. Every claim checked against the WEB (Dan 1:1–2; 2:17–19, 2:31–45, 2:38 head of gold, 2:41–43 divided kingdom, 2:44; 7:13–14; 8:20–21; Luke 1:32–33; Heb 12:28).
+  - **Art:** first reused the app's Daniel 2 painting `/scenes/great-statue.webp`. The owner asked for a proper one, so it was repainted (1 xAI call): the statue bursting as the stone strikes its feet, the mountain rising, Nebuchadnezzar (as in his portrait) and a young Daniel on a Babylon terrace. The reused copy is kept in `assets/replaced/teachings/`.
+  - **Data:** `Teaching` gained optional `subtitle`, `category` and `production { provider, model, voice, version }`. The notice reads "explains and paraphrases Scripture (WEB) without quoting it". There are 8 refs, so the card shows two and "+6 more".
+  - **Existing teachings unchanged:** their five entries are byte-identical (checked against a copy), and their recordings and pictures weren't touched.
+  - **The MP3 for the owner:** `deliverables/The Kingdom That Will Never Fall.mp3` (git-ignored).
+  - **Card fix:** the passage chips now shorten with "…" and "+N more" always shows in full (it was clipped).
+- **"Sin Is Crouching at the Door"** (Genesis 4, made by the owner in ElevenLabs, `eleven_v4`, voice "Robera"; added 1 Dec 2026, owner: "It's already made… add it… give it a title… generate image for it").
+  - **Import:** `scripts/teaching-import.mts <id> <file>`, for teachings recorded elsewhere. It keeps the original (`.data/teach/<id>.original.mp3`); levels a copy (gain, then a gentle true-peak limiter, then a two-pass linear loudnorm, 192 kbps); measures the waveform; and uploads. `--intro` lays the Scripture Audio opening sound under the start (0.32, fading from 4 s over 2.5 s, the voice entering at 1.8 s), as in the other teachings.
+  - **Levelled:** −24 LUFS, LRA 6.6, −2.9 dBTP → −16.1 LUFS, LRA 5.1, −1.5 dBTP. 4:24.
+  - **Opening sound added (owner: "it doesn't have like opening sound effect"):** re-imported with `--intro` and re-uploaded as version 2: 4:26 (265.9 s), −16.1 LUFS, LRA 5, −1.6 dBTP; `seconds` and `peaks` updated. The player now asks for `/api/teaching/<id>.mp3?v=<seconds>`, because the browser keeps a teaching for a day; the dev server picks up a new upload within 5 minutes.
+  - **Text:** the owner's transcript with its `[style]` tags removed (48 paragraphs, 727 words). The local word check reads 99.6% ("and"/"in" twice, "First" as "1").
+  - **Scripture** is paraphrased, not quoted: Gen 4:7 is said as "sin is crouching at the door… you must rule over it", where the WEB reads "crouches… you are to rule over it". The notice says so. Refs: Gen 4:1–16, 3:1–6, 4:7, Jas 1:14–15, 1 Cor 10:13, Rom 6:12–14.
+  - **Picture** (1 xAI call): Cain on his doorstep at dusk, a lion-shaped shadow crouching on the wall beside him, Abel with his flock far off, a shaft of light toward Cain.
+  - **On the page:** it is the newest, so it shows first with the New badge. 7 teachings: 4 Old Testament, 3 New.
+  - **Cleaned recording (1 Dec 2026, owner: the first take "feels like I just record using my phone"):** the owner ran it through Adobe Podcast (Enhance Speech v2) and gave the result. Re-imported with `--intro` as version 3: 4:26, −16.2 LUFS, LRA 3.6, −1.7 dBTP (the file came in at −21.5 LUFS, 64 kbps mono). The un-enhanced original is kept in `.data/teach/sin-at-the-door.original-unenhanced.mp3`. Word check 99.6%.
+- **"Do Not Awaken Love" (Song of Solomon 2:7 and Solomon's life; 1 Dec 2026, owner's ElevenLabs recording, voice "Robera 2", cleaned in Adobe Podcast):**
+  - **Import:** `teaching-import.mts do-not-awaken-love <file> --intro`: 6:13 (373 s), −21.3 → −16.2 LUFS, LRA 3.6, −1.7 dBTP. The owner's transcript is in `.data/teach/do-not-awaken-love.raw.txt`; `teachings-text.json` has it without the `[style]` tags (72 paragraphs, 975 words).
+  - **Words:** local check 99.3%. The voice says "Proverbs four, verse twenty-three" and "Proverbs twenty-one, verse nineteen" without the "chapter" in the script (3 of the 7 differences); the rest are "1st" for "first" and small words.
+  - **Scripture:** checked against the WEB. Song 2:7/3:5/8:4 is close to the WEB ("that you not stir up, nor awaken love, until it so desires"); Proverbs 21:19 is word for word; Ecclesiastes 1:2, 1 Kings 11:3–4, Deuteronomy 17:17 and 1 Corinthians 13:4 are close. The quotations aren't in “…” marks, so the quotation test doesn't apply; the notice says "quotes and paraphrases". 13 refs, so the card shows two and "+11 more".
+  - **Picture** (1 xAI call, `TE()` brief): the aged Solomon (his portrait, older) on a palace terrace at dusk, smoke from the high places on the hills (1 Kings 11:7), and below a closed garden gate with lilies and two resting roe deer (Song 2:7). No lettering.
+  - **On the page:** newest, so it shows first with the New badge; 8 teachings. Checked at 1440 (all cards 382 tall, pictures load) and 375 (nothing spills).
+- **The Plans page:** the Teachings tab no longer says "Soon", and its line reads "2 short teachings on a passage…". Podcasts still show the coming-soon page.
+
+### Drama 3 or the free model: mixed by chapter (owner, 30 Nov 2026)
+
+- **The comparison:** `.data/voice-samples/compare-GEN22-free.mp3` and `-drama3.mp3`, Genesis 22:1–13, both read by Adrian at −16 LUFS (made by `tmp/compare-models.mts`, free).
+  - Drama 3 reads about 15% slower while speaking (3.16 against 3.65 words a second), pauses more and longer, and has a wider loudness range (5.7 against 3.8 LU).
+  - Owner: "there's not that much difference… just a small effect… sometimes you can use the free one… it should be like mixed. But this is really good. Like I love the drama 3."
+- **The rule for Scripture Audio from now on:**
+  - **Drama 3 (with directions):** story chapters with dialogue, emotion or drama.
+  - **The free model `s2.1-pro-free`:** instruction chapters (laws, the tabernacle's measurements, priestly garments, genealogies and lists). The free model reads directions aloud, so `drama-make.ts` leaves them out.
+  - Same voice (Adrian) either way. A chapter is free when its `dramas.ts` entry has no `model`.
+- **Exodus under the rule:** Drama 3 for 1–20, 24, 32–34 and 40; free for 21–23, 25–31 and 35–39 (`FREE` in `exo_scripture.mts`). The remaining Drama 3 chapters come to about 72,600 bytes ($0.73 at the launch price, $3.63 after).
+- **Facts about cost:**
+  - The free model costs nothing: the subscription package read 249,316 before and after the comparison.
+  - The 250,000 subscription credits can't be used through the API. Paid models draw only on API credit.
+  - The transcript checks (`fish-asr.mts`) also draw on API credit, at about $0.02–0.06 a chapter.
+
+### Background music under Scripture Audio (30 Nov 2026)
+
+- **Owner:** "inside the reading setting… background music… it should only work on the scriptural audio"; the music must be long enough that a 5-minute chapter never hits its end.
+- **The music:** `public/sounds/scripture-bed.mp3`, made by `scripts/scripture-bed.py` (numpy/scipy and FFmpeg, local and free).
+  - **Why a pad:** narration guidance (NPR training, voice-over mixing guides) says a slow pad or drone with no rhythm and no melody suits reflective speech, sitting about 18–24 dB under the voice. The cached Cinema music cues all carry melodies and build to a climax, so none was used.
+  - **What it is:** eight warm chords in D, 15 s each with 5 s blends; three detuned voices per note with soft overtones; lowpass about 1.3 kHz and a long circular reverb. It is 240 s and periodic, so the end wraps into the start.
+  - **Measured:** −36.5 LUFS, about 20 dB under the −16 LUFS narration. The short-term level stays between −40 and −34. Almost all its energy is below 300 Hz: −51 LUFS around 1 kHz and −67 above 2 kHz, so it stays clear of the voice's presence range.
+- **Player:** `src/lib/bed.ts` runs two decks; about 6 s before one ends the other starts from the top and they crossfade. Fades and levels go through Web Audio gain, because iPhone ignores an element's volume.
+  - It is started from the play button's click (phones only allow sound from a tap). The decks are kept for the whole visit, so "Next chapter" can still start them.
+  - Pause or resume within a chapter carries on where the music was; a new chapter starts at a random point.
+  - `DramaPlayer` starts it with the narration and fades it out on pause, end, leaving the chapter, or switching the setting off. Bible Cinema and the device-voice card never play it.
+- **Setting:** Reading settings → Listening → Background music (`listen.music`, off by default). Listening now holds three switches (Follow along, Next chapter, Background music), side by side at 1440 and stacked on phones.
+- **Checked in the browser on Genesis 1:** the music starts with the narration and pauses with it. The handover near its end starts the second deck. Switching the setting off mid-chapter stops it, and Bible Cinema stays silent.
+- **Not checked:** how it sounds (never listened to), and a real iPhone.
+
+### Scripture Audio on Fish Drama 3: Genesis 1–50 (30 Nov 2026, recording)
+
+- **Per-speaker directions were tried and turned down (owner: "Keep the old one").** Genesis 4 was re-recorded with a direction for the narrator and another before each speaker's words, plus `<slow>…</slow>` on three key lines; it cost 3 cents and checked at 98.8%. The owner kept the original. The script was restored and the live recording never changed. Keep the original style (directions at a passage's turns only) unless the owner asks.
+- **Transcript check reads numbers:** the transcriber writes numbers as figures ("930", "17th"), which held back Genesis 5, 7 and 8 at 86–97%. `fish-asr.mts` now spells figures the WEB's way before comparing ("nine hundred thirty", "seventeenth"). `--recheck` compares again from the saved transcript for free. Afterwards Genesis 5 read 100%, 7 99.2% and 8 98.9% (compound spellings only), and all three were published.
+
+- **Owner:** "Like for Genesis, you have to create the scriptural audio as well… using the fish audio… voice control… generate at the background."
+- **Chapters:** `GEN-1` … `GEN-50`, written by `.data/cinema/tools/gen_scripture.mts`; Adrian, `drama-3`.
+  - Chapters 1–25 take their titles, synopses and scene chips from the Bible Cinema episodes. For 26–50 they are written in its `META`.
+  - Directions sit where a passage turns, 4–16 a chapter. `tests/dramas.test.ts` passes word for word (186 tests).
+- **Cost:** 196,828 bytes, so about $1.97 at the launch price or $9.84 after it ends (1 Dec 08:00 UTC), plus the transcripts.
+  - **The 250,000 subscription package can't pay for it:** Fish keeps API credit separate, and the API never draws on the package.
+- **Recorder:** `.data/cinema/tools/fish-book.ps1 -Book GEN -From 1 -To 50` (log `.data/cinema/tools/tmp/gen-fish.log`). Per chapter: record with `--local`, transcribe with `fish-asr.mts`, then publish only at ≥ 97% with no direction word heard. Anything else is marked `HOLD` for review.
+  - When API credit runs short it waits and retries every 2 minutes for up to 20 hours, so a top-up continues it.
+
+The setup, as written before recording:
+
+- **Owner:** "Now they have an update, same as the 11 lab… let's generate for Hebrew… use this Adrian… If we like it, we will add it inside the Job."
+- **Voice:** Adrian (Fish Official, `bf322df2096a46f18c579d0baa36f41d`: deep, slow, measured narration).
+- **Model `drama-3`:** it performs natural-language `[directions]` instead of reading them, like ElevenLabs v3/v4.
+  - A chapter opts in with `model: "drama-3"` in `dramas.ts`. `drama-make.ts` then sends the verse **with** its directions; the free model still gets them stripped.
+  - The cache key includes the model and the sent text.
+- **Chapters:** `HEB-1` … `HEB-13`, written by `.data/cinema/tools/heb_scripture.mts` from the WEB text. Directions sit at paragraph starts and turns (4–11 a chapter, never a bare one-word direction). The scene chips follow the Bible Cinema episodes. `tests/dramas.test.ts` passes word for word.
+- **Billing:**
+  - Drama 3 draws on **Fish API credit**, which is separate from the subscription package (250,000, renews 29 Dec). The first test call got **402** "Insufficient API credit"; nothing was charged.
+  - **Price:** $50 per million UTF-8 bytes, or $10 until 1 Dec 08:00 UTC (launch promotion).
+  - **Hebrews 1–13:** 39,481 bytes, about $0.39 under the promotion or $1.97 at list price.
+  - **Job 18–42** (directions already written for George): 58,246 bytes, about $0.58 or $2.91.
+- **Guard:** `drama-make.ts` reads `/wallet/self/api-credit` before recording. It stops if the estimate is more than the credit, and a real run needs `--usd <cap>`.
+- **Next:** the owner adds API credit at fish.audio → Developers → Billing. Then record `npm run drama:make -- HEB-1 --local --usd 0.10` first, for the owner to listen to. Only then do the rest, and Job 18–42 if they like it (switch those entries to `engine: "fish"`, `model: "drama-3"` and Adrian).
+- **Not checked:** whether Drama 3 ever reads a direction aloud. Transcribe Hebrews 1 before going on.
 
 ## 7. Ideas the owner has mentioned but not started
 

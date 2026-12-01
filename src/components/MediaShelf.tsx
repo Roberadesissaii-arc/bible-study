@@ -4,6 +4,9 @@
 // owner approves real recordings.
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock, GraduationCap, Headphones, Link2, MessagesSquare, Play, Podcast, ScrollText } from "lucide-react";
+import { TEACHINGS } from "@/content/teachings";
+import { TeachingList } from "./Teachings";
+import { ShelfFilters } from "./ShelfFilters";
 
 const COPY = {
   teaching: {
@@ -31,8 +34,13 @@ const COPY = {
 } as const;
 
 export function MediaShelf({ kind }: { kind: "teaching" | "podcast" }) {
+  // real teachings exist: show them; podcasts (none yet) keep the coming-soon page
+  if (kind === "teaching" && TEACHINGS.length) return <TeachingList />;
   const c = COPY[kind];
   return (
+    <>
+    {/* the same filter bar as Plans and Teachings; nothing to filter until episodes exist */}
+    <ShelfFilters noun={kind === "podcast" ? ["episode", "episodes"] : ["teaching", "teachings"]} books={[]} testament="all" setTestament={() => {}} book="all" setBook={() => {}} shown={0} />
     <section className="nb-start ms-start" aria-labelledby="ms-h">
       <div className="nb-hero">
         <img className="nb-hero-art" src={c.art} alt="" aria-hidden />
@@ -68,6 +76,7 @@ export function MediaShelf({ kind }: { kind: "teaching" | "podcast" }) {
         <p className="ms-caption">{kind === "teaching" ? "Each teaching: its passage, its length, a player and the questions to take away." : "Each episode: its number, the passages, its length and a player."}</p>
       </div>
     </section>
+    </>
   );
 }
 

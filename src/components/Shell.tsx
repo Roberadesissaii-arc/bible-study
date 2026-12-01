@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { BRAND } from "@/brand";
 import { NAV, navFor } from "@/nav";
 import { UiContext } from "@/ui";
@@ -47,11 +47,11 @@ function Rail({ onHelp }: { onHelp: () => void }) {
   );
 }
 
-/* phones: a floating menu bar at the bottom (four places and More, which opens every destination) instead of the side rail */
+/* phones: a floating menu bar at the bottom (four places and Profile: the account, Reading settings and the other study
+   places) instead of the side rail */
 const TABS: [string, string][] = [["/", "Home"], ["/read", "Read"], ["/library", "Library"], ["/notes", "Notes"]];
-function TabBar({ open, onMore }: { open: boolean; onMore: () => void }) {
+function TabBar() {
   const { pathname } = useLocation();
-  const inTabs = TABS.some(([to]) => NAV.find((n) => n.to === to)!.match(pathname));
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map(([to, label]) => {
@@ -59,7 +59,7 @@ function TabBar({ open, onMore }: { open: boolean; onMore: () => void }) {
         const Icon = n.icon;
         return <NavLink key={to} to={to} aria-label={n.label} aria-current={n.match(pathname) ? "page" : undefined}><span className="tb-ic"><Icon size={21} strokeWidth={1.9} /></span><span>{label}</span></NavLink>;
       })}
-      <button className={`menu-btn${inTabs ? "" : " on"}`} aria-label="More: every part of the app" aria-expanded={open} onClick={onMore}><span className="tb-ic"><Menu size={21} strokeWidth={1.9} /></span><span>More</span></button>
+      <NavLink to="/me" aria-label="Profile and settings" aria-current={pathname === "/me" ? "page" : undefined}><span className="tb-ic"><UserRound size={21} strokeWidth={1.9} /></span><span>Profile</span></NavLink>
     </nav>
   );
 }
@@ -118,7 +118,7 @@ export default function Shell() {
   // closing the drawer returns focus to the button that opened it
   useEffect(() => {
     if (drawer) { drawerWasOpen.current = true; requestAnimationFrame(() => document.querySelector<HTMLElement>(".drawer a")?.focus()); }
-    else if (drawerWasOpen.current) { drawerWasOpen.current = false; (menuBtn.current?.offsetParent ? menuBtn.current : document.querySelector<HTMLElement>(".tabbar .menu-btn"))?.focus(); }
+    else if (drawerWasOpen.current) { drawerWasOpen.current = false; menuBtn.current?.focus(); }
   }, [drawer]);
 
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function Shell() {
         </div>
       </div>
 
-      {tabs && <TabBar open={drawer} onMore={() => setDrawer(true)} />}
+      {tabs && <TabBar />}
       {drawer && (
         <>
           <div className="drawer-scrim" onClick={() => setDrawer(false)} />
@@ -191,12 +191,9 @@ export default function Shell() {
               <span className="rail-logo" style={{ width: 42, height: 42 }}><Wordmark size={13} /></span>
               <button className="icon-btn sm" style={{ background: "#262626", borderColor: "transparent", color: "#fff" }} aria-label="Close navigation" onClick={() => setDrawer(false)}><X size={16} /></button>
             </div>
-            {/* on phones the four places in the bottom bar are left out here (.in-tabs), so More only adds what's missing */}
-            {NAV.map((n) => { const I = n.icon; return <NavLink key={n.to} to={n.to} className={TABS.some(([t]) => t === n.to) ? "in-tabs" : undefined} aria-current={n.match(pathname) ? "page" : undefined} onClick={() => setDrawer(false)}><I size={20} />{n.label}</NavLink>; })}
+            {NAV.map((n) => { const I = n.icon; return <NavLink key={n.to} to={n.to} aria-current={n.match(pathname) ? "page" : undefined} onClick={() => setDrawer(false)}><I size={20} />{n.label}</NavLink>; })}
             <div className="grow" /><hr />
-            {/* phones: Reading settings lives here instead of the top bar; a phone has no keyboard shortcuts */}
-            <button className="nav only-phone" onClick={() => { setDrawer(false); ui.openSettings(); }}><SlidersHorizontal size={20} />Reading settings</button>
-            <button className="nav kb-help" onClick={() => { setDrawer(false); ui.openHelp(); }}><Keyboard size={20} />Keyboard help</button>
+            <button className="nav" onClick={() => { setDrawer(false); ui.openHelp(); }}><Keyboard size={20} />Keyboard help</button>
             <AccountMenu where="drawer" onDone={() => setDrawer(false)} />
           </nav>
         </>

@@ -9,9 +9,11 @@ import { episodeFor, trailerFor } from "@/content/cinema";
 import { setListenMode, useListenMode } from "@/lib/listen";
 import { CinemaPanel, NotProduced } from "./CinemaPlayer";
 
-export function ListenModes({ book, bookName, ch, root, scripture }: { book: string; bookName: string; ch: number; root: RefObject<HTMLElement | null>; scripture: ReactNode }) {
+export function ListenModes({ book, bookName, ch, root, scripture, next }: { book: string; bookName: string; ch: number; root: RefObject<HTMLElement | null>; scripture: ReactNode; next?: { book: string; ch: number; go: () => void } }) {
   const chosen = useListenMode();
   const ep = episodeFor(book, ch);
+  // for "Next chapter" in Bible Cinema: the next chapter's episode, if it has one
+  const nextEp = next ? episodeFor(next.book, next.ch) : undefined;
   const trailer = trailerFor(book);
   // a book without a trailer shows Scripture Audio for the trailer choice
   const mode = chosen === "trailer" && !trailer ? "scripture" : chosen;
@@ -26,7 +28,7 @@ export function ListenModes({ book, bookName, ch, root, scripture }: { book: str
       </div>
       {mode === "scripture" ? scripture
         : mode === "trailer" && trailer ? <CinemaPanel key={trailer.id} ep={trailer} book={book} ch={0} root={root} />
-        : ep ? <CinemaPanel key={ep.id} ep={ep} book={book} ch={ch} root={root} /> : <NotProduced bookName={bookName} ch={ch} />}
+        : ep ? <CinemaPanel key={ep.id} ep={ep} book={book} ch={ch} root={root} next={nextEp && next ? { id: nextEp.id, go: next.go } : undefined} /> : <NotProduced bookName={bookName} ch={ch} />}
     </div>
   );
 }

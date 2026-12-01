@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 
-export interface SelectOption { value: string; label: string; group?: string; hint?: string }
+/** `disabled`: shown, dimmed, never chosen (e.g. a language marked "Coming soon") */
+export interface SelectOption { value: string; label: string; group?: string; hint?: string; disabled?: boolean }
 
 /**
  * Styled replacement for <select>: a button plus a listbox popover rendered in a portal (so it is never clipped
@@ -40,7 +41,7 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
 
   const openList = () => { if (disabled) return; pointerActive.current = false; setActive(selIndex >= 0 ? selIndex : 0); place(); setOpen(true); };
   const close = useCallback((refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); }, []);
-  const choose = (i: number) => { const o = options[i]; if (o) onChange(o.value); close(); };
+  const choose = (i: number) => { const o = options[i]; if (o?.disabled) return; if (o) onChange(o.value); close(); };
 
   useLayoutEffect(() => {
     if (!open || pointerActive.current) return;
@@ -116,8 +117,8 @@ export function Select({ value, onChange, options, label, id, placeholder = "Cho
               {g.name && <div className="select-group">{g.name}</div>}
               <div className={grid ? "select-grid" : undefined}>
                 {g.items.map(({ o, i }) => (
-                  <div key={o.value} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === value}
-                    className={`select-opt${i === active ? " active" : ""}${o.value === value ? " sel" : ""}`}
+                  <div key={o.value} id={`${listId}-${i}`} data-i={i} role="option" aria-selected={o.value === value} aria-disabled={o.disabled || undefined}
+                    className={`select-opt${i === active ? " active" : ""}${o.value === value ? " sel" : ""}${o.disabled ? " off" : ""}`}
                     onMouseEnter={() => { pointerActive.current = true; setActive(i); }} onClick={() => choose(i)}>
                     <span>{o.label}</span>
                     {o.hint && <small>{o.hint}</small>}

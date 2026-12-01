@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Gradua
 import { BookCover } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
+import { TEACHINGS } from "@/content/teachings";
 import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
 import { PassageText, usePassage } from "@/components/PassageText";
@@ -45,7 +46,7 @@ const PROGRESS: [Progress, string, string][] = [["all", "All", "All"], ["progres
 type View = "plans" | "teachings" | "podcasts";
 const VIEWS: { id: View; label: string; icon: ReactNode; accent: string; soon?: boolean }[] = [
   { id: "plans", label: "Plans", icon: <ListChecks size={16} />, accent: "finishable paths" },
-  { id: "teachings", label: "Teachings", icon: <GraduationCap size={16} />, accent: "to listen to", soon: true },
+  { id: "teachings", label: "Teachings", icon: <GraduationCap size={16} />, accent: "to listen to", soon: TEACHINGS.length === 0 },
   { id: "podcasts", label: "Podcasts", icon: <Podcast size={16} />, accent: "conversations on Scripture", soon: true },
 ];
 
@@ -68,7 +69,7 @@ export function PlansIndex() {
   const filtered = cat !== "all" || filter !== "all";
   const v = VIEWS.find((x) => x.id === view)!;
   const sub = view === "plans" ? `${PLANS.length} guided plans · ${totalSessions} sessions · ${doneSessions} finished · ask the Study Guide to make one for you`
-    : view === "teachings" ? "Short teachings on a passage or a theme, to listen to. Coming soon." : "Longer conversations about the Bible, in episodes. Coming soon.";
+    : view === "teachings" ? (TEACHINGS.length ? `${TEACHINGS.length} short teachings on a passage, a few minutes each · each says who reads it and is labelled as teaching, not Scripture` : "Short teachings on a passage or a theme, to listen to. Coming soon.") : "Longer conversations about the Bible, in episodes. Coming soon.";
   return (
     <div className="page">
       <div className="page-title pl-head">

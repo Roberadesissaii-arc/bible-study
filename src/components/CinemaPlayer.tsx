@@ -13,8 +13,8 @@ import { chapterImage } from "@/content/chapter-images";
 import type { CinemaManifest, Episode } from "@/content/cinema/types";
 import { stopSpeaking } from "@/lib/speech";
 import { getBook } from "@/lib/refs";
-import { clock, mediaSession, nextSpeed, playerKeys, savePosition, savedPosition, useProgressView, useSpeed } from "@/lib/listen";
-import { Wave } from "./DramaPlayer";
+import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, takeAutoplay, useContinuous, useProgressView, useSpeed } from "@/lib/listen";
+import { SkeletonControls, Wave } from "./DramaPlayer";
 
 type Source = { manifest: CinemaManifest; audio: string; label?: string };
 
@@ -40,18 +40,18 @@ const versesOf = (ref: string, ch: number): [number, number] | null => {
   return m && ref.includes(` ${ch}:`) ? [Number(m[1]), Number(m[2] ?? m[1])] : null;
 };
 
-export function CinemaPanel({ ep, book, ch, root }: { ep: Episode; book: string; ch: number; root: RefObject<HTMLElement | null> }) {
+/** `next`: the next chapter's episode, for "Next chapter" (a Reading setting) */
+export function CinemaPanel({ ep, book, ch, root, next }: { ep: Episode; book: string; ch: number; root: RefObject<HTMLElement | null>; next?: { id: string; go: () => void } }) {
   const [src, setSrc] = useState<Source | null | undefined>(undefined);
   useEffect(() => { let on = true; setSrc(undefined); void findSource(ep).then((s) => on && setSrc(s)); return () => { on = false; }; }, [ep]);
   const art = chapterImage(book, ch) ?? `/covers/${book}.webp`;
   if (src === undefined) return <CinemaSkeleton ep={ep} art={art} />;
   if (!src) return <CinemaUnavailable ep={ep} art={art} />;
-  return <CinemaPlayer key={src.audio} source={src} ep={ep} art={art} ch={ch} root={root} />;
+  return <CinemaPlayer key={src.audio} source={src} ep={ep} art={art} ch={ch} root={root} next={next} />;
 }
 
 /** While the episode is looked up: the player's own layout with shimmering placeholders, so nothing jumps when it
  *  arrives. The title and synopsis are text-shaped bars drawn from the episode's own wording, so they take its lines. */
-const SK_WAVE = Array.from({ length: 120 }, (_, i) => 0.3 + 0.3 * Math.abs(Math.sin(i * 0.7)) + 0.15 * Math.abs(Math.sin(i * 0.23)));
 function CinemaSkeleton({ ep, art }: { ep: Episode; art: string }) {
   const [first, ...rest] = ep.title.split(" ");
   return (
@@ -64,15 +64,7 @@ function CinemaSkeleton({ ep, art }: { ep: Episode; art: string }) {
         <h2><span className="sk-text">{first} <span className="serif">{rest.join(" ")}</span></span></h2>
         <p><span className="sk-text">{ep.synopsis}</span></p>
       </div>
-      <div className="drama-main" aria-hidden>
-        <span className="drama-play sk" />
-        <div className="drama-now"><b><i className="sk sk-line" style={{ width: "34%" }} /></b><span><i className="sk sk-line" style={{ width: "52%" }} /></span></div>
-        <div className="drama-skip"><i className="sk sk-round" /><i className="sk sk-round" /><i className="sk sk-round sk-speed" /></div>
-      </div>
-      <div className="dw" aria-hidden>
-        <div className="dw-wave sk-wave"><div className="dw-bars">{SK_WAVE.map((p, i) => <i key={i} style={{ height: `${p * 100}%` }} />)}</div></div>
-        <div className="drama-times"><i className="sk sk-line" style={{ width: 30 }} /><i className="sk sk-line" style={{ width: 36 }} /></div>
-      </div>
+      <SkeletonControls />
       <div className="drama-foot cinema-foot" aria-hidden>
         <span className="cinema-foot-left">
           <span className="cinema-cast"><i className="cinema-actor sk" style={{ width: 92 }} /><i className="cinema-actor sk sk-2" style={{ width: 84 }} /><i className="cinema-actor sk" style={{ width: 104 }} /></span>
@@ -114,7 +106,7 @@ export function NotProduced({ bookName, ch }: { bookName: string; ch: number }) 
   );
 }
 
-function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episode; art: string; ch: number; root: RefObject<HTMLElement | null> }) {
+function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep: Episode; art: string; ch: number; root: RefObject<HTMLElement | null>; next?: { id: string; go: () => void } }) {
   const trailer = ep.kind === "trailer", bookName = getBook(ep.refs[0]?.split(" ")[0] ?? "")?.name ?? "";
   const m = source.manifest;
   const [playing, setPlaying] = useState(false);
@@ -129,6 +121,16 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
   const audio = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => { audio.current?.pause(); }, []);
   useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed]);
+  // "Next chapter" (a Reading setting): when the episode ends, the next chapter's episode plays on, if it is published
+  const continuous = useContinuous(), live = useRef({ next, continuous });
+  live.current = { next, continuous };
+  function playOn() {
+    const { next: n, continuous: c } = live.current;
+    if (!n || !c) return;
+    void fetch(`/api/cinema/${n.id}/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((j: { available?: boolean; scenes?: unknown[] } | null) => {
+      if (j && j.available !== false && j.scenes?.length) { requestAutoplay(`cinema:${n.id}`); n.go(); }
+    }).catch(() => {});
+  }
 
   const sceneIx = useMemo(() => Math.max(0, m.scenes.findLastIndex((s) => s.t <= at + 0.05)), [m, at]);
   const scene = m.scenes[sceneIx];
@@ -151,7 +153,7 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
       a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(`cinema:${m.id}`, a.currentTime, a.duration); });
       a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); });
       a.addEventListener("pause", () => setPlaying(false));
-      a.addEventListener("ended", () => { setPlaying(false); setAt(0); a.currentTime = 0; savePosition(`cinema:${m.id}`, 0, 1); });
+      a.addEventListener("ended", () => { setPlaying(false); setAt(0); a.currentTime = 0; savePosition(`cinema:${m.id}`, 0, 1); playOn(); });
       a.addEventListener("waiting", () => setLoading(true));
       a.addEventListener("playing", () => { setLoading(false); setError(false); });
       a.addEventListener("error", () => { setLoading(false); setError(true); });
@@ -165,6 +167,9 @@ function CinemaPlayer({ source, ep, art, ch, root }: { source: Source; ep: Episo
   }
   const play = (a: HTMLAudioElement) => { stopSpeaking(); setLoading(a.readyState < 3); void a.play().catch(() => setLoading(false)); };
   const toggle = () => { const a = get(); if (a.paused) { if (resumeAt && a.currentTime < 1) a.currentTime = resumeAt; play(a); } else a.pause(); };
+  // the previous chapter's episode ended with "Next chapter" on: start this one by itself
+  // (read a moment after mounting: React's development double-mount would otherwise use up the signal and then pause)
+  useEffect(() => { const t = window.setTimeout(() => { if (takeAutoplay(`cinema:${m.id}`)) play(get()); }, 0); return () => window.clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const seek = (t: number) => { const a = get(); a.currentTime = Math.max(0, Math.min(m.duration - 0.1, t)); setAt(a.currentTime); if (a.paused) play(a); };
   function sceneBy(d: number) { const s = m.scenes[Math.max(0, Math.min(m.scenes.length - 1, sceneIx + d))]; if (s) seek(s.t); }
   const [first, ...rest] = m.title.split(" ");
