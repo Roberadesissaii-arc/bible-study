@@ -196,6 +196,19 @@ export const TEACHINGS: Teaching[] = [
     peaks: [0.66, 0.31, 0.35, 0.54, 0.48, 0.4, 0.6, 0.48, 0.76, 0.65, 0.74, 0.47, 0.45, 0.25, 0.37, 0.64, 0.55, 0.52, 0.59, 0.42, 0.5, 0.5, 0.65, 0.6, 0.61, 0.27, 0.27, 0.55, 0.41, 0.47, 0.51, 0.38, 0.44, 0.31, 0.41, 0.43, 0.62, 0.37, 0.62, 0.4, 0.37, 0.54, 0.5, 0.36, 0.44, 0.39, 0.46, 0.58, 0.63, 0.67, 0.45, 0.38, 0.44, 0.68, 1, 0.79, 0.81, 0.72, 0.55, 0.7],
     text: textOf("hidden-in-my-heart"),
   },
+  {
+    kind: "teaching", id: "the-pleasure-and-the-price", title: "The Pleasure and the Price", level: "All levels",
+    subtitle: "Proverbs 7 and the prodigal son: sight, insight, and the road back to the Father.",
+    category: "Sin and Temptation",
+    blurb: "Sin advertises the pleasure but conceals the price. The young man without understanding in Proverbs 7 and the son who wasted everything in Luke 15: why desire without wisdom leads far from home, and the Father who runs to meet us when we return.",
+    refs: [R("Proverbs 7:1-27"), R("Luke 15:11-32"), R("Proverbs 4:5-7"), R("Hebrews 11:24-26")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/the-pleasure-and-the-price.mp3", seconds: 477.4, image: "/teachings/the-pleasure-and-the-price.webp", published: "2026-12-01T16:05:00Z",
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.89, 0.73, 0.7, 0.68, 0.76, 0.93, 0.8, 0.64, 0.8, 0.64, 0.59, 0.99, 0.7, 0.82, 0.69, 1, 0.64, 0.64, 0.25, 0.55, 0.45, 0.86, 0.56, 0.55, 0.62, 0.58, 0.35, 0.4, 0.5, 0.43, 0.64, 0.55, 0.67, 0.76, 0.94, 0.88, 0.48, 0.59, 0.5, 0.55, 0.47, 0.56, 0.89, 0.75, 0.53, 0.66, 0.82, 0.74, 0.83, 0.8, 0.76, 0.51, 0.5, 0.69, 0.7, 0.8, 0.77, 0.46, 0.65, 0.91],
+    text: textOf("the-pleasure-and-the-price"),
+  },
 ];
 export const PODCAST_SHOWS: PodcastShow[] = [];
 export const PODCAST_EPISODES: PodcastEpisode[] = [];

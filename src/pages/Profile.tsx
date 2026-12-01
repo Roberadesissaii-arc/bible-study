@@ -2,7 +2,7 @@
 // things about you; the study places are shortcuts on Home. Grouped lists like the iPhone's Settings.
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, ChevronRight, Cloud, CloudOff, LogIn, LogOut, RefreshCw, SlidersHorizontal, User, UserPlus } from "lucide-react";
+import { BarChart3, Bell, ChevronRight, Cloud, CloudOff, LogIn, LogOut, RefreshCw, SlidersHorizontal, User, UserPlus } from "lucide-react";
 import { signOut, useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { resetAllStores } from "@/lib/store";
@@ -10,6 +10,7 @@ import { useMyUsage } from "@/lib/limits";
 import { useUi } from "@/ui";
 import { Meter } from "@/components/AccountMenu";
 import { toast } from "@/components/Toast";
+import { TOPICS, usePush } from "@/lib/push";
 
 const ago = (t: number | null) => { if (!t) return ""; const s = Math.round((Date.now() - t) / 1000); return s < 10 ? "just now" : s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
 const minutes = (chars: number) => `${Math.round(chars / 1000)} min`;
@@ -28,6 +29,45 @@ function Group({ title, note, children }: { title: string; note?: string; childr
 function Row({ icon, title, sub, to, onClick }: { icon: ReactNode; title: string; sub?: string; to?: string; onClick?: () => void }) {
   const body = <><span className="me-ic" aria-hidden>{icon}</span><span className="rs-tx"><strong>{title}</strong>{sub && <span>{sub}</span>}</span><ChevronRight size={18} className="me-chev" aria-hidden /></>;
   return to ? <Link className="rs-row me-row" to={to}>{body}</Link> : <button type="button" className="rs-row me-row" onClick={onClick}>{body}</button>;
+}
+
+/** a switch row, as in Reading settings */
+function Switch({ icon, title, hint, checked, disabled, onChange }: { icon?: ReactNode; title: string; hint: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className={`rs-row${icon ? " me-row" : ""}`}>
+      {icon && <span className="me-ic" aria-hidden>{icon}</span>}
+      <span className="rs-tx"><strong>{title}</strong><span>{hint}</span></span>
+      <input className="switch rs-switch" type="checkbox" role="switch" aria-label={title} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
+/** phone notifications for new teachings, podcasts and updates (src/lib/push.ts) */
+function Notifications() {
+  const push = usePush();
+  const on = push.status === "on";
+  const run = (f: () => Promise<unknown>) => f().catch((e: Error) => toast(e.message || "Couldn’t change notifications"));
+  const note = push.status === "unavailable" ? push.reason
+    : push.status === "blocked" ? "Notifications are blocked for this site. Allow them in your browser or phone settings, then come back."
+    : "We only send a note when something new is published.";
+  // where they can't work, say so plainly instead of showing a switch that can't move
+  if (push.status === "unavailable" || push.status === "blocked") return (
+    <Group title="NOTIFICATIONS" note={note}>
+      <div className="rs-row me-row">
+        <span className="me-ic" aria-hidden><Bell size={18} /></span>
+        <span className="rs-tx"><strong>Notifications</strong><span>{push.status === "blocked" ? "Blocked in this browser" : "Not available on this address"}</span></span>
+      </div>
+    </Group>
+  );
+  return (
+    <Group title="NOTIFICATIONS" note={note}>
+      <Switch icon={<Bell size={18} />} title="Notifications" hint={on ? "On for this device" : push.status === "working" ? "Turning on…" : "Off"} checked={on} disabled={push.status === "working"}
+        onChange={(v) => run(() => (v ? push.enable() : push.disable()))} />
+      {on && TOPICS.map((t) => (
+        <Switch key={t.id} title={t.title} hint={t.hint} checked={push.topics.includes(t.id)} onChange={(v) => run(() => push.setTopic(t.id, v))} />
+      ))}
+    </Group>
+  );
 }
 
 export default function Profile() {
@@ -85,6 +125,8 @@ export default function Profile() {
       <Group title="SETTINGS">
         <Row icon={<SlidersHorizontal size={18} />} title="Reading settings" sub="Text size, line length, listening, edition" onClick={ui.openSettings} />
       </Group>
+
+      <Notifications />
 
       {signedIn && (
         <Group title="ACCOUNT">

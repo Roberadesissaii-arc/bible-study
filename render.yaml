@@ -39,6 +39,9 @@ services:
         sync: false
       - key: XAI_API_KEY
         sync: false
+      # phone notifications: the public key is built into the page; sending happens from this computer (npm run push)
+      - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
       # per-minute limits shared across restarts (Upstash Redis); without them they are counted in memory
       - key: UPSTASH_REDIS_REST_URL
         sync: false

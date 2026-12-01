@@ -2,6 +2,7 @@
 // It NEVER caches /api/* (the Study Guide, accounts, Scripture Audio, Bible Cinema) or any audio (*.mp3, range
 // requests): those always go to the network. Pictures are left to the browser's ordinary HTTP cache.
 // The page itself is network-first (a new build shows at once); only when offline does the cached shell answer.
+// It also shows phone notifications (push) and opens the page a notification points to.
 // Bump VERSION to drop every old cache.
 const VERSION = "v1";
 const SHELL = `bs-shell-${VERSION}`;
@@ -77,3 +78,7 @@ self.addEventListener("fetch", (event) => {
   }
   // everything else (pictures, data files): the browser's own cache
 });
+
+
+// Phone notifications: the push and click handlers live in sw-push.js (the dev server registers that file alone).
+importScripts("/sw-push.js");

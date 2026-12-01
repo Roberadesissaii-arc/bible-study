@@ -24,7 +24,8 @@
     "cinema": "tsx --tsconfig tsconfig.app.json scripts/cinema/run.ts",
     "huddle:sounds": "tsx --tsconfig tsconfig.app.json scripts/huddle-sounds.ts",
     "db:test": "node scripts/db-test.mjs",
-    "cinema:script": "tsx --tsconfig tsconfig.app.json scripts/cinema/script-doc.ts"
+    "cinema:script": "tsx --tsconfig tsconfig.app.json scripts/cinema/script-doc.ts",
+    "push": "tsx --tsconfig tsconfig.app.json scripts/push.mts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -44,6 +45,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "3.6.4",
     "@vitejs/plugin-basic-ssl": "2.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "esbuild": "^0.28.2",
@@ -58,6 +60,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "web-push": "3.6.7"
   }
 }

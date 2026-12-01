@@ -48,6 +48,11 @@ startShare(); // Study together: shared studies for signed-in accounts
 if (import.meta.env.PROD && import.meta.env.MODE !== "e2e" && "serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }
+// the dev server: only the push worker (phone and desktop notifications, Profile → Notifications), no offline cache,
+// so notifications can be tried on http://localhost:5173
+else if (import.meta.env.DEV && "serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("/sw-push.js").catch(() => {}); });
+}
 
 // Phones: two measurements for phone.css.
 // --ios-gap: an iPhone home-screen app with the translucent status bar is told the screen is shorter by the status

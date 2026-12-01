@@ -269,6 +269,8 @@ The app runs on [Render](https://render.com) as one always-on Node web service, 
 6. **Supabase → Authentication → URL Configuration:** set the Site URL to the Render address (or your domain) and add it under Redirect URLs, so sign-in comes back to the site.
 7. **Your own domain (optional):** Render → the service → Settings → Custom Domains, then add the DNS record it shows. https is included. Add the domain in Supabase too (step 6).
 
+**Phone notifications:** add `VITE_VAPID_PUBLIC_KEY` on Render (from `.env.local`; it is public). Apply the push migration (`supabase/pending/20261204000000_push_notifications.sql`, see `CLAUDE.md`). Then, after a new teaching is live, announce it from this computer with `npm run push -- --teaching <id>` (or `npm run push -- --topic updates --title "…" --body "…" --url "/"`). People turn notifications on in Profile; on iPhone after adding the app to the Home Screen.
+
 **After that:** commit and push to `master`; Render deploys it. Changing a `VITE_` value needs a new deploy (Manual Deploy → Deploy latest commit), because those are built into the page. `npm start` reads `.env.local` only when it exists, so on Render the dashboard values are used.
 
 **Checked locally (1 Dec 2026):** a fresh clone of `master` with no `.env.local` built with exactly these commands and served `/`, `/plans`, the manifest, covers, teaching pictures, `sw.js` and Bible data on `PORT=10000`; `/api/health` answered with every service `false`, as expected without keys.

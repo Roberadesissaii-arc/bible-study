@@ -45,7 +45,7 @@ const TYPES: Record<string, string> = {
   ".webmanifest": "application/manifest+json",
 };
 // always revalidated, so a new build's page, service worker and manifest reach installed apps at once
-const FRESH = new Set(["/sw.js", "/manifest.webmanifest"]);
+const FRESH = new Set(["/sw.js", "/sw-push.js", "/manifest.webmanifest"]);
 const SECURITY: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
