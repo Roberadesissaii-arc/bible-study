@@ -36,7 +36,8 @@ export async function loadPlanViews(): Promise<Record<string, number>> {
 
 /** Count this person once for the plan. Returns the (possibly unchanged) total, or null if it could not be recorded. */
 export async function recordPlanView(planId: string): Promise<number | null> {
-  if (!supabase || !/^[a-z0-9][a-z0-9-]{0,78}$/.test(planId)) return cache[planId] ?? null;
+  // a personal plan's id carries its title, and the counts are public: never send those (the database refuses them too)
+  if (!supabase || !/^[a-z0-9][a-z0-9-]{0,78}$/.test(planId) || planId.startsWith("my-")) return cache[planId] ?? null;
   if (!(await whenUid())) return cache[planId] ?? null;
   const { data, error } = await supabase.rpc("record_plan_view", { p_plan: planId });
   if (error || data == null) return cache[planId] ?? null;

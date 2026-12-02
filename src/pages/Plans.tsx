@@ -178,7 +178,8 @@ export function PlanDetail() {
   // the line under the title: a real tagline only (older plans the guide made only said "made for you")
   const tagline = plan ? plan.subtitle.replace(/^\d+ sessions · /, "").replace(/^made for you$/i, "") : "";
   useEffect(() => { if (mine?.imageStatus === "painting") void paintCover(mine.id); }, [mine?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (plan) void recordPlanView(plan.id); }, [plan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // personal plans (made by the Study Guide, ids "my-<title>-…") are never counted: the counts are public
+  useEffect(() => { if (plan && !isMyPlan(plan)) void recordPlanView(plan.id); }, [plan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!plan || !st) {
     return <div className="page"><div className="empty" style={{ maxWidth: 560, margin: "40px auto" }}><h3>That plan doesn’t exist</h3><p>Choose one of the starter plans.</p><Link className="btn primary" to="/plans" style={{ marginTop: 12 }}>All plans</Link></div></div>;
