@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, GraduationCap, ImageOff, Layers, ListChecks, NotebookPen, Podcast, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, GraduationCap, ImageOff, Layers, ListChecks, NotebookPen, Podcast, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
 import { BookCover } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
@@ -17,6 +17,7 @@ import { toggleBookmark } from "@/lib/marks";
 import { addNote, libraryStore, plansStore, resetPlan, setSessionComplete, setSessionReflection, startPlan, useStore } from "@/lib/store";
 import { openPlanInStudio } from "@/lib/planStudy";
 import { MY_CATEGORY, isMyPlan, myPlansStore, paintCover, removeMyPlan, restoreMyPlan, usePlans } from "@/lib/myPlans";
+import { formatViews, loadPlanViews, recordPlanView } from "@/lib/planViews";
 
 const coverBook = (p: Plan) => p.guide ?? p.sessions[0].ref.book;
 /** plans with their own painted cover in public/plans/ (written by scripts/paint-missing.mjs) */
@@ -50,6 +51,8 @@ const VIEWS: { id: View; label: string; icon: ReactNode; accent: string; soon?: 
   { id: "podcasts", label: "Podcasts", icon: <Podcast size={16} />, accent: "conversations on Scripture", soon: true },
 ];
 
+const catLabel = (c: string) => c === MY_CATEGORY ? "Made for you" : c;
+
 export function PlansIndex() {
   const PLANS = usePlans();
   const progress = useStore(plansStore, (s) => s.progress);
@@ -58,6 +61,8 @@ export function PlansIndex() {
   const setView = (v: View) => setParams(v === "plans" ? {} : { view: v }, { replace: true });
   const [filter, setFilter] = useState<Progress>("all");
   const [cat, setCat] = useState("all");
+  const [views, setViews] = useState<Record<string, number>>({});
+  useEffect(() => { void loadPlanViews().then(setViews); }, []);
   const cats = PLANS.some((p) => p.category === MY_CATEGORY) ? [MY_CATEGORY, ...PLAN_CATEGORIES] : PLAN_CATEGORIES;
   const rows = PLANS.filter((p) => cat === "all" || p.category === cat).map((p) => ({ p, s: state(p, progress) }));
   const counts = { all: rows.length, progress: rows.filter((r) => r.s.started && !r.s.complete).length, new: rows.filter((r) => !r.s.started).length, done: rows.filter((r) => r.s.complete).length };
@@ -65,7 +70,7 @@ export function PlansIndex() {
   const current = rows.filter((r) => r.s.started && !r.s.complete).sort((x, y) => (progress[y.p.id]?.startedAt ?? 0) - (progress[x.p.id]?.startedAt ?? 0))[0];
   const totalSessions = PLANS.reduce((n, p) => n + p.sessions.length, 0);
   const doneSessions = rows.reduce((n, r) => n + r.s.done, 0);
-  const catOptions = [{ value: "all", label: "All categories", hint: String(PLANS.length) }, ...cats.map((c) => ({ value: c, label: c, hint: String(PLANS.filter((p) => p.category === c).length) }))];
+  const catOptions = [{ value: "all", label: "All categories", hint: String(PLANS.length) }, ...cats.map((c) => ({ value: c, label: catLabel(c), hint: String(PLANS.filter((p) => p.category === c).length) }))];
   const filtered = cat !== "all" || filter !== "all";
   const v = VIEWS.find((x) => x.id === view)!;
   const sub = view === "plans" ? `${PLANS.length} guided plans · ${totalSessions} sessions · ${doneSessions} finished · ask the Study Guide to make one for you`
@@ -110,7 +115,7 @@ export function PlansIndex() {
           <Select label="Plan category" value={cat} onChange={setCat} options={catOptions} icon={cat === MY_CATEGORY ? <Sparkles size={16} /> : <Layers size={16} />} className="pl-cat" popClassName="nf-pop pl-cat-pop" align="end" minWidth={240} />
         </div>
         <div className="pl-status">
-          <span aria-live="polite"><b>{shown.length}</b>{filtered && ` of ${PLANS.length}`} {shown.length === 1 && !filtered ? "plan" : "plans"}{cat !== "all" && <> · {cat}</>}{filter !== "all" && <> · {PROGRESS.find((x) => x[0] === filter)![1].toLowerCase()}</>}</span>
+          <span aria-live="polite"><b>{shown.length}</b>{filtered && ` of ${PLANS.length}`} {shown.length === 1 && !filtered ? "plan" : "plans"}{cat !== "all" && <> · {catLabel(cat)}</>}{filter !== "all" && <> · {PROGRESS.find((x) => x[0] === filter)![1].toLowerCase()}</>}</span>
           {filtered && <button className="nf-clear" onClick={() => { setCat("all"); setFilter("all"); }}>Clear filters <X size={13} /></button>}
         </div>
       </section>
@@ -121,11 +126,15 @@ export function PlansIndex() {
             <Link key={p.id} to={`/plans/${p.id}`} className={`plan-card2 pv${isMyPlan(p) ? " mine" : ""}`}>
               <PlanCover p={p} className="pc-art">
                 <span className={`pc-status ${s.complete ? "done" : s.started ? "on" : ""}`}>{s.label}</span>
-                {isMyPlan(p) && <span className="pc-mine"><Sparkles size={12} /> Made for you</span>}
                 <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>
                 <span className="pv-title">
-                  {p.category && <small>{p.category}</small>}
+                  {p.category && (isMyPlan(p)
+                    ? <small className="mine"><Sparkles size={11} /> Made for you</small>
+                    : <small>{p.category}</small>)}
                   <h2>{p.title}</h2>
+                </span>
+                <span className="pc-views" aria-label={`${views[p.id] ?? 0} ${(views[p.id] ?? 0) === 1 ? "view" : "views"}`}>
+                  <Eye size={13} aria-hidden /> {formatViews(views[p.id] ?? 0)}
                 </span>
               </PlanCover>
               <div className="pc-body">
@@ -169,6 +178,7 @@ export function PlanDetail() {
   // the line under the title: a real tagline only (older plans the guide made only said "made for you")
   const tagline = plan ? plan.subtitle.replace(/^\d+ sessions · /, "").replace(/^made for you$/i, "") : "";
   useEffect(() => { if (mine?.imageStatus === "painting") void paintCover(mine.id); }, [mine?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (plan) void recordPlanView(plan.id); }, [plan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!plan || !st) {
     return <div className="page"><div className="empty" style={{ maxWidth: 560, margin: "40px auto" }}><h3>That plan doesn’t exist</h3><p>Choose one of the starter plans.</p><Link className="btn primary" to="/plans" style={{ marginTop: 12 }}>All plans</Link></div></div>;

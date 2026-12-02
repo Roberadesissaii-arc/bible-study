@@ -85,8 +85,7 @@
 .pd2-note-foot .tiny { flex: 1; }
 
 /* plans list: the user's own plans */
-.pc-mine { position: absolute; left: 12px; top: 44px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: #fff; background: var(--accent); }
-.plan-card2.mine .cover-painting { bottom: 44px; }
+.plan-card2.mine .cover-painting { left: 12px; right: auto; bottom: 52px; }
 
 @media (max-width: 1000px) {
   .pd2-hero { grid-template-columns: 1fr; }
