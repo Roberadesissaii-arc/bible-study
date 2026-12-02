@@ -250,9 +250,13 @@
 .plan-card2.pv .pc-art { aspect-ratio: 16 / 11; }
 .plan-card2.pv .cover-shade { background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.88) 100%); }
 .plan-card2.pv:hover .cover img { transform: scale(1.05); }
-.pv-title { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; color: #fff; display: grid; gap: 4px; }
+.pv-title { position: absolute; left: 18px; right: 92px; bottom: 16px; z-index: 1; color: #fff; display: grid; gap: 4px; }
 .pv-title small { justify-self: start; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+.pv-title small.mine { display: inline-flex; align-items: center; gap: 5px; letter-spacing: .08em; background: var(--accent); }
+.pv-title small.mine svg { flex: none; }
 .pv-title h2 { font-size: 24px; font-weight: 660; letter-spacing: -0.04em; line-height: 1.08; }
+.pc-views { position: absolute; right: 14px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; color: #fff; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); }
+.pc-views svg { flex: none; }
 .pv-ring { position: absolute; right: 14px; top: 14px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(255,255,255,.25) 0); }
 .pv-ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: rgba(15,15,15,.82); }
 .pv-ring b { position: relative; font-size: 11px; color: #fff; }
