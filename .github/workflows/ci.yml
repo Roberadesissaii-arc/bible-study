@@ -1,9 +1,10 @@
-# Checks every push and pull request. Render deploys master only after these pass (render.yaml: checksPass).
+# Checks pushes to master and integration/staging, and every pull request. Render deploys a branch only after these
+# pass on that exact commit (autoDeployTrigger: checksPass).
 # No secrets are used: the e2e build runs with the cloud switched off, and no paid provider is ever called.
 name: CI
 on:
   push:
-    branches: [master]
+    branches: [master, integration/staging]
   pull_request:
 permissions:
   contents: read

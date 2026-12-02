@@ -43,7 +43,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 ## Gate 2: owner decisions and settings — OPEN
 | # | Decision or action | Where |
 |---|---|---|
-| 1 | **Push** `integration/staging` to the public repository for staging. | — |
+| 1 | ~~**Push** `integration/staging` to the public repository for staging.~~ Done 2 Dec 2026 (`2575fff`). CI didn't run for it, because the workflow only listed `master`; see Gate 3. | — |
 | 2 | **Painted pictures:** viewable by link (now), by signed-in people, or by the owner and study members only; who handles reports and takedowns; whether pictures carry an "AI-generated" label. | — |
 | 3 | **Privacy policy and terms:** every `[OWNER TO CONFIRM]`, who runs the app, a contact address, and how long backups keep deleted accounts. Then remove the "Draft" notices on `/privacy` and `/terms`. | `docs/legal/` |
 | 4 | **Backups:** answer the dashboard questions, take one export, run one restore test; make an off-site copy of the Storage `media` bucket, `assets/` and `.data/`. | `docs/ops/BACKUPS_AND_RECOVERY.md` |
@@ -62,7 +62,10 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - Auth: leaked-password protection.
 - Database: daily backups; consider point-in-time recovery.
 
-## Gate 3: staging — NOT STARTED
+## Gate 3: staging — STARTED (2 Dec 2026)
+- **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). The fix adds the branch to that filter; the checked commit is recorded once GitHub reports it.
+- **Not created yet:** the staging Supabase project and the staging Render service.
+
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
 - Render's `checksPass` gate and the health check;
 - CSP and HSTS on real https;

@@ -9,7 +9,8 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 ## A. Before anything (owner)
 - [x] The integration commits and merge are done (2 Dec 2026): local branch `integration/staging` (see `docs/release/RELEASE_STATUS.md` (Gate 1)). Staging deploys **one branch**, never a working tree.
 - [x] The full local suite passed **on that merge commit** (`docs/release/RELEASE_STATUS.md` (Gate 1)). Rerun it if anything is committed afterwards.
-- [ ] The branch is pushed to GitHub (owner approval: this publishes the code to the private repository).
+- [x] The branch is pushed to GitHub (2 Dec 2026, owner approved). **The repository is public**, so nothing private goes into it.
+- [ ] CI runs on pushes to `integration/staging` (`.github/workflows/ci.yml` lists it beside `master`). Before that change, a push to the branch started no run, so `2575fff` was never checked by GitHub.
 
 ## B. Supabase staging project (owner, in the Supabase dashboard)
 - [ ] **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
