@@ -91,20 +91,41 @@ async function connect(uid: string): Promise<() => void> {
     const work = [...upserts.entries()], gone = [...deletes.entries()];
     upserts.clear(); deletes.clear();
     if (!work.length && !gone.length) return;
+    // the account changed (guest → signed in, or signed out) before this flush ran: these rows carry the old account's
+    // id and the new sign-in may not write them (403). The device copy is kept and the new account's sync sends it.
+    if (getAccount().uid !== uid) return;
+    // N2: a sign-in can complete WHILE this flush is awaiting an earlier request; the client then sends the next request
+    // with the new account's token but this (old) account's rows, which the database refuses (403). So the session is
+    // checked again right before every request, and the flush stops as soon as it belongs to someone else.
+    const stillMine = async () => (await db.auth.getSession()).data.session?.user.id === uid && getAccount().uid === uid;
     setSync({ status: "syncing" });
+    let tooLarge = 0;
     try {
       for (const [bucket, rows] of work) {
         // "user_state:boards" is an optional document: its own request, so a refusal can't hold up the rest
         const [table, optional] = bucket.split(":");
         const list = [...rows.values()];
         for (let i = 0; i < list.length; i += 200) {
-          const { error } = await db.from(table).upsert(list.slice(i, i + 200), { onConflict: table === "user_state" ? "user_id,name" : "user_id,id" });
+          if (!(await stillMine())) return;
+          const onConflict = table === "user_state" ? "user_id,name" : "user_id,id";
+          const { error } = await db.from(table).upsert(list.slice(i, i + 200), { onConflict });
           if (error && optional && error.code === "23514") { refused.add(optional); break; }
+          if (error && error.code === "23514") {
+            // F10: a row over the size limit (a check constraint) is refused on its own, so the rest of its batch still
+            // saves; the refused row stays on this device and the status shows that not everything was saved
+            for (const row of list.slice(i, i + 200)) {
+              if (!(await stillMine())) return;
+              const one = await db.from(table).upsert(row, { onConflict });
+              if (one.error && one.error.code !== "23514") throw one.error;
+              if (one.error) tooLarge++;
+            }
+            continue;
+          }
           if (error) throw error;
         }
       }
-      for (const [table, ids] of gone) { const { error } = await db.from(table).delete().eq("user_id", uid).in("id", [...ids]); if (error) throw error; }
-      setSync({ status: navigator.onLine ? "synced" : "offline", at: Date.now() });
+      for (const [table, ids] of gone) { if (!(await stillMine())) return; const { error } = await db.from(table).delete().eq("user_id", uid).in("id", [...ids]); if (error) throw error; }
+      setSync(tooLarge ? { status: "error" } : { status: navigator.onLine ? "synced" : "offline", at: Date.now() });
     } catch {
       // keep the device copy; the next change (or reload) tries again
       setSync({ status: navigator.onLine ? "error" : "offline" });
@@ -117,7 +138,8 @@ async function connect(uid: string): Promise<() => void> {
   try {
     // 1. the profile: last seen, guest or not, name (the row itself is made by the database when the account is)
     const acc = getAccount();
-    await db.from("profiles").update({ last_seen: new Date().toISOString(), is_guest: acc.status === "guest", display_name: acc.name }).eq("id", uid);
+    // is_guest is kept by the database itself (F20): only these two columns are sent
+    await db.from("profiles").update({ last_seen: new Date().toISOString(), display_name: acc.name }).eq("id", uid);
 
     // 2. tables: merge (the newer copy of each item wins)
     for (const c of COLLS) {

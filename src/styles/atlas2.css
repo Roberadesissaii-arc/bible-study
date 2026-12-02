@@ -38,7 +38,7 @@
 .route2-track li.on::before { border-image: linear-gradient(90deg, var(--accent), var(--line-strong)) 1; }
 .r2-node { position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 3px solid var(--line-strong); color: var(--ink-2); font-size: 13px; font-weight: 700; }
 .route2-track li.past .r2-node { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
-.route2-track li.on .r2-node { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 6px var(--accent-tint); }
+.route2-track li.on .r2-node { background: var(--accent-fill); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 6px var(--accent-tint); }
 .route2-track button { display: grid; align-content: start; gap: 6px; height: 100%; padding: 14px 16px 16px; text-align: left; border-radius: 20px; background: var(--surface-2); border: 1.5px solid transparent; transition: background .15s, border-color .15s, transform .15s; }
 .route2-track button:hover { background: var(--surface-3); transform: translateY(-2px); }
 .route2-track li.on button { background: var(--graphite); color: #fff; border-color: var(--graphite); box-shadow: 0 18px 36px -20px rgba(0,0,0,.6); }

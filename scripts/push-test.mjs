@@ -11,7 +11,8 @@ const guest = async () => { const c = createClient(api, pub, opts); const { erro
 const sub = (c, endpoint, topics = ["teachings", "podcasts", "updates"]) =>
   c.rpc("push_subscribe", { p_endpoint: endpoint, p_p256dh: "B".repeat(87), p_auth: "a".repeat(22), p_topics: topics });
 const mine = async (c) => (await c.from("push_subscriptions").select("endpoint, topics")).data ?? [];
-const E = (n) => `https://push.example.test/send/${Date.now()}-${n}`;
+// a real push service host: since the hardening migration, other hosts are refused (checked at the end, F11)
+const E = (n) => `https://fcm.googleapis.com/fcm/send/push-test-${Date.now()}-${n}`;
 
 const out = createClient(api, pub, opts), a = await guest(), b = await guest(), admin = createClient(api, secret, opts);
 const e1 = E(1);
@@ -50,7 +51,9 @@ ok("the owner can turn a device off", !r.error && !(await mine(b)).some((x) => x
 r = await out.rpc("push_unsubscribe", { p_endpoint: E(10) });
 ok("a signed-out visitor can't unsubscribe", !!r.error, r.error?.code);
 // leave the local stack as it was
-await admin.from("push_subscriptions").delete().like("endpoint", "https://push.example.test/%");
+r = await sub(a, "https://push.example.test/send/not-a-push-service");
+ok("F11 an address that is not a browser push service is refused", !!r.error, r.error?.message);
+await admin.from("push_subscriptions").delete().like("endpoint", "https://fcm.googleapis.com/fcm/send/push-test-%");
 
 console.log(`\n${pass}/${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);

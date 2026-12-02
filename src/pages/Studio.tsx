@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { openImage, safeImageUrl } from "@/lib/safeUrl";
 import { createPortal } from "react-dom";
 import { useLocation, useOutletContext, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Highlighter, BookOpen, ExternalLink, LocateFixed, Maximize2, RefreshCw, Share2, Users, ChevronDown, Copy, Download, Eraser, ImagePlus, MoreHorizontal, Sparkles, Focus, FolderOpen, Hand, Link2, List, MessageSquareText, Network, NotebookPen, Plus, PlusSquare, LayoutGrid, Pencil, Printer, Redo2, Trash2, Undo2, Wand2, X } from "lucide-react";
@@ -294,7 +295,7 @@ export default function Studio() {
       items.push({ label: "Edit prompt", icon: <Pencil size={15} />, run: () => editIn(c.id, "#ip-text") });
     } else if (c.kind === "image") {
       items.push({ label: "Edit caption", icon: <Pencil size={15} />, run: () => editIn(c.id, "#ip-cap") });
-      if (c.src) items.push({ label: "Open picture", icon: <ExternalLink size={15} />, run: () => window.open(c.src, "_blank", "noopener") });
+      if (safeImageUrl(c.src)) items.push({ label: "Open picture", icon: <ExternalLink size={15} />, run: () => { openImage(c.src); } });
       if (c.scene && c.paint !== "painting") items.push({ label: c.paint === "failed" ? "Try painting again" : "Paint it again", icon: <RefreshCw size={15} />, run: () => { void paintImageCard(study.id, c.id); toast("Painting a new picture…"); } });
     } else if (c.kind === "passage" && c.ref) {
       items.push({ label: "Open in Reader", icon: <BookOpen size={15} />, run: () => nav(refToPath(c.ref!)) });

@@ -1,7 +1,7 @@
 // Home loads with the app; every other page is its own file, fetched when it is first opened (Shell shows a short
 // skeleton meanwhile), so the first load stays small.
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import Shell from "@/components/Shell";
 import Home from "@/pages/Home";
 const Reader = lazy(() => import("@/pages/Reader"));
@@ -22,6 +22,8 @@ const TvPage = lazy(() => import("@/pages/Huddle").then((m) => ({ default: m.TvP
 const Admin = lazy(() => import("@/pages/Admin"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const Check = lazy(() => import("@/pages/Check"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+const Legal = lazy(() => import("@/pages/Legal"));
 
 export default function App() {
   return (
@@ -52,7 +54,9 @@ export default function App() {
         <Route path="admin" element={<Admin />} />
         <Route path="me" element={<Profile />} />
         <Route path="check" element={<Check />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="privacy" element={<Legal doc="privacy" />} />
+        <Route path="terms" element={<Legal doc="terms" />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

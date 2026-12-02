@@ -1,0 +1,119 @@
+# Staging setup checklist (separate Supabase project and Render service)
+
+Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views work plus `remediation/production-readiness`). **Nothing here has been done.** Every step that creates a hosted resource, pushes to GitHub, migrates a hosted database or deploys needs the owner's own go-ahead first. The tests to run once staging exists are in `docs/ops/STAGING_TEST_PLAN.md`.
+
+**Golden rule:** staging never receives a production credential. That covers the database URL and password, the secret key, the VAPID private key, and the AI or voice keys with real budgets. Each staging value is created fresh, and every migration command prints and checks its target before it runs.
+
+---
+
+## A. Before anything (owner)
+- [ ] The integration commits and merge are approved and done (see `docs/release/RELEASE_STATUS.md` (Gate 1)). Staging deploys **one branch**, for example `integration/staging`, never a working tree.
+- [ ] The full local suite has been rerun **on that merge commit** (report §8). Results from the disposable candidate do not carry over automatically.
+- [ ] The branch is pushed to GitHub (owner approval: this publishes the code to the private repository).
+
+## B. Supabase staging project (owner, in the Supabase dashboard)
+- [ ] **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
+- [ ] **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
+- [ ] **Authentication → URL configuration:** Site URL = the staging address (e.g. `https://bible-study-staging.onrender.com`). Redirect URLs: the staging address plus `http://localhost:5173` for local testing. **Never** the production address.
+- [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
+- [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.
+- [ ] Record the staging **project ref** (the `<ref>` in `https://<ref>.supabase.co`). It is used by `--expect` below.
+
+## C. Migrations on staging, with the destination checked
+`npm run db:migrate` reads `SUPABASE_DB_URL` from `.env.local` by default, and the owner's `.env.local` points at **production**. For staging, always use a separate env file and `--expect`:
+
+```powershell
+# 1. a staging-only env file, in the checkout of the integration branch. The name MUST end in .local: .gitignore covers
+#    .env*.local, but NOT .env.staging. Check it before writing anything into it:
+git check-ignore -v .env.staging.local
+notepad .env.staging.local            # one line: SUPABASE_DB_URL=<staging session-pooler connection string>
+```
+```powershell
+# 2. read-only: prints the target project and what it would apply; must say "project <staging-ref>"
+node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref> --dry
+```
+```powershell
+# 3. apply, only after step 2 showed the staging ref and the expected list
+node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>
+```
+- [ ] Step 2 lists all 14 migrations as "would apply" on a new staging project, ending with:
+  1. `20261205000000_plan_views.sql`
+  2. `20261206000000_hardening.sql`
+  3. `20261207000000_plan_views_private.sql`
+- [ ] **Production, for comparison** (read with `--dry` on 2 Dec 2026, read-only): the first 12 are applied, including `20261205000000_plan_views.sql`; `20261206000000_hardening.sql` and `20261207000000_plan_views_private.sql` are not. Production's `plan_views` held 0 rows, so nothing has leaked.
+- [ ] **Tested locally on 2 Dec 2026**, on the integrated candidate:
+  - the 14 migrations apply in order on a fresh database;
+  - the production-like upgrade path works (12 applied → hardening → privacy) through `db-migrate.mjs`;
+  - each new migration's rollback undoes only its own objects, and re-applying gives the same state;
+  - old private rows recorded before `20261207…` are hidden but not deleted (`plan-views-upgrade-check.mjs`: 4/4 before, 8/8 after).
+  - Report: `docs/release/RELEASE_STATUS.md` (Gate 1).
+- [ ] If `--expect` stops with "points at <another ref>", **stop**. Nothing was changed.
+- [ ] The script refuses to run if two migration files share a version.
+- [ ] Afterwards, run `docs/ops/PRE_MIGRATION_CHECKS.sql` in the staging SQL editor (read-only). On a new project every count is 0.
+- [ ] Delete `.env.staging.local` when done, or keep it only on the owner's computer.
+
+## D. Render staging service (owner, in the Render dashboard)
+- [ ] **New → Blueprint** from the repository, or a copy of the service. Name it `bible-study-staging`, region **oregon**, plan as production (`0.5c-512mb`; the free plan sleeps).
+- [ ] **Branch:** the integration branch (not `master`). **Auto-deploy:** `checksPass` (deploy only after CI is green).
+- [ ] **Health check:** `/api/ready`.
+
+### Environment variables for staging
+| Variable | Staging value | Never |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `SUPABASE_URL` | the staging project URL | the production URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | staging publishable key | production's |
+| `SUPABASE_SECRET_KEY` | staging secret key | production's |
+| `SITE_URL` | the staging address | production's (it goes into robots.txt and sitemap.xml) |
+| `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | a **new** pair from `npm run push -- --keys`, written to a separate file, not `.env.local` | production's pair (reusing it would let staging send to real subscribers) |
+| `DEEPSEEK_API_KEY`, `DEEPSEEK_DAILY_TOKENS`, `DEEPSEEK_MONTHLY_TOKENS` | **empty** (the Study Guide is off). Only with the owner's separate approval of the live-model plan: a key with `20000`/`60000`. | a real key with no budget |
+| `ELEVENLABS_LIVE_API_KEY`, `ELEVENLABS_LIVE_MONTHLY_CHARS` | **empty** (live ElevenLabs off) | the Bible Cinema key (`ELEVENLABS_API_KEY`), which is never set on any hosted server |
+| `FISH_API_KEY`, `FISH_VOICE_ID`, `FISH_LIVE_DAILY_CHARS` | empty, or the free model with a small daily budget (e.g. `2000`) | a paid model with no budget |
+| `XAI_API_KEY`, `XAI_DAILY_IMAGES` | **empty** (no painting) | — |
+| `UPSTASH_REDIS_REST_URL`, `_TOKEN` | empty (limits counted per process) or a separate staging database | production's Redis |
+| `TRUST_PROXY_HOPS` | leave unset (defaults to 1 on Render) | — |
+| `DEV_ALLOW_LAN_PAID`, `CINEMA_ALLOW_PAID` | **never set** on a hosted server | — |
+| `SUPABASE_DB_URL` | **not on Render at all** (only the migration file on the owner's computer) | — |
+
+- [ ] After saving, `GET https://<staging>/api/health` shows `true`/`false` per service. Expected: Supabase true; DeepSeek, xAI and ElevenLabs-live false while empty.
+
+## E. Mock providers (no paid calls)
+- The hosted staging service uses **no** AI provider by default, because every paid budget is empty. The AI-dependent checks (Guide policy, painting confirmation, budget arithmetic) are proven **locally** with `scripts/mock-providers.mjs` (`DEEPSEEK_ENDPOINT` / `XAI_ENDPOINT` pointed at it). They don't need to run on staging.
+- If the owner wants the Guide visible on staging without paying, the mock can run as its own small Render service, with `DEEPSEEK_ENDPOINT=https://<mock>/chat/completions` and `XAI_ENDPOINT=https://<mock>/images` on staging. That is an extra paid Render instance, so it's the owner's choice.
+- Locally, against the staging database: **don't run** `hardening-test.mjs`, `together-test.mjs` or the other suites against staging. They refuse non-local addresses by design, and they create and delete accounts.
+
+## F. Smoke tests once staging is up (read-only, safe)
+```powershell
+$s = "https://<staging>"
+curl.exe -s -o NUL -w "%{http_code}  /api/ready`n" "$s/api/ready"            # 200
+curl.exe -s "$s/api/health"                                                  # true/false only, no values
+curl.exe -sI "$s/" | Select-String "strict-transport|content-security|x-content-type|referrer-policy"
+curl.exe -s -o NUL -w "%{http_code}  missing asset`n" "$s/assets/nope-123.js"   # 404 (not the app's HTML)
+curl.exe -s -o NUL -w "%{http_code}  bad url`n" "$s/%E0%A4%A"                   # 400, and the server keeps running
+curl.exe -s -o NUL -w "%{http_code}  robots`n" "$s/robots.txt"                  # 200, names the staging address
+curl.exe -s -o NUL -w "%{http_code}  bad range`n" -H "Range: bytes=999999999-" "$s/api/drama/<an uploaded id>.mp3"   # 416
+```
+**Plan-view privacy on staging.** These are read-only, with the staging **publishable** key; never use the secret key here.
+```powershell
+$api = "https://<staging-ref>.supabase.co"; $pub = "<staging publishable key>"
+# a signed-out visitor sees counts for published plans only: this must print []
+curl.exe -s "$api/rest/v1/plan_views?select=plan_id&plan_id=like.my-*" -H "apikey: $pub"
+# and can't record a view at all: 401/42501
+curl.exe -s -o NUL -w "%{http_code}  record as signed-out`n" -X POST "$api/rest/v1/rpc/record_plan_view" -H "apikey: $pub" -H "Content-Type: application/json" -d '{"p_plan":"ruth"}'
+```
+- [ ] Open a built-in plan in the staging app as a guest: its card shows 1 view afterwards. Let the Study Guide make a personal plan and open it: **no** request to `record_plan_view` is sent (DevTools → Network), and the counts list never contains a `my-…` id.
+- [ ] Open `https://<staging>/plans` (the cards show view counts) and `https://<staging>/check` on a phone and on a computer: every row passed or a note; **Copy report** into the release notes.
+- [ ] Render → Logs: there are no `"fatal":true`, `route_failed` or `listen_failed` lines after the deploy. `budget_unavailable` is expected while budgets are empty.
+
+## G. CI verification
+- [ ] GitHub → Actions → the run for the pushed commit shows both jobs green: **checks** (tsc, eslint, vitest, both builds, server smoke, process safety, `npm audit --omit=dev --audit-level=high`) and **e2e** (`npm run e2e` in Chrome).
+- [ ] Render → Events shows the deploy **started after** the checks passed (`checksPass`). Push a deliberately failing commit to a throw-away branch to see that Render does **not** deploy it (test plan §1).
+- [ ] The CI run used `npm ci`, so the installed versions are the lock file's. `cross-spawn` 7.1.2 is the security fix; the local `node_modules` used in testing still had 7.0.6.
+
+## H. Rollback plan
+| What went wrong | Do this |
+|---|---|
+| The new deploy is broken | Render → the service → **Rollback** to the previous deploy (one click; the database is untouched). |
+| A migration failed halfway | `db-migrate.mjs` runs each file in a transaction and stops at the first failure, so nothing from that file is left. Fix the file and run again. |
+| A migration applied but must be undone | Back up first. Then run the rollbacks in **reverse** order with `psql` against the **checked** staging URL: `20261207000000_plan_views_private.down.sql`, then `20261206000000_hardening.down.sql`, then `20261205000000_plan_views.down.sql`. Then delete those names from `app_private.migrations`. Each was tested locally (report §5). |
+| The installed app shows an old version | It recovers after one reload; v2 service workers recover on their own. If needed, bump `VERSION` in `public/sw.js` and redeploy. |
+| Staging data is wrong | Staging is disposable: delete the project and start again. Never copy staging data into production. |

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { safeImageUrl } from "@/lib/safeUrl";
 import { Link } from "react-router-dom";
 import { BookOpen, Link2, MousePointer2, NotebookPen, PenLine, Quote, Users } from "lucide-react";
 import { getCharacter, portrait } from "@/content/characters";
@@ -48,7 +49,7 @@ function CardBody({ c }: { c: Card }) {
     return (
       <div className="cc-image">
         <div className={`cc-pic${c.paint === "painting" ? " painting" : ""}`}>
-          {c.src ? <img src={c.src} alt={c.text ?? ""} draggable={false} /> : <span className="cc-pic-msg">{c.paint === "failed" ? "Couldn’t paint this picture — select the card to try again" : "Painting the picture…"}</span>}
+          {safeImageUrl(c.src) ? <img src={safeImageUrl(c.src)!} alt={c.text ?? ""} draggable={false} /> : <span className="cc-pic-msg">{c.paint === "failed" ? "Couldn’t paint this picture — select the card to try again" : "Painting the picture…"}</span>}
         </div>
         {c.text && <div className="cc-caption">{c.text}</div>}
       </div>
@@ -181,7 +182,7 @@ export function StudioCanvas({ study, ink, selectedId, selectedLink, onSelect, o
     if (!el || !c) return;
     const b = box(c); const v = viewRef.current;
     commitView({ k: v.k, x: el.clientWidth / 2 - (b.x + b.w / 2) * v.k, y: el.clientHeight / 2 - (b.y + b.h / 2) * v.k });
-  }, [study.cards, study.strokes, box, commitView]);
+  }, [study.cards, box, commitView]);
   useEffect(() => { apiRef.current = { fit, zoomBy: (f) => zoomAt(f), centerOn, zoom: view.k }; });
 
   // wheel: ctrl/⌘ zooms around the pointer, otherwise pans

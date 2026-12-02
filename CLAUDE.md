@@ -2,7 +2,7 @@
 
 Read this first. It is the working memory of the project: what exists, how the owner wants things done, what is finished and what is waiting. The README covers features, commands and configuration in more depth. This file covers how to work here.
 
-Repository: private GitHub `Roberadesissaii-arc/bible-study`; branch `master` is the main branch. It was last updated 26 Nov 2026.
+Repository: **public** GitHub `Roberadesissaii-arc/bible-study`; branch `master` is the main branch. It was last updated 26 Nov 2026.
 
 ---
 
@@ -45,6 +45,19 @@ The text is the World English Bible (public domain). Authored material is always
 
 **Communication:** the owner writes quickly, often by voice. Read the intent, ask only when it is truly ambiguous, and report plainly what changed and what was verified.
 
+**Documentation and reports (owner, 2 Dec 2026)**
+- **Where reports go:** a completed major task may produce a report, but never in the repository root. The root holds only project files (README, CLAUDE.md, AGENTS.md, configuration).
+  - `docs/release/`: the release status, performance, and their `evidence/`.
+  - **Security audits never go in git** (the repository is public): audits, findings with reproduction steps and notes on the production project's state live in `../bible-study-private/` on the owner's computer. `.gitignore` blocks `docs/security/` and `docs/private/`. Public docs may summarize what was fixed, without attack details.
+  - `docs/ops/`: deployment, staging, recovery and operations.
+  - `docs/legal/`: privacy, terms and media rights.
+- **Update before you add:** check whether an existing document should be updated instead of writing a new one.
+- **One release status:** `docs/release/RELEASE_STATUS.md` is the single authoritative release-readiness document. Keep it current.
+- **Consolidate:** when a report is superseded, fold what still matters into the current document and remove the old one.
+- **Ask first** before deleting anything that might be historical evidence or the owner's own work.
+- **No temporary artifacts in the repository:** debug files, one-off scripts, temporary patches, scratch screenshots and logs go in the session scratchpad. Keep reusable tests, migration utilities and maintenance scripts.
+- **Keep it in sync:** documentation must match the current code. When a file moves, update every reference to it.
+
 ## 3. Map of the code
 
 | Area | Where |
@@ -58,6 +71,7 @@ The text is the World English Bible (public domain). Authored material is always
 | Scripts | `scripts/` — `paint-missing.mjs` (xAI pictures: `chapters`, `people` and `covers` kinds), `covers.mjs`, `drama-make.ts`, `cinema/*` (engine), `e2e.mjs` |
 | Database | `supabase/migrations` (applied, including `20261128000000_study_together.sql`), `supabase/pending` (written and tested, **not** applied: the Cinema records), `supabase/rollback` |
 | Covers | `public/covers/<BOOK>.webp` plus a thumbnail; mapping in `src/data/covers.json` |
+| Documentation | `docs/release/` (`RELEASE_STATUS.md`, `PERFORMANCE.md`), `docs/ops/` (deploy, staging, backups, migration checks), `docs/legal/`, `docs/supabase-setup.md`, `docs/trailers/`. Security reports are private and never in git (§2). |
 
 ## 4. Checks (run all of them before any commit)
 
@@ -1235,3 +1249,39 @@ The setup, as written before recording:
 ## 7. Ideas the owner has mentioned but not started
 
 - More Bible Cinema books after Joshua 2's gates.
+
+## 8. Production hardening and integration (branch `integration/staging`, 2 Dec 2026)
+
+The audit fixes, the final hardening and master's work up to `3d78624` (Proverbs, teachings, plan views) are merged on the branch **`integration/staging`** (worktree `../bible-study-remediation`), not on `master` yet.
+- **Start here:** `docs/release/RELEASE_STATUS.md` (the one current release document, with the test results and how to rerun them).
+- **The repository is public, so the security audit is private.** The audit, the per-finding status and the remediation and hardening reports live outside the repository, in `../bible-study-private/` on the owner's computer. Never commit them, or anything with attack steps or the production project's state (see §2, "Documentation and reports").
+
+What changes how to work here:
+- **Spending limits:** every paid call (DeepSeek, live ElevenLabs/Fish clips, xAI pictures) reserves a site-wide budget first (`server/budget.ts`, Postgres `budget_reserve`). When hosted, an **unset budget is zero**, so the feature is off. Live clips use only `ELEVENLABS_LIVE_API_KEY`, never the Bible Cinema key.
+- **Migrations:** check what production lacks with `node scripts/db-migrate.mjs --expect <project-ref> --dry` before applying anything, and apply in order.
+  - Run `docs/ops/PRE_MIGRATION_CHECKS.sql` first (read-only).
+  - `scripts/db-migrate.mjs` prints its target before doing anything, and supports `--env <file>.local`, `--expect <project-ref>` and `--dry` (the dry run uses a read-only session). It refuses duplicate migration versions.
+  - Plain `npm run db:migrate` reads `.env.local`, which points at **production**.
+- **Plan views:** only plans listed in `public.published_plans` get public counts (`tests/plan-views-published.test.ts` keeps that list in step with `src/content/plans.ts`, so **a new built-in plan needs a migration that inserts its id**).
+  - Personal `my-…` plans are never sent or stored.
+  - Guests add at most 200 counts per plan per day.
+- **Listening data is per chapter:** `src/content/dramas.ts` and `src/content/cinema/*` stay the source the generators write. The build writes `listen/*.json`, and the Reader loads its chapter with `useListenData(spot)`. Don't import `@/content/dramas` or `@/content/cinema` from app code.
+- **Study together live channel:** `study-live:<id>:<live_key>`, private. Removing a member rotates the key, so a removed person stops getting live frames within about 0.5 s.
+- **Study Guide tools** go through `src/lib/guide/policy.ts`. A new tool must be added to `TOOL_RISK`, or it is refused. Painting and shared-study writes always ask the person.
+- **Server process:** a fatal error logs `fatal: true` and exits 1 (Render restarts it). A route error answers 500 and logs `route_failed`.
+- **The production server:**
+  - streams audio from signed Storage URLs;
+  - answers 404 for missing files;
+  - sends CSP and HSTS;
+  - is health-checked at `/api/ready`.
+- **Colour:** `--accent-fill` (#e2103c) sits behind small white text, for contrast.
+- **Checks:** §4 still applies (unit tests: **808**). Also run:
+  - `npm run test:server` and `npm run test:process`, after both builds;
+  - on a **local** Supabase stack: `scripts/hardening-test.mjs`, `plan-views-test.mjs`, `together-test.mjs`, `huddle-test.mjs`, `push-test.mjs`;
+  - in browsers: `together-e2e`, `revocation-e2e`, `signin-sync-e2e`, `huddle-e2e`, `push-e2e`, `guide-injection-e2e` (with `mock-providers.mjs` on 4399), `integration-features-e2e`, `pwa-upgrade-test`, `pwa-v1-upgrade-test`.
+
+  The commands and setup are in `docs/release/RELEASE_STATUS.md` (Gate 1).
+- **Edge (2 Dec 2026):** `puppeteer.launch()` of Edge exits at once (a pending Edge update). Start headless Edge yourself and pass `BROWSER_URL` (e2e, push-e2e, the PWA and feature tests accept it); the other browser suites connect to port 9333.
+- **CI:** `.github/workflows/ci.yml`; Render deploys only after the checks pass. **Staging:** `docs/ops/STAGING_SETUP_CHECKLIST.md` and `docs/ops/STAGING_TEST_PLAN.md`.
+- **Worktree setup:** `node_modules` is a junction to the main checkout's. There is no `.env.local`; `.data/drama/*.json` holds copied timing files used by the e2e.
+- **Production media takedown:** `scripts/media-takedown.mts` lists reports, and removes a reported file only with `--yes`.

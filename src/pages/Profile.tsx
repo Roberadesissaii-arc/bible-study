@@ -2,7 +2,8 @@
 // things about you; the study places are shortcuts on Home. Grouped lists like the iPhone's Settings.
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity, BarChart3, Bell, ChevronRight, Cloud, CloudOff, LogIn, LogOut, RefreshCw, SlidersHorizontal, User, UserPlus } from "lucide-react";
+import { Activity, BarChart3, Bell, ChevronRight, Cloud, CloudOff, FileText, LogIn, LogOut, RefreshCw, Shield, SlidersHorizontal, User, UserPlus } from "lucide-react";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { signOut, useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { resetAllStores } from "@/lib/store";
@@ -131,12 +132,18 @@ export default function Profile() {
 
       <Notifications />
 
-      {signedIn && (
+      {!local && (
         <Group title="ACCOUNT">
-          {usage?.role === "admin" && <Row icon={<BarChart3 size={18} />} title="Usage dashboard" to="/admin" />}
-          <Row icon={<LogOut size={18} />} title="Sign out" sub="This device starts fresh as a guest" onClick={() => void out()} />
+          {signedIn && usage?.role === "admin" && <Row icon={<BarChart3 size={18} />} title="Usage dashboard" to="/admin" />}
+          {signedIn && <Row icon={<LogOut size={18} />} title="Sign out" sub="This device starts fresh as a guest" onClick={() => void out()} />}
+          <DeleteAccount guest={!signedIn} />
         </Group>
       )}
+
+      <Group title="PRIVACY">
+        <Row icon={<Shield size={18} />} title="Privacy policy" sub="What is stored, where, and who receives it (draft)" to="/privacy" />
+        <Row icon={<FileText size={18} />} title="Terms of use" sub="(draft)" to="/terms" />
+      </Group>
     </div>
   );
 }

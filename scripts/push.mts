@@ -7,6 +7,7 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
+import { pushEndpointOk } from "../server/push-endpoint";
 
 export type Topic = "teachings" | "podcasts" | "updates";
 export interface PushMessage { topic: Topic; title: string; body: string; url: string; tag?: string }
@@ -31,8 +32,10 @@ export async function sendPush(msg: PushMessage, opts: { dry?: boolean } = {}) {
   const subs = data ?? [];
   if (opts.dry) return { devices: subs.length, sent: 0, gone: 0, failed: 0 };
   const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag ?? msg.topic });
-  let sent = 0, gone = 0, failed = 0;
+  let sent = 0, gone = 0, failed = 0, refused = 0;
   for (const s of subs) {
+    // never contact an address that is not a browser push service (F11: no requests to arbitrary or internal hosts)
+    if (!pushEndpointOk(s.endpoint)) { refused++; continue; }
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 24 * 3600, urgency: "normal" });
       sent++;
@@ -42,7 +45,7 @@ export async function sendPush(msg: PushMessage, opts: { dry?: boolean } = {}) {
       else failed++;
     }
   }
-  return { devices: subs.length, sent, gone, failed };
+  return { devices: subs.length, sent, gone, failed, refused };
 }
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };

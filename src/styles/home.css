@@ -31,7 +31,7 @@
 .chapters a { min-width: 30px; height: 30px; padding: 0 6px; display: grid; place-items: center; border-radius: 9px; background: rgba(255,255,255,.1); color: #e8e8e8; font-size: 12px; font-weight: 600; backdrop-filter: blur(6px); }
 .chapters a:hover { background: rgba(255,255,255,.22); text-decoration: none; }
 .chapters a.seen { background: rgba(255,255,255,.3); color: #fff; }
-.chapters a.cur { background: var(--accent); color: #fff; }
+.chapters a.cur { background: var(--accent-fill); color: #fff; }
 .chapters a:focus-visible, .hero2 .btn:focus-visible { outline-color: #fff; }
 .hero2-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .hero2-actions .btn { min-height: 50px; padding: 0 22px; font-size: 15px; }

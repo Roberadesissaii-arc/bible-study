@@ -1,0 +1,47 @@
+# Checks every push and pull request. Render deploys master only after these pass (render.yaml: checksPass).
+# No secrets are used: the e2e build runs with the cloud switched off, and no paid provider is ever called.
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx eslint .
+      - run: npx vitest run --maxWorkers=2
+      - run: npm run build
+      - run: npm run build:server
+      - name: Production server smoke test (crash, traversal, 404s, 413, 416, headers)
+        run: npm run test:server
+      - name: Process safety (malformed requests, handler bugs, fatal errors exit 1, port in use)
+        run: npm run test:process
+      - run: npm audit --omit=dev --audit-level=high
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - name: Browser end-to-end checks (cloud off)
+        run: npm run e2e
+        env:
+          BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}

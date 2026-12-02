@@ -176,7 +176,7 @@ export default function Home() {
         {/* hero */}
         <section className="ov-hero hero2 c8" aria-labelledby="hero2-h">
           {/* the book's picture fills the card: dark on the left behind the text, clear on the right */}
-          <BookCover key={book.id} book={book.id} size="full" title={false} className="ov-hero-bg" />
+          <BookCover key={book.id} book={book.id} size="full" title={false} className="ov-hero-bg" priority sizes="(max-width: 600px) 100vw, 60vw" />
           <div className="ov-hero-shade" aria-hidden />
           <div className="ov-glow" aria-hidden />
           <div className="ov-hero-text">

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject, type ReactNode } 
 import { FastForward, Headphones, Pause, Play, Rewind, SkipForward } from "lucide-react";
 import type { Drama } from "@/content/dramas";
 import { stopSpeaking } from "@/lib/speech";
-import { chapterImage } from "@/content/chapter-images";
+import { chapterImage, withThumb } from "@/content/chapter-images";
 import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, takeAutoplay, useBackgroundMusic, backgroundMusicOn, useContinuous, useFollowAlong, useProgressView, useSpeed } from "@/lib/listen";
 import { ViewSwitch } from "./ViewSwitch";
 import { startBed, stopBed } from "@/lib/bed";
@@ -101,7 +101,7 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
   return (
     <section className={`drama${playing ? " is-playing" : ""}`} aria-label={`Narrated chapter: ${drama.title}`}
       onKeyDown={(e) => playerKeys(e, { toggle, seekBy: (d) => seek(at + d), prevPart: () => partBy(-1), nextPart: () => partBy(1) })}>
-      <img className={`drama-art${chapterImage(drama.book, drama.ch) ? " own" : ""}`} src={chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp`} alt="" aria-hidden />
+      <img className={`drama-art${chapterImage(drama.book, drama.ch) ? " own" : ""}`} {...withThumb(chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp`)} alt="" aria-hidden />
       <div className="drama-shade" aria-hidden />
       <div className="drama-glow" aria-hidden />
       <div className="drama-head">
@@ -181,6 +181,8 @@ export function SkeletonControls() {
         <div className="dw-wave sk-wave"><div className="dw-bars">{SK_WAVE.map((p, i) => <i key={i} style={{ height: `${p * 100}%` }} />)}</div></div>
         <div className="drama-times"><i className="sk sk-line" style={{ width: 30 }} /><i className="sk sk-line" style={{ width: 36 }} /></div>
       </div>
+      {/* the scene chips' row, so the card keeps its height when the real one arrives (CLS, F15) */}
+      <div className="drama-foot sk-foot" aria-hidden><i className="sk sk-chip" /><i className="sk sk-chip" /><i className="sk sk-chip" /></div>
     </>
   );
 }

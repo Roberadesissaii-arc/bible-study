@@ -20,6 +20,8 @@ import { interpretLocal, LOCAL_HELP } from "@/lib/guide/local";
 import { pageState } from "@/lib/guide/page";
 import { introFor } from "@/lib/guide/intro";
 import { formatRef } from "@/lib/refs";
+import { decide } from "@/lib/guide/policy";
+import { activeStudy, studioStore } from "@/lib/studio";
 
 type Step = { type: "step"; text: string; ok: boolean | null };
 type ProcPart = { type: "reasoning"; text: string } | Step;
@@ -29,7 +31,8 @@ type Item =
   | { id: number; kind: "process"; parts: ProcPart[]; running: boolean }
   | { id: number; kind: "block"; block: Block }
   | { id: number; kind: "chips"; title: string; chips: string[] }
-  | { id: number; kind: "note" | "error"; text: string };
+  | { id: number; kind: "note" | "error"; text: string }
+  | { id: number; kind: "confirm"; text: string; state: "ask" | "yes" | "no" };
 type NoId<T> = T extends unknown ? Omit<T, "id"> : never;
 
 // the conversation survives closing and reopening the panel (not saved to disk)
@@ -141,9 +144,33 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
   const endText = () => { const id = liveId.current; liveId.current = null; if (id !== null) setItems((xs) => xs.flatMap((x) => (x.id === id && x.kind === "assistant" ? (splitSuggest(x.text).body ? [{ ...x, live: false }] : []) : [x]))); };
 
   const ctx = { navigate: (to: string) => { navigate(to); moved.current = true; } };
+  /** what the person typed this turn: the only text that can ask for something to be saved (policy.ts, F12) */
+  const userText = useRef("");
+  const answers = useRef(new Map<number, (yes: boolean) => void>());
+  /** ask the person before an action they didn't ask for (or one that spends or touches a shared study) */
+  const askUser = (text: string) => new Promise<boolean>((resolve) => {
+    const id = ++seq.current;
+    answers.current.set(id, resolve);
+    setItems((xs) => [...xs, { id, kind: "confirm", text, state: "ask" }]);
+  });
+  const answer = (id: number, yes: boolean) => {
+    const r = answers.current.get(id); answers.current.delete(id);
+    setItems((xs) => xs.map((x) => (x.id === id && x.kind === "confirm" ? { ...x, state: yes ? "yes" : "no" } : x)));
+    r?.(yes);
+  };
+  const dropQuestions = () => { for (const [id, r] of answers.current) { answers.current.delete(id); r(false); } };
   /** run one action: a step on the timeline, then any picture it produced below the process */
   const act = async (name: string, args: string) => {
     endText();
+    // F12: an action policy decides, not the text on the page
+    const sharedTarget = location.pathname.startsWith("/studio") && !!activeStudy(studioStore.get())?.shared;
+    const d = decide(name, args, { userText: userText.current, sharedTarget });
+    if (d.action === "deny") return { ok: false, label: "Not available", result: d.reason, block: undefined };
+    if (d.action === "confirm") {
+      endProc();
+      const yes = await askUser(d.summary);
+      if (!yes) return { ok: false, label: "You said no", result: "The user declined this action. Do not try it again or another way; carry on with what they asked.", block: undefined };
+    }
     const sid = ++seq.current;
     editProc((ps) => [...ps, { type: "step", text: "Working…", ok: null }]);
     const out = await runTool(name, args, ctx).catch(() => ({ ok: false, label: "That action failed", result: "The action failed.", block: undefined }));
@@ -180,6 +207,7 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
     moved.current = false;
     setItems((xs) => xs.filter((x) => x.kind !== "chips"));
     push({ kind: "user", text: question, circled: !!circled, att: file ?? undefined });
+    userText.current = question;
     setBusy(true);
     const ctl = new AbortController(); abort.current = ctl;
     let lastReply = "";
@@ -251,8 +279,8 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
       if (!ctl.signal.aborted) push({ kind: "chips", title: moved.current ? `Try next on ${here.title}` : "Suggested next", chips });
     }
   };
-  const stop = () => { abort.current?.abort(); push({ kind: "note", text: "Stopped." }); };
-  const reset = () => { abort.current?.abort(); memory.wire = []; setItems([]); };
+  const stop = () => { abort.current?.abort(); dropQuestions(); push({ kind: "note", text: "Stopped." }); };
+  const reset = () => { abort.current?.abort(); dropQuestions(); memory.wire = []; setItems([]); };
 
   const avatarFor = (ix: number, busyOrb: boolean, cls = "mt-1") => {
     const lead = ix === 0 || items[ix - 1].kind === "user";
@@ -307,6 +335,16 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
           <div key={it.id} className="ai-indent ai-chips">
             <div className="ai-label">{it.title}</div>
             <div className="ai-chip-list">{it.chips.map((c) => <button key={c} onClick={() => void send(c)} disabled={busy} className="ai-suggest"><span>{c}</span><ArrowUpRight size={14} /></button>)}</div>
+          </div>
+        ) : it.kind === "confirm" ? (
+          <div key={it.id} className="ai-indent ai-confirm" role="group" aria-label="The Study Guide asks before acting">
+            <p><strong>The Study Guide wants to:</strong> {it.text}</p>
+            {it.state === "ask" ? (
+              <div className="ai-confirm-actions">
+                <button className="btn primary" onClick={() => answer(it.id, true)}>Allow</button>
+                <button className="btn" onClick={() => answer(it.id, false)}>Don’t allow</button>
+              </div>
+            ) : <p className="ai-confirm-done">{it.state === "yes" ? "You allowed this." : "You said no — nothing was changed."}</p>}
           </div>
         ) : (
           <p key={it.id} className={`ai-${it.kind}`}>{it.text}</p>

@@ -1,0 +1,1406 @@
+[
+ {
+  "label": "1440",
+  "path": "/",
+  "checked": 80,
+  "unknown": 38,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.ov-plan-step",
+    "parent": "div.ov-plan-next",
+    "text": "Session 1",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 232, 236)",
+    "ratio": 3.34,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/read/john/3",
+  "checked": 149,
+  "unknown": 8,
+  "fails": []
+ },
+ {
+  "label": "1440",
+  "path": "/library",
+  "checked": 69,
+  "unknown": 219,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "button",
+    "text": "66",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 12
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/notes",
+  "checked": 26,
+  "unknown": 11,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.tiny",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.tiny",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.nb-ai",
+    "parent": "div.nb-note-foot",
+    "text": "AI-assisted",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/plans",
+  "checked": 183,
+  "unknown": 140,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "35",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "35",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/practice",
+  "checked": 127,
+  "unknown": 0,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.hd-tab-live",
+    "parent": "button",
+    "text": "Live",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 10.5
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/studio",
+  "checked": 46,
+  "unknown": 1,
+  "fails": []
+ },
+ {
+  "label": "1440",
+  "path": "/me",
+  "checked": 16,
+  "unknown": 2,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SETTINGS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Text size, line length, listening, editi",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Test the app on this device: speed, audi",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "NOTIFICATIONS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Not available on this address",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "p.rs-note",
+    "parent": "section.rs-group",
+    "text": "Notifications aren’t set up on this site",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 3.12,
+    "need": 4.5,
+    "size": 12
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/check",
+  "checked": 61,
+  "unknown": 0,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "THIS DEVICE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Computer · Edge · screen 1440×900",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "http://127.0.0.1:3998",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SPEED",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "ready in 0.1 s · 19 script files, 926 kB",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "63 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Scripture Audio and Bible Cinema lists l",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "48 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SERVER",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "missing keys for: studyGuideAI, voices, ",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "23 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "ACCOUNT AND SYNC",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "cloud is off here: everything stays in t",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "cloud is off here",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "BIBLE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "John loaded (122 kB)",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "23 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "a book cover loaded",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "30 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "LISTENING",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "this browser plays MP3",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Genesis 1 recording reachable",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "30 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "episode audio answered 404",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "30 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "“The Pleasure and the Price” answered 40",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "24 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "NOTIFICATIONS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Notifications aren’t set up on this site",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Turn notifications on in Profile first.",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "STORAGE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "works · 0 kB used of 10737.4 MB",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/atlas",
+  "checked": 105,
+  "unknown": 1,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "button.btn.primary",
+    "parent": "div.route2-ctl",
+    "text": "Play the route",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 14
+   }
+  ]
+ },
+ {
+  "label": "1440",
+  "path": "/no-such-page",
+  "checked": 80,
+  "unknown": 39,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.ov-plan-step",
+    "parent": "div.ov-plan-next",
+    "text": "Session 1",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 232, 236)",
+    "ratio": 3.34,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/",
+  "checked": 63,
+  "unknown": 47,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.ov-plan-step",
+    "parent": "div.ov-plan-next",
+    "text": "Session 1",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 232, 236)",
+    "ratio": 3.34,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "01",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "02",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "03",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "04",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "05",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "a.ov-pill.dark",
+    "parent": "div.ov-queue-foot",
+    "text": "Practise",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 14
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/read/john/3",
+  "checked": 140,
+  "unknown": 13,
+  "fails": []
+ },
+ {
+  "label": "390",
+  "path": "/library",
+  "checked": 64,
+  "unknown": 224,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "button",
+    "text": "66",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 12
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/notes",
+  "checked": 22,
+  "unknown": 17,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.tiny",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.tiny",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.nb-ai",
+    "parent": "div.nb-note-foot",
+    "text": "AI-assisted",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/plans",
+  "checked": 175,
+  "unknown": 145,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "35",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "35",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "b",
+    "parent": "button",
+    "text": "0",
+    "color": "rgb(110, 110, 110)",
+    "bg": "rgb(235, 235, 235)",
+    "ratio": 4.28,
+    "need": 4.5,
+    "size": 11.5
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/practice",
+  "checked": 124,
+  "unknown": 5,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.hd-tab-live",
+    "parent": "button",
+    "text": "Live",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 10.5
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/studio",
+  "checked": 43,
+  "unknown": 6,
+  "fails": []
+ },
+ {
+  "label": "390",
+  "path": "/me",
+  "checked": 13,
+  "unknown": 7,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SETTINGS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Text size, line length, listening, editi",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Test the app on this device: speed, audi",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "NOTIFICATIONS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Not available on this address",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "p.rs-note",
+    "parent": "section.rs-group",
+    "text": "Notifications aren’t set up on this site",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 3.12,
+    "need": 4.5,
+    "size": 12
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/check",
+  "checked": 58,
+  "unknown": 5,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "THIS DEVICE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Computer · Edge · screen 390×844",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "http://127.0.0.1:3998",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SPEED",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "ready in 0.1 s · 19 script files, 926 kB",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "57 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Scripture Audio and Bible Cinema lists l",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "54 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "SERVER",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "missing keys for: studyGuideAI, voices, ",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "6 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "ACCOUNT AND SYNC",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "cloud is off here: everything stays in t",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "cloud is off here",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "BIBLE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "John loaded (122 kB)",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "8 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "a book cover loaded",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "10 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "LISTENING",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "this browser plays MP3",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Genesis 1 recording reachable",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "14 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "episode audio answered 404",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "13 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "“The Pleasure and the Price” answered 40",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ck-ms",
+    "parent": "div.rs-row",
+    "text": "9 ms",
+    "color": "rgb(142, 142, 147)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.26,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "NOTIFICATIONS",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Notifications aren’t set up on this site",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "Turn notifications on in Profile first.",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "h2.rs-h",
+    "parent": "section.rs-group",
+    "text": "STORAGE",
+    "color": "rgb(119, 119, 125)",
+    "bg": "rgb(244, 244, 244)",
+    "ratio": 4.05,
+    "need": 4.5,
+    "size": 12.5
+   },
+   {
+    "fail": true,
+    "tag": "span",
+    "parent": "span.rs-tx",
+    "text": "works · 0 kB used of 10737.4 MB",
+    "color": "rgb(138, 138, 144)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 3.43,
+    "need": 4.5,
+    "size": 12.5
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/atlas",
+  "checked": 78,
+  "unknown": 5,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "button.btn.primary",
+    "parent": "div.route2-ctl",
+    "text": "Play the route",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 14
+   }
+  ]
+ },
+ {
+  "label": "390",
+  "path": "/no-such-page",
+  "checked": 63,
+  "unknown": 47,
+  "fails": [
+   {
+    "fail": true,
+    "tag": "span.ov-plan-step",
+    "parent": "div.ov-plan-next",
+    "text": "Session 1",
+    "color": "rgb(253, 24, 67)",
+    "bg": "rgb(255, 232, 236)",
+    "ratio": 3.34,
+    "need": 4.5,
+    "size": 11.5
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "01",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "02",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "03",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "04",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "span.ov-n",
+    "parent": "a",
+    "text": "05",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 13
+   },
+   {
+    "fail": true,
+    "tag": "a.ov-pill.dark",
+    "parent": "div.ov-queue-foot",
+    "text": "Practise",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(253, 24, 67)",
+    "ratio": 3.9,
+    "need": 4.5,
+    "size": 14
+   }
+  ]
+ }
+]

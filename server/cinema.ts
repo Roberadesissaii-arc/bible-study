@@ -8,23 +8,14 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
+import { sendBuffer } from "./http";
+import { streamStored } from "./stream";
 
 const ID = /^[A-Z0-9]{2,4}-\d{1,3}(-REF)?$/;
 const FILES: Record<string, string> = { "manifest.json": "application/json", "episode.mp3": "audio/mpeg" };
 
-function send(req: IncomingMessage, res: ServerResponse, data: Buffer, type: string, cache: string) {
-  res.setHeader("Content-Type", type);
-  res.setHeader("Cache-Control", cache);
-  res.setHeader("Accept-Ranges", "bytes");
-  const size = data.length, range = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range ?? ""));
-  if (range && type === "audio/mpeg") {
-    const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-    res.statusCode = 206; res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`); res.setHeader("Content-Length", String(end - start + 1));
-    return res.end(data.subarray(start, end + 1));
-  }
-  res.setHeader("Content-Length", String(size));
-  res.end(data);
-}
+/** small files (manifests) from memory, with ranges answered properly (416 for an impossible one) */
+const send = (req: IncomingMessage, res: ServerResponse, data: Buffer, type: string, cache: string) => sendBuffer(req, res, data, type, cache, type === "audio/mpeg");
 const notFound = (res: ServerResponse) => { res.statusCode = 404; res.setHeader("Content-Type", "application/json"); res.end('{"error":"not_available"}'); };
 /** "nothing to play yet" is a normal answer for a manifest, not an error (the page shows the real availability) */
 const unavailable = (res: ServerResponse, file: string) => {
@@ -42,7 +33,7 @@ export function latestLocal(id: string, root = join(".data", "cinema")): string 
 
 // published files kept in memory for a few minutes (the pointer is re-read every 5 minutes, so a new version shows up)
 const mem = new Map<string, { data: Buffer | null; at: number }>();
-const MEM_MAX = 120 * 1024 * 1024, FRESH = 5 * 60_000;
+const MEM_MAX = 8 * 1024 * 1024, FRESH = 5 * 60_000; // only pointers and manifests now; audio is streamed
 async function cached(path: string, fresh = FRESH): Promise<Buffer | null> {
   const hit = mem.get(path);
   if (hit && Date.now() - hit.at < fresh) return hit.data;
@@ -58,9 +49,15 @@ async function published(req: IncomingMessage, res: ServerResponse, id: string, 
   const pointer = await cached(`cinema/${id}/published.json`, 30_000);
   if (!pointer) return unavailable(res, file);
   const { version } = JSON.parse(pointer.toString("utf8")) as { version: number };
-  const data = await cached(`cinema/${id}/v${version}/${file === "episode.mp3" ? `${id}.mp3` : file}`);
+  if (!Number.isInteger(version) || version < 1) return notFound(res);
+  if (file === "episode.mp3") {
+    // streamed with the browser's Range header, never buffered whole (F16)
+    if (!(await streamStored(req, res, `cinema/${id}/v${version}/${id}.mp3`, "audio/mpeg", "public, max-age=86400"))) notFound(res);
+    return;
+  }
+  const data = await cached(`cinema/${id}/v${version}/${file}`);
   if (!data) return notFound(res);
-  send(req, res, data, FILES[file], file === "manifest.json" ? "no-cache" : "public, max-age=86400");
+  send(req, res, data, FILES[file], "no-cache");
 }
 
 function preview(req: IncomingMessage, res: ServerResponse, id: string, file: string) {

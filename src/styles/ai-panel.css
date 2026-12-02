@@ -161,3 +161,9 @@
 .ask-pill:hover { transform: translateY(-1px); }
 .ask-pill.open { background: var(--ink); color: #fff; }
 .ask-pill.open:hover { background: var(--ink); }
+
+/* the Study Guide asks before an action the person didn't ask for (policy.ts, F12) */
+.ai-confirm { display: grid; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-card); }
+.ai-confirm p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.ai-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-confirm-done { color: var(--ink-2) !important; font-size: 13px !important; }

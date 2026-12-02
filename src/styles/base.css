@@ -25,8 +25,8 @@ a:hover { text-decoration: underline; }
 .btn:hover { background: var(--surface-2); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
-.btn.primary { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
-.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.btn.primary { background: var(--accent-fill); color: var(--accent-contrast); border-color: transparent; }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent-fill) 88%, #000); }
 .btn.dark { background: var(--graphite); color: #fff; border-color: transparent; }
 .btn.dark:hover { background: #2a2a2a; }
 .btn.ghost { border-color: transparent; background: transparent; }
@@ -85,7 +85,7 @@ label.lbl { display: block; font-size: 12.5px; font-weight: 550; color: var(--in
 .select-grid .select-opt { justify-content: center; padding: 8px 0; text-align: center; font-variant-numeric: tabular-nums; background: var(--surface-2); }
 .select-grid .select-opt span { flex: none; }
 .select-grid .select-opt.active { background: var(--surface-3); }
-.select-grid .select-opt.sel { background: var(--accent); color: #fff; }
+.select-grid .select-opt.sel { background: var(--accent-fill); color: #fff; }
 
 /* switches + segmented (settings) */
 .switch { position: relative; width: 44px; height: 26px; flex: none; appearance: none; -webkit-appearance: none; margin: 0; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--line-strong); cursor: pointer; transition: background .15s, border-color .15s; }

@@ -1,3 +1,5 @@
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { usePageTitle } from "@/lib/titles";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, Clock, Keyboard, Menu, Search, SlidersHorizontal, X } from "lucide-react";
@@ -102,6 +104,7 @@ export default function Shell() {
   const account = useAccount();
   const inbox = useStudyNotifications(account.status === "signed-in" ? account.uid : null);
   const { pathname } = useLocation();
+  usePageTitle(pathname);
   const nav = useNavigate();
   const last = useStore(readingStore, (s) => s.last);
   const saveErr = useSaveError();
@@ -183,7 +186,7 @@ export default function Shell() {
           </header>
           <main id="main" ref={mainRef} tabIndex={-1} style={{ outline: "none", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "clip" }}>
             {saveErr && <div role="alert" className="tiny" style={{ margin: "0 var(--pad) 8px", color: "var(--danger)" }}>This device could not save your latest changes ({saveErr}). Export your data from Notes &amp; Saves to keep a copy.</div>}
-            <Suspense fallback={<PageLoading />}><Outlet context={inbox} /></Suspense>
+            <ErrorBoundary resetKey={pathname}><Suspense fallback={<PageLoading />}><Outlet context={inbox} /></Suspense></ErrorBoundary>
           </main>
         </div>
       </div>

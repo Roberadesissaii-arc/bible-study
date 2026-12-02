@@ -27,10 +27,10 @@
 .gm-art.who img:nth-child(2) { width: 46px; height: 46px; z-index: 1; box-shadow: 0 0 0 2.5px var(--accent); }
 .gm-art.verse { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
 .gm-art.verse i { padding: 2px 7px; border-radius: 7px; font-size: 10.5px; font-weight: 650; font-style: normal; color: rgba(255,255,255,.85); background: rgba(255,255,255,.12); }
-.gm-art.verse i.on { color: #fff; background: var(--accent); transform: translateX(10px) rotate(-3deg); }
+.gm-art.verse i.on { color: #fff; background: var(--accent-fill); transform: translateX(10px) rotate(-3deg); }
 .gm-art.books { align-items: flex-end; gap: 5px; padding: 14px 12px 12px; }
 .gm-art.books i { display: flex; align-items: flex-end; justify-content: center; width: 14px; padding-bottom: 4px; border-radius: 4px 4px 2px 2px; font-size: 7px; font-weight: 800; font-style: normal; letter-spacing: .02em; writing-mode: vertical-rl; transform: rotate(180deg); color: rgba(255,255,255,.8); background: #3a3a3a; }
-.gm-art.books i:nth-child(2) { background: var(--accent); color: #fff; }
+.gm-art.books i:nth-child(2) { background: var(--accent-fill); color: #fff; }
 .gm-art.books i:nth-child(4) { background: #8f0020; }
 
 /* ── playing: the stage ── */
@@ -103,7 +103,7 @@
 
 /* the end of a game */
 .gm-end { flex: 1; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; }
-.gm-end-ic { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 24px; color: #fff; background: var(--accent); box-shadow: 0 24px 50px -20px rgba(253,24,67,.8); animation: hd-pop .3s ease-out; }
+.gm-end-ic { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 24px; color: #fff; background: var(--accent-fill); box-shadow: 0 24px 50px -20px rgba(253,24,67,.8); animation: hd-pop .3s ease-out; }
 .gm-end h2 { font-size: clamp(40px, 5vw, 64px); font-weight: 700; letter-spacing: -0.05em; line-height: 1; color: #fff; }
 .gm-end h2 .serif { font-size: .55em; color: rgba(255,255,255,.7); }
 .gm-end p { color: rgba(255,255,255,.7); }
@@ -121,7 +121,7 @@
 .gm-rounds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .gm-rounds li { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--ink-3); background: var(--surface); border: 1px solid var(--line); }
 .gm-rounds li.now { color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
-.gm-rounds li.ok { color: #fff; background: var(--accent); border-color: var(--accent); }
+.gm-rounds li.ok { color: #fff; background: var(--accent-fill); border-color: var(--accent); }
 .gm-rounds li.miss { color: #fff; background: #5c5c5c; border-color: #5c5c5c; }
 .gm-how { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
 .gm-how b { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
@@ -178,7 +178,7 @@
 .gm-art.which img:nth-child(1) { transform: translateX(-34%) rotate(-12deg); opacity: .8; }
 .gm-art.which img:nth-child(2) { z-index: 1; box-shadow: 0 8px 16px -6px rgba(0,0,0,.9), 0 0 0 2px var(--accent); }
 .gm-art.which img:nth-child(3) { transform: translateX(34%) rotate(12deg); opacity: .8; }
-.gm-art.which i { position: absolute; z-index: 2; right: 8%; bottom: 8%; display: grid; place-items: center; width: 24%; aspect-ratio: 1; border-radius: 50%; font-size: 12px; font-weight: 800; font-style: normal; color: #fff; background: var(--accent); }
+.gm-art.which i { position: absolute; z-index: 2; right: 8%; bottom: 8%; display: grid; place-items: center; width: 24%; aspect-ratio: 1; border-radius: 50%; font-size: 12px; font-weight: 800; font-style: normal; color: #fff; background: var(--accent-fill); }
 .gm-art.first > span { position: absolute; top: 50%; width: 40%; aspect-ratio: 3 / 4; transform: translateY(-54%); }
 .gm-art.first > span:first-child { left: 8%; transform: translateY(-54%) rotate(-6deg); }
 .gm-art.first > span:last-child { right: 8%; transform: translateY(-46%) rotate(6deg); }
@@ -201,7 +201,7 @@
 .gm-quote p.scripture { font-size: 21px; }
 .gm-quote.long p.scripture { font-size: 17px; }
 .gm-quote-ref { justify-self: start; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); }
-.gm-quote.done .gm-quote-ref { color: #fff; background: var(--accent); }
+.gm-quote.done .gm-quote-ref { color: #fff; background: var(--accent-fill); }
 
 /* Which came first? */
 .gm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; }
@@ -237,7 +237,7 @@
 /* Verse Builder, in the look of its hub picture: the verse grows as chips, the newest pink and tilted; loose pieces lie crooked */
 .gm-built.gm-chips { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px; min-height: 150px; }
 .gm-chips > i { padding: 7px 13px; border-radius: 12px; font-size: 17px; font-weight: 650; font-style: normal; line-height: 1.25; color: rgba(255,255,255,.9); background: rgba(255,255,255,.12); animation: rv-in .2s ease-out; }
-.gm-chips > i.on { color: #fff; background: var(--accent); transform: translateX(4px) rotate(-3deg); box-shadow: 0 12px 26px -12px rgba(253,24,67,.9); }
+.gm-chips > i.on { color: #fff; background: var(--accent-fill); transform: translateX(4px) rotate(-3deg); box-shadow: 0 12px 26px -12px rgba(253,24,67,.9); }
 .gm-chips .gm-caret { height: 24px; margin-left: 2px; vertical-align: 0; }
 .gm-chips .gm-ph { margin-left: 2px; }
 .gm-built.gm-chips.done { background: rgba(253,24,67,.1); }
@@ -256,7 +256,7 @@
 @media (max-width: 1200px) and (min-width: 901px) { .gm-list .gm-art { width: 72px; height: 52px; } .gm-list .gm-card { padding-top: 4px; padding-bottom: 4px; } .gm-card-tx > b { font-size: 15.5px; } .gm-card-tx { gap: 1px; } }
 .gm-art.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 9px; align-content: center; }
 .gm-art.board i { display: grid; place-items: center; height: 18px; border-radius: 4px; font-size: 8.5px; font-weight: 800; font-style: normal; color: rgba(255,255,255,.85); background: #2c2c2c; }
-.gm-art.board i.on { color: #fff; background: var(--accent); transform: rotate(-4deg) scale(1.08); }
+.gm-art.board i.on { color: #fff; background: var(--accent-fill); transform: rotate(-4deg) scale(1.08); }
 
 /* ── Bible Board ── */
 .gm-bd-grid { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto repeat(5, minmax(0, 1fr)); gap: 8px; min-height: 0; }

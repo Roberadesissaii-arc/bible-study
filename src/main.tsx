@@ -34,6 +34,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { ErrorBoundary, reloadOnceForStaleChunk } from "./components/ErrorBoundary";
 import { startAccount } from "./lib/account";
 import { startSync } from "./lib/sync";
 import { startShare } from "./lib/share";
@@ -42,6 +43,10 @@ import { startShare } from "./lib/share";
 startAccount();
 startSync();
 startShare(); // Study together: shared studies for signed-in accounts
+
+// a page file that is gone after a new version was published (Vite reports it here): reload once to get the new
+// version instead of a blank page (the error boundary covers the rest; ErrorBoundary.tsx)
+window.addEventListener("vite:preloadError", (e) => { if (reloadOnceForStaleChunk()) e.preventDefault(); });
 
 // the installed app (PWA): a small service worker caches the app shell for a fast start; it never caches /api or audio.
 // Production builds only (not the dev server, nor the e2e build); browsers allow it on https and on localhost.
@@ -110,7 +115,7 @@ document.addEventListener("focusout", follow);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <ErrorBoundary><App /></ErrorBoundary>
     </BrowserRouter>
   </StrictMode>,
 );

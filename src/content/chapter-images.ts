@@ -59,3 +59,10 @@ export function chapterImage(book: string, ch: number): string | null {
   const k = `${book}-${ch}`;
   return ART_PATHS[k] ?? (PAINTED.has(k) ? `/chapters/${k}.webp` : null);
 }
+
+/** a picture with its small copy for narrow screens: every /chapters/ and /covers/ picture has a 640 px one in thumb/
+ *  (the listen card is at most ~900 px wide; on a phone the small copy is enough). Audit F15. */
+export function withThumb(src: string): { src: string; srcSet?: string; sizes?: string } {
+  const m = /^\/(chapters|covers)\/([^/]+\.webp)$/.exec(src);
+  return m ? { src, srcSet: `/${m[1]}/thumb/${m[2]} 640w, ${src} 1600w`, sizes: "(max-width: 600px) 100vw, 900px" } : { src };
+}

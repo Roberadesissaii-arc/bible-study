@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { chapterImage, withThumb } from "@/content/chapter-images";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Feather, Focus, Highlighter, Info, Languages, Layers, Maximize2, Minus, NotebookPen, Plus, X } from "lucide-react";
 import { Dialog } from "@/components/Dialog";
@@ -57,7 +59,9 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
   const [noteDlg, setNoteDlg] = useState<null | { note?: Note }>(null);
   const [about, setAbout] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const listen = useListenData();
+  const listen = useListenData(parsed.ok ? { book: parsed.ref.book, ch: parsed.ref.ch } : null);
+  // the listen card's picture is the page's largest image: start it now, alongside the chapter text and the listen data (F15)
+  if (parsed.ok) { const a = withThumb(chapterImage(parsed.ref.book, parsed.ref.ch) ?? `/covers/${parsed.ref.book}.webp`); preload(a.src, { as: "image", fetchPriority: "high", imageSrcSet: a.srcSet, imageSizes: a.sizes }); }
   const internal = useRef(false);
   const edition = getEdition(parsed.ok ? parsed.ref.ed : prefs.edition);
 
@@ -267,7 +271,7 @@ function ReaderView({ slug, chapter, verses }: { slug: string; chapter?: string;
             <p className="tiny"><button className="link-btn" onClick={() => setAbout(true)}><Info size={13} aria-hidden /> {edition.name} ({edition.abbreviation})<span className="ed-variant"> · {edition.variant}</span></button></p>
           </header>
 
-          {chap && !listen && <ListenSkeleton />}
+          {chap && !listen && <ListenSkeleton art={chapterImage(r.book, r.ch) ?? `/covers/${r.book}.webp`} />}
           {chap && listen && <ListenModes data={listen} book={r.book} bookName={bk.name} ch={r.ch} root={rootRef} next={next ? { book: next.book, ch: next.ch, go: () => nav(chRef(next)) } : undefined} scripture={(() => {
             const d = listen.dramaFor(r.book, r.ch);
             const card = <ChapterCard key={`${r.book}.${r.ch}`} book={r.book} bookName={bk.name} ch={r.ch} verses={chapterVerses(chap)} speechId={chapterSpeechId} root={rootRef} />;

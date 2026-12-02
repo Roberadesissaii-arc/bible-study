@@ -4,7 +4,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { FastForward, Headphones, Pause, Play, Rewind } from "lucide-react";
 import { speechSupported, stopSpeaking, toggleSpeak, useSpeech } from "@/lib/speech";
-import { chapterImage } from "@/content/chapter-images";
+import { chapterImage, withThumb } from "@/content/chapter-images";
 import { useFollowAlong } from "@/lib/listen";
 
 type Titles = Record<string, [string, string][]>;
@@ -47,7 +47,7 @@ export function ChapterCard({ book, bookName, ch, verses, speechId, root }: {
 
   return (
     <section className={`drama chapter-card${playing ? " is-playing" : ""}`} aria-label={`Listen to ${bookName} ${ch}`}>
-      <img className={`drama-art${pic ? " own" : ""}`} src={pic ?? `/covers/${book}.webp`} alt="" aria-hidden />
+      <img className={`drama-art${pic ? " own" : ""}`} {...withThumb(pic ?? `/covers/${book}.webp`)} alt="" aria-hidden />
       <div className="drama-shade" aria-hidden />
       <div className="drama-glow" aria-hidden />
       <div className="drama-head">

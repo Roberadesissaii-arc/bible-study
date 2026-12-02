@@ -7,8 +7,13 @@ import { Redis } from "@upstash/redis";
 type Counter = (key: string, windowSeconds: number) => Promise<number>;
 
 const memory = new Map<string, { n: number; until: number }>();
-const inMemory: Counter = async (key, windowSeconds) => {
-  const now = Date.now(), e = memory.get(key);
+let lastSweep = 0;
+/** forget windows that have ended (keys carry the minute, so without this the map would only ever grow: audit F24) */
+export function sweepMemory(now = Date.now()) { for (const [k, v] of memory) if (v.until < now) memory.delete(k); lastSweep = now; return memory.size; }
+export const inMemory: Counter = async (key, windowSeconds) => {
+  const now = Date.now();
+  if (now - lastSweep > 60_000 || memory.size > 50_000) sweepMemory(now);
+  const e = memory.get(key);
   if (!e || e.until < now) { memory.set(key, { n: 1, until: now + windowSeconds * 1000 }); return 1; }
   e.n++; return e.n;
 };

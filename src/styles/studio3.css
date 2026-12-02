@@ -13,7 +13,7 @@
 .sc2-faces img:nth-child(4) { animation-delay: 1.2s; }
 @keyframes sc2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .sc2-faces img { animation: none; } }
-.sc2-flag { position: absolute; right: 12px; top: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700; }
+.sc2-flag { position: absolute; right: 12px; top: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--accent-fill); color: #fff; font-size: 11.5px; font-weight: 700; }
 .start-card2.blank .sc2-art { height: 170px; }
 .start-card2:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 
@@ -40,16 +40,16 @@
 
 /* top bar */
 .sb-home { flex: none; background: var(--graphite); color: #fff; }
-.sb-home:hover { background: var(--accent); color: #fff; }
+.sb-home:hover { background: var(--accent-fill); color: #fff; }
 .name-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; cursor: text; }
 .name-wrap .name-input { padding-right: 30px; }
 .name-pencil { position: absolute; right: 10px; color: var(--ink-3); pointer-events: none; transition: color .15s; }
 .name-wrap:hover .name-pencil, .name-wrap:focus-within .name-pencil { color: var(--accent); }
 .name-wrap .name-input { border-color: var(--line); background: rgba(255,255,255,.6); }
 .btn.auto-btn { background: var(--accent-soft); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
-.btn.auto-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.btn.auto-btn:hover:not(:disabled) { background: var(--accent-fill); color: #fff; }
 .btn.auto-btn:disabled { opacity: .55; }
-.seg2.seg-pink button[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 12px -4px rgba(253,24,67,.6); }
+.seg2.seg-pink button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; box-shadow: 0 4px 12px -4px rgba(253,24,67,.6); }
 
 @media (max-width: 1000px) { .studio-starts, .studio-yours ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .studio-starts, .studio-yours ul { grid-template-columns: 1fr; } }
@@ -108,7 +108,7 @@
 /* the study name keeps its room: the toolbar wraps onto a second row before the title is cut short */
 .sb-name { min-width: min(100%, 520px); }
 /* Auto-connect in the canvas corner: the real pink, not the pale tint */
-.canvas-actions .btn.auto-btn { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.canvas-actions .btn.auto-btn { background: var(--accent-fill); color: var(--accent-contrast); border-color: var(--accent); }
 .canvas-actions .btn.auto-btn:hover:not(:disabled) { background: #e5103a; border-color: #e5103a; }
 .canvas-actions .btn.auto-btn:disabled { opacity: .5; }
 
@@ -118,7 +118,7 @@
 .canvas.focusing .link-path.hot { opacity: 1; stroke: var(--accent); stroke-width: 3.4; stroke-dasharray: none; }
 .link-chip { transition: opacity .16s, background .16s, color .16s; }
 .canvas.focusing .link-chip { opacity: .12; }
-.canvas.focusing .link-chip.hot { opacity: 1; z-index: 6; background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+.canvas.focusing .link-chip.hot { opacity: 1; z-index: 6; background: var(--accent-fill); color: var(--accent-contrast); border-color: var(--accent); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 .cc { transition: opacity .16s, box-shadow .16s, border-color .16s; }
 .canvas.hovering .cc { opacity: .38; }
 .canvas.hovering .cc.near { opacity: 1; }

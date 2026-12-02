@@ -214,6 +214,13 @@ export function sendPassageToStudio(ref: Ref): { study: Study; card: Card; exist
   const r = addPassageCard(study.id, ref);
   return { study, ...r };
 }
+/** Note cards this device made (audit F33): in a shared study only these may receive a copy of one of my private notes.
+ *  A card someone else put there that merely names one of my note ids is never filled in. */
+const OWN_NOTE_CARDS = "bible-study.v1.own-note-cards";
+function ownNoteCards(): string[] { try { const v = JSON.parse(localStorage.getItem(OWN_NOTE_CARDS) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } }
+export function markOwnNoteCard(cardId: string) { try { localStorage.setItem(OWN_NOTE_CARDS, JSON.stringify([...ownNoteCards().filter((x) => x !== cardId), cardId].slice(-3000))); } catch { /* storage off: such cards are simply not filled in */ } }
+export const isOwnNoteCard = (cardId: string) => ownNoteCards().includes(cardId);
+
 export function addNoteCard(studyId: string, noteId?: string, ref?: Ref): Card {
   const study = studioStore.get().studies.find((s) => s.id === studyId)!;
   let nid = noteId;
@@ -222,6 +229,7 @@ export function addNoteCard(studyId: string, noteId?: string, ref?: Ref): Card {
     nid = addNote({ title: "Study note", body: "", ref: anchor, tags: ["studio"] }).id;
   }
   const card: Card = { id: uid("card"), kind: "note", ...freeSpot(study.cards), w: CARD_W, noteId: nid };
+  markOwnNoteCard(card.id);
   edit(studyId, (d) => ({ ...d, cards: [...d.cards, card] }));
   return card;
 }

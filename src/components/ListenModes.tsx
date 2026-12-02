@@ -6,12 +6,14 @@
 import type { ReactNode, RefObject } from "react";
 import { BookOpenText, Clapperboard, Film, Headphones } from "lucide-react";
 import type { ListenData } from "@/lib/listenData";
+import { withThumb } from "@/content/chapter-images";
 import { setListenMode, useListenMode } from "@/lib/listen";
 import { CinemaPanel, NotProduced } from "./CinemaPlayer";
 import { SkeletonControls } from "./DramaPlayer";
 
 /** while the listen data loads (lib/listenData.ts): the switch and a player-shaped placeholder, so nothing jumps */
-export function ListenSkeleton() {
+/** art: the chapter's picture, drawn at once (it is the page's largest image, F15) */
+export function ListenSkeleton({ art }: { art?: string } = {}) {
   return (
     <div className="listen" aria-busy="true" aria-label="Loading the listening options">
       <div className="listen-switch segmented" aria-hidden>
@@ -19,6 +21,7 @@ export function ListenSkeleton() {
         <button disabled><Clapperboard size={15} /> <span className="ls-long">Bible Cinema</span><span className="ls-short">Cinema</span></button>
       </div>
       <section className="drama is-loading" aria-hidden>
+        {art && <img className="drama-art own" {...withThumb(art)} alt="" fetchPriority="high" />}
         <div className="drama-shade" />
         <div className="drama-head">
           <span className="drama-kicker"><Headphones size={14} /> Loading…</span>

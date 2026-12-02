@@ -36,6 +36,8 @@ async function open(who, viewport) {
   page.on("pageerror", (e) => errors.push(String(e)));
   // the test server has no AI key on purpose (the built-in guide answers), so /api/guide's 503 is expected
   page.on("console", (m) => { if (m.type() === "error" && !/favicon|WebSocket is closed|status of 503/.test(m.text())) errors.push(m.text()); });
+  // which address failed (the console message alone doesn't say): printed for diagnosis, not counted
+  page.on("response", (r) => { if (r.status() >= 400 && r.status() !== 503) console.log(`      (${who.first ?? ""} ${r.status()} ${r.request().method()} ${r.url().replace(/(apikey|token)=[^&]+/g, "$1=…").slice(0, 140)})`); });
   await page.goto(BASE + "/", { waitUntil: "networkidle2" });
   // sign in through the app's own dialog
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("bible:need-account", { detail: "signin" })));
@@ -149,6 +151,9 @@ try {
   await A.page.waitForSelector('textarea[aria-label="Message the Study Guide"]');
   await A.page.type('textarea[aria-label="Message the Study Guide"]', "add Ruth, Rahab and Matthew 1:5 to the study");
   await A.page.keyboard.press("Enter");
+  // changing a study other people share always needs Ann's own yes (Study Guide action policy, F12)
+  const asked = await until(() => A.page.evaluate(() => { const b = [...document.querySelectorAll(".ai-confirm button")].find((x) => x.textContent === "Allow"); if (!b) return false; b.click(); return true; }), 10000);
+  check("the Study Guide asks before changing the shared study", !!asked);
   const guided = await until(async () => { const s = await activeOf(A.page); return s && s.cards.length >= cardsBefore + 3 ? s : null; }, 15000);
   check("the Study Guide adds to the shared study Ann has open", !!guided && guided.id === sharedA.id && !!guided.shared, guided ? `${guided.cards.length} cards` : "nothing added");
   check("…without making a new private study", (await studio(A.page)).studies.length === studiesBefore);

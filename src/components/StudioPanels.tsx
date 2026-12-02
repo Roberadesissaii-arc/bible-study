@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { safeImageUrl } from "@/lib/safeUrl";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Link2, Trash2 } from "lucide-react";
 import { PassageText } from "./PassageText";
@@ -189,7 +190,7 @@ export function Inspector({ study, card, linkId, onSelect, startLink, onRemoved 
 
       {card.kind === "image" && (
         <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
-          {card.src && <img src={card.src} alt={card.text ?? ""} style={{ width: "100%", borderRadius: 14 }} />}
+          {safeImageUrl(card.src) && <img src={safeImageUrl(card.src)!} alt={card.text ?? ""} style={{ width: "100%", borderRadius: 14 }} />}
           <div><label className="lbl" htmlFor="ip-cap">Caption</label><input id="ip-cap" className="field" value={card.text ?? ""} onChange={(e) => updateCard(study.id, card.id, { text: e.target.value }, "cap:" + card.id)} /></div>
           {card.scene && <button className="btn sm" disabled={card.paint === "painting"} onClick={() => { void paintImageCard(study.id, card.id); toast("Painting a new picture…"); }}>{card.paint === "painting" ? "Painting…" : card.paint === "failed" ? "Try painting again" : "Paint it again"}</button>}
           {card.scene && <p className="tiny">Painted from: “{card.scene.slice(0, 220)}{card.scene.length > 220 ? "…" : ""}”</p>}
@@ -248,7 +249,7 @@ export function Outline({ study, selectedId, onSelect }: { study: Study; selecte
               <span className="chip">{c.kind === "passage" ? "Passage" : c.kind === "note" ? "My note" : c.kind === "person" ? "Person" : c.kind === "image" ? "Picture" : c.promptKind}</span>
               <span className="tiny o-pos">x {c.x}, y {c.y}</span>
             </div>
-            <div className="o-text">{c.kind === "passage" && c.ref ? <PassageText refValue={c.ref} max={2} showNumbers={false} /> : c.kind === "note" ? (note?.body || "") : c.kind === "person" ? (getCharacter(c.personId ?? "")?.title ?? "") : c.kind === "image" ? (c.src ? <img src={c.src} alt={c.text ?? ""} style={{ maxWidth: 280, borderRadius: 12 }} /> : "Painting…") : (c.text ?? "")}</div>
+            <div className="o-text">{c.kind === "passage" && c.ref ? <PassageText refValue={c.ref} max={2} showNumbers={false} /> : c.kind === "note" ? (note?.body || "") : c.kind === "person" ? (getCharacter(c.personId ?? "")?.title ?? "") : c.kind === "image" ? (safeImageUrl(c.src) ? <img src={safeImageUrl(c.src)!} alt={c.text ?? ""} style={{ maxWidth: 280, borderRadius: 12 }} /> : "Painting…") : (c.text ?? "")}</div>
             {rel.length > 0 && <ul className="o-rel">{rel.map((l) => <li key={l.id}>{l.from === c.id ? "→" : "←"} {linkText(study, l.from === c.id ? l.to : l.from)} — <strong>{l.label || "connected"}</strong> <span className="tiny">({l.type === "published" ? "published cross-reference" : "your connection"})</span></li>)}</ul>}
             <div className="o-actions" role="group" aria-label={`Move ${cardTitle(c, note?.title)}`}>
               <button className="icon-btn sm" aria-label="Move left" onClick={() => moveCard(study.id, c.id, c.x - 20, c.y)}><ArrowLeft size={14} /></button>

@@ -1,3 +1,11 @@
+/* While Instrument Serif downloads, Georgia stands in at the same width (measured: italic 77.6 %, upright 93.3 %) and line height (ascent and descent matched to Instrument Serif), so
+   accent words in headings never re-wrap when the real font arrives (a measured layout shift on Study Plans, F15). */
+@font-face { font-family: "Instrument Serif Fallback"; font-style: italic; src: local("Georgia Italic"), local("Georgia-Italic"), local("Georgia"); size-adjust: 77.6%; ascent-override: 127.6%; descent-override: 39.9%; line-gap-override: 0%; }
+/* The same for the interface font: Arial at Geist's measured width (+0.7 %) and line box (ascent 101, descent 30), so text
+   doesn't re-wrap when Geist arrives (Home's header moved 20–43 px depending on the day's plan title, N4). */
+@font-face { font-family: "Geist Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); size-adjust: 100.7%; ascent-override: 100.3%; descent-override: 29.8%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Serif Fallback"; font-style: normal; src: local("Georgia"); size-adjust: 93.3%; ascent-override: 95.4%; descent-override: 23.6%; line-gap-override: 0%; }
+
 /* Design tokens. The single saturated colour is --accent: change it here (or via brand.ts) and the whole UI follows. */
 :root {
   color-scheme: light;
@@ -7,6 +15,7 @@
   --accent-soft: color-mix(in srgb, var(--accent) 9%, #fff);
   --accent-tint: color-mix(in srgb, var(--accent) 14%, transparent);   /* scripture highlight */
   --accent-contrast: #fff;       /* text on the accent, as on LIMN coral */
+  --accent-fill: #e2103c;         /* the accent BEHIND small white text: 4.8:1 (WCAG AA). Set to var(--accent) to restore the brighter fill */
 
   --outer: #e7e7e7;
   --canvas: #f4f4f4;               /* workspace panel */
@@ -15,7 +24,7 @@
   --surface-3: #ebebeb;
   --ink: #171717;
   --ink-2: #5c5c5c;
-  --ink-3: #6e6e6e;
+  --ink-3: #666666;               /* 4.8:1 on --surface-3 (was #6e6e6e, 4.3:1) */
   --line: #e8e8e8;
   --line-strong: #d6d6d6;
   --line-ctl: #8c8c8c;
@@ -28,8 +37,8 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -18px rgba(0, 0, 0, 0.16);
   --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.06), 0 28px 60px -18px rgba(0, 0, 0, 0.3);
 
-  --font-ui: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Instrument Serif Fallback", "Iowan Old Style", Georgia, serif;
   --font-read: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
 
   /* shared layout tracks */

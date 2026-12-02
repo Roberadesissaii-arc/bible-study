@@ -33,6 +33,13 @@ export function supabaseRuntime(url: string, serviceKey: string): Runtime {
         await new Promise((ok) => setTimeout(ok, 1500 * 2 ** attempt));
       }
     },
+    async signedUrl(path, seconds) {
+      const { data, error } = await media().createSignedUrl(path, seconds);
+      return error || !data?.signedUrl ? null : data.signedUrl;
+    },
+    async remove(paths) {
+      for (let i = 0; i < paths.length; i += 500) { const { error } = await media().remove(paths.slice(i, i + 500)); if (error) throw error; }
+    },
     async has(path) {
       const slash = path.lastIndexOf("/"), dir = path.slice(0, slash), name = path.slice(slash + 1);
       const { data } = await media().list(dir, { search: name, limit: 1 });
@@ -73,6 +80,7 @@ export function supabaseRuntime(url: string, serviceKey: string): Runtime {
         daily: { guide: Number(p.guide_daily), voiceChars: Number(p.voice_chars_daily), pictures: Number(p.pictures_daily) },
         perMinute: { guide: Number(p.guide_per_minute), voiceChars: Number(p.voice_per_minute), pictures: Number(p.pictures_per_minute) },
       };
+      if (limitCache.size > 10_000) for (const [k, v] of limitCache) if (v.until <= Date.now()) limitCache.delete(k); // never grows without bound
       limitCache.set(uid, { value, until: Date.now() + 60_000 }); // plan changes apply within a minute
       return value;
     },
@@ -80,6 +88,20 @@ export function supabaseRuntime(url: string, serviceKey: string): Runtime {
       const { data, error } = await db.rpc("increment_usage", { p_user: uid, p_day: day, p_field: COLUMN[field], p_amount: amount });
       if (error) throw error;
       return toUsage(data as Record<string, number>);
+    },
+    async consume(uid, day, field, amount, limit) {
+      const { data, error } = await db.rpc("consume_usage", { p_user: uid, p_day: day, p_field: COLUMN[field], p_amount: amount, p_limit: limit });
+      if (error) throw error;
+      return data === null || data === undefined ? null : Number(data);
+    },
+    async reserve(key, amount, limit) {
+      const { data, error } = await db.rpc("budget_reserve", { p_key: key, p_amount: Math.ceil(amount), p_limit: Math.floor(limit) });
+      if (error) throw error;
+      return data === null || data === undefined ? null : Number(data);
+    },
+    async adjust(key, delta) {
+      const { error } = await db.rpc("budget_adjust", { p_key: key, p_delta: Math.round(delta) });
+      if (error) throw error;
     },
     async usage(uid, day) {
       const { data } = await db.from("usage_daily").select("guide, voice_chars, pictures").eq("user_id", uid).eq("day", day).maybeSingle();

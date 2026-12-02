@@ -9,6 +9,7 @@ import { autoConnect } from "@/lib/autoconnect";
 import { ensureIndex, getPassage, searchVerses } from "@/lib/corpus";
 import { formatRef, parseRef, refToPath, type Ref } from "@/lib/refs";
 import { addNote } from "@/lib/store";
+import { guideMayPress } from "./guard";
 import { activeStudy, addImageCard, addLink, addPassageCard, addPersonCard, addPromptCard, ensureActiveStudy, paintImageCard, newStudy, openStudy, renameStudy, studioStore, type PromptKind } from "@/lib/studio";
 import { arrangeStudy, fitStudio, pruneLinks } from "@/lib/arrange";
 import { addMyPlan, paintCover } from "@/lib/myPlans";
@@ -351,6 +352,9 @@ export async function runTool(name: string, rawArgs: string, ctx: RunCtx): Promi
       const el = findOnPage(s("text"));
       const target = el?.closest<HTMLElement>("button, a, [role=tab], summary") ?? null;
       if (!target) return { ok: false, label: `Couldn’t find “${s("text")}” to press`, result: "No button, tab or link with that text." };
+      // only approved, harmless targets (F12): destructive or outward-facing controls need the person's own tap
+      const allowed = guideMayPress(target, `${target.getAttribute("aria-label") ?? ""} ${target.innerText ?? ""}`);
+      if (!allowed.ok) return { ok: false, label: `Left “${s("text")}” for you to press`, result: `Not pressed: ${allowed.reason} Tell the user where it is (point_at) and let them decide.` };
       target.scrollIntoView({ block: "center", behavior: "smooth" });
       await sleep(300);
       await aiDraw({ targets: () => [target.getBoundingClientRect()], style: "circle", note: "" });

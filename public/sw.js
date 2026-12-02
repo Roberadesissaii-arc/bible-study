@@ -4,7 +4,8 @@
 // The page itself is network-first (a new build shows at once); only when offline does the cached shell answer.
 // It also shows phone notifications (push) and opens the page a notification points to.
 // Bump VERSION to drop every old cache.
-const VERSION = "v1";
+// v2: drops any v1 asset cache, which could hold an HTML page saved under a script's name (audit F02)
+const VERSION = "v2";
 const SHELL = `bs-shell-${VERSION}`;
 const ASSETS = `bs-assets-${VERSION}`;
 const MAX_ASSETS = 160;
@@ -19,7 +20,10 @@ self.addEventListener("install", (event) => {
       // the hashed scripts, styles and fonts the shell names (immutable: their name changes with their content)
       const files = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
       const assets = await caches.open(ASSETS);
-      await assets.addAll([...new Set(files)]).catch(() => {});
+      for (const f of new Set(files)) {
+        const r = await fetch(f, { cache: "no-cache" }).catch(() => null);
+        if (r && cacheableAsset(f, r)) await assets.put(f, r);
+      }
     }
     await cache.addAll(["/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png"]).catch(() => {});
     await self.skipWaiting();
@@ -32,6 +36,16 @@ self.addEventListener("activate", (event) => {
     await self.clients.claim();
   })());
 });
+
+/** only real scripts, styles, fonts and pictures are kept: never an HTML page or an error answered for a missing file */
+function cacheableAsset(path, res) {
+  if (!res.ok || res.status !== 200 || res.type !== "basic") return false;
+  const type = (res.headers.get("content-type") || "").toLowerCase();
+  if (type.includes("text/html")) return false;
+  if (path.endsWith(".js") || path.endsWith(".mjs")) return type.includes("javascript");
+  if (path.endsWith(".css")) return type.includes("text/css");
+  return type.startsWith("font/") || type.startsWith("image/") || type.startsWith("application/json") || type.startsWith("application/manifest+json") || type.startsWith("application/font");
+}
 
 const never = (url, req) =>
   url.pathname.startsWith("/api/") || /\.(mp3|m4a|wav|ogg|webm|mp4)$/i.test(url.pathname) ||
@@ -65,7 +79,7 @@ self.addEventListener("fetch", (event) => {
       const hit = await cache.match(req);
       if (hit) return hit;
       const res = await fetch(req);
-      if (res.ok && res.type === "basic") {
+      if (cacheableAsset(url.pathname, res)) {
         const copy = res.clone();
         event.waitUntil((async () => {
           await cache.put(req, copy);

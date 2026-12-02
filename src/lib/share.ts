@@ -15,7 +15,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { getAccount, subscribeAccount, type Account } from "./account";
 import { libraryStore } from "./store";
-import { applyRemoteDoc, docOf, merge3, openStudy, sameDoc, studioStore, type Card, type Doc, type Study } from "./studio";
+import { applyRemoteDoc, docOf, isOwnNoteCard, merge3, openStudy, sameDoc, studioStore, type Card, type Doc, type Study } from "./studio";
 
 /* ── public state ── */
 export interface Member { uid: string; name: string; role: "owner" | "editor"; online: boolean; color: string; me: boolean; card: string | null; photo: string | null }
@@ -43,7 +43,11 @@ export const displayName = (a: Account) => (a.name || (a.email ? a.email.split("
 
 /* ── the engine ── */
 type Base = { doc: Doc; version: number };
-type Row = { id: string; owner_id: string; data: Doc; version: number };
+type Row = { id: string; owner_id: string; data: Doc; version: number; live_key?: string };
+/** the columns read for a shared study; live_key names its private live channel (rotated when someone leaves, F09) */
+let COLS = "id, owner_id, data, version, live_key";
+/** a cursor or drag position from another browser: finite numbers in a sane range, or null (anything else is ignored) */
+export const livePos = (v: unknown): number | null | undefined => (v === null ? null : typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e6 ? v : undefined);
 let api: Engine | null = null;
 const clean = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const studyOf = (id: string) => studioStore.get().studies.find((s) => s.id === id);
@@ -57,7 +61,10 @@ class Engine {
   private again = new Set<string>();
   private unsubs: (() => void)[] = [];
   private channel: RealtimeChannel | null = null;
-  private room: { id: string; ch: RealtimeChannel } | null = null;
+  private room: { id: string; key: string; ch: RealtimeChannel } | null = null;
+  /** each shared study's current live key (from its row); a new key means: leave the old channel, join the new one */
+  private keys = new Map<string, string>();
+  private keyLookups = new Set<string>();
   private roles = new Map<string, "owner" | "editor">();
   private names = new Map<string, Map<string, { name: string; role: "owner" | "editor" }>>();
   private watching = "";
@@ -99,8 +106,11 @@ class Engine {
     const ids = [...this.roles.keys()];
     const rows: Row[] = [];
     for (let i = 0; i < ids.length; i += 50) {
-      const { data } = await this.db.from("shared_studies").select("id, owner_id, data, version").in("id", ids.slice(i, i + 50));
-      rows.push(...((data ?? []) as Row[]));
+      const first = await this.db.from("shared_studies").select(COLS).in("id", ids.slice(i, i + 50));
+      let data = first.data;
+      // a database without the hardening migration has no live_key: read without it (and use the old channel name)
+      if (first.error?.code === "42703" && COLS.includes("live_key")) { COLS = "id, owner_id, data, version"; data = (await this.db.from("shared_studies").select(COLS).in("id", ids.slice(i, i + 50))).data; }
+      rows.push(...((data ?? []) as unknown as Row[]));
     }
     for (const r of rows) this.reconcile(r);
     for (const s of studioStore.get().studies.filter((x) => x.shared && !this.roles.has(x.id))) this.dropped(s.id);
@@ -109,6 +119,7 @@ class Engine {
 
   /** bring the local copy of a shared study in line with the shared row */
   private reconcile(r: Row) {
+    if (typeof r.live_key === "string") this.setKey(r.id, r.live_key);
     const role = this.roles.get(r.id) ?? (r.owner_id === this.uid ? "owner" : "editor");
     const remote = toDoc(r.data), b = this.base.get(r.id), local = studyOf(r.id);
     const shared = { role, ownerId: r.owner_id };
@@ -129,6 +140,13 @@ class Engine {
     }
     this.saveBase();
     this.maybeSave(r.id);
+  }
+
+  /** a (new) live key for a study: if its channel is open under an old key, move to the new channel */
+  private setKey(id: string, key: string) {
+    if (this.keys.get(id) === key) return;
+    this.keys.set(id, key);
+    if (this.room?.id === id && this.room.key !== key) { const ch = this.room.ch; this.room = null; void this.db.removeChannel(ch); this.syncRoom(); }
   }
 
   /** no longer in this study (removed, left, or the owner stopped sharing) */
@@ -172,10 +190,11 @@ class Engine {
   }
 
   async fetchOne(id: string) {
-    const { data, error } = await this.db.from("shared_studies").select("id, owner_id, data, version").eq("id", id).maybeSingle();
+    let { data, error } = await this.db.from("shared_studies").select(COLS).eq("id", id).maybeSingle();
+    if (error?.code === "42703" && COLS.includes("live_key")) { COLS = "id, owner_id, data, version"; ({ data, error } = await this.db.from("shared_studies").select(COLS).eq("id", id).maybeSingle()); }
     if (error) return;
     if (!data) { this.dropped(id); return; }
-    this.reconcile(data as Row);
+    this.reconcile(data as unknown as Row);
   }
 
   private async loadMembers(id: string) {
@@ -192,7 +211,9 @@ class Engine {
     const notes = new Map(libraryStore.get().notes.map((n) => [n.id, n]));
     let changed = false;
     const cards = s.cards.map((c): Card => {
-      if (c.kind !== "note" || !c.noteId || (c.noteBy && c.noteBy !== this.uid)) return c;
+      if (c.kind !== "note" || !c.noteId) return c;
+      // only my own cards: already marked as mine, or made on this device (F33: a card that just names my note id is ignored)
+      if (c.noteBy ? c.noteBy !== this.uid : !isOwnNoteCard(c.id)) return c;
       const n = notes.get(c.noteId);
       if (!n) return c;
       if (c.noteTitle === n.title && c.noteBody === n.body && c.noteBy === this.uid && c.noteByName === this.name) return c;
@@ -222,7 +243,9 @@ class Engine {
     if (ids.length) {
       const list = ids.join(","); // study ids are letters, digits and _ only
       ch.on("postgres_changes", { event: "UPDATE", schema: "public", table: "shared_studies", filter: `id=in.(${list})` }, (p) => {
-        const n = p.new as { id: string; version: number };
+        const n = p.new as { id: string; version: number; live_key?: string };
+        // someone left or was removed: the study's live channel moved; follow it
+        if (typeof n.live_key === "string") this.setKey(n.id, n.live_key);
         const b = this.base.get(n.id);
         if (!b || n.version > b.version) void this.fetchOne(n.id);
       });
@@ -236,37 +259,52 @@ class Engine {
   private syncRoom() {
     const st = studioStore.get();
     const open = st.studies.find((s) => s.id === st.activeId && s.shared && !s.deletedAt)?.id ?? null;
-    if ((this.room?.id ?? null) === open || this.stopped) return;
+    const legacy = !COLS.includes("live_key");
+    const key = open ? this.keys.get(open) : undefined;
+    if (this.stopped || ((this.room?.id ?? null) === open && (!open || legacy || this.room?.key === key))) return;
     if (this.room) { const old = this.room.id; void this.db.removeChannel(this.room.ch); this.room = null; setLive(old, { cursors: [], drags: {} }); this.paintMembers(old); }
     if (!open) return;
-    const ch = this.db.channel(`study-live:${open}`, { config: { presence: { key: this.uid }, broadcast: { self: false } } });
+    // the live key comes with the study's row; look it up once if it isn't known yet
+    if (!legacy && !key) { if (!this.keyLookups.has(open)) { this.keyLookups.add(open); void this.fetchOne(open).finally(() => { this.keyLookups.delete(open); this.syncRoom(); }); } return; }
+    // a private channel named with the study's current live key: Realtime lets in only current members, and the key
+    // changes whenever someone leaves or is removed (F09). Without the hardening migration: the old public name.
+    const ch = legacy
+      ? this.db.channel(`study-live:${open}`, { config: { presence: { key: this.uid }, broadcast: { self: false } } })
+      : this.db.channel(`study-live:${open}:${key}`, { config: { private: true, presence: { key: this.uid }, broadcast: { self: false } } });
+    const isMember = (uid: unknown) => typeof uid === "string" && uid !== this.uid && (this.names.get(open)?.has(uid) ?? false);
     const cursors = new Map<string, Cursor & { at: number }>();
     const showCursors = () => setLive(open, { cursors: [...cursors.values()].filter((c) => Date.now() - c.at < 30_000) });
     ch.on("presence", { event: "sync" }, () => this.paintMembers(open));
     ch.on("presence", { event: "leave" }, ({ key }) => { cursors.delete(key); showCursors(); const d = { ...(live.get(open)?.drags ?? {}) }; for (const [k, v] of Object.entries(d)) if (v.uid === key) delete d[k]; setLive(open, { drags: d }); this.paintMembers(open); });
     ch.on("broadcast", { event: "cursor" }, ({ payload }) => {
-      const p = payload as { uid: string; x: number | null; y: number | null };
-      if (!p?.uid || p.uid === this.uid) return;
-      if (p.x == null || p.y == null) cursors.delete(p.uid);
-      else cursors.set(p.uid, { uid: p.uid, x: p.x, y: p.y, at: Date.now(), name: this.names.get(open)?.get(p.uid)?.name ?? "Someone", color: colorFor(p.uid, this.uid) });
+      const p = payload as { uid: string; x: unknown; y: unknown };
+      if (!isMember(p?.uid)) return; // never draw a cursor for someone who isn't in the study
+      const x = livePos(p.x), y = livePos(p.y);
+      if (x === undefined || y === undefined) return; // not a position: ignore
+      if (x === null || y === null) cursors.delete(p.uid);
+      else cursors.set(p.uid, { uid: p.uid, x, y, at: Date.now(), name: this.names.get(open)?.get(p.uid)?.name ?? "Someone", color: colorFor(p.uid, this.uid) });
       showCursors();
     });
     ch.on("broadcast", { event: "drag" }, ({ payload }) => {
-      const p = payload as { uid: string; card: string; x: number | null; y: number | null };
-      if (!p?.card || p.uid === this.uid) return;
+      const p = payload as { uid: string; card: unknown; x: unknown; y: unknown };
+      // only a card that is in this study, moved by a member, to a real position
+      if (typeof p?.card !== "string" || !isMember(p.uid) || !studyOf(open)?.cards.some((c) => c.id === p.card)) return;
+      const x = livePos(p.x), y = livePos(p.y);
+      if (x === undefined || y === undefined) return;
       const d = { ...(live.get(open)?.drags ?? {}) };
-      if (p.x == null || p.y == null) delete d[p.card]; else d[p.card] = { x: p.x, y: p.y, uid: p.uid };
+      if (x === null || y === null) delete d[p.card]; else d[p.card] = { x, y, uid: p.uid };
       setLive(open, { drags: d });
     });
     ch.subscribe((status) => { if (status === "SUBSCRIBED") void ch.track({ name: this.name, card: null, photo: this.photo }); });
-    this.room = { id: open, ch };
+    this.room = { id: open, key: key ?? "", ch };
     void this.loadMembers(open);
   }
 
   private paintMembers(id: string) {
     const names = this.names.get(id) ?? new Map();
     const pres = this.room?.id === id ? (this.room.ch.presenceState() as Record<string, { name?: string; card?: string | null; photo?: string | null }[]>) : {};
-    const ids = new Set([...names.keys(), ...Object.keys(pres)]);
+    // the member list from the database decides who is in the study; presence only says who of them is here now
+    const ids = new Set([...names.keys(), ...(names.size ? [] : Object.keys(pres).filter((k) => k === this.uid))]);
     const members: Member[] = [...ids].map((uid) => ({
       uid, me: uid === this.uid,
       name: uid === this.uid ? this.name : names.get(uid)?.name ?? pres[uid]?.[0]?.name ?? "Someone",
@@ -299,6 +337,7 @@ class Engine {
       studioStore.set((st) => ({ ...st, studies: st.studies.map((x) => (x.id === id ? { ...x, cards, shared: { role: "owner", ownerId: this.uid } } : x)) }));
     }
     await this.loadMembers(id);
+    await this.fetchOne(id); // its live key
     this.watch(); this.syncRoom();
     return data as string;
   }

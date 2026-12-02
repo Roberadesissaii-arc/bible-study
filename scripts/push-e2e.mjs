@@ -21,9 +21,13 @@ const rows = async () => (await admin.from("push_subscriptions").select("endpoin
 // start from a clean table on the local stack (fake addresses left by push-test.mjs would be counted)
 await admin.from("push_subscriptions").delete().neq("endpoint", "");
 const before = (await rows()).length;
-const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--no-sandbox"] });
-await browser.defaultBrowserContext().overridePermissions(app, ["notifications"]);
-const page = await browser.newPage();
+// BROWSER_URL: use an Edge that is already running with a profile of its own (e.g. --remote-debugging-port=9444), for
+// when puppeteer cannot launch Edge itself (a pending Edge update makes the launch exit at once); otherwise launch one
+const shared = !!process.env.BROWSER_URL;
+const browser = shared ? await puppeteer.connect({ browserURL: process.env.BROWSER_URL }) : await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--no-sandbox"] });
+const ctx = browser.defaultBrowserContext(); // push needs a normal (not incognito) context: give BROWSER_URL a browser of its own
+await ctx.overridePermissions(app, ["notifications"]);
+const page = await ctx.newPage();
 await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
@@ -35,6 +39,9 @@ await wait(1500);
 const sw = () => page.$('input[aria-label="Notifications"]');
 ok("Profile shows the Notifications switch", !!(await sw()));
 ok("it starts off and is enabled", await page.$eval('input[aria-label="Notifications"]', (i) => !i.checked && !i.disabled).catch(() => false));
+// the floating bottom menu bar covers the end of the page on a 390 × 844 phone: scroll the switch up first, as a person would
+await (await sw()).evaluate((e) => e.scrollIntoView({ block: "center" }));
+await wait(300);
 await (await sw()).click();
 let on = false;
 for (let i = 0; i < 40 && !on; i++) { await wait(500); on = await page.$eval('input[aria-label="Notifications"]', (i) => i.checked).catch(() => false); }
@@ -66,6 +73,6 @@ for (let i = 0; i < 20 && !off; i++) { await wait(500); off = await page.$eval('
 ok("turning it off removes the device", off && (await rows()).length === before);
 ok("the browser's subscription is gone too", await page.evaluate(async () => !(await (await navigator.serviceWorker.ready).pushManager.getSubscription())));
 ok("no page errors", errors.length === 0, errors.join(" | "));
-await browser.close();
+if (shared) { await page.close(); await browser.disconnect(); } else await browser.close();
 console.log(`\n${pass}/${pass + fail} checks passed`);
 process.exit(fail ? 1 : 0);

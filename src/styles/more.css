@@ -18,7 +18,7 @@
 .plan-banner { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: var(--gap); flex-wrap: wrap; background: var(--graphite); color: #fff; border-radius: 28px; }
 .plan-banner .muted { color: #bdbdb9; }
 .plan-banner h2 { font-size: 22px; letter-spacing: -0.03em; }
-.plan-banner.done { background: var(--accent); color: var(--accent-contrast); }
+.plan-banner.done { background: var(--accent-fill); color: var(--accent-contrast); }
 .plan-banner.done .muted { color: #ffe1e7; }
 .plan-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--gap); align-items: start; }
 
@@ -223,3 +223,10 @@
   .imap-pin.on .lab { top: calc(100% + 4px); left: 50%; right: auto; transform: translateX(-50%); }
 
 }
+
+/* The "more" arrow sat on the list's last visible row, covering question numbers in Practice and a key passage on a
+   person's page (audit F32). It now has its own strip under the list, so it never covers anything tappable; the fade
+   still shows that the list goes on. */
+.scroll-area.has-more { padding-bottom: 44px; }
+.scroll-area.has-more .scroll-hint { bottom: 4px; }
+.scroll-area.has-more::after { bottom: 44px; height: 48px; }

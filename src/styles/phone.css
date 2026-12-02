@@ -65,7 +65,7 @@
   .tabbar > :is(a[aria-current="page"], button.on) { color: var(--accent); }
   .tabbar > :is(a, button):focus-visible { outline: none; }
   .tabbar > :is(a, button):focus-visible .tb-ic { box-shadow: 0 0 0 2px #fff; }
-  .app.has-tabs .page { padding-bottom: calc(var(--tab-space) + 22px); }
+  .app.has-tabs .page { padding-bottom: calc(var(--tab-space) + 22px); scroll-padding-top: var(--top-h); scroll-padding-bottom: calc(var(--tab-space) + 12px); } /* N3: focus and scrollIntoView keep controls clear of the bars */
   .app.has-tabs .page.flush { padding-bottom: var(--tab-space); }
   .app.has-tabs .action-bar { bottom: calc(var(--tab-space) + 10px); }
   .app.has-tabs ~ .toasts { bottom: calc(var(--tab-space) + 14px); }
@@ -119,7 +119,7 @@
   .ov-sc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 116px; padding: 16px; border-radius: 22px; color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(21,21,21,.03), 0 10px 28px -18px rgba(21,21,21,.14); }
   .ov-sc:hover, .ov-sc:active { text-decoration: none; }
   .ov-sc:active { transform: scale(.98); }
-  .ov-sc-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: var(--accent); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .ov-sc-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: var(--accent-fill); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
   .ov-sc-tx { display: grid; gap: 2px; margin-top: auto; }
   .ov-sc-tx b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.015em; }
   .ov-sc-tx small { font-size: 12.5px; color: var(--ink-2); }
@@ -134,8 +134,8 @@
   .ov-sc-live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: sc-live 1.6s ease-in-out infinite; }
   .ov-grid > .ov-studio { display: none; }
   /* the Practice queue keeps its white card; its numbers and its Practise button are pink */
-  .ov-queue .ov-n { color: #fff; background: var(--accent); }
-  .ov-queue .ov-pill.dark { color: #fff; background: var(--accent); }
+  .ov-queue .ov-n { color: #fff; background: var(--accent-fill); }
+  .ov-queue .ov-pill.dark { color: #fff; background: var(--accent-fill); }
   /* books: one row that scrolls sideways instead of four rows of tall covers */
   /* exactly two books wide (it no longer bleeds into the card's padding, where half a third book showed), with 4 px of
      room all round so the pink ring on the book being read isn't clipped by the scroll area */
@@ -336,7 +336,7 @@
   .people-filter button span { margin: 0; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); }
   .people-filter button[aria-selected="true"] { color: #fff; background: var(--graphite); }
   .people-filter button[aria-selected="true"]::after { display: none; }
-  .people-filter button[aria-selected="true"] span { color: #fff; background: var(--accent); }
+  .people-filter button[aria-selected="true"] span { color: #fff; background: var(--accent-fill); }
 
   /* ── People: the "in their words" quotes kept their content width and pushed the page sideways at 360 px ── */
   .speaks { grid-template-columns: minmax(0, 1fr); }
@@ -382,7 +382,7 @@
 .me-page > * { width: min(100%, 640px); margin-left: auto; margin-right: auto; }
 .me-hero { display: grid; justify-items: center; gap: 10px; margin-bottom: 24px; padding: 28px 20px 24px; border-radius: 26px; text-align: center; color: #fff;
   background: radial-gradient(120% 120% at 100% 0%, #2a0d14 0%, #151515 50%, #0f0f0f 100%); }
-.me-av { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; font-size: 34px; font-weight: 650; color: #fff; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+.me-av { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; font-size: 34px; font-weight: 650; color: #fff; background: var(--accent-fill); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
 .me-av img { width: 100%; height: 100%; object-fit: cover; }
 .me-who { display: grid; gap: 3px; }
 .me-who strong { font-size: 23px; font-weight: 650; letter-spacing: -0.025em; }
@@ -430,5 +430,12 @@
 .pk-chs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 8px; }
 .pk-chs button { height: 52px; border-radius: 16px; background: var(--surface-2); color: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pk-chs button:active { background: var(--surface-3); }
-.pk-chs button.on { background: var(--accent); color: var(--accent-contrast); }
+.pk-chs button.on { background: var(--accent-fill); color: var(--accent-contrast); }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { .overlay > .dialog { animation: none; } }
+
+/* Study together panel on phones: it hung from the button's left edge and ran 66 px off the right of a 390 px screen
+   (together-e2e "the panel fits a phone screen", failing before the remediation too). Pinned inside the screen instead. */
+@media (max-width: 600px) {
+  /* a sheet above the bottom menu bar, like the app's other phone sheets, so it never covers its own button */
+  .st-team-pop, .st-team-pop.st-connected { position: fixed; top: auto; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); width: auto; max-height: calc(100dvh - 220px); overflow-y: auto; scrollbar-width: none; z-index: 60; }
+}

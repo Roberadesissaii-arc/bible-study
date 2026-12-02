@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "dev:https": "vite --mode https --host 0.0.0.0 --port 5443 --strictPort",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/precompress.mjs dist",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc -b",
-    "lint": "eslint src tests scripts",
+    "lint": "eslint .",
     "test": "vitest run",
     "import:web": "node scripts/import-webp.mjs",
     "e2e": "node scripts/e2e.mjs",
@@ -25,7 +25,9 @@
     "huddle:sounds": "tsx --tsconfig tsconfig.app.json scripts/huddle-sounds.ts",
     "db:test": "node scripts/db-test.mjs",
     "cinema:script": "tsx --tsconfig tsconfig.app.json scripts/cinema/script-doc.ts",
-    "push": "tsx --tsconfig tsconfig.app.json scripts/push.mts"
+    "push": "tsx --tsconfig tsconfig.app.json scripts/push.mts",
+    "test:server": "node scripts/server-smoke.mjs",
+    "test:process": "node scripts/process-safety-test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

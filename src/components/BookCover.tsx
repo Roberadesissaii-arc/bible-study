@@ -11,12 +11,15 @@ export const coverSrc = (book: string, size: "thumb" | "full" = "thumb") => {
 };
 
 /** Book artwork with the title always drawn by the app at the top, on a legible gradient. */
-export function BookCover({ book, size = "thumb", title = true, className = "", children }: { book: string; size?: "thumb" | "full"; title?: boolean; className?: string; children?: ReactNode }) {
+/** priority: the page's main picture (Home's hero): loaded at once and first, the small copy on narrow screens (F15) */
+export function BookCover({ book, size = "thumb", title = true, className = "", children, priority = false, sizes }: { book: string; size?: "thumb" | "full"; title?: boolean; className?: string; children?: ReactNode; priority?: boolean; sizes?: string }) {
   const b = getBook(book);
   const src = coverSrc(book, size);
   return (
     <div className={`cover ${className}`}>
-      {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={FOCUS[MAP[book]] ? { objectPosition: FOCUS[MAP[book]] } : undefined} /> : <div className="cover-blank" />}
+      {src ? <img src={src} alt="" loading={priority ? "eager" : "lazy"} decoding={priority ? "sync" : "async"} fetchPriority={priority ? "high" : "auto"}
+        srcSet={size === "full" && sizes ? `${coverSrc(book, "thumb")} 640w, ${src} 1600w` : undefined} sizes={size === "full" ? sizes : undefined}
+        draggable={false} style={FOCUS[MAP[book]] ? { objectPosition: FOCUS[MAP[book]] } : undefined} /> : <div className="cover-blank" />}
       <div className="cover-shade" aria-hidden />
       {title && b && (
         <div className="cover-title">

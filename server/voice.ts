@@ -4,10 +4,15 @@
 //   GET  /api/voice/<hash>.mp3                → the audio
 // Keys stay on the server (.env.local) and are never logged or sent to the page.
 // Fish: the model is always sent in the `model` header (without it Fish Audio bills its paid model).
-// Protections: same-origin only, a length limit, a per-minute rate limit, daily character caps recorded on disk,
-// and one request per text at a time. Audio is cached in .data/voice/ (git-ignored) by a hash of voice+settings+text.
+// Protections: same-origin only, signed-in real accounts when hosted, a length limit, the per-person burst and daily
+// character quota (atomic), site-wide budgets reserved before every paid request (server/budget.ts: live ElevenLabs clips
+// have their OWN monthly budget and key, ELEVENLABS_LIVE_MONTHLY_CHARS / ELEVENLABS_LIVE_API_KEY, default off, so they
+// can never use the credits Bible Cinema production relies on), and one request per text at a time. Audio is cached in .data/voice/ (git-ignored) by a hash of voice+settings+text.
 import { createHash } from "node:crypto";
-import { admit, readText, runtime, today } from "./runtime";
+import { admit, runtime, today } from "./runtime";
+import { bodyError, readBody, sendBuffer, sendJson } from "./http";
+import { budgetEnabled, release, reserve, settle, tokensOf, type Reservation } from "./budget";
+import { screen } from "./moderation";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { voiceSlot, type VoiceKind } from "../src/content/voices";
 
@@ -17,7 +22,7 @@ const ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 /** Eleven v4: ElevenLabs' most expressive model; it follows delivery directions in square brackets ([sighs], [softly]…). */
 export const ELEVEN_MODEL = "eleven_v4";
 /** ElevenLabs Starter is ~44k characters a month, so it is rationed per day; Fish takes over beyond that. */
-const MAX_TEXT = 5000, DAILY_CHARS = 250_000, ELEVEN_DAILY = 12_000;
+const MAX_TEXT = 5000;
 const HASH = /^[a-f0-9]{24}\.mp3$/;
 
 /** Who narrates what: voices from the account's library, each with delivery suited to the job. */
@@ -33,10 +38,7 @@ export const NARRATORS: Record<"intro" | "session" | "guide", Narrator> = {
   guide: { voice: "DODLEQrClDo8wCz460ld", name: "Lauren", settings: { stability: 0.5, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true, speed: 1.0 } },
 };
 
-const json = (res: ServerResponse, status: number, o: unknown) => { res.statusCode = status; res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
-const body = (req: IncomingMessage) => readText(req, 40_000);
-const hits = new Map<string, number[]>();
-const limited = (who: string) => { const now = Date.now(), r = (hits.get(who) ?? []).filter((t) => now - t < 60_000); if (r.length >= 12) return true; r.push(now); hits.set(who, r); return false; };
+const json = sendJson;
 type Ledger = { day: string; chars: number; eleven?: number; elevenOff?: string };
 const readLedger = async (): Promise<Ledger> => { const l = await runtime().record<Ledger>("voice-ledger"); return l?.day === today() ? l : { day: today(), chars: 0, eleven: 0 }; };
 const writeLedger = (l: Ledger) => runtime().saveRecord("voice-ledger", l);
@@ -113,14 +115,21 @@ export function buildEleven(text: string, key: string, role: Role) {
   };
 }
 
+/** F06: live clips use only their own ElevenLabs key, and only with a live budget set. The Bible Cinema key
+ *  (ELEVENLABS_API_KEY) is never a fallback, so live listening can't draw on the Cinema allowance. */
+export function liveElevenKey(env: Record<string, string | undefined>): string | undefined {
+  return budgetEnabled(env as Record<string, string>, "eleven-live") ? env.ELEVENLABS_LIVE_API_KEY?.trim() || undefined : undefined;
+}
+
 async function speak(req: IncomingMessage, res: ServerResponse, env: Record<string, string>) {
   const fishKey = env.FISH_API_KEY?.trim(), fishVoice = env.FISH_VOICE_ID?.trim(), fishModel = env.FISH_TTS_MODEL?.trim() || FREE_MODEL;
-  const elevenKey = env.ELEVENLABS_API_KEY?.trim();
-  const fishOk = !!(fishKey && fishVoice);
+  // live clips use their own ElevenLabs key and monthly budget (never the Bible Cinema allowance); zero budget = Fish only
+  const elevenKey = liveElevenKey(env);
+  const fishOk = !!(fishKey && fishVoice) && budgetEnabled(env, "fish-live");
   if (!elevenKey && !fishOk) return json(res, 503, { error: "not_configured" });
-  if (limited(req.socket.remoteAddress ?? "local")) return json(res, 429, { error: "rate_limited" });
   let input: { text?: unknown; role?: unknown; persona?: unknown; mode?: unknown; context?: unknown };
-  try { input = JSON.parse(await body(req)); } catch { return json(res, 400, { error: "bad_json" }); }
+  try { input = JSON.parse(await readBody(req, 40_000)); } catch (e) { return e instanceof SyntaxError ? json(res, 400, { error: "bad_json" }) : bodyError(res, e); }
+  if (!input || typeof input !== "object") return json(res, 400, { error: "bad_request" });
   const text = typeof input.text === "string" ? input.text.replace(/\s+/g, " ").trim() : "";
   const role: Role = isRole(input.role) ? input.role : "session";
   // who is speaking (name and title), to brief the voice director; plain words only
@@ -129,27 +138,30 @@ async function speak(req: IncomingMessage, res: ServerResponse, env: Record<stri
   const mode: Mode = input.mode === "says" ? "says" : "story";
   const context = typeof input.context === "string" ? input.context.replace(/\s+/g, " ").slice(0, 900) : "";
   if (text.length < 2 || text.length > MAX_TEXT) return json(res, 400, { error: "bad_text" });
+  // screened before anything is counted or paid for (F13); Scripture's own words always pass
+  const verdict = screen(text, "voice");
+  if (!verdict.ok) return json(res, 422, { error: "content_not_allowed", reason: verdict.reason });
 
   // the same text in the same voice is made once: an ElevenLabs copy first, then a Fish copy
   const elevenFile = elevenFileFor(text, role, mode);
   const fishFile = hashName(`${fishModel}|${fishVoice}|${text}`);
   if (await stored(elevenFile)) return json(res, 200, { url: `/api/voice/${elevenFile}`, cached: true });
   // something new to make: check who is asking and that they have room today
-  const ok = await admit(req, "voiceChars", text.length);
+  const ok = await admit(req, "voiceChars", text.length, env);
   if ("error" in ok) return json(res, ok.status, { error: ok.error });
   const ledger = await readLedger();
-  const useEleven = !!elevenKey && ledger.elevenOff !== today() && (ledger.eleven ?? 0) + text.length <= ELEVEN_DAILY;
+  const useEleven = !!elevenKey && ledger.elevenOff !== today();
   // an older Fish copy is used only when ElevenLabs can't make this one now
   if (!useEleven && (await stored(fishFile))) return json(res, 200, { url: `/api/voice/${fishFile}`, cached: true });
   const file = useEleven ? elevenFile : fishFile;
   let job = pending.get(file);
   if (!job) {
-    const first: Promise<Out> = useEleven ? makeEleven(text, file, elevenKey!, role, env, persona, mode, context) : fishOk ? makeFish(text, file, fishKey!, fishVoice!, fishModel) : Promise.resolve({ status: 429, body: { error: "daily_cap" } });
+    const first: Promise<Out> = useEleven ? makeEleven(text, file, elevenKey!, role, env, persona, mode, context) : fishOk ? makeFish(text, file, fishKey!, fishVoice!, fishModel, env) : Promise.resolve({ status: 429, body: { error: "daily_cap" } });
     job = first.then(async (out) => {
       // ElevenLabs out of allowance or refusing: Fish takes over, so the narrator never goes silent
       if (useEleven && out.status !== 200 && fishOk) {
         if ((out.body as { error?: string }).error === "quota") await writeLedger({ ...(await readLedger()), elevenOff: today() });
-        return makeFish(text, fishFile, fishKey!, fishVoice!, fishModel);
+        return makeFish(text, fishFile, fishKey!, fishVoice!, fishModel, env);
       }
       return out;
     }).finally(() => pending.delete(file));
@@ -194,6 +206,10 @@ export async function direct(text: string, personId: string, env: Record<string,
   if (have) return have.toString("utf8");
   const key = env.DEEPSEEK_API_KEY?.trim();
   if (!key) return plain;
+  // the director counts against the site-wide DeepSeek budget (F05); without room the plain direction is used
+  const budget = await reserve(env, "deepseek", tokensOf(text.length + context.length + 2500) + 2500);
+  if (!budget) return plain;
+  let used: number | null = null;
   const system = mode === "says" ? [
     "You are a voice director preparing ONE live line of dialogue for an expressive text-to-speech actor.",
     "This is not narration and not a memory: the speaker is saying these words right now, inside the scene described. The listener should feel they are standing there.",
@@ -211,27 +227,32 @@ export async function direct(text: string, personId: string, env: Record<string,
   ].join("\n");
   const user = mode === "says" ? `Speaker: ${persona || personId} — ${who}.\nThe scene (from Scripture): ${context}\n\nThe words they say:\n${text}` : `Speaker: ${persona || personId} — ${who}.\n\n${text}`;
   try {
-    const r = await fetch("https://api.deepseek.com/chat/completions", {
+    const r = await fetch(env.DEEPSEEK_ENDPOINT || "https://api.deepseek.com/chat/completions", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({ model: env.DEEPSEEK_MODEL || "deepseek-flash", messages: [{ role: "system", content: system }, { role: "user", content: user }], thinking: { type: "disabled" }, max_tokens: 2500, temperature: 0.7, stream: false }),
       signal: AbortSignal.timeout(60_000),
     });
-    const j = (await r.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null;
+    const j = (await r.json().catch(() => null)) as { usage?: { total_tokens?: number }; choices?: { message?: { content?: string } }[] } | null;
+    used = r.ok ? Number(j?.usage?.total_tokens) || null : 0;
     const out = (j?.choices?.[0]?.message?.content ?? "").replace(/^```\w*|```$/g, "").trim();
     if (!r.ok || !out || wordsOf(out) !== wordsOf(text) || out.length > text.length * 1.6) return plain;
     await runtime().put(cache, out, "text/plain; charset=utf-8");
     return out;
   } catch { return plain; }
+  finally { if (used === 0) await release(budget); else if (used !== null) await settle(budget, used); }
 }
 
 async function makeEleven(text: string, file: string, key: string, role: Role, env: Record<string, string>, persona = "", mode: Mode = "story", context = "", count = true): Promise<Out> {
   // a person's words are performed, not read: a director adds delivery cues first (the words themselves never change)
   const spoken = role.startsWith("person:") ? await direct(text, role.slice(7), env, persona, mode, context) : text;
-  if (count) { const ledger = await readLedger(); await writeLedger({ ...ledger, eleven: (ledger.eleven ?? 0) + spoken.length }); } // counted before sending
+  // reserved in the live-clip budget before sending (counted on the characters actually sent, cues included)
+  let budget: Reservation | null = null;
+  if (count) { budget = await reserve(env, "eleven-live", spoken.length); if (!budget) return { status: 429, body: { error: "daily_cap" } }; }
   const { url, init } = buildEleven(spoken, key, role);
   for (let attempt = 0; ; attempt++) {
     let r: Response;
     try { r = await fetch(url, { ...init, signal: AbortSignal.timeout(150_000) }); } catch { return { status: 504, body: { error: "timeout" } }; }
+    if (!r.ok && r.status !== 429 && budget) { await release(budget); budget = null; }
     if (r.ok) {
       const bytes = Buffer.from(await r.arrayBuffer());
       if (bytes.length < 200) return { status: 502, body: { error: "empty_audio" } };
@@ -247,10 +268,9 @@ async function makeEleven(text: string, file: string, key: string, role: Role, e
   }
 }
 
-async function makeFish(text: string, file: string, key: string, voice: string, model: string): Promise<Out> {
-  const ledger = await readLedger();
-  if (ledger.chars + text.length > DAILY_CHARS) return { status: 429, body: { error: "daily_cap" } };
-  await writeLedger({ ...ledger, chars: ledger.chars + text.length });
+async function makeFish(text: string, file: string, key: string, voice: string, model: string, env: Record<string, string> = {}): Promise<Out> {
+  const budget = await reserve(env, "fish-live", text.length);
+  if (!budget) return { status: 429, body: { error: "daily_cap" } };
   const { url, init } = buildTts(text, key, voice, model);
   for (let attempt = 0; ; attempt++) {
     let r: Response;
@@ -262,6 +282,7 @@ async function makeFish(text: string, file: string, key: string, voice: string, 
       return { status: 200, body: { url: `/api/voice/${file}`, voice: "Fish" } };
     }
     if (r.status === 429 && attempt < 3) { await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt)); continue; }
+    await release(budget);
     if (r.status === 401 || r.status === 403) return { status: 502, body: { error: "auth" } };
     if (r.status === 402) return { status: 502, body: { error: "credit" } };
     return { status: 502, body: { error: "failed" } };
@@ -288,18 +309,8 @@ async function serve(req: IncomingMessage, res: ServerResponse) {
   const name = (req.url ?? "").replace(/^\//, "").split("?")[0];
   const data = HASH.test(name) ? await clip(name) : null;
   if (!data) { res.statusCode = 404; return res.end(); }
-  const size = data.length, range = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range ?? ""));
-  res.setHeader("Content-Type", "audio/mpeg");
-  res.setHeader("Accept-Ranges", "bytes");
-  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-  if (range) {
-    // seeking: answer with the part asked for
-    const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-    res.statusCode = 206; res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`); res.setHeader("Content-Length", String(end - start + 1));
-    return res.end(data.subarray(start, end + 1));
-  }
-  res.setHeader("Content-Length", String(size));
-  res.end(data);
+  // seeking: the part asked for (206), or 416 for an impossible range
+  sendBuffer(req, res, data, "audio/mpeg", "public, max-age=31536000, immutable");
 }
 
 type Mw = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;

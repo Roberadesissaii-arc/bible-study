@@ -9,7 +9,7 @@
 .ov-pill.sm { height: 40px; padding: 0 16px; font-size: 14px; }
 .ov-pill.dark { background: var(--ink); color: #fff; }
 .ov-pill.dark:hover { opacity: .9; }
-.ov-pill.accent { background: var(--accent); color: #fff; min-height: 48px; padding: 0 24px; font-size: 15px; }
+.ov-pill.accent { background: var(--accent-fill); color: #fff; min-height: 48px; padding: 0 24px; font-size: 15px; }
 .ov-pill.accent:hover { filter: brightness(1.05); background: var(--accent); }
 .ov-pill.line { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
 .ov-pill.line:hover { border-color: var(--ink); }
@@ -240,7 +240,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-person-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ov-bookmark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink-2); background: var(--surface-2); transition: background .15s, color .15s, transform .15s; }
 .ov-bookmark:hover { color: var(--ink); background: var(--surface-3); }
-.ov-bookmark.on { color: #fff; background: var(--accent); }
+.ov-bookmark.on { color: #fff; background: var(--accent-fill); }
 .ov-bookmark:active { transform: scale(.92); }
 .ov-person-main { display: flex; gap: 16px; min-height: 0; }
 .ov-person-pic { flex: none; width: 96px; height: 116px; overflow: hidden; border-radius: 18px; background: var(--surface-2); }
@@ -288,7 +288,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-plan-head b { overflow: hidden; font-size: 14.5px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
 .ov-plan-head small { overflow: hidden; font-size: 12.5px; color: var(--ink-3); text-overflow: ellipsis; white-space: nowrap; }
 .ov-plan-next { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.ov-plan-step { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ov-plan-step { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .ov-plan-ref { font-size: 12.5px; color: var(--ink-3); }
 .ov-plan .ov-plan-next + .ov-title { margin-top: 6px; }
 

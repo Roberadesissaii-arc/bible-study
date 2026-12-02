@@ -70,7 +70,7 @@ a.ft2-in:hover { text-decoration: none; transform: translateY(-2px); border-colo
 .pp-track li.last .pt-dot { background: #fff; border-color: #fff; }
 .pt-card { margin-top: 12px; display: grid; align-content: start; gap: 6px; padding: 14px 14px 12px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); transition: background .15s, transform .15s; }
 .pp-track li:hover .pt-card { background: rgba(255,255,255,.1); transform: translateY(-2px); }
-.pt-tag { justify-self: start; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; }
+.pt-tag { justify-self: start; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-fill); color: #fff; }
 .pp-track li.last .pt-tag { background: #fff; color: #111; }
 .pt-card strong { font-size: 15px; line-height: 1.3; font-weight: 600; }
 .pt-card a { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 650; color: #ff8aa1; width: fit-content; }

@@ -1,7 +1,7 @@
 /* Huddle — the live Bible quiz. Pink and charcoal only; the host's screen is a dark stage like the Notes hero. */
 
 /* the tab label */
-.hd-tab-live { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-contrast); background: var(--accent); }
+.hd-tab-live { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-contrast); background: var(--accent-fill); }
 
 /* ── Practice → Huddle: pick a quiz (dark hero) and join a game (dotted panel) ── */
 .hd-hero { gap: 0; }
@@ -97,7 +97,7 @@ button.hd-tile:not(:disabled):active { transform: scale(.98); }
 .hd-me-msg, .hd-result, .hd-locked { display: grid; justify-items: center; align-content: center; gap: 10px; flex: 1; text-align: center; padding: 10px; }
 .hd-me h2 { font-size: clamp(30px, 7vw, 44px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; color: #fff; }
 .hd-me p { max-width: 40ch; color: rgba(255,255,255,.7); font-size: 15px; line-height: 1.5; }
-.hd-big-check { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 28px; background: var(--accent); color: #fff; box-shadow: 0 24px 50px -20px rgba(253,24,67,.8); animation: hd-pop .3s ease-out; }
+.hd-big-check { display: grid; place-items: center; width: 86px; height: 86px; border-radius: 28px; background: var(--accent-fill); color: #fff; box-shadow: 0 24px 50px -20px rgba(253,24,67,.8); animation: hd-pop .3s ease-out; }
 .hd-result.wrong .hd-big-check, .hd-result.none .hd-big-check { background: #3a3a3a; box-shadow: none; }
 .hd-result.right { background: radial-gradient(70% 50% at 50% 40%, rgba(253,24,67,.25), transparent 70%); border-radius: 22px; }
 .hd-ref-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 600; }
@@ -194,7 +194,7 @@ button.hd-tile:not(:disabled):active { transform: scale(.98); }
 .hd-roster { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 150px; padding: 18px 20px; border-radius: 24px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .hd-roster-head { display: flex; align-items: center; gap: 10px; }
 .hd-roster-head b { font-size: 15px; font-weight: 650; color: #fff; }
-.hd-roster-n { display: grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); font-variant-numeric: tabular-nums; }
+.hd-roster-n { display: grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: var(--accent-fill); font-variant-numeric: tabular-nums; }
 .hd-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 6px 6px 0 0; list-style: none; max-height: 260px; overflow: auto; scrollbar-width: none; }
 .hd-faces::-webkit-scrollbar { display: none; }
 .hd-faces li { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px 7px 7px; border-radius: 14px; background: rgba(255,255,255,.07); animation: hd-pop .25s ease-out; }
@@ -320,7 +320,7 @@ button.hd-tile:not(:disabled):active { transform: scale(.98); }
 
 /* the host's tools: full screen and End game (a second tap confirms once players have joined) */
 .hd-top-acts { flex-wrap: wrap; justify-content: flex-end; }
-.hd-end.asking { color: #fff; background: var(--accent); box-shadow: none; }
+.hd-end.asking { color: #fff; background: var(--accent-fill); box-shadow: none; }
 .hd-page:fullscreen { overflow: auto; padding: 18px; background: #0d0d0d; }
 .hd-page:fullscreen > .hd-stage { min-height: calc(100vh - 36px); }
 
@@ -426,7 +426,7 @@ button.hd-tile:not(:disabled):active { transform: scale(.98); }
 .hd-tv-code span { display: grid; place-items: center; width: calc(var(--u) * 16); height: calc(var(--u) * 20); border-radius: calc(var(--u) * 3); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 calc(var(--u) * .2) rgba(255,255,255,.14), 0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -3) rgba(253,24,67,.55); font-size: calc(var(--u) * 13); font-weight: 750; line-height: 1; color: #fff; }
 .hd-tv-steps { display: grid; gap: calc(var(--u) * 1.6); margin: 0; padding: 0; list-style: none; text-align: left; }
 .hd-tv-steps li { display: flex; align-items: center; gap: calc(var(--u) * 1.8); font-size: calc(var(--u) * 3); color: rgba(255,255,255,.85); }
-.hd-tv-steps li > b { display: grid; place-items: center; flex: none; width: calc(var(--u) * 5); height: calc(var(--u) * 5); border-radius: 50%; font-size: calc(var(--u) * 2.6); color: #fff; background: var(--accent); }
+.hd-tv-steps li > b { display: grid; place-items: center; flex: none; width: calc(var(--u) * 5); height: calc(var(--u) * 5); border-radius: 50%; font-size: calc(var(--u) * 2.6); color: #fff; background: var(--accent-fill); }
 .hd-tv-steps em { display: inline-flex; align-items: center; gap: calc(var(--u) * .6); font-style: normal; font-weight: 700; color: #fff; }
 .hd-tv-steps em svg { width: calc(var(--u) * 2.8); height: calc(var(--u) * 2.8); color: var(--accent); }
 .hd-tv-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1.6); }

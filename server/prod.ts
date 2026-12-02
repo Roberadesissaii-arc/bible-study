@@ -4,17 +4,22 @@
 //   PORT                                 port to listen on (default 3000)
 //   SUPABASE_URL, SUPABASE_SECRET_KEY (sb_secret_…; or the older SUPABASE_SERVICE_ROLE_KEY)
 //                                        storage, usage and sign-in checks (required when hosted)
-//   DEEPSEEK_API_KEY [DEEPSEEK_MODEL]    the Study Guide
-//   ELEVENLABS_API_KEY, FISH_API_KEY, FISH_VOICE_ID [FISH_TTS_MODEL]   voices
+//   DEEPSEEK_API_KEY [DEEPSEEK_MODEL]    the Study Guide (also needs the budgets in server/budget.ts)
+//   ELEVENLABS_LIVE_API_KEY, FISH_API_KEY, FISH_VOICE_ID [FISH_TTS_MODEL]   live voices (budgets in server/budget.ts)
 //   XAI_API_KEY                          painted pictures
 //   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN   per-minute burst limits shared by every instance
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+//   SITE_URL                             the public address (robots.txt and sitemap.xml)
+import { createServer } from "node:http";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { apiHandler } from "./guide-api";
 import { setRuntime } from "./runtime";
 import { supabaseRuntime } from "./supabase-runtime";
 import { makeCounter, setCounter } from "./redis";
+import { securityHeaders } from "./http";
+import { serveStatic } from "./static";
+import { log } from "./log";
+import { robotsTxt, sitemapXml } from "./seo";
 
 // Keys from .env.local / .env in the project folder are loaded too (the dev server does this through Vite), so the
 // same file works for `npm run dev` and `npm start`. Variables already set on the host always win.
@@ -31,41 +36,65 @@ for (const file of [".env.local", ".env"]) {
 const env = process.env as Record<string, string>;
 const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 if (env.SUPABASE_URL && secret) setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));
-else console.warn("[server] SUPABASE_URL / SUPABASE_SECRET_KEY not set: files and counters are kept on this machine's disk");
+else log("warn", "config", { message: "SUPABASE_URL / SUPABASE_SECRET_KEY not set: files and counters are kept on this machine's disk" });
 
 // per-minute bursts in Redis (Upstash), shared by every server instance; without it, counted in memory
 setCounter(makeCounter(env));
-if (!env.UPSTASH_REDIS_REST_URL) console.warn("[server] UPSTASH_REDIS_REST_URL not set: burst limits are counted in this process only");
+if (!env.UPSTASH_REDIS_REST_URL) log("warn", "config", { message: "UPSTASH_REDIS_REST_URL not set: burst limits are counted in this process only" });
+
+// Expected failures inside a request are caught where they happen (the try/catch below and the API dispatcher) and
+// answered with 500. An exception nobody caught leaves the process in an unknown state, so it is logged as fatal,
+// the server stops taking connections, and the process exits with code 1 so the host (Render) starts a fresh one.
+let stopping = false;
+function fatal(event: string, e: unknown) {
+  log("error", event, { fatal: true, error: String((e as Error)?.stack ?? e).slice(0, 2000) });
+  if (stopping) return;
+  stopping = true;
+  process.exitCode = 1; // even if the loop empties before the timer, the host sees a failure and restarts
+  server.close();
+  setTimeout(() => process.exit(1), Number(env.SHUTDOWN_GRACE_MS ?? 3000)).unref();
+}
+process.on("uncaughtException", (e) => fatal("uncaught_exception", e));
+process.on("unhandledRejection", (e) => fatal("unhandled_rejection", e));
+for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => {
+  log("info", "shutdown", { signal: sig });
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 10_000).unref();
+});
 
 const ROOT = join(process.cwd(), "dist");
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon",
-  ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain; charset=utf-8", ".gz": "application/gzip",
-  ".webmanifest": "application/manifest+json",
-};
-// always revalidated, so a new build's page, service worker and manifest reach installed apps at once
-const FRESH = new Set(["/sw.js", "/sw-push.js", "/manifest.webmanifest"]);
-const SECURITY: Record<string, string> = {
-  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-};
-
-function serveStatic(req: IncomingMessage, res: ServerResponse) {
-  const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
-  const file = normalize(join(ROOT, path));
-  if (!file.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
-  const real = existsSync(file) && statSync(file).isFile() ? file : join(ROOT, "index.html"); // the app's own routes
-  const ext = extname(real);
-  for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
-  res.setHeader("Content-Type", TYPES[ext] ?? "application/octet-stream");
-  res.setHeader("Cache-Control", ext === ".html" || FRESH.has(path) ? "no-cache" : path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "public, max-age=2592000");
-  res.end(req.method === "HEAD" ? undefined : readFileSync(real));
-}
-
 const api = apiHandler(env);
-createServer((req, res) => {
-  if ((req.url ?? "").startsWith("/api/")) return api(req, res);
-  if (req.method !== "GET" && req.method !== "HEAD") { res.statusCode = 405; return res.end(); }
-  serveStatic(req, res);
-}).listen(Number(env.PORT ?? 3000), () => console.log(`[server] Bible Study on http://localhost:${env.PORT ?? 3000}`));
+const server = createServer((req, res) => {
+  try {
+    const path = (req.url ?? "/").split("?")[0];
+    if (path.startsWith("/api/")) {
+      for (const [k, v] of Object.entries(securityHeaders(env))) res.setHeader(k, v);
+      return api(req, res);
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") { res.statusCode = 405; res.setHeader("Allow", "GET, HEAD"); return res.end(); }
+    if (path === "/robots.txt" || path === "/sitemap.xml") {
+      for (const [k, v] of Object.entries(securityHeaders(env))) res.setHeader(k, v);
+      const xml = path === "/sitemap.xml", body = xml ? sitemapXml(env.SITE_URL) : robotsTxt(env.SITE_URL);
+      if (body === null) { res.statusCode = 404; res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Not found"); }
+      res.setHeader("Content-Type", xml ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      return res.end(req.method === "HEAD" ? undefined : body);
+    }
+    serveStatic(ROOT, req, res, env);
+  } catch (e) {
+    log("error", "request_failed", { path: (req.url ?? "").slice(0, 200), error: String((e as Error)?.message ?? e).slice(0, 300) });
+    if (!res.headersSent) { res.statusCode = 500; res.setHeader("Content-Type", "text/plain; charset=utf-8"); }
+    res.end("Server error");
+  }
+});
+// a malformed request (bad request line, oversized headers) gets a plain 400 and is logged, never an exception
+server.on("clientError", (e: NodeJS.ErrnoException, socket) => {
+  log("warn", "client_error", { code: e.code ?? "unknown" });
+  if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n"); else socket.destroy();
+});
+// the port cannot be opened (in use, no permission): nothing can be served, so stop with a clear reason
+server.on("error", (e: NodeJS.ErrnoException) => {
+  log("error", "listen_failed", { fatal: true, code: e.code ?? "unknown", port: Number(env.PORT ?? 3000) });
+  process.exit(1);
+});
+server.listen(Number(env.PORT ?? 3000), () => log("info", "listening", { port: Number(env.PORT ?? 3000) }));

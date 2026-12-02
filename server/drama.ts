@@ -1,19 +1,21 @@
 // Serves the audio dramas made by scripts/drama-make.ts from storage (Supabase's media bucket when hosted):
 //   GET /api/drama/DAN-3.json   when each scene and verse starts
-//   GET /api/drama/DAN-3.mp3    the audio (with seeking)
+//   GET /api/drama/DAN-3.mp3    the audio (with seeking; streamed, never buffered whole when hosted)
 //   GET /api/teaching/<id>.mp3  a teaching (teachings/<id>.mp3)
-// Nothing is made here, so playing costs nothing; recently played files are kept in memory.
+// Nothing is made here, so playing costs nothing. The small timing files are kept in memory for 5 minutes.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
+import { sendBuffer } from "./http";
+import { streamStored } from "./stream";
 
 const NAME = /^[A-Z0-9]{3}-\d{1,3}\.(mp3|json)$/;
-// kept for 5 minutes, so a drama that is made again is picked up without restarting the server
+// timing files kept for 5 minutes, so a drama that is made again is picked up without restarting the server
 const mem = new Map<string, { data: Buffer; at: number }>();
-const MEM_MAX = 80 * 1024 * 1024, FRESH = 5 * 60_000;
+const MEM_MAX = 8 * 1024 * 1024, FRESH = 5 * 60_000;
 let memSize = 0;
 
-async function file(name: string, dir = "drama"): Promise<Buffer | null> {
-  const key = `${dir}/${name}`, hit = mem.get(key);
+async function small(key: string): Promise<Buffer | null> {
+  const hit = mem.get(key);
   if (hit && Date.now() - hit.at < FRESH) return hit.data;
   const data = await runtime().get(key);
   if (hit) { mem.delete(key); memSize -= hit.data.length; }
@@ -25,32 +27,27 @@ async function file(name: string, dir = "drama"): Promise<Buffer | null> {
 
 async function serve(req: IncomingMessage, res: ServerResponse, dir = "drama", pattern = NAME) {
   const name = (req.url ?? "").replace(/^\//, "").split("?")[0];
-  const data = pattern.test(name) ? await file(name, dir) : null;
-  if (!data) { res.statusCode = 404; return res.end(); }
-  const json = name.endsWith(".json");
-  res.setHeader("Content-Type", json ? "application/json" : "audio/mpeg");
-  // the timings may be remade with the audio, so they are re-checked; the audio is cached by the browser for a day
-  res.setHeader("Cache-Control", json ? "no-cache" : "public, max-age=86400");
-  res.setHeader("Accept-Ranges", "bytes");
-  const size = data.length, range = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range ?? ""));
-  if (range && !json) {
-    const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-    res.statusCode = 206; res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`); res.setHeader("Content-Length", String(end - start + 1));
-    return res.end(data.subarray(start, end + 1));
+  const notFound = () => { res.statusCode = 404; res.end(); };
+  if (!pattern.test(name)) return notFound();
+  if (name.endsWith(".json")) {
+    const data = await small(`${dir}/${name}`);
+    if (!data) return notFound();
+    // the timings may be remade with the audio, so they are re-checked
+    return sendBuffer(req, res, data, "application/json", "no-cache", false);
   }
-  res.setHeader("Content-Length", String(size));
-  res.end(data);
+  // the audio is cached by the browser for a day
+  if (!(await streamStored(req, res, `${dir}/${name}`, "audio/mpeg", "public, max-age=86400"))) notFound();
 }
 
 type Mw = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
 export function mountDrama(mount: (path: string, fn: Mw) => void) {
   mount("/api/drama", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
-    serve(req, res).catch(() => { res.statusCode = 500; res.end(); });
+    serve(req, res).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
   });
   // teachings (src/content/teachings.ts), recorded by scripts/teaching-make.mts:  GET /api/teaching/<id>.mp3
   mount("/api/teaching", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
-    serve(req, res, "teachings", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { res.statusCode = 500; res.end(); });
+    serve(req, res, "teachings", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
   });
 }

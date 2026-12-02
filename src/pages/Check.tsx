@@ -8,7 +8,7 @@ import { supabase, cloudEnabled } from "@/lib/supabase";
 import { useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { unavailableReason } from "@/lib/push";
-import { loadListenData } from "@/lib/listenData";
+import { loadListenFor } from "@/lib/listenData";
 import { TEACHINGS } from "@/content/teachings";
 import { toast } from "@/components/Toast";
 
@@ -46,7 +46,7 @@ function tests(): Test[] {
       return { status: t > 6000 ? "fail" : t > 3000 ? "warn" : "pass", ms: t || undefined, detail: `ready in ${(t / 1000).toFixed(1)} s · ${scripts.length} script files, ${kb(bytes)} so far${import.meta.env.DEV ? " (dev server: not bundled, so larger than the published app)" : ""}${t > 3000 ? " · slow: a weak connection or a busy device" : ""}` };
     } },
     { id: "listen", group: "Speed", title: "Listening data (Reader)", run: async () => {
-      const t0 = performance.now(); const d = await loadListenData(); const t = ms(t0);
+      const t0 = performance.now(); const d = await loadListenFor([{ book: "GEN", ch: 1 }]); const t = ms(t0);
       return { status: d.dramaFor("GEN", 1) ? slow(t, 4000) : "fail", ms: t, detail: d.dramaFor("GEN", 1) ? "Scripture Audio and Bible Cinema lists loaded" : "loaded but empty" };
     } },
     { id: "health", group: "Server", title: "App server", run: async () => {
@@ -128,7 +128,8 @@ const ICON: Record<Status, ReactNode> = { pass: <CheckIcon size={15} />, warn: <
 export default function Check() {
   const acc = useAccount(), sync = useSync();
   const list = useMemo(tests, []);
-  const [results, setResults] = useState<Result[]>([]);
+  // every row is drawn from the first frame (as "checking…"), so results fill in without the page jumping (CLS)
+  const [results, setResults] = useState<Result[]>(() => list.map((t) => ({ id: t.id, group: t.group, title: t.title, status: "run" as Status, detail: "checking…" })));
   const [running, setRunning] = useState(false);
   const [pushMsg, setPushMsg] = useState<string | null>(null);
 
