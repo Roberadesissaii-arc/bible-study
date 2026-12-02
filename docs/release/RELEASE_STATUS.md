@@ -63,7 +63,8 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - Database: daily backups; consider point-in-time recovery.
 
 ## Gate 3: staging — STARTED (2 Dec 2026)
-- **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). The fix adds the branch to that filter; the checked commit is recorded once GitHub reports it.
+- **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). Fixed in `455efe1`.
+- **First CI run (`455efe1`, run 46987900334): FAILED.** `tests/cinema.test.ts` couldn't load, because `scripts/cinema/audio.ts` asked FFmpeg for its version at import and the GitHub runner has no FFmpeg (the other 24 files, 470 tests, passed; e2e was skipped). The tests use no FFmpeg; the version is now read on first use, with a clear message when FFmpeg is missing or isn't FFmpeg. `tests/cinema-audio.test.ts` checks both (it fails on the old code). Locally: 812/812, and the Cinema files pass with FFmpeg hidden.
 - **Not created yet:** the staging Supabase project and the staging Render service.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
@@ -79,6 +80,8 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - a migration rehearsal on restored production data.
 
 ## Gate 4: production — NOT STARTED
+**High priority (found 2 Dec 2026): the live production service deploys `master` on every commit, with no CI gate.** It follows `master`'s older `render.yaml` (`autoDeployTrigger: commit`, health check `/api/health`), and `master` has no workflow file, so nothing is checked before a deploy. Before anything is merged into `master`, set the production service to deploy only after CI passes, and make sure the workflow is on `master`. Not changed yet.
+
 Each step needs the owner's own go-ahead, in this order:
 1. Run `docs/ops/PRE_MIGRATION_CHECKS.sql` on production (read-only). Every count should be 0, or each row has been decided.
 2. Take a backup export (Gate 2, item 4).

@@ -4,8 +4,27 @@ import { createHash } from "node:crypto";
 
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 20);
 // FFmpeg 7 replaced -filter_complex_script with "-/filter_complex <file>"; FFmpeg 9 removed the old option entirely
-const FF_MAJOR = Number(/ffmpeg version (\d+)/.exec(execFileSync("ffmpeg", ["-version"]).toString())?.[1] ?? 99); // "N-…" development builds are new
-export const filterFile = (f: string) => (FF_MAJOR >= 7 ? ["-/filter_complex", f] : ["-filter_complex_script", f]);
+// Read on first use, not at import, so modules that only import pure helpers (the unit tests, CI) don't need FFmpeg.
+/** the major version from `ffmpeg -version` output; "N-…" development builds count as new */
+export function ffMajorFrom(versionOutput: string): number {
+  const m = /^ffmpeg version (\S+)/m.exec(versionOutput);
+  if (!m) throw new Error(`The program found as "ffmpeg" didn't report an FFmpeg version, so it can't be used. Install FFmpeg 7 or later (Windows: winget install Gyan.FFmpeg) and make sure it comes first on PATH.`);
+  return Number(/^(\d+)/.exec(m[1])?.[1] ?? 99);
+}
+let ffMajor: number | undefined;
+function ffMajorOf(): number {
+  if (ffMajor !== undefined) return ffMajor;
+  let out: string;
+  try { out = execFileSync("ffmpeg", ["-version"], { stdio: ["ignore", "pipe", "pipe"] }).toString(); }
+  catch (e) {
+    const missing = (e as NodeJS.ErrnoException).code === "ENOENT";
+    throw new Error(missing
+      ? "FFmpeg is needed for this step but wasn't found on PATH. Install FFmpeg 7 or later (Windows: winget install Gyan.FFmpeg), open a new terminal, and check that `ffmpeg -version` works."
+      : `FFmpeg was found but \`ffmpeg -version\` failed: ${(e as Error).message}`, { cause: e });
+  }
+  return (ffMajor = ffMajorFrom(out));
+}
+export const filterFile = (f: string) => (ffMajorOf() >= 7 ? ["-/filter_complex", f] : ["-filter_complex_script", f]);
 export const ff = (args: string[]) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: ["ignore", "inherit", "inherit"], maxBuffer: 1 << 26 });
 const stderrOf = (args: string[]) => spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...args], { encoding: "utf8", maxBuffer: 1 << 27 }).stderr ?? "";
 
