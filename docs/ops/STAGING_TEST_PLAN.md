@@ -1,13 +1,13 @@
 # Bible Study: staging test plan
 
-**Nothing here has been run.** Staging doesn't exist yet. This plan is what must pass on a hosted staging copy before production. It was written on 2 Dec 2026 against branch `remediation/production-readiness` (worktree `../bible-study-remediation`). Every step needs the owner, because it creates hosted resources or uses the owner's accounts.
+**Nothing here has been run.** Staging doesn't exist yet. This plan is what must pass on a hosted staging copy before production. It was written on 2 Dec 2026; staging deploys the branch `integration/staging`. Every step needs the owner, because it creates hosted resources or uses the owner's accounts.
 
 ## 0. Setting staging up (owner)
 
 | Piece | What to create | Notes |
 |---|---|---|
 | Supabase | a **new** project, e.g. `bible-study-staging`, same region as production (us-west-2) | Never point staging at the production project. Apply every file in `supabase/migrations` in order with `npm run db:migrate`. **Careful:** that script reads `SUPABASE_DB_URL` only from `.env.local`, and the owner's normal `.env.local` points at **production**. Use `node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref> --dry` first (it prints the target and stops on any other project), then the same without `--dry`. Full steps: `docs/ops/STAGING_SETUP_CHECKLIST.md` §C. Turn on anonymous sign-ins, as in production. |
-| Render | a second web service from the same Blueprint, named `bible-study-staging`, branch `remediation/production-readiness` (later `staging`) | Keep `autoDeployTrigger: checksPass`. Set `SITE_URL` to the staging address. Leave every paid key **empty** at first: an empty budget means the feature is off (fail-closed). |
+| Render | a **separate** web service made by hand (New → Web Service, not the Blueprint, which names the production service `bible-study`), named `bible-study-staging`, branch `integration/staging` | Auto-deploy only after CI checks pass. Set `SITE_URL` to the staging address. Leave every paid key **empty** at first: an empty budget means the feature is off (fail-closed). |
 | Keys | the staging Supabase URL, publishable key and secret key; **new** VAPID keys (`npm run push -- --keys` into a separate file) | Don't reuse production's VAPID pair or secret key. |
 | GitHub | push the branch, so `.github/workflows/ci.yml` runs | `checksPass` deploys only after CI is green. |
 | Media | copy a handful of files (one Scripture Audio chapter, one Cinema episode, one teaching) into the staging bucket `media` at the same paths | That is enough for the streaming tests; the whole bucket is not needed. |
@@ -73,5 +73,11 @@ Each test has a pass rule. Write the result, date and who ran it next to each.
 - Time the migration (it adds constraints and a column to `shared_studies`; on a small database it should be under a second).
 - **Pass:** zero rows over the limits (or a decision for each), and the migration applies cleanly with nothing lost.
 
+### 11. Sign-in protection (CAPTCHA) — required before CAPTCHA is turned on anywhere
+The app sends **no CAPTCHA token** today (`signInAnonymously`, `signUp`, `signInWithPassword` and `resetPasswordForEmail` in `src/lib/account.ts` pass none). Supabase refuses those calls once CAPTCHA is on, so turning it on now would stop guests from getting in and stop sign-ups. **Keep CAPTCHA off** on staging and production until the app can obtain and pass a token for every protected flow.
+- Before: on staging with CAPTCHA off, guest entry, sign-up, sign-in and password reset all work (the baseline).
+- Once the app supports it: turn CAPTCHA on **on staging only**, then repeat each flow on a computer and a phone, including a guest who later creates an account (guest data kept). Each succeeds with a token; a request without one is refused.
+- **Pass:** every flow works with CAPTCHA on in staging. Only then may production's CAPTCHA be turned on, with the owner's go-ahead.
+
 ## After staging
-Only when 1–6, 8, 9 and 10 pass (7 as far as approved) does the release gate (`docs/release/RELEASE_STATUS.md`) move from "staging" to "production candidate". Production still needs the owner's own go-ahead for: the migration, the merge into `master`, and the Render deploy.
+Only when 1–6, 8, 9, 10 and 11 pass (7 as far as approved; 11 may pass as "CAPTCHA kept off, baseline flows work") does the release gate (`docs/release/RELEASE_STATUS.md`) move from "staging" to "production candidate". Production still needs the owner's own go-ahead for: the migration, the merge into `master`, and the Render deploy.

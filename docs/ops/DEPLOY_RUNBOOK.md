@@ -20,7 +20,7 @@ This covers the remediation branch `remediation/production-readiness` and every 
    - `FISH_LIVE_DAILY_CHARS` and `XAI_DAILY_IMAGES` (empty means pictures are off);
    - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (recommended);
    - the VAPID trio.
-2. **Supabase Auth settings** (see docs/release/RELEASE_STATUS.md): email confirmation, CAPTCHA, anonymous sign-in rate limit and leaked-password protection.
+2. **Supabase Auth settings** (see docs/release/RELEASE_STATUS.md): email confirmation, anonymous sign-in rate limit and leaked-password protection. **CAPTCHA stays off** until the app passes CAPTCHA tokens (staging test 11).
 3. **Backups:** confirm the Supabase plan's backups or PITR, and make one off-site copy of Storage (docs/ops/BACKUPS_AND_RECOVERY.md).
 4. **GitHub:** let the CI workflow (`.github/workflows/ci.yml`) run once on the branch and confirm both jobs are green. Render's `checksPass` uses them.
 

@@ -15,6 +15,7 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 ## B. Supabase staging project (owner, in the Supabase dashboard)
 - [ ] **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
 - [ ] **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
+- [ ] **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
 - [ ] **Authentication → URL configuration:** Site URL = the staging address (e.g. `https://bible-study-staging.onrender.com`). Redirect URLs: the staging address plus `http://localhost:5173` for local testing. **Never** the production address.
 - [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
 - [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.

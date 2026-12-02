@@ -38,7 +38,13 @@ try {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  // Console errors are judged at the end. One kind is expected: a chapter whose Scripture Audio isn't in storage answers
+  // 404 for its metadata (/api/drama/<ID>.json), the browser logs that, and the Reader shows the chapter card (checked
+  // below). CI has no storage, so it always takes that path. Any other status, URL or message still fails.
+  const consoleErrors = [];
+  const missingAudio = new Set();
+  page.on("console", (m) => { if (m.type() === "error") consoleErrors.push({ text: m.text(), url: m.location()?.url ?? "" }); });
+  page.on("response", (r) => { if (r.status() === 404 && r.request().method() === "GET" && /^\/api\/drama\/[0-9A-Z]+-\d+\.json$/.test(new URL(r.url()).pathname)) missingAudio.add(r.url()); });
   await page.setViewport({ width: 1440, height: 900 });
   const shot = (name) => page.screenshot({ path: join(shots, name + ".png") });
   const text = (sel) => page.$eval(sel, (e) => e.textContent);
@@ -292,7 +298,28 @@ try {
   await page.waitForSelector(".chapter-card");
   check("switching back shows the chapter's Scripture Audio card", !!(await page.$(".chapter-card")));
 
-  check("no uncaught errors or console errors during the run", errors.length === 0, errors.slice(0, 3).join(" | "));
+  // A recorded chapter whose recording is unavailable falls back to the chapter card, never a broken player. Forced with
+  // a 404 so it is checked the same way on every computer, with or without local recordings.
+  const fb = await ctx.newPage();
+  fb.on("pageerror", (e) => errors.push(String(e)));
+  await fb.setViewport({ width: 1440, height: 900 });
+  await fb.setRequestInterception(true);
+  let asked = false;
+  fb.on("request", (r) => {
+    if (new URL(r.url()).pathname === "/api/drama/HEB-11.json") { asked = true; r.respond({ status: 404, contentType: "application/json", body: '{"error":"not_found"}' }); }
+    else r.continue();
+  });
+  await fb.goto(BASE + "/read/hebrews/11", { waitUntil: "networkidle0" });
+  await fb.waitForSelector(".chapter-card", { timeout: 15000 });
+  const fbState = await fb.evaluate(() => ({ card: !!document.querySelector(".chapter-card"), loading: !!document.querySelector(".drama.is-loading"), player: [...document.querySelectorAll(".drama-kicker")].some((k) => /Narrated chapter/.test(k.textContent)) }));
+  check("Hebrews 11 with its recording unavailable shows the chapter card, not a player", asked && fbState.card && !fbState.loading && !fbState.player, JSON.stringify({ asked, ...fbState }));
+  await fb.close();
+
+  const expected404 = "Failed to load resource: the server responded with a status of 404 (Not Found)";
+  const excused = consoleErrors.filter((c) => c.text === expected404 && missingAudio.has(c.url));
+  errors.push(...consoleErrors.filter((c) => !excused.includes(c)).map((c) => c.text + (c.url ? ` (${c.url})` : "")));
+  const note = excused.length ? `expected: ${excused.length} 404 for unrecorded Scripture Audio (${[...missingAudio].map((u) => new URL(u).pathname).join(", ")})` : "";
+  check("no uncaught errors or console errors during the run", errors.length === 0, errors.length ? errors.slice(0, 3).join(" | ") : note);
 } catch (e) {
   check("e2e run completed", false, String(e && e.stack ? e.stack : e));
 } finally {

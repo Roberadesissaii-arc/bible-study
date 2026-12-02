@@ -57,7 +57,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 
 **Supabase settings to confirm before launch** (dashboard only; they can't be checked from the code):
 - Auth: email confirmation for new accounts.
-- Auth: CAPTCHA (hCaptcha or Turnstile) for sign-up and anonymous sign-ins.
+- Auth: CAPTCHA — **keep it off for now.** The app sends no CAPTCHA token, so turning it on would block guest entry and sign-up. It needs app support for every protected flow first, then staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`).
 - Auth: a low rate limit for anonymous sign-ins per hour per IP.
 - Auth: leaked-password protection.
 - Database: daily backups; consider point-in-time recovery.
@@ -65,6 +65,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 ## Gate 3: staging — STARTED (2 Dec 2026)
 - **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). Fixed in `455efe1`.
 - **First CI run (`455efe1`, run 46987900334): FAILED.** `tests/cinema.test.ts` couldn't load, because `scripts/cinema/audio.ts` asked FFmpeg for its version at import and the GitHub runner has no FFmpeg (the other 24 files, 470 tests, passed; e2e was skipped). The tests use no FFmpeg; the version is now read on first use, with a clear message when FFmpeg is missing or isn't FFmpeg. `tests/cinema-audio.test.ts` checks both (it fails on the old code). Locally: 812/812, and the Cinema files pass with FFmpeg hidden.
+- **Second CI run (`99147f8`, run 46993110721):** checks passed; **e2e 50/51.** The e2e journey opens Hebrews 11, whose Scripture Audio metadata a local, git-ignored copy had always served; CI has no storage, so it answered 404 and the browser logged it. The Reader behaved as designed (chapter card). The console check now excuses only Chrome's exact 404 message for a GET `/api/drama/<ID>.json` that really answered 404, and a new check forces that 404 and confirms the chapter card shows. Controls that still fail the run: a missing `.mp3`, another API's 404, a malformed drama id, a 500 on the metadata, a `console.error`, an uncaught exception.
 - **Not created yet:** the staging Supabase project and the staging Render service.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
