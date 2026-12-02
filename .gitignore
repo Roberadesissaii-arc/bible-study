@@ -14,3 +14,9 @@ brag-output/
 supabase/.temp/
 # finished files handed to the owner (e.g. teaching MP3s); the app serves them from Storage
 deliverables/
+# Security audits, findings with attack steps and notes on the production project stay private:
+# this repository is public. Keep them in ../bible-study-private/ (outside the repository).
+docs/security/
+docs/private/
+/BIBLE_STUDY_*
+*.bundle

@@ -7,8 +7,8 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 ---
 
 ## A. Before anything (owner)
-- [ ] The integration commits and merge are approved and done (see `docs/release/RELEASE_STATUS.md` (Gate 1)). Staging deploys **one branch**, for example `integration/staging`, never a working tree.
-- [ ] The full local suite has been rerun **on that merge commit** (report §8). Results from the disposable candidate do not carry over automatically.
+- [x] The integration commits and merge are done (2 Dec 2026): local branch `integration/staging` (see `docs/release/RELEASE_STATUS.md` (Gate 1)). Staging deploys **one branch**, never a working tree.
+- [x] The full local suite passed **on that merge commit** (`docs/release/RELEASE_STATUS.md` (Gate 1)). Rerun it if anything is committed afterwards.
 - [ ] The branch is pushed to GitHub (owner approval: this publishes the code to the private repository).
 
 ## B. Supabase staging project (owner, in the Supabase dashboard)
@@ -114,6 +114,6 @@ curl.exe -s -o NUL -w "%{http_code}  record as signed-out`n" -X POST "$api/rest/
 |---|---|
 | The new deploy is broken | Render → the service → **Rollback** to the previous deploy (one click; the database is untouched). |
 | A migration failed halfway | `db-migrate.mjs` runs each file in a transaction and stops at the first failure, so nothing from that file is left. Fix the file and run again. |
-| A migration applied but must be undone | Back up first. Then run the rollbacks in **reverse** order with `psql` against the **checked** staging URL: `20261207000000_plan_views_private.down.sql`, then `20261206000000_hardening.down.sql`, then `20261205000000_plan_views.down.sql`. Then delete those names from `app_private.migrations`. Each was tested locally (report §5). |
+| A migration applied but must be undone | Back up first. Then run the rollbacks in **reverse** order with `psql` against the **checked** staging URL: `20261207000000_plan_views_private.down.sql`, then `20261206000000_hardening.down.sql`, then `20261205000000_plan_views.down.sql`. Then delete those names from `app_private.migrations`. Each was tested locally (`docs/release/RELEASE_STATUS.md` (Gate 1)). |
 | The installed app shows an old version | It recovers after one reload; v2 service workers recover on their own. If needed, bump `VERSION` in `public/sw.js` and redeploy. |
 | Staging data is wrong | Staging is disposable: delete the project and start again. Never copy staging data into production. |
