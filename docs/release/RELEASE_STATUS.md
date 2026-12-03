@@ -2,10 +2,11 @@
 
 **The one current release-readiness summary.** Update it in place; don't start a new one.
 
-**Verdict (2 Dec 2026): NOT READY FOR PRODUCTION. Ready for owner-approved staging.**
-- **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1).
+**Verdict (3 Dec 2026): NOT READY FOR PRODUCTION. Staging is deployed and its hosted tests pass; the production steps remain.**
+- **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1). The staging service runs that branch, and the hosted tests pass (Gate 3).
 - **Blocking production:**
-  - staging is only part-way (Gate 3: the database is migrated and checked, and the signed-in checks pass; the account-deletion defect they found is fixed there; Render staging and the hosted tests aren't done);
+  - the production steps (Gate 4), each with the owner's go-ahead;
+  - staging leftovers: the owner reads the staging service's Render logs and memory, and tries notifications on a real phone (Gate 3);
   - several owner decisions and settings are open (Gate 2);
   - one performance target isn't met.
 - **Not claimed:** "100 % secure" or "production ready".
@@ -57,7 +58,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 
 **Supabase settings to confirm before launch** (dashboard only; the list is in the owner's private records). CAPTCHA stays **off** until the app sends a CAPTCHA token for every protected sign-in flow and staging test 11 passes (`docs/ops/STAGING_TEST_PLAN.md`).
 
-## Gate 3: staging — STARTED (2 Dec 2026)
+## Gate 3: staging — HOSTED TESTS PASSED (3 Dec 2026); two owner checks left
 - **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). Fixed in `455efe1`.
 - **First CI run (`455efe1`, run 46987900334): FAILED.** `tests/cinema.test.ts` couldn't load, because `scripts/cinema/audio.ts` asked FFmpeg for its version at import and the GitHub runner has no FFmpeg (the other 24 files, 470 tests, passed; e2e was skipped). The tests use no FFmpeg; the version is now read on first use, with a clear message when FFmpeg is missing or isn't FFmpeg. `tests/cinema-audio.test.ts` checks both (it fails on the old code). Locally: 812/812, and the Cinema files pass with FFmpeg hidden.
 - **Second CI run (`99147f8`, run 46993110721):** checks passed; **e2e 50/51.** The e2e journey opens Hebrews 11, whose Scripture Audio metadata a local, git-ignored copy had always served; CI has no storage, so it answered 404 and the browser logged it. The Reader behaved as designed (chapter card). The console check now excuses only Chrome's exact 404 message for a GET `/api/drama/<ID>.json` that really answered 404, and a new check forces that 404 and confirms the chapter card shows. Controls that still fail the run: a missing `.mp3`, another API's 404, a malformed drama id, a 500 on the metadata, a `console.error`, an uncaught exception.
@@ -100,8 +101,46 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
   - **Attribution and ownership:** a member can't clear or set "last saved by", or take ownership (each refused, 42501).
   - **Unchanged and passing:** isolation, plan-view privacy and Study together permissions.
   - **Cleanup, checked separately:** 0 users, sessions, tokens and personal rows; the 35 published plans as before.
+- **Sixth CI run (`b4c1278`, run 47039792999): PASSED, both jobs.** This commit adds `render.staging.yaml`.
+- **Render staging service created (owner, 3 Dec 2026)** from `render.staging.yaml`: `bible-study-staging`, plan `0.5c-512mb`, oregon, branch `integration/staging`, deploys after checks pass, health check `/api/ready`, staging keys only, a new VAPID pair, no paid provider key. Its first deploy failed (05:32 UTC) and the second went live at 05:35 UTC on `b4c1278`, after CI had passed (05:06 UTC).
+- **Hosted tests (3 Dec 2026, on the staging service), with disposable accounts and synthetic data, each removed afterwards: 137/137.** The scripts are in the owner's working files, not in the repository.
+  - **API, headers and deletion route (52/52):**
+    - `/api/ready` and `/api/health` answer, show booleans only, and show every paid feature off;
+    - http redirects to https; CSP (staging project only, no `unsafe-eval`), HSTS, nosniff, frame and referrer headers are on pages and the API;
+    - an unknown API path gets 404, a wrong method 405, and an oversized body 413;
+    - robots.txt and the sitemap use the staging address; the manifest and service worker aren't cached, and hashed scripts are immutable;
+    - the Study Guide, voice, picture and note-assist routes answer 503 `not_configured`.
+  - **Test 9, the real `/api/account/delete` route:** it refuses a request with no Origin, from another site, with a bad body, without the typed confirmation, with no sign-in and with a forged token. A member who made the last save to someone else's shared study then deletes their account (200):
+    - the study keeps its owner, version and canvas, with "last saved by" cleared;
+    - their notes, highlights and bookmarks go; nothing in any of the 20 account-linked columns refers to them;
+    - the remaining member still saves, and the old token gets 401;
+    - a real token sent from another site is refused (403);
+    - guest and owner deletions work too.
+  - **App in a browser (17/17):**
+    - **Home and pages:** 45 cold loads with no cache took 0.44–1.03 s (about 350 KB);
+    - **sign-in and saving:** automatic guest sign-in; the Reader (John 3:16 text, next chapter); a highlight, note and bookmark made in the app reach the staging database;
+    - **Plans:** 35 plans listed, and a plan page counts its view;
+    - **Huddle:** a game's lobby shows a joining player live;
+    - **PWA:** the service worker is active and caches no API or audio;
+    - **layouts:** 390, 360 and 768 px across 8 pages, with no sideways scroll, no CSP violation and no page error.
+  - **Streaming, test 4 (32/32).** Genesis 1 and Hebrews 11 Scripture Audio, Genesis 1 Bible Cinema (live version 3) and the newest teaching were copied from the owner's published masters into the staging bucket, at the paths the server reads:
+    - JSON and manifests are byte-identical to the masters;
+    - ranges answer 206 with the full size, a seek to 90 % gets the right bytes, and a range past the end gets 416;
+    - whole files are byte-identical;
+    - 12 parallel 11.6 MB downloads took 2.9 s, with the server still ready;
+    - in the Reader, Scripture Audio, Cinema and the teaching play and seek to the end;
+    - System check passes for all three.
+  - **Test 6, revocation across the internet (19/19, three browsers):** after the owner removes a member, the others move to the new live channel within 848 ms. The removed browser receives 0 live frames afterwards and loses the study, and no saved data is lost.
+  - **Test 5, installed-app upgrade (8/8):** an app on the previous service worker (`v1`, served in place of `/sw.js`) moves to `v2` after two reopenings. The `v1` caches are deleted, no page is blank (including the 404 page), no API or audio is cached, and it works offline. This is simulated in Edge; not tried on a real phone.
+  - **Test 8, notifications in a browser (9/9):** turning notifications on stores the device. The hosted server's test send, signed with the staging key, arrives through Edge's real push service and the service worker shows it. A send without a sign-in is refused, and turning notifications off removes the device.
+  - **Seen once, not reproduced:** within 15 minutes of the deploy, 3 page loads waited about 12 s for two small scripts. In about 60 cold loads since, with pauses of up to 70 s, none did.
+  - **Copying the media:** single uploads over about 6 MB to the staging bucket were cut off, so the copy used Supabase's resumable upload. The app itself only uploads small pictures.
 - **Not done yet:**
-  - the staging Render service, and hosted tests 1–11.
+  - **the owner:** the staging service's Render logs (`"fatal":true`, `route_failed`, `listen_failed`) and memory graph during the tests, and why the first deploy failed;
+  - **the owner:** notifications and Add to Home Screen on a real iPhone and Android phone (test 8);
+  - test 3 (the per-address limit behind the proxy): it applies only once a Study Guide key is set, and staging has none, so it can't run there as configured;
+  - test 7: its required part passes (no key → `not_configured`, no call); the optional live-model part waits for the owner's approval;
+  - test 10 (migration rehearsal on a copy of production data) and test 11 (CAPTCHA, not before the app sends tokens).
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
 - Render's `checksPass` gate and the health check;
