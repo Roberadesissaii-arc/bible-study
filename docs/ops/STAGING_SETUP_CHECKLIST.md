@@ -15,7 +15,7 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 ## B. Supabase staging project (owner, in the Supabase dashboard)
 - [x] (2 Dec 2026: created on the Free plan; checked through the Supabase API to be a different project from production.) **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
 - [x] (3 Dec 2026, read from the public settings: email on, anonymous on, confirmation off, no OAuth.) **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
-- [ ] (3 Dec 2026: not visible in the public settings; confirm in the dashboard.) **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
+- [x] (3 Dec 2026: confirmed off through the API: a sign-in without a CAPTCHA token was judged on its credentials, not refused for a missing token.) **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
 - [ ] **Authentication → URL configuration:** Site URL = the staging address (e.g. `https://bible-study-staging.onrender.com`). Redirect URLs: the staging address plus `http://localhost:5173` for local testing. **Never** the production address.
 - [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
 - [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.
@@ -50,7 +50,8 @@ node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>
   - each new migration's rollback undoes only its own objects, and re-applying gives the same state;
   - old private rows recorded before `20261207…` are hidden but not deleted (`plan-views-upgrade-check.mjs`: 4/4 before, 8/8 after).
   - Report: `docs/release/RELEASE_STATUS.md` (Gate 1).
-- [x] **Applied (3 Dec 2026, 03:55 UTC, owner approved):** all 14 in order, exit 0; schema, RLS, storage, Realtime and the 35 published plans checked read-only; the dry run then showed 0 pending. Details: `docs/release/RELEASE_STATUS.md` (Gate 3).
+- [x] **Applied (3 Dec 2026, 03:55 UTC, owner approved):** all 14 in order, exit 0; schema, RLS, storage, Realtime and the 35 published plans checked read-only; the dry run then showed 0 pending. Signed-in checks with disposable accounts on 3 Dec: 87/87, the accounts deleted afterwards, and one account-deletion defect found, which needs a fix. Details: `docs/release/RELEASE_STATUS.md` (Gate 3).
+- [ ] **Waiting for the owner's approval:** `20261208000000_account_deletion_fix.sql`, the 15th migration (tested locally on 3 Dec 2026). Apply it with the same command (a dry run first lists only this one), then rerun the signed-in checks without workarounds.
 - [ ] If `--expect` stops with "points at <another ref>", **stop**. Nothing was changed.
 - [ ] The script refuses to run if two migration files share a version.
 - [ ] Afterwards, run `docs/ops/PRE_MIGRATION_CHECKS.sql` in the staging SQL editor (read-only). On a new project every count is 0.
@@ -118,6 +119,6 @@ curl.exe -s -o NUL -w "%{http_code}  record as signed-out`n" -X POST "$api/rest/
 |---|---|
 | The new deploy is broken | Render → the service → **Rollback** to the previous deploy (one click; the database is untouched). |
 | A migration failed halfway | `db-migrate.mjs` runs each file in a transaction and stops at the first failure, so nothing from that file is left. Fix the file and run again. |
-| A migration applied but must be undone | Back up first. Then run the rollbacks in **reverse** order with `psql` against the **checked** staging URL: `20261207000000_plan_views_private.down.sql`, then `20261206000000_hardening.down.sql`, then `20261205000000_plan_views.down.sql`. Then delete those names from `app_private.migrations`. Each was tested locally (`docs/release/RELEASE_STATUS.md` (Gate 1)). |
+| A migration applied but must be undone | Back up first. Then run the rollbacks in **reverse** order with `psql` against the **checked** staging URL: `20261208000000_account_deletion_fix.down.sql` (brings the account-deletion defect back), then `20261207000000_plan_views_private.down.sql`, then `20261206000000_hardening.down.sql`, then `20261205000000_plan_views.down.sql`. Then delete those names from `app_private.migrations`. Each was tested locally (`docs/release/RELEASE_STATUS.md` (Gate 1)). |
 | The installed app shows an old version | It recovers after one reload; v2 service workers recover on their own. If needed, bump `VERSION` in `public/sw.js` and redeploy. |
 | Staging data is wrong | Staging is disposable: delete the project and start again. Never copy staging data into production. |

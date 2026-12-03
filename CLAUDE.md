@@ -1287,7 +1287,7 @@ What changes how to work here:
 - **Colour:** `--accent-fill` (#e2103c) sits behind small white text, for contrast.
 - **Checks:** §4 still applies (unit tests: **808**). Also run:
   - `npm run test:server` and `npm run test:process`, after both builds;
-  - on a **local** Supabase stack: `scripts/hardening-test.mjs`, `plan-views-test.mjs`, `together-test.mjs`, `huddle-test.mjs`, `push-test.mjs`;
+  - on a **local** Supabase stack: `scripts/hardening-test.mjs`, `plan-views-test.mjs`, `together-test.mjs`, `huddle-test.mjs`, `push-test.mjs`, `account-deletion-test.mjs`;
   - in browsers: `together-e2e`, `revocation-e2e`, `signin-sync-e2e`, `huddle-e2e`, `push-e2e`, `guide-injection-e2e` (with `mock-providers.mjs` on 4399), `integration-features-e2e`, `pwa-upgrade-test`, `pwa-v1-upgrade-test`.
 
   The commands and setup are in `docs/release/RELEASE_STATUS.md` (Gate 1).

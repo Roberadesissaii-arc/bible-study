@@ -36,7 +36,7 @@ Neither clash loses data. So:
 
 1. **Dry run on a local stack:** apply the migration to a fresh local stack and run every suite (§5). Done for this branch; the results are in `docs/release/RELEASE_STATUS.md` (Gate 1).
 2. **Back up first:** note the time, and confirm a backup or PITR point exists.
-3. **Apply the migrations:** `20261206000000_hardening.sql`, then `20261207000000_plan_views_private.sql` (production already has `20261205000000_plan_views.sql`). Run `node scripts/db-migrate.mjs --expect <production-ref> --dry` first, then without `--dry` (owner, from their computer).
+3. **Apply the pending migrations:** `node scripts/db-migrate.mjs --expect <production-ref> --dry` lists them, in name order; then run it without `--dry` (owner, from their computer). The env file needs `SUPABASE_DB_CA` (see `docs/ops/STAGING_SETUP_CHECKLIST.md`).
 4. **Merge to `master`** (owner's approval), wait for CI, and Render deploys.
 5. **Smoke-check production right after the deploy:**
    - `curl -s https://<site>/api/ready` → `{"ready":true,…}`, with `features` showing what you switched on;
