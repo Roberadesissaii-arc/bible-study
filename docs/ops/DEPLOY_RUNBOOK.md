@@ -208,6 +208,8 @@ What it doesn't change:
    - an email link (§6) still signs in after the PIN step.
 7. **Render → Custom Domains → Render Subdomain:** turn it off once everything works (a second layer; the server already refuses that address).
 
+**What people see.** The PIN step happens once per device per session (24 h on staging). Within a session, email links open the app directly. With no session, an email link shows the Cloudflare sign-in first and then lands in the app with the link intact. Access carries the link, one-time token included, in its sign-in address, so the token passes through Cloudflare's sign-in page and that browser's history. It still works only once and expires soon. The sign-in page names the Zero Trust team (`<team>.cloudflareaccess.com`), shared with the owner's other Cloudflare applications. Its appearance can be changed under Zero Trust → Settings → Custom pages. Renaming the team changes `ACCESS_TEAM_DOMAIN` and every other application's sign-in address.
+
 ### 7.2 Inviting and removing people
 
 - **Invite:** Zero Trust → Access controls → Applications → Bible Ever → Policies → "Bible Ever owner" → Include → Emails → add the address. They open the site, enter their email and type the PIN. They then create their own app account as usual.
