@@ -36,7 +36,8 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
   - Forged tokens (garbage, `alg: none`, HS256, RS256 with a real key id but another key, an unknown key id) are refused as a header and as a cookie.
   - A direct connection to Render's IP with either host name gets no content.
   - `/api/ready` answers.
-- [ ] **Private access, owner:** a real PIN sign-in, the app, media and an email link behind Access; then session revocation, and turning off the Render subdomain (§7.1 step 7). Watch whether Render's certificate renewal works through the proxy (the certificate expires 3 Mar 2027).
+- [x] (3 Dec 2026) **Private access, owner:** a real PIN sign-in, the app, and an email link behind Access all work. A revoked session gets the sign-in page again.
+- [ ] **Private access, still to do:** turn off the Render subdomain (§7.1 step 7). Watch whether Render's certificate renewal works through the proxy (the certificate expires 3 Mar 2027).
 - [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
 - [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.
 - [x] Record the staging **project ref** (the `<ref>` in `https://<ref>.supabase.co`). It is used by `--expect` below. (Kept in the owner's private records, not here.)
