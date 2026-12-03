@@ -2,7 +2,7 @@
 
 **The one current release-readiness summary.** Update it in place; don't start a new one.
 
-**Verdict (3 Dec 2026): NOT READY FOR PRODUCTION. Staging is deployed and its hosted tests pass; the production steps remain.**
+**Verdict (3 Dec 2026): NOT READY FOR PRODUCTION. Staging is deployed (`eeb9448`) and its hosted tests pass; email delivery, the legal texts and the production steps remain.**
 - **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1). The staging service runs that branch, and the hosted tests pass (Gate 3).
 - **Blocking production:**
   - the production steps (Gate 4), each with the owner's go-ahead;
@@ -48,13 +48,14 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 | 2 | **Painted pictures:** viewable by link (now), by signed-in people, or by the owner and study members only; who handles reports and takedowns; whether pictures carry an "AI-generated" label. | — |
 | 3 | **Privacy policy and terms:** every `[OWNER TO CONFIRM]`, who runs the app, a contact address, and how long backups keep deleted accounts. Then remove the "Draft" notices on `/privacy` and `/terms`. | `docs/legal/` |
 | 4 | **Backups:** answer the dashboard questions, take one export, run one restore test; make an off-site copy of the Storage `media` bucket, `assets/` and `.data/`. | `docs/ops/BACKUPS_AND_RECOVERY.md` |
-| 5 | **Media rights, row by row.** Includes remaking the 5 Daniel-trailer assets made on a free ElevenLabs account before releasing The Big Picture, and deciding on the Fish free model and the community voice "Bible Story Teller". | `docs/legal/MEDIA_RIGHTS_REVIEW.md` |
+| 5 | **Media rights, row by row.** What can't be confirmed is held back (`src/content/media-holds.ts`). To release it: confirm Fish's free-model terms and the community voice "Bible Story Teller", or re-record on paid credit; remake the 2 free-plan ElevenLabs sounds (about 100 credits) and remix the 6 Cinema episodes. | `docs/legal/MEDIA_RIGHTS_REVIEW.md` |
 | 6 | **Old test data** from earlier agent checks: whether to remove it (the owner has the read-only queries). | — |
 | 7 | **Monitoring:** an external uptime monitor; Render log alerts on `"level":"error"`, `"fatal":true`, `budget_80_percent`, `budget_exhausted` and `budget_unavailable`. | `docs/ops/DEPLOY_RUNBOOK.md` |
 | 8 | **Plan views:** keep the guest cap of 200 counts per plan per day, or choose another. | `supabase/migrations/20261207000000_plan_views_private.sql` |
 | 9 | **Phones:** move the Notifications group above Settings, or leave it reachable by scrolling. | — |
 | 10 | **Optional:** the live-model Study Guide test, with a small DeepSeek token cap. | — |
 | 11 | **Optional:** repaint the covers that still have painted-in titles (paid xAI calls). | — |
+| 12 | **Email for sign-up and password reset.** Supabase's built-in sender only delivers to the project's own team, at a few emails an hour, so real people need custom SMTP. Choose a provider and a sending domain you control, add its DNS records (SPF, DKIM, DMARC), and enter the SMTP settings in Supabase (Authentication → Emails). Then raise the email rate limit, set the Site URL to the production address, and allow `https://<production address>/` as a redirect: sign-up and reset links return to the site's root. Send one sign-up and one reset to a real inbox. CAPTCHA stays off (see below). | Supabase dashboard |
 
 **Supabase settings to confirm before launch** (dashboard only; the list is in the owner's private records). CAPTCHA stays **off** until the app sends a CAPTCHA token for every protected sign-in flow and staging test 11 passes (`docs/ops/STAGING_TEST_PLAN.md`).
 
@@ -135,12 +136,34 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
   - **Test 8, notifications in a browser (9/9):** turning notifications on stores the device. The hosted server's test send, signed with the staging key, arrives through Edge's real push service and the service worker shows it. A send without a sign-in is refused, and turning notifications off removes the device.
   - **Seen once, not reproduced:** within 15 minutes of the deploy, 3 page loads waited about 12 s for two small scripts. In about 60 cold loads since, with pauses of up to 70 s, none did.
   - **Copying the media:** single uploads over about 6 MB to the staging bucket were cut off, so the copy used Supabase's resumable upload. The app itself only uploads small pictures.
+- **Media held back until their rights are confirmed (`eeb9448`, 3 Dec 2026, owner approved).** `src/content/media-holds.ts` lists them, and `docs/legal/MEDIA_RIGHTS_REVIEW.md` says why:
+  - 101 Scripture Audio chapters and 4 teachings made with Fish's free model;
+  - 6 published Bible Cinema episodes (1 Samuel 3, 5, 29, 2 Samuel 5, Genesis 14, Esther 5) that play two sounds made on a free ElevenLabs account;
+  - every Big Picture trailer, while the feature is off.
+
+  Held items leave the listen data and the Teachings list, and the server refuses their files. Nothing was deleted: the files stay in Storage and the local masters.
+  - **Seventh CI run (`eeb9448`, run 47144999229): PASSED, both jobs.** vitest 28 files / 831 tests, server smoke 37/37, `npm audit` 0, e2e 52/52. Render deployed it to staging after the checks passed.
+  - **Hosted test on staging (56/56).** One held item of each kind was copied into the staging bucket first, so a refusal is the hold and not a missing file; the copies were removed afterwards.
+    - **Routes:** the held Scripture Audio, teaching, Cinema episode and trailer answer 404, plain and with `?v=`, Range and HEAD. Their manifests answer "not available". Case changes, encodings, extra slashes, `..` and the preview path give no audio.
+    - **Released items** still stream (206).
+    - **Listen data:** no held chapter or trailer is listed. Genesis 14 keeps its Scripture Audio, and 1 Samuel 1 keeps its Cinema episode.
+    - **Storage:** on staging and production alike, the public and the unauthenticated Storage addresses are refused (400), because the bucket is private.
+    - **Reader, in headless Edge:** 1 Samuel 1 shows its text and the device-voice card, with no request for the held file. Genesis 14's Cinema tab shows "Not produced yet", with no request. Daniel has two listen modes, and Daniel 3 still asks for its recording. Genesis 1 Scripture Audio and Cinema play, and a released teaching plays.
+    - **Teachings:** the 7 released teachings are listed, and the 4 held ones aren't.
+    - **Phones:** at 390 px, no page scrolls sideways.
+    - **Errors:** the browser logged only 404s for the metadata of two *released* chapters that aren't copied to staging's bucket (the Reader shows the chapter card then, by design). There were no other errors.
+  - **Caches and links:** signed Storage links are made and used only inside the server, never sent to a browser. Cloudflare doesn't cache the audio (`cf-cache-status: DYNAMIC`). The service worker never caches audio. What remains is the browser's own cache (`max-age=86400`): someone who played a held recording in the last day may replay their own copy for up to a day after the release. The holds take effect on production with the release deploy.
+- **Render logs, events and metrics (the owner's exports, reviewed 3 Dec 2026): PARTLY VERIFIED.**
+  - **Seen:** the `b402f5d` deploy succeeded. The first attempt timed out on its health check and the next one went live, which explains the first failed deploy above. The server started normally, and the account-deletion events were logged as expected. CPU and memory stayed well under the instance's limits. The captured window shows 4,849 requests and 305 MB outbound.
+  - **One warning, expected on staging:** no Redis (Upstash) is configured there, so the per-minute burst limits are kept per server process.
+  - **Not verified:** the exports give no exact peak memory figure, and no complete, searchable error log for the later streaming-test window. So "no `fatal`, `route_failed` or `listen_failed` during the tests" is **not** claimed.
 - **Not done yet:**
-  - **the owner:** the staging service's Render logs (`"fatal":true`, `route_failed`, `listen_failed`) and memory graph during the tests, and why the first deploy failed;
+  - **the owner:** a searchable Render log for a test window (or the log stream during the next test run), and the peak memory figure, if these are wanted before launch;
   - **the owner:** notifications and Add to Home Screen on a real iPhone and Android phone (test 8);
   - test 3 (the per-address limit behind the proxy): it applies only once a Study Guide key is set, and staging has none, so it can't run there as configured;
   - test 7: its required part passes (no key → `not_configured`, no call); the optional live-model part waits for the owner's approval;
-  - test 10 (migration rehearsal on a copy of production data) and test 11 (CAPTCHA, not before the app sends tokens).
+  - test 11 (CAPTCHA, not before the app sends tokens).
+- **Test 10, migration rehearsal on a copy of production data: PASSED (3 Dec 2026).** A verified read-only export of production was restored into an isolated local stack, reachable only from this computer (proved before any data was restored). The three new migrations applied and rolled back cleanly against the real data, and the suites passed on it. The export, the report and the details are in the owner's private records, never in this repository. Production wasn't changed.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
 - Render's `checksPass` gate and the health check;
@@ -155,17 +178,23 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - a migration rehearsal on restored production data.
 
 ## Gate 4: production — NOT STARTED
+- **Done (3 Dec 2026):** the production service's Auto-Deploy is **Off** (owner). Production is deployed by hand until the new version passes its production smoke tests; nothing is merged into `master` or migrated while a mandatory blocker is open.
+- **Done (3 Dec 2026):** a verified read-only backup export, and the restore rehearsal (Gate 3, test 10). A fresh export is taken again right before the migration.
+
 Each step needs the owner's own go-ahead, in this order:
-1. Confirm the production service deploys only after CI passes, and that the workflow is on `master`.
+1. Check Auto-Deploy is still Off.
 2. Run `docs/ops/PRE_MIGRATION_CHECKS.sql` on production (read-only). Every count should be 0, or each row has been decided.
-3. Take a backup export (Gate 2, item 4).
+3. Take a fresh backup export (Gate 2, item 4).
 4. **Migrations:** list what production doesn't have yet with `node scripts/db-migrate.mjs --expect <production-ref> --dry`, then apply those files in order. Rollbacks are in `supabase/rollback/`, applied in reverse order.
 5. Set the Render environment. The paid budgets stay **empty (off)** until chosen. `ELEVENLABS_LIVE_API_KEY` must **not** be the Bible Cinema key.
-6. Merge `integration/staging` into `master`. CI must pass (`checksPass`) before Render deploys.
-7. After the first deploy:
+6. Fast-forward `master` to the release commit once CI has passed on it.
+7. Deploy that commit by hand on Render.
+8. After the deploy:
    - run the smoke checks and the proxy check in `docs/ops/DEPLOY_RUNBOOK.md` §2, steps 5 and 6;
+   - check that the held media (`src/content/media-holds.ts`) answer 404 on the production address;
    - for the first hour, watch the logs for `fatal`, `route_failed`, `budget_*` and `listen_failed`;
    - open `/check` on a phone.
+9. Then switch the health check to `/api/ready` and Auto-Deploy to "After CI checks pass".
 
 ## Known limits a release would ship with
 - **Speed:** LCP is above 2.5 s on every page on a throttled phone. Home is 3.6 s and the Reader 3.8 s, down from 12.5 s and 25.8 s. (`docs/release/PERFORMANCE.md`)

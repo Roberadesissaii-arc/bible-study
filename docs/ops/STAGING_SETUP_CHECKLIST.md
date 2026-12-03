@@ -107,11 +107,12 @@ curl.exe -s -o NUL -w "%{http_code}  record as signed-out`n" -X POST "$api/rest/
 ```
 - [ ] Open a built-in plan in the staging app as a guest: its card shows 1 view afterwards. Let the Study Guide make a personal plan and open it: **no** request to `record_plan_view` is sent (DevTools → Network), and the counts list never contains a `my-…` id.
 - [ ] Open `https://<staging>/plans` (the cards show view counts) and `https://<staging>/check` on a phone and on a computer: every row passed or a note; **Copy report** into the release notes.
-- [ ] Render → Logs: there are no `"fatal":true`, `route_failed` or `listen_failed` lines after the deploy. `budget_unavailable` is expected while budgets are empty.
+- [ ] Render → Logs: there are no `"fatal":true`, `route_failed` or `listen_failed` lines after the deploy. `budget_unavailable` is expected while budgets are empty. *Partly verified (3 Dec 2026, the owner's exports): a normal start, the expected account-deletion events and one expected Redis warning on staging; there was no complete searchable log for the later streaming-test window, so this stays open (`docs/release/RELEASE_STATUS.md`, Gate 3).*
+- [x] Media holds (3 Dec 2026, `eeb9448`): the held recordings, teachings, Cinema episodes and trailers answer 404, aren't listed, and released media still play. Hosted test 56/56 (`docs/release/RELEASE_STATUS.md`, Gate 3).
 
 ## G. CI verification
-- [ ] GitHub → Actions → the run for the pushed commit shows both jobs green: **checks** (tsc, eslint, vitest, both builds, server smoke, process safety, `npm audit --omit=dev --audit-level=high`) and **e2e** (`npm run e2e` in Chrome).
-- [ ] Render → Events shows the deploy **started after** the checks passed (`checksPass`). Push a deliberately failing commit to a throw-away branch to see that Render does **not** deploy it (test plan §1).
+- [x] GitHub → Actions → the run for the pushed commit shows both jobs green (every push since `f112687`; latest `eeb9448`): **checks** (tsc, eslint, vitest, both builds, server smoke, process safety, `npm audit --omit=dev --audit-level=high`) and **e2e** (`npm run e2e` in Chrome).
+- [ ] Render → Events shows the deploy **started after** the checks passed (`checksPass`). *Seen for `b402f5d` in the owner's exports, and `eeb9448` went live after its CI run; the failing-commit test is still to do.* Push a deliberately failing commit to a throw-away branch to see that Render does **not** deploy it (test plan §1).
 - [ ] The CI run used `npm ci`, so the installed versions are the lock file's. `cross-spawn` 7.1.2 is the security fix; the local `node_modules` used in testing still had 7.0.6.
 
 ## H. Rollback plan
