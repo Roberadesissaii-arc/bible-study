@@ -51,14 +51,14 @@ node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>
   - old private rows recorded before `20261207…` are hidden but not deleted (`plan-views-upgrade-check.mjs`: 4/4 before, 8/8 after).
   - Report: `docs/release/RELEASE_STATUS.md` (Gate 1).
 - [x] **Applied (3 Dec 2026, 03:55 UTC, owner approved):** all 14 in order, exit 0; schema, RLS, storage, Realtime and the 35 published plans checked read-only; the dry run then showed 0 pending. Signed-in checks with disposable accounts on 3 Dec: 87/87, the accounts deleted afterwards, and one account-deletion defect found, which needs a fix. Details: `docs/release/RELEASE_STATUS.md` (Gate 3).
-- [ ] **Waiting for the owner's approval:** `20261208000000_account_deletion_fix.sql`, the 15th migration (tested locally on 3 Dec 2026). Apply it with the same command (a dry run first lists only this one), then rerun the signed-in checks without workarounds.
+- [x] **Applied (3 Dec 2026, 04:54 UTC, owner approved):** `20261208000000_account_deletion_fix.sql`, the 15th migration. The dry run listed only this one; afterwards 15 were recorded and 0 pending. The signed-in checks then passed 99/99 without workarounds.
 - [ ] If `--expect` stops with "points at <another ref>", **stop**. Nothing was changed.
 - [ ] The script refuses to run if two migration files share a version.
 - [ ] Afterwards, run `docs/ops/PRE_MIGRATION_CHECKS.sql` in the staging SQL editor (read-only). On a new project every count is 0.
 - [ ] Delete `.env.staging.local` when done, or keep it only on the owner's computer.
 
 ## D. Render staging service (owner, in the Render dashboard)
-- [ ] **New → Blueprint** from the repository, or a copy of the service. Name it `bible-study-staging`, region **oregon**, plan as production (`0.5c-512mb`; the free plan sleeps).
+- [ ] **New → Blueprint** from the repository with **Blueprint path `render.staging.yaml`**, never the default `render.yaml`, which describes the production service (`bible-study`, branch `master`). It creates `bible-study-staging` in **oregon**, with the production plan (`0.5c-512mb`, a paid instance; the free plan sleeps) and only the variables below; every paid provider key is left out.
 - [ ] **Branch:** the integration branch (not `master`). **Auto-deploy:** `checksPass` (deploy only after CI is green).
 - [ ] **Health check:** `/api/ready`.
 

@@ -1,0 +1,36 @@
+# Render Blueprint for STAGING only (docs/ops/STAGING_SETUP_CHECKLIST.md §D). Production stays in render.yaml.
+# Render → New → Blueprint → this repository → Blueprint path: render.staging.yaml (not the default render.yaml,
+# which describes the production service).
+# Deploys the integration branch only after CI passes on it. Every paid provider key is absent, so those features are
+# off; add one only with the owner's approval and a budget. Values are entered in Render, never written here.
+services:
+  - type: web
+    name: bible-study-staging
+    runtime: node
+    plan: 0.5c-512mb # as production, so streaming within 512 MB is tested (test 4); the free plan sleeps
+    region: oregon # next to the Supabase projects (AWS us-west-2)
+    branch: integration/staging
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build && npm run build:server
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    envVars:
+      # the STAGING Supabase project only (never production's URL or keys)
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      # the staging address, e.g. https://bible-study-staging.onrender.com (robots.txt and sitemap.xml)
+      - key: SITE_URL
+        sync: false
+      # a NEW VAPID pair for staging (never production's: it would reach real subscribers)
+      - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

@@ -5,7 +5,7 @@
 **Verdict (2 Dec 2026): NOT READY FOR PRODUCTION. Ready for owner-approved staging.**
 - **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1).
 - **Blocking production:**
-  - staging is only part-way (Gate 3: the database is migrated and checked, and the signed-in checks ran; an account-deletion defect they found needs a fix; Render staging and the hosted tests aren't done);
+  - staging is only part-way (Gate 3: the database is migrated and checked, and the signed-in checks pass; the account-deletion defect they found is fixed there; Render staging and the hosted tests aren't done);
   - several owner decisions and settings are open (Gate 2);
   - one performance target isn't met.
 - **Not claimed:** "100 % secure" or "production ready".
@@ -85,14 +85,22 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
   - **Account deletion (at the database level):** everything of the person is gone (20 account-linked columns checked), a study they owned goes for everyone, a study they joined stays with its owner, and their old session no longer works.
   - **Run 1** (80 checks) failed one private-channel join, the very first on the new project; it passed in run 2 without a retry, so it was Realtime warming up.
   - **Cleanup, checked separately:** 0 users, sessions and personal rows; the 35 published plans as before.
-  - **Defect found (open, blocks release):** deleting an account is refused, and nothing is deleted, when that account made the last save to a shared study owned by someone else. It reproduced in both runs. Details are in the owner's private records.
-  - **Fix prepared locally (3 Dec 2026), not applied to staging yet:** `supabase/migrations/20261208000000_account_deletion_fix.sql`, with the rollback `supabase/rollback/20261208000000_account_deletion_fix.down.sql`. A study's "last saved by" may be cleared when that account is deleted, but never changed to anyone else. A one-time repair clears any reference to an account that no longer exists.
+  - **Defect found (fixed on staging since 3 Dec 2026; see below):** deleting an account was refused, and nothing is deleted, when that account made the last save to a shared study owned by someone else. It reproduced in both runs. Details are in the owner's private records.
+  - **Fix prepared locally (3 Dec 2026), applied to staging later the same day (below):** `supabase/migrations/20261208000000_account_deletion_fix.sql`, with the rollback `supabase/rollback/20261208000000_account_deletion_fix.down.sql`. A study's "last saved by" may be cleared when that account is deleted, but never changed to anyone else. A one-time repair clears any reference to an account that no longer exists.
   - **New suite:** `scripts/account-deletion-test.mjs`, 33 checks through the real `/api/account/delete`. At migration 14 it failed 17 of 33 (the deletion answered 500, and a reference to a deleted account was left). After the fix: 33/33. The scenarios: a member who made the last save, someone who had left, a member who never saved, the owner, the deleted person's old session, and attempts to forge attribution or ownership.
   - **Both migration paths, locally:** a fresh database with all 15, and a database at 14 with data, upgraded by `db-migrate.mjs` in 0.2 s. On the upgrade, a before/after snapshot of every table changed only the migration record, the one function and one stale reference. Hardening 72/72, plan views 29/29, Study together 45/45, Huddle 75/75 and push 18/18 passed on both paths. On the fresh stack, Study together first missed its live-update check, while Realtime was warming up, then passed 45/45 twice.
   - **Rollback, tested:** the defect returns (16 of 33 pass again), the hardening suite still passes, and re-applying gives 33/33.
   - **Not covered here:** the deletion route itself (sign-in token, typed confirmation, same-origin check, removal of painted pictures), which runs on the hosted server: test 9.
+- **Fifth CI run (`dab9570`, run 47038158317, the account-deletion fix): PASSED, both jobs.** checks: vitest 27 files / 826 tests, server smoke 37/37, process safety 16/16, `npm audit` 0. e2e: 52/52.
+- **Account-deletion fix APPLIED to staging (3 Dec 2026, 04:54 UTC, owner approved).** The dry run showed the original 14 applied and exactly one pending, with verify-full TLS. The migration applied in about 1 s, exit 0. Afterwards: 15 recorded, each with its own version; the new dry run shows 0 pending; the fixed trigger is live and enabled; the foreign key is still ON DELETE SET NULL.
+- **Signed-in checks again, without workarounds: 99/99.** These are database and Auth API checks; the `/api/account/delete` route itself is hosted test 9 and hasn't run on staging yet.
+  - **Deletion:** a member who made the last save to someone else's study is deleted directly. The study keeps its canvas, version and owner; its "last saved by" is cleared; the member is gone from it; the other editor and the owner still read, save (each save recording its saver) and join the live channel; and nothing anywhere refers to the deleted account.
+  - **The old session:** can't sign in, read, save, rejoin with a valid invite or join the live channel.
+  - **Someone who had left before deleting:** no reference to them remains; no shared study refers to a missing account.
+  - **Attribution and ownership:** a member can't clear or set "last saved by", or take ownership (each refused, 42501).
+  - **Unchanged and passing:** isolation, plan-view privacy and Study together permissions.
+  - **Cleanup, checked separately:** 0 users, sessions, tokens and personal rows; the 35 published plans as before.
 - **Not done yet:**
-  - applying the account-deletion fix to staging (owner's approval), then the signed-in checks again without workarounds;
   - the staging Render service, and hosted tests 1–11.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
