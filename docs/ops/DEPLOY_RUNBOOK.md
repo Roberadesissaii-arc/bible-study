@@ -111,15 +111,17 @@ Supabase's default `{{ .ConfirmationURL }}` links still work, but only in the br
 ### 6.1 Resend (owner)
 
 1. Create a Resend account (the free plan: 3,000 emails a month, 100 a day). Pro is $20 a month for 50,000 and has no daily cap; don't subscribe without the owner's decision.
-2. Domains → Add `bibleever.com` (a region near the users; the records name it). Add its records in **Cloudflare → DNS**, each **DNS only** (grey cloud), or use Resend's Cloudflare button (Domain Connect):
-   - `MX send` → `feedback-smtp.<region>.amazonses.com`, priority 10;
-   - `TXT send` → `v=spf1 include:amazonses.com ~all`;
+2. Domains → Add `bibleever.com`. Add exactly the records Resend shows in **Cloudflare → DNS**, each **DNS only** (grey cloud). For this account (3 Dec 2026) they were:
+   - `CNAME send` → `send.forge.rmta.net`. This gives the bounce MX and the SPF record through the CNAME, so there is no separate SPF TXT;
+   - `CNAME rsend` → `rsend.forge.rmta.net`;
    - `TXT resend._domainkey` → the DKIM key Resend shows.
 
-   These live on the `send` subdomain and `resend._domainkey`, so they don't touch the apex A records, the `www` record, or any future mail for `@bibleever.com`. Check the zone first and add nothing that already exists.
+   Older Resend accounts show `MX send` / `TXT send` (Amazon SES) instead: add whatever the domain page lists, nothing else. These live on `send`, `rsend` and `resend._domainkey`, so they don't touch the apex A records, `www`, or any future mail for `@bibleever.com`. Check the zone first and add nothing that already exists.
+
+   **Done 3 Dec 2026:** Verified in Resend; the records were read back from Cloudflare's authoritative name servers and match Resend's exactly. There's one SPF (through `send`), and no apex SPF or MX.
 3. **DMARC** (recommended): `TXT _dmarc` → `v=DMARC1; p=none;`. Add `rua=mailto:<address>` only once a real mailbox exists for the reports. Tighten to `p=quarantine` after a few weeks of clean sending.
 4. Wait for **Verified** (usually minutes, up to 72 hours).
-5. API keys → create **two**, each "Sending access" and limited to `bibleever.com`: `bible-ever-staging` and `bible-ever-production`. Each key is shown once; paste it straight into the Supabase field below, never into chat, git or a file.
+5. API keys → create **two**, each "Sending access" and limited to `bibleever.com`: `bible-ever-staging-smtp` (made 3 Dec 2026) and, at cutover, `bible-ever-production-smtp`. Each key is shown once; paste it straight into the Supabase field below, never into chat, git or a file.
 
 ### 6.2 Supabase, per project (staging first)
 
@@ -127,16 +129,17 @@ Supabase's default `{{ .ConfirmationURL }}` links still work, but only in the br
 |---|---|---|
 | Authentication → Emails → SMTP: host, port | `smtp.resend.com`, `465` | same |
 | Username / password | `resend` / the staging key | `resend` / the production key |
-| Sender email / name | `no-reply@bibleever.com` / `Bible Ever (staging)` | `no-reply@bibleever.com` / `Bible Ever` |
-| Templates: Confirm signup, Reset password | the two files in `supabase/templates/` (subjects in each file's first line) | same |
-| URL Configuration → Site URL | `https://bible-study-staging.onrender.com` | `https://bibleever.com` |
-| Redirect URLs | `https://bible-study-staging.onrender.com/` (and `http://localhost:5173/` if wanted) | `https://bibleever.com/` only (`www` redirects to the apex) |
+| Sender email / name | `no-reply@bibleever.com` / `Bible Ever` | `no-reply@bibleever.com` / `Bible Ever` |
+| Templates: Confirm signup, Reset password | the two files in `supabase/templates/` without the leading comment (subjects in each file's first line) | same |
+| URL Configuration → Site URL | `https://staging.bibleever.com` | `https://bibleever.com` |
+| Redirect URLs | `https://staging.bibleever.com/**` and `http://localhost:5173/**` | `https://bibleever.com/**` only (`www` redirects to the apex) |
 | Sign In / Providers → Email: Confirm email | on | on |
 | Rate limits → emails sent per hour | 30 | 30 to start. Resend's free plan stops at 100 a day, so watch the count and move to Pro before sign-ups near it |
 | CAPTCHA | off | off (until the app passes CAPTCHA tokens) |
 
 - The Site URL is what `{{ .SiteURL }}` puts in each link, so it decides which site the email opens. Staging's and production's never point at each other. Staging may also allow `http://localhost:5173/` for local testing; production never does.
 - Render's `SITE_URL` must match: `https://bibleever.com` for production.
+- **Staging, done 3 Dec 2026:** everything in the staging column is set. Supabase only lets you edit the templates once custom SMTP is saved. The SMTP form can fail to save without a message, so reload the page and check that the switch is still on.
 - A reply-to address isn't set. `no-reply@` receives nothing. Add a support address to the templates only once a real mailbox exists (for example Cloudflare Email Routing forwarding `support@bibleever.com` to an inbox the owner reads).
 
 ### 6.3 Checks after setting up a project
@@ -150,6 +153,16 @@ On a **local** stack first: `node scripts/email-e2e.mjs …` (38 checks; the hea
 6. A guest (not signed in) can still read, save and use everything as before.
 7. The message headers show `spf=pass`, `dkim=pass` and `dmarc=pass`.
 8. Resend → Emails lists each send as Delivered.
+
+**Staging, 3 Dec 2026: 21/21 through the real SMTP path, before any real inbox.** The recipients were Resend's test addresses (`delivered+…@resend.dev`, `bounced+…@resend.dev`), which reach no mailbox. Each link's token was read from the staging database, which is the same value the template puts in the link. Checked:
+- sign-up sends one email and gives no session, and sign-in before confirming is refused;
+- resending is refused within the minute and sends a new link after it; the older link then stops working;
+- the latest link confirms and signs in, but only once, and a made-up link is refused;
+- a reset email's link signs in once; the new password works and the old one doesn't;
+- reset for an unknown address, and sign-up with a taken one, answer as if nothing happened;
+- the bounce address is handed to Resend, which records the bounce.
+
+Resend listed the 3 normal messages as Delivered and the bounce as Bounced. Each came from `"Bible Ever" <no-reply@bibleever.com>` with the new subjects, and its link went straight to `https://staging.bibleever.com/?token_hash=…` (no click tracking). The 2 test accounts were deleted afterwards. Items 1, 6 and 7 (a real inbox, the spam folder, the SPF/DKIM/DMARC results, a phone's mail app) still need the inbox the owner chooses.
 
 ## 7. Private access: owner and invited people only
 
@@ -171,7 +184,7 @@ What it doesn't change:
 2. **Cloudflare → SSL/TLS → Overview:** Full (strict). Check this before any record is proxied.
 3. **Zero Trust → Access controls → Applications → Create → Self-hosted:**
    - Name "Bible Ever" (or "Bible Ever staging"), and add the address(es): production takes `bibleever.com` and `www.bibleever.com`.
-   - Session duration: 1 week, or shorter if you prefer.
+   - Session duration: 24 hours (staging's setting). That is also the longest a removed person can keep a token the server accepts (§7.2).
    - Login method: One-time PIN only.
    - Policy "Bible Ever owner": Allow, Include → Emails → the owner's address.
    - A second application for the same address with the path `/.well-known/acme-challenge/` and the existing **Everyone Bypass** policy, so Render can renew its certificate.
@@ -190,6 +203,7 @@ What it doesn't change:
 - **Invite:** Zero Trust → Access controls → Applications → Bible Ever → Policies → "Bible Ever owner" → Include → Emails → add the address. They open the site, enter their email and type the PIN. They then create their own app account as usual.
 - **Remove:** take the address out of the policy, **and** revoke their session (Zero Trust → Team & Resources → Users → the person → Revoke session). Without the revoke, they keep access until their session runs out.
 - **Revoke everyone at once:** Access → Applications → Bible Ever → Revoke existing tokens.
+- **What revoking can't reach:** Cloudflare enforces a revoke at its edge. The server can only check a token's signature, application and expiry; it can't ask Cloudflare whether the token was revoked. So a token copied out of a browser before the revoke still passes the server's check until it expires (at most the session duration) if someone can reach the server without going through Cloudflare. Turning off the Render subdomain (§7.1 step 7) closes the obvious way round. Keep the session duration short.
 
 ### 7.3 Production cutover (owner's go-ahead) and rollback
 

@@ -17,8 +17,26 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 - [x] (3 Dec 2026, read from the public settings: email on, anonymous on, confirmation off, no OAuth.) **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
 - [x] (3 Dec 2026: confirmed off through the API: a sign-in without a CAPTCHA token was judged on its credentials, not refused for a missing token.) **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
 - [ ] **Authentication → URL configuration:** Site URL = the staging address (e.g. `https://bible-study-staging.onrender.com`). Redirect URLs: the staging address plus `http://localhost:5173` for local testing. **Never** the production address.
-- [ ] **Email (owner, with Resend; `docs/ops/DEPLOY_RUNBOOK.md` §6):** verify `bibleever.com` in Resend (DNS records in Cloudflare, DNS only) and make a staging-only sending key. Then, in the staging project: SMTP `smtp.resend.com:465`, user `resend`, the staging key, sender `no-reply@bibleever.com`; the two templates from `supabase/templates/`; turn **Confirm email** on. Then run the §6.3 checks with a real inbox. (3 Dec 2026: the app side and the templates pass locally, 38/38.)
-- [ ] **Private access (`docs/ops/DEPLOY_RUNBOOK.md` §7.1):** `staging.bibleever.com` was added to the Render staging service (3 Dec 2026, waiting for its DNS record). Still to do: the CNAME in Cloudflare (DNS only, then Proxied), an Access application with the owner policy, `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` on the staging service, and the §7.1 step 6 checks.
+- [x] (3 Dec 2026) **Email (Resend; `docs/ops/DEPLOY_RUNBOOK.md` §6):** `bibleever.com` is verified in Resend (records in Cloudflare, DNS only, checked on the authoritative servers), with a staging-only sending key `bible-ever-staging-smtp`. In the staging project:
+  - SMTP `smtp.resend.com:465`, user `resend`, the staging key, sender `Bible Ever <no-reply@bibleever.com>`;
+  - the two templates from `supabase/templates/`;
+  - **Confirm email** on, CAPTCHA off, the sign-up setting unchanged.
+
+  The §6.3 checks passed 21/21 with Resend's test addresses.
+- [ ] **Email, real inbox:** §6.3 items 1, 6 and 7 (spam folder, SPF/DKIM/DMARC results, a phone's mail app) need an inbox the owner chooses.
+- [x] (3 Dec 2026) **Private access (`docs/ops/DEPLOY_RUNBOOK.md` §7.1):** done:
+  - `staging.bibleever.com` → the staging service: a CNAME, Render Verified with its certificate issued, then Proxied;
+  - SSL/TLS Full (strict);
+  - the Access application with an owner-only policy, One-time PIN, 24 h sessions, plus a Bypass application for `/.well-known/acme-challenge/`;
+  - `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` on the staging service.
+
+  **Unauthorized checks: 54/54.**
+  - At Cloudflare, 18 paths, among them pages, API, media, data, the service workers, the manifest, robots and the sitemap, all go to the Access sign-in.
+  - At Render's own address, the same paths, writes and a range request all answer 403 "This site is private" with no app code.
+  - Forged tokens (garbage, `alg: none`, HS256, RS256 with a real key id but another key, an unknown key id) are refused as a header and as a cookie.
+  - A direct connection to Render's IP with either host name gets no content.
+  - `/api/ready` answers.
+- [ ] **Private access, owner:** a real PIN sign-in, the app, media and an email link behind Access; then session revocation, and turning off the Render subdomain (§7.1 step 7). Watch whether Render's certificate renewal works through the proxy (the certificate expires 3 Mar 2027).
 - [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
 - [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.
 - [x] Record the staging **project ref** (the `<ref>` in `https://<ref>.supabase.co`). It is used by `--expect` below. (Kept in the owner's private records, not here.)

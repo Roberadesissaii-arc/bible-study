@@ -55,7 +55,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 | 9 | **Phones:** move the Notifications group above Settings, or leave it reachable by scrolling. | — |
 | 10 | **Optional:** the live-model Study Guide test, with a small DeepSeek token cap. | — |
 | 11 | **Optional:** repaint the covers that still have painted-in titles (paid xAI calls). | — |
-| 12 | **Email for sign-up and password reset.** Supabase's built-in sender only delivers to the project's own team, at a few emails an hour, so real people need custom SMTP. Choose a provider and a sending domain you control, add its DNS records (SPF, DKIM, DMARC), and enter the SMTP settings in Supabase (Authentication → Emails). Then raise the email rate limit, set the Site URL to the production address, and allow `https://<production address>/` as a redirect: sign-up and reset links return to the site's root. Send one sign-up and one reset to a real inbox. CAPTCHA stays off (see below). **Prepared (3 Dec 2026):** Resend with `no-reply@bibleever.com`, the app's link handling and both templates; the steps are in `docs/ops/DEPLOY_RUNBOOK.md` §6, and Gate 3 has the local results. Waiting on the owner's Resend account and DNS. | Supabase dashboard, Resend, Cloudflare DNS |
+| 12 | **Email for sign-up and password reset.** Supabase's built-in sender only delivers to the project's own team, at a few emails an hour, so real people need custom SMTP. Choose a provider and a sending domain you control, add its DNS records (SPF, DKIM, DMARC), and enter the SMTP settings in Supabase (Authentication → Emails). Then raise the email rate limit, set the Site URL to the production address, and allow `https://<production address>/` as a redirect: sign-up and reset links return to the site's root. Send one sign-up and one reset to a real inbox. CAPTCHA stays off (see below). **Prepared (3 Dec 2026):** Resend with `no-reply@bibleever.com`, the app's link handling and both templates; the steps are in `docs/ops/DEPLOY_RUNBOOK.md` §6, and Gate 3 has the results. **Staging done (3 Dec 2026):** domain verified, staging SMTP and templates set, 21/21 through Resend. Still open: a real-inbox check, and production's own key and settings at cutover. | Supabase dashboard, Resend, Cloudflare DNS |
 
 **Supabase settings to confirm before launch** (dashboard only; the list is in the owner's private records). CAPTCHA stays **off** until the app sends a CAPTCHA token for every protected sign-in flow and staging test 11 passes (`docs/ops/STAGING_TEST_PLAN.md`).
 
@@ -186,7 +186,12 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
     - the screens fit at 390 px;
     - no console errors.
   - **Also:** tsc and ESLint clean, vitest 831/831, both builds, e2e 52/52.
-  - **Not yet tested:** real delivery to a real inbox, SPF/DKIM/DMARC, and the hosted staging project. These follow `docs/ops/DEPLOY_RUNBOOK.md` §6.3 once the domain is verified.
+  - **Staging (3 Dec 2026): set up and PASSED 21/21 through the real SMTP path.**
+    - **Setup:** `bibleever.com` is verified in Resend, its records checked on Cloudflare's authoritative servers. The staging project uses custom SMTP through Resend with a staging-only key, sending as `Bible Ever <no-reply@bibleever.com>`, with both templates, Confirm email on, CAPTCHA off and the sign-up setting unchanged.
+    - **Tests:** with Resend's test addresses, sign-up, resend, the link (once only, an older link refused), reset, both no-enumeration answers, and a bounce all pass. Resend shows the messages Delivered (the bounce Bounced), with the right sender, subjects and links to `https://staging.bibleever.com/`.
+    - **Cleanup:** the test accounts were deleted.
+    - Steps and details: `docs/ops/DEPLOY_RUNBOOK.md` §6.3.
+  - **Not yet tested:** a real inbox (spam folder, the SPF/DKIM/DMARC results in the headers, a phone's mail app) waits for the owner to choose one. Production email isn't set up.
 - **Private access (owner decision, 3 Dec 2026: the site stays private, owner first, invitations later): server side DONE and tested; the Cloudflare side waits on the owner.** Design and steps: `docs/ops/DEPLOY_RUNBOOK.md` §7.
   - **How it works:** Cloudflare Access with one-time PINs in front of the address, plus a server check of Access's signed token on every request (`server/access.ts`), so Render's own address, its IPs and direct API or media requests are refused too.
   - **Tested:** `tests/private-access.test.ts` (7) and 10 `private:` checks in `npm run test:server` (47/47):
@@ -197,7 +202,13 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
     - refusals are logged without the token.
   - **The manifest** is now requested with credentials, so installing the app works behind Access.
   - **A production-only version** (on `master`'s older server, health check `/api/health`) is on a local branch, `hotfix/private-access`. It was tested the same way (7/7) and isn't pushed or deployed.
-  - **Not yet tested:** the real Cloudflare application, a real PIN sign-in, the onrender.com address behind it, and real phones.
+  - **Staging (3 Dec 2026): ON, and unauthorized access refused, 54/54.**
+    - **Setup:** `staging.bibleever.com` is Proxied with Full (strict). An owner-only Access application uses One-time PIN with 24 h sessions, beside a Bypass application for the certificate challenge path; the server check is on.
+    - **At Cloudflare:** every path goes to the sign-in.
+    - **At Render's own address:** everything except `/api/ready` answers 403 with no app code, writes and range requests included.
+    - **Forged tokens** of five kinds are refused, as a header or as a cookie.
+    - **Render's IP connected to directly** serves nothing.
+  - **Not yet tested:** the owner's real PIN sign-in, the app, media and an email link behind Access, session revocation, the Render subdomain turned off, and real phones. **Known limit:** the server can't see a Cloudflare revoke, so a copied token stays valid at the server until it expires (24 h) for anyone who can reach the server without Cloudflare (`DEPLOY_RUNBOOK.md` §7.2).
 - **Test 10, migration rehearsal on a copy of production data: PASSED (3 Dec 2026).** A verified read-only export of production was restored into an isolated local stack, reachable only from this computer (proved before any data was restored). The three new migrations applied and rolled back cleanly against the real data, and the suites passed on it. The export, the report and the details are in the owner's private records, never in this repository. Production wasn't changed.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
