@@ -3,7 +3,7 @@
 // engine merges it into the account. The AI guide, voices and pictures need an account, so usage can be tracked.
 import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { cloudEnabled, supabase } from "./supabase";
+import { cloudEnabled, openedAt, supabase } from "./supabase";
 
 export interface Account { status: "local" | "loading" | "guest" | "signed-in"; uid: string | null; name: string | null; email: string | null; photo: string | null }
 let state: Account = { status: cloudEnabled ? "loading" : "local", uid: null, name: null, email: null, photo: null };
@@ -30,12 +30,51 @@ export function startAccount() {
     if (event === "SIGNED_OUT") void supabase!.auth.signInAnonymously().then(({ data }) => set(data.session));
     if (event === "PASSWORD_RECOVERY") { recovering = true; window.dispatchEvent(new CustomEvent("bible:need-account", { detail: "recover" })); }
   });
+  const link = readEmailLink();
   void supabase.auth.getSession().then(async ({ data }) => {
+    if (link?.kind === "token") {
+      // a confirmation or reset link from an email: it works in whichever browser opens it (no stored code needed)
+      const { data: v, error } = await supabase!.auth.verifyOtp({ token_hash: link.hash, type: link.type });
+      if (!error && v.session) return set(v.session); // a reset also fires PASSWORD_RECOVERY above
+      linkProblem("link-expired");
+    } else if (link?.kind === "error") linkProblem("link-expired");
+    else if (link?.kind === "code" && (!data.session || data.session.user.is_anonymous)) linkProblem("link-elsewhere");
     if (data.session) return set(data.session);
     const { data: guest } = await supabase!.auth.signInAnonymously(); // offline: the app keeps working locally and retries next load
     set(guest.session);
   });
 }
+
+/* ── links in sign-up and password emails ── */
+type EmailLink = { kind: "token"; hash: string; type: "email" | "recovery" } | { kind: "error" } | { kind: "code" };
+/** What the address bar brought, with the one-time parts taken out of it at once (they must not stay in history). */
+function readEmailLink(): EmailLink | null {
+  const opened = new URL(openedAt || window.location.href);
+  const hash = new URLSearchParams(opened.hash.slice(1));
+  const q = opened.searchParams;
+  let link: EmailLink | null = null;
+  const t = q.get("type");
+  if (q.get("token_hash") && (t === "email" || t === "signup" || t === "recovery")) link = { kind: "token", hash: q.get("token_hash")!, type: t === "recovery" ? "recovery" : "email" };
+  else if (q.get("error_code") || hash.get("error_code")) link = { kind: "error" };
+  else if (q.get("code")) link = { kind: "code" }; // the older kind of link: supabase-js exchanges it, in the browser that asked
+  if (!link) return null;
+  const now = new URL(window.location.href), p = now.searchParams; // tidy the address as it is now
+  for (const k of ["token_hash", "type", "error", "error_code", "error_description", "sb"]) p.delete(k);
+  if (link.kind !== "code") window.history.replaceState(window.history.state, "", now.pathname + (p.toString() ? `?${p}` : ""));
+  return link;
+}
+/** Tell the person why the link didn't sign them in (the account dialog explains and offers what to do next). */
+function linkProblem(reason: "link-expired" | "link-elsewhere") {
+  if (reason === "link-elsewhere") {
+    const url = new URL(window.location.href); url.searchParams.delete("code");
+    window.history.replaceState(window.history.state, "", url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ""));
+  }
+  pendingAsk = reason; // the dialog may not be listening yet on a fresh page load; it takes this when it mounts
+  setTimeout(() => window.dispatchEvent(new CustomEvent("bible:need-account", { detail: reason })), 0);
+}
+let pendingAsk: "link-expired" | "link-elsewhere" | null = null;
+/** A link problem the account dialog hasn't shown yet (it calls this when it mounts, and whenever it opens). */
+export function takePendingAsk() { const p = pendingAsk; pendingAsk = null; return p; }
 
 /* ── email accounts ── */
 const back = () => window.location.origin + "/";
@@ -56,6 +95,12 @@ export async function signInWithEmail(email: string, password: string): Promise<
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   return error ? { ok: false, error: friendly(error.message) } : { ok: true };
 }
+/** Send the confirmation email again (allowed once a minute per address). */
+export async function resendConfirmation(email: string): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: "The cloud isn’t set up." };
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: back() } });
+  return error ? { ok: false, error: friendly(error.message) } : { ok: true };
+}
 /** Email a link to choose a new password. */
 export async function resetPassword(email: string): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: "The cloud isn’t set up." };
@@ -72,6 +117,7 @@ const friendly = (m: string) =>
   /invalid login/i.test(m) ? "Wrong email or password." :
   /email not confirmed/i.test(m) ? "Please confirm your email first — check your inbox for the link." :
   /rate limit|too many/i.test(m) ? "Too many attempts — please wait a few minutes and try again." :
+  /only request this after/i.test(m) ? "A link was sent less than a minute ago — please wait a moment before asking again." :
   /password should be/i.test(m) ? "Choose a longer password (at least 8 characters)." :
   /invalid.*email|email.*invalid/i.test(m) ? "That doesn’t look like an email address." : m;
 

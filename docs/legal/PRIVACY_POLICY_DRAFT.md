@@ -69,7 +69,7 @@ Our server writes short error and event records (for example "request failed" wi
 | Your browser's push service (Google, Apple, Mozilla or Microsoft) | encrypted notifications | delivering notifications |
 | Google | only if you cast Huddle to a TV: the Cast session | showing the game on the TV |
 
-[OWNER TO CONFIRM: the email provider used for sign-up and password emails, if it isn't Supabase's own.]
+[OWNER TO CONFIRM: Resend (Resend, Inc., USA) is proposed to send sign-up and password emails from no-reply@bibleever.com. It receives the email address and the email's content in order to deliver it. Confirm once the account exists, and check Resend's current terms and data-processing addendum.]
 
 The database is hosted by Supabase in the United States (AWS us-west-2, Oregon) [OWNER TO CONFIRM]. **DeepSeek** is based in the People's Republic of China, and Study Guide conversations may be processed there. [OWNER TO CONFIRM: whether to keep this provider for everyone, and what to tell people in the EU, UK and other regions.]
 

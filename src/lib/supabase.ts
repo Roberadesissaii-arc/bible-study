@@ -10,6 +10,10 @@ const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VI
 /** true when the project is configured (otherwise everything stays on this device, as before) */
 export const cloudEnabled = !!(url && key) && import.meta.env.MODE !== "test" && import.meta.env.MODE !== "e2e";
 
+/** The address the app opened at, noted before the client below starts: supabase-js handles (and tidies away) error
+ *  and `code` links while it starts, so the account code reads email links from this. */
+export const openedAt = typeof window === "undefined" ? "" : window.location.href;
+
 export const supabase: SupabaseClient | null = cloudEnabled
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } })
   : null;

@@ -20,7 +20,7 @@ This covers the remediation branch `remediation/production-readiness` and every 
    - `FISH_LIVE_DAILY_CHARS` and `XAI_DAILY_IMAGES` (empty means pictures are off);
    - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (recommended);
    - the VAPID trio.
-2. **Supabase Auth settings** (see docs/release/RELEASE_STATUS.md): email confirmation, anonymous sign-in rate limit and leaked-password protection. **CAPTCHA stays off** until the app passes CAPTCHA tokens (staging test 11).
+2. **Supabase Auth settings** (see docs/release/RELEASE_STATUS.md): email confirmation, anonymous sign-in rate limit and leaked-password protection. **CAPTCHA stays off** until the app passes CAPTCHA tokens (staging test 11). Email sending, templates and addresses: §6.
 3. **Backups:** confirm the Supabase plan's backups or PITR, and make one off-site copy of Storage (docs/ops/BACKUPS_AND_RECOVERY.md).
 4. **GitHub:** let the CI workflow (`.github/workflows/ci.yml`) run once on the branch and confirm both jobs are green. Render's `checksPass` uses them.
 
@@ -91,5 +91,62 @@ $env:HUDDLE_AVATAR=1; $env:HUDDLE_SCREENS=1; node scripts/huddle-test.mjs <api> 
 node scripts/together-e2e.mjs <app> <api> <publishable> <secret>
 node scripts/huddle-e2e.mjs <app> <api> <publishable> <secret>
 node scripts/push-e2e.mjs <app> <api> <publishable> <secret>
+node scripts/email-e2e.mjs <app> <api> <mailpit> <publishable> <secret>   # stack set up as in §6
 node scripts/pwa-upgrade-test.mjs <app> <command that points the server's dist/ at a second build>
 ```
+
+## 6. Email: sign-up confirmation and password reset
+
+Supabase's built-in sender only delivers to the project's own team, a few an hour, so real visitors get no confirmation or reset email without a custom SMTP sender. The plan is **Resend** with the domain `bibleever.com`. Staging is set up and tested first; production only with the owner's go-ahead.
+
+**What the app sends.** Only two emails: "Confirm signup" and "Reset password". There's no magic-link sign-in and no email change.
+
+**The links.** Both templates (`supabase/templates/`) link to `{{ .SiteURL }}/?token_hash=…&type=email|recovery`. The app verifies the token itself (`verifyOtp` in `src/lib/account.ts`), so:
+- the link works in whichever browser or mail app opens it;
+- asking for a second email doesn't break the first link;
+- a used, expired or made-up link opens Sign in with "That link has expired or was already used", and Supabase's own error redirects (`?error_code=otp_expired`) do the same.
+
+Supabase's default `{{ .ConfirmationURL }}` links still work, but only in the browser that asked; elsewhere the app says "please sign in".
+
+### 6.1 Resend (owner)
+
+1. Create a Resend account (the free plan: 3,000 emails a month, 100 a day). Pro is $20 a month for 50,000 and has no daily cap; don't subscribe without the owner's decision.
+2. Domains → Add `bibleever.com` (a region near the users; the records name it). Add its records in **Cloudflare → DNS**, each **DNS only** (grey cloud), or use Resend's Cloudflare button (Domain Connect):
+   - `MX send` → `feedback-smtp.<region>.amazonses.com`, priority 10;
+   - `TXT send` → `v=spf1 include:amazonses.com ~all`;
+   - `TXT resend._domainkey` → the DKIM key Resend shows.
+
+   These live on the `send` subdomain and `resend._domainkey`, so they don't touch the apex A records, the `www` record, or any future mail for `@bibleever.com`. Check the zone first and add nothing that already exists.
+3. **DMARC** (recommended): `TXT _dmarc` → `v=DMARC1; p=none;`. Add `rua=mailto:<address>` only once a real mailbox exists for the reports. Tighten to `p=quarantine` after a few weeks of clean sending.
+4. Wait for **Verified** (usually minutes, up to 72 hours).
+5. API keys → create **two**, each "Sending access" and limited to `bibleever.com`: `bible-ever-staging` and `bible-ever-production`. Each key is shown once; paste it straight into the Supabase field below, never into chat, git or a file.
+
+### 6.2 Supabase, per project (staging first)
+
+| Setting | Staging | Production |
+|---|---|---|
+| Authentication → Emails → SMTP: host, port | `smtp.resend.com`, `465` | same |
+| Username / password | `resend` / the staging key | `resend` / the production key |
+| Sender email / name | `no-reply@bibleever.com` / `Bible Ever (staging)` | `no-reply@bibleever.com` / `Bible Ever` |
+| Templates: Confirm signup, Reset password | the two files in `supabase/templates/` (subjects in each file's first line) | same |
+| URL Configuration → Site URL | `https://bible-study-staging.onrender.com` | `https://bibleever.com` |
+| Redirect URLs | `https://bible-study-staging.onrender.com/` (and `http://localhost:5173/` if wanted) | `https://bibleever.com/` only (`www` redirects to the apex) |
+| Sign In / Providers → Email: Confirm email | on | on |
+| Rate limits → emails sent per hour | 30 | 30 to start. Resend's free plan stops at 100 a day, so watch the count and move to Pro before sign-ups near it |
+| CAPTCHA | off | off (until the app passes CAPTCHA tokens) |
+
+- The Site URL is what `{{ .SiteURL }}` puts in each link, so it decides which site the email opens. Staging's and production's never point at each other. Staging may also allow `http://localhost:5173/` for local testing; production never does.
+- Render's `SITE_URL` must match: `https://bibleever.com` for production.
+- A reply-to address isn't set. `no-reply@` receives nothing. Add a support address to the templates only once a real mailbox exists (for example Cloudflare Email Routing forwarding `support@bibleever.com` to an inbox the owner reads).
+
+### 6.3 Checks after setting up a project
+
+On a **local** stack first: `node scripts/email-e2e.mjs …` (38 checks; the header lists the stack settings it needs). Then on the project itself, with a real inbox the owner chooses:
+1. Create an account. One email arrives (not in spam), from `Bible Ever <no-reply@bibleever.com>`, and its link opens that project's own site signed in.
+2. Open the same link again: "That link has expired or was already used".
+3. "Send it again" is disabled for a minute, then sends a new email.
+4. Signing in before confirming offers "Send the confirmation email again".
+5. Forgot password: the email's link opens "Choose a new password", including on a phone's mail app. The new password works and the old one doesn't.
+6. A guest (not signed in) can still read, save and use everything as before.
+7. The message headers show `spf=pass`, `dkim=pass` and `dmarc=pass`.
+8. Resend → Emails lists each send as Delivered.

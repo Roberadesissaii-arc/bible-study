@@ -55,7 +55,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 | 9 | **Phones:** move the Notifications group above Settings, or leave it reachable by scrolling. | — |
 | 10 | **Optional:** the live-model Study Guide test, with a small DeepSeek token cap. | — |
 | 11 | **Optional:** repaint the covers that still have painted-in titles (paid xAI calls). | — |
-| 12 | **Email for sign-up and password reset.** Supabase's built-in sender only delivers to the project's own team, at a few emails an hour, so real people need custom SMTP. Choose a provider and a sending domain you control, add its DNS records (SPF, DKIM, DMARC), and enter the SMTP settings in Supabase (Authentication → Emails). Then raise the email rate limit, set the Site URL to the production address, and allow `https://<production address>/` as a redirect: sign-up and reset links return to the site's root. Send one sign-up and one reset to a real inbox. CAPTCHA stays off (see below). | Supabase dashboard |
+| 12 | **Email for sign-up and password reset.** Supabase's built-in sender only delivers to the project's own team, at a few emails an hour, so real people need custom SMTP. Choose a provider and a sending domain you control, add its DNS records (SPF, DKIM, DMARC), and enter the SMTP settings in Supabase (Authentication → Emails). Then raise the email rate limit, set the Site URL to the production address, and allow `https://<production address>/` as a redirect: sign-up and reset links return to the site's root. Send one sign-up and one reset to a real inbox. CAPTCHA stays off (see below). **Prepared (3 Dec 2026):** Resend with `no-reply@bibleever.com`, the app's link handling and both templates; the steps are in `docs/ops/DEPLOY_RUNBOOK.md` §6, and Gate 3 has the local results. Waiting on the owner's Resend account and DNS. | Supabase dashboard, Resend, Cloudflare DNS |
 
 **Supabase settings to confirm before launch** (dashboard only; the list is in the owner's private records). CAPTCHA stays **off** until the app sends a CAPTCHA token for every protected sign-in flow and staging test 11 passes (`docs/ops/STAGING_TEST_PLAN.md`).
 
@@ -163,6 +163,30 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
   - test 3 (the per-address limit behind the proxy): it applies only once a Study Guide key is set, and staging has none, so it can't run there as configured;
   - test 7: its required part passes (no key → `not_configured`, no call); the optional live-model part waits for the owner's approval;
   - test 11 (CAPTCHA, not before the app sends tokens).
+- **Email for sign-up and password reset (3 Dec 2026): PASSED LOCALLY, 38/38; staging waits on the owner's Resend account and DNS.**
+  - **Found on a local stack** (Mailpit catching every email), with the default Supabase links:
+    - a link worked only in the browser that asked for it, so opening it from a phone's mail app failed silently;
+    - asking for a second reset broke the first link, even when the second request was refused;
+    - a used, expired or invalid link opened the site with no explanation;
+    - there was no way to have the email sent again.
+  - **Fixed:**
+    - the emails now carry a one-time token that the app verifies itself (`supabase/templates/`, `readEmailLink` in `src/lib/account.ts`);
+    - a bad link opens Sign in with "That link has expired or was already used";
+    - "Send it again" waits out Supabase's one-email-a-minute rule with a countdown;
+    - signing in before confirming offers "Send the confirmation email again".
+  - **`scripts/email-e2e.mjs`, 38 checks:**
+    - a guest gets a session;
+    - one confirmation email per sign-up, and sign-in is refused until it's confirmed;
+    - the link signs in, both in the same browser and in another one, and tidies the address bar;
+    - reused, made-up and expired links, and Supabase's own `otp_expired` redirect, are explained and sign nobody in;
+    - resending is refused within the minute and works after it;
+    - a reset works in the same browser after a refused second request, and in another browser; the new password works and the old one doesn't;
+    - a reset for an unknown address answers the same and sends nothing;
+    - a foreign `redirectTo` is ignored;
+    - the screens fit at 390 px;
+    - no console errors.
+  - **Also:** tsc and ESLint clean, vitest 831/831, both builds, e2e 52/52.
+  - **Not yet tested:** real delivery to a real inbox, SPF/DKIM/DMARC, and the hosted staging project. These follow `docs/ops/DEPLOY_RUNBOOK.md` §6.3 once the domain is verified.
 - **Test 10, migration rehearsal on a copy of production data: PASSED (3 Dec 2026).** A verified read-only export of production was restored into an isolated local stack, reachable only from this computer (proved before any data was restored). The three new migrations applied and rolled back cleanly against the real data, and the suites passed on it. The export, the report and the details are in the owner's private records, never in this repository. Production wasn't changed.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
