@@ -6,7 +6,7 @@
 //   ACCESS_TEAM_DOMAIN  https://<team>.cloudflareaccess.com   (the Zero Trust team's address; the token's issuer)
 //   ACCESS_AUD          the Access application's audience tag (several, comma-separated, while switching apps)
 // Both set: every request needs a token, except Render's health check (GET /api/ready here), which never goes through
-// Cloudflare and reports only booleans. Neither set: the site is open as before. Only one set: the server refuses
+// Cloudflare and reports only booleans, and the email logo (/email-logo.png; Cloudflare needs a Bypass for it too). Neither set: the site is open as before. Only one set: the server refuses
 // everything rather than run open by mistake.
 import { createPublicKey, verify, type KeyObject } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -26,8 +26,10 @@ export function accessConfig(env: Record<string, string | undefined>): AccessCon
   return { team, aud };
 }
 
-/** Paths answered without a token: only the deploy health check (each branch passes its own health-check path). */
-export const accessExempt = (method: string | undefined, path: string, health = "/api/ready") => (method === "GET" || method === "HEAD") && path === health;
+/** The one public file: the logo in the account emails, which mail apps fetch without signing in (exact path only). */
+export const EMAIL_LOGO = "/email-logo.png";
+/** Paths answered without a token: the deploy health check (each branch passes its own path) and the email logo. */
+export const accessExempt = (method: string | undefined, path: string, health = "/api/ready") => (method === "GET" || method === "HEAD") && (path === health || path === EMAIL_LOGO);
 
 const b64 = (s: string) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
 const json = (s: string) => { try { return JSON.parse(b64(s).toString("utf8")) as Record<string, unknown>; } catch { return null; } };

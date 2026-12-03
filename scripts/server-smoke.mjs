@@ -189,6 +189,9 @@ try {
   const calls = mockCalls, post = await raw(C.port, "/api/guide", { method: "POST", headers: origin(C.port), body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
   check("private: a POST to the API without a token is refused before the API sees it", post.status === 403 && mockCalls === calls);
   check("private: the deploy health check still answers without a token", (await get(C.port, "/api/ready")).status === 503);
+  const logo = await raw(C.port, "/email-logo.png");
+  const lookalikes = await Promise.all(["/email-logo.png/", "/email-logo.png.map", "/icons/icon-192.png"].map((p) => get(C.port, p)));
+  check("private: the email logo (only) is served without a token", logo.status === 200 && /^image\/png/.test(logo.headers["content-type"] ?? "") && lookalikes.every((r) => r.status === 403));
   check("private: with a valid token the site and the API work", (await get(C.port, "/", tok(jwt()))).status === 200 && (await get(C.port, "/api/health", tok(jwt()))).status === 200);
   const media = await raw(C.port, "/api/drama/TST-1.mp3", { headers: { ...tok(jwt()), Range: "bytes=10-19" } });
   check("private: with a valid token media still seeks (206)", media.status === 206 && media.headers["content-range"] === "bytes 10-19/1000");

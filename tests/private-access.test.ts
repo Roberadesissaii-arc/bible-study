@@ -36,6 +36,12 @@ describe("private access: configuration", () => {
     expect(accessExempt("GET", "/api/health", "/api/health")).toBe(true); // production's older server checks /api/health
     expect(accessExempt("GET", "/api/ready", "/api/health")).toBe(false);
   });
+  it("lets the email logo through, and nothing that merely looks like it", () => {
+    expect(accessExempt("GET", "/email-logo.png")).toBe(true);
+    expect(accessExempt("HEAD", "/email-logo.png", "/api/health")).toBe(true);
+    expect(accessExempt("POST", "/email-logo.png")).toBe(false);
+    for (const p of ["/email-logo.png/", "/email-logo.png/../index.html", "/email-logo.PNG", "/email-logo.png.map", "/icons/email-logo.png", "/email%2Dlogo.png", "//email-logo.png"]) expect(accessExempt("GET", p)).toBe(false);
+  });
 });
 
 describe("private access: tokens", () => {
