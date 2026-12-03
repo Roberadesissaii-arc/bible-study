@@ -1,6 +1,6 @@
 # Staging setup checklist (separate Supabase project and Render service)
 
-Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views work plus `remediation/production-readiness`). **Nothing here has been done.** Every step that creates a hosted resource, pushes to GitHub, migrates a hosted database or deploys needs the owner's own go-ahead first. The tests to run once staging exists are in `docs/ops/STAGING_TEST_PLAN.md`.
+Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views work plus `remediation/production-readiness`). **Done steps are ticked [x].** Every step that creates a hosted resource, pushes to GitHub, migrates a hosted database or deploys needs the owner's own go-ahead first. The tests to run once staging exists are in `docs/ops/STAGING_TEST_PLAN.md`.
 
 **Golden rule:** staging never receives a production credential. That covers the database URL and password, the secret key, the VAPID private key, and the AI or voice keys with real budgets. Each staging value is created fresh, and every migration command prints and checks its target before it runs.
 
@@ -10,16 +10,16 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 - [x] The integration commits and merge are done (2 Dec 2026): local branch `integration/staging` (see `docs/release/RELEASE_STATUS.md` (Gate 1)). Staging deploys **one branch**, never a working tree.
 - [x] The full local suite passed **on that merge commit** (`docs/release/RELEASE_STATUS.md` (Gate 1)). Rerun it if anything is committed afterwards.
 - [x] The branch is pushed to GitHub (2 Dec 2026, owner approved). **The repository is public**, so nothing private goes into it.
-- [ ] CI runs on pushes to `integration/staging` (`.github/workflows/ci.yml` lists it beside `master`). Before that change, a push to the branch started no run, so `2575fff` was never checked by GitHub.
+- [x] CI runs on pushes to `integration/staging` (`.github/workflows/ci.yml` lists it beside `master`, `455efe1`). Before that change, a push to the branch started no run, so `2575fff` was never checked by GitHub. Both jobs green on `f112687` (run 46997817308).
 
 ## B. Supabase staging project (owner, in the Supabase dashboard)
-- [ ] **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
-- [ ] **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
-- [ ] **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
+- [x] (2 Dec 2026: created on the Free plan; checked through the Supabase API to be a different project from production.) **New project**, e.g. `bible-study-staging`, in the same organization, region **us-west-2**. Choose a new database password and keep it only in a password manager.
+- [x] (3 Dec 2026, read from the public settings: email on, anonymous on, confirmation off, no OAuth.) **Authentication → Providers:** turn on **Anonymous sign-ins** (guests use them). Enable email sign-in as in production.
+- [ ] (3 Dec 2026: not visible in the public settings; confirm in the dashboard.) **Authentication → Attack protection: CAPTCHA stays OFF.** The app sends no CAPTCHA token, so CAPTCHA would block guest entry and sign-up. Staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`) must pass first.
 - [ ] **Authentication → URL configuration:** Site URL = the staging address (e.g. `https://bible-study-staging.onrender.com`). Redirect URLs: the staging address plus `http://localhost:5173` for local testing. **Never** the production address.
 - [ ] **Storage:** the bucket `media` (private) is created by the first migration (`20261125000000_init.sql`). Upload a handful of files at their production paths for the streaming tests (one `drama/<id>.mp3` + `.json`, one `cinema/<id>/v1/…` + `published.json`, one `teachings/<id>.mp3`). Copy them from the owner's computer, not from production by script.
 - [ ] **Project settings → API:** note the staging URL, the publishable key and the secret key. **Database → Connect:** note the staging session-pooler connection string.
-- [ ] Record the staging **project ref** (the `<ref>` in `https://<ref>.supabase.co`). It is used by `--expect` below.
+- [x] Record the staging **project ref** (the `<ref>` in `https://<ref>.supabase.co`). It is used by `--expect` below. (Kept in the owner's private records, not here.)
 
 ## C. Migrations on staging, with the destination checked
 `npm run db:migrate` reads `SUPABASE_DB_URL` from `.env.local` by default, and the owner's `.env.local` points at **production**. For staging, always use a separate env file and `--expect`:
@@ -28,7 +28,8 @@ Written on 2 Dec 2026 for the integrated code (master's Proverbs and plan-views 
 # 1. a staging-only env file, in the checkout of the integration branch. The name MUST end in .local: .gitignore covers
 #    .env*.local, but NOT .env.staging. Check it before writing anything into it:
 git check-ignore -v .env.staging.local
-notepad .env.staging.local            # one line: SUPABASE_DB_URL=<staging session-pooler connection string>
+notepad .env.staging.local            # SUPABASE_DB_URL=<staging session-pooler connection string>
+                                      # SUPABASE_DB_CA=<path to the Supabase CA certificate>
 ```
 ```powershell
 # 2. read-only: prints the target project and what it would apply; must say "project <staging-ref>"
@@ -38,17 +39,18 @@ node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref> --dr
 # 3. apply, only after step 2 showed the staging ref and the expected list
 node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>
 ```
-- [ ] Step 2 lists all 14 migrations as "would apply" on a new staging project, ending with:
+- [x] (3 Dec 2026: "Supabase Root 2021 CA" downloaded and kept outside the repository; the dry run repeated with verify-full.) **CA certificate (since 3 Dec 2026, required):** the script verifies the database with verify-full and won't connect without it. Dashboard → the project → **Database → Settings → SSL Configuration → Download certificate**. Keep it outside every repository (for example in a `.postgresql` folder in your user profile); it is public, not secret, and the same file serves production. The connection string must have nothing after `?` except `sslmode=verify-full`: the script refuses any other parameter, because `pg` would let one override the verified TLS.
+- [x] (2 Dec 2026: 14 listed, exit 0; a wrong `--expect` stopped before connecting; the database was empty.) Step 2 lists all 14 migrations as "would apply" on a new staging project, ending with:
   1. `20261205000000_plan_views.sql`
   2. `20261206000000_hardening.sql`
   3. `20261207000000_plan_views_private.sql`
-- [ ] **Production, for comparison** (read with `--dry` on 2 Dec 2026, read-only): the first 12 are applied, including `20261205000000_plan_views.sql`; `20261206000000_hardening.sql` and `20261207000000_plan_views_private.sql` are not. Production's `plan_views` held 0 rows, so nothing has leaked.
 - [ ] **Tested locally on 2 Dec 2026**, on the integrated candidate:
   - the 14 migrations apply in order on a fresh database;
-  - the production-like upgrade path works (12 applied → hardening → privacy) through `db-migrate.mjs`;
+  - upgrading a database that has the earlier migrations works through `db-migrate.mjs`;
   - each new migration's rollback undoes only its own objects, and re-applying gives the same state;
   - old private rows recorded before `20261207…` are hidden but not deleted (`plan-views-upgrade-check.mjs`: 4/4 before, 8/8 after).
   - Report: `docs/release/RELEASE_STATUS.md` (Gate 1).
+- [x] **Applied (3 Dec 2026, 03:55 UTC, owner approved):** all 14 in order, exit 0; schema, RLS, storage, Realtime and the 35 published plans checked read-only; the dry run then showed 0 pending. Details: `docs/release/RELEASE_STATUS.md` (Gate 3).
 - [ ] If `--expect` stops with "points at <another ref>", **stop**. Nothing was changed.
 - [ ] The script refuses to run if two migration files share a version.
 - [ ] Afterwards, run `docs/ops/PRE_MIGRATION_CHECKS.sql` in the staging SQL editor (read-only). On a new project every count is 0.

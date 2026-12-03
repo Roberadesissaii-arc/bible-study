@@ -5,7 +5,7 @@
 **Verdict (2 Dec 2026): NOT READY FOR PRODUCTION. Ready for owner-approved staging.**
 - **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1).
 - **Blocking production:**
-  - staging has never been run (Gate 3);
+  - staging is only part-way (Gate 3: the database is migrated and checked; Render staging and the hosted tests aren't done);
   - several owner decisions and settings are open (Gate 2);
   - one performance target isn't met.
 - **Not claimed:** "100 % secure" or "production ready".
@@ -55,18 +55,30 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 | 10 | **Optional:** the live-model Study Guide test, with a small DeepSeek token cap. | — |
 | 11 | **Optional:** repaint the covers that still have painted-in titles (paid xAI calls). | — |
 
-**Supabase settings to confirm before launch** (dashboard only; they can't be checked from the code):
-- Auth: email confirmation for new accounts.
-- Auth: CAPTCHA — **keep it off for now.** The app sends no CAPTCHA token, so turning it on would block guest entry and sign-up. It needs app support for every protected flow first, then staging test 11 (`docs/ops/STAGING_TEST_PLAN.md`).
-- Auth: a low rate limit for anonymous sign-ins per hour per IP.
-- Auth: leaked-password protection.
-- Database: daily backups; consider point-in-time recovery.
+**Supabase settings to confirm before launch** (dashboard only; the list is in the owner's private records). CAPTCHA stays **off** until the app sends a CAPTCHA token for every protected sign-in flow and staging test 11 passes (`docs/ops/STAGING_TEST_PLAN.md`).
 
 ## Gate 3: staging — STARTED (2 Dec 2026)
 - **Found:** a push to `integration/staging` started no GitHub Actions run (the workflow's push filter listed only `master`). Fixed in `455efe1`.
 - **First CI run (`455efe1`, run 46987900334): FAILED.** `tests/cinema.test.ts` couldn't load, because `scripts/cinema/audio.ts` asked FFmpeg for its version at import and the GitHub runner has no FFmpeg (the other 24 files, 470 tests, passed; e2e was skipped). The tests use no FFmpeg; the version is now read on first use, with a clear message when FFmpeg is missing or isn't FFmpeg. `tests/cinema-audio.test.ts` checks both (it fails on the old code). Locally: 812/812, and the Cinema files pass with FFmpeg hidden.
 - **Second CI run (`99147f8`, run 46993110721):** checks passed; **e2e 50/51.** The e2e journey opens Hebrews 11, whose Scripture Audio metadata a local, git-ignored copy had always served; CI has no storage, so it answered 404 and the browser logged it. The Reader behaved as designed (chapter card). The console check now excuses only Chrome's exact 404 message for a GET `/api/drama/<ID>.json` that really answered 404, and a new check forces that 404 and confirms the chapter card shows. Controls that still fail the run: a missing `.mp3`, another API's 404, a malformed drama id, a 500 on the metadata, a `console.error`, an uncaught exception.
-- **Not created yet:** the staging Supabase project and the staging Render service.
+- **Third CI run (`f112687`, run 46997817308): PASSED, both jobs.** checks: tsc, eslint, vitest 26 files / 812 tests, both builds, server smoke 37/37, process safety 16/16, `npm audit` 0 vulnerabilities. e2e: 52/52 (7 expected metadata 404s for Hebrews 11, the fallback check passed). No secret values in the log; production and `master` untouched.
+- **Staging Supabase project created (owner, 2 Dec 2026):** a separate Free-plan project, checked through the Supabase API to be a different project from production. Its reference and connection string stay on the owner's computer (`.env.staging.local`, git-ignored) and in the owner's private records.
+- **Migration tool: TLS verification fixed (3 Dec 2026).** The first staging dry run showed that `scripts/db-migrate.mjs` encrypted its connection but didn't verify the server's certificate, and that `pg` lets ssl settings in a connection string override the `ssl` option.
+  - **Now:** `scripts/db-connect.mjs` makes every remote connection verify-full against the Supabase CA named by `SUPABASE_DB_CA` (TLS 1.2+, chain and host name checked, no fallback). It never hands the connection string to `pg`, refuses any parameter in it except `sslmode=verify-full`, stops on a certificate failure, and checks the connection is encrypted and verified before any query. A dry run confirms its session is read-only first.
+  - **Tests:** `tests/db-connect.test.ts`, 14 tests with a fake TLS server and no real database; its two script-level tests fail on the old script. Locally: tsc and ESLint clean, vitest 826/826, server smoke 37/37, process safety 16/16.
+  - **Against staging:** the correct CA and host connect (TLS 1.3, verified, the chain ending in "Supabase Root 2021 CA"). Refused: an untrusted CA, the right server reached by its IP address (host-name mismatch), a missing CA and a wrong `--expect`. A write in the dry-run session is refused (25006). No password or connection string is printed.
+- **Staging migrations APPLIED (3 Dec 2026, owner approved).** `node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>` applied all 14 in order, each in its own transaction: exit 0, no errors. Checked afterwards (read-only, or signed out through the API):
+  - **schema** against the migration files: 25 tables, 1 view, 49 functions, 11 triggers, 13 indexes and 45 policies; exactly the 14 files recorded, no shared version;
+  - **RLS** on all 25 public tables; every SECURITY DEFINER function pins `search_path`; the server-only tables have no policies, as intended;
+  - **Storage:** one private bucket, `media`, reachable only with the server's key;
+  - **Realtime:** the Study together policies, and the 12 tables published;
+  - **plan views:** the 35 built-in plans published and no personal (`my-`) id; counts readable only for published plans; recording a view needs a signed-in caller;
+  - **signed out, through the API** (publishable key, no account), 37/37: no private rows, writes refused, admin functions refused, `media` unreadable;
+  - **Auth** (public settings): email and guest sign-in on, email confirmation off, no OAuth; CAPTCHA to be confirmed in the dashboard;
+  - **afterwards:** the dry run shows 0 pending. Supabase's security advisor raised no errors; its warnings were reviewed and are recorded privately.
+- **Not done yet:**
+  - the signed-in checks with disposable staging accounts (a guest's personal plan, isolation between accounts, account deletion);
+  - the staging Render service, and hosted tests 1–11.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
 - Render's `checksPass` gate and the health check;
@@ -81,15 +93,14 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - a migration rehearsal on restored production data.
 
 ## Gate 4: production — NOT STARTED
-**High priority (found 2 Dec 2026): the live production service deploys `master` on every commit, with no CI gate.** It follows `master`'s older `render.yaml` (`autoDeployTrigger: commit`, health check `/api/health`), and `master` has no workflow file, so nothing is checked before a deploy. Before anything is merged into `master`, set the production service to deploy only after CI passes, and make sure the workflow is on `master`. Not changed yet.
-
 Each step needs the owner's own go-ahead, in this order:
-1. Run `docs/ops/PRE_MIGRATION_CHECKS.sql` on production (read-only). Every count should be 0, or each row has been decided.
-2. Take a backup export (Gate 2, item 4).
-3. **Migrations:** list what production doesn't have yet with `node scripts/db-migrate.mjs --expect <production-ref> --dry`, then apply those files in order. Rollbacks are in `supabase/rollback/`, applied in reverse order.
-4. Set the Render environment. The paid budgets stay **empty (off)** until chosen. `ELEVENLABS_LIVE_API_KEY` must **not** be the Bible Cinema key.
-5. Merge `integration/staging` into `master`. CI must pass (`checksPass`) before Render deploys.
-6. After the first deploy:
+1. Confirm the production service deploys only after CI passes, and that the workflow is on `master`.
+2. Run `docs/ops/PRE_MIGRATION_CHECKS.sql` on production (read-only). Every count should be 0, or each row has been decided.
+3. Take a backup export (Gate 2, item 4).
+4. **Migrations:** list what production doesn't have yet with `node scripts/db-migrate.mjs --expect <production-ref> --dry`, then apply those files in order. Rollbacks are in `supabase/rollback/`, applied in reverse order.
+5. Set the Render environment. The paid budgets stay **empty (off)** until chosen. `ELEVENLABS_LIVE_API_KEY` must **not** be the Bible Cinema key.
+6. Merge `integration/staging` into `master`. CI must pass (`checksPass`) before Render deploys.
+7. After the first deploy:
    - run the smoke checks and the proxy check in `docs/ops/DEPLOY_RUNBOOK.md` §2, steps 5 and 6;
    - for the first hour, watch the logs for `fatal`, `route_failed`, `budget_*` and `listen_failed`;
    - open `/check` on a phone.
