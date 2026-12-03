@@ -6,6 +6,7 @@
 import type { Ref } from "@/lib/refs";
 import { R } from "@/lib/refs";
 import TEXT from "./teachings-text.json";
+import { HELD_TEACHINGS } from "./media-holds";
 
 /** a teaching's text as read, without Gemini's inline vocal tags (<short pause>, <breath>…) */
 const textOf = (id: string): string[] => ((TEXT as Record<string, (string | { text: string })[]>)[id] ?? [])
@@ -85,7 +86,7 @@ export interface PodcastEpisode extends Listen {
 
 const TEACHER: Speaker = { name: "The teacher", role: "AI voice", aiVoice: true };
 
-export const TEACHINGS: Teaching[] = [
+const ALL_TEACHINGS: Teaching[] = [
   {
     kind: "teaching", id: "do-not-be-afraid", title: "Do Not Be Afraid", level: "All levels",
     blurb: "Why God's people are told not to fear: not because nothing bad will happen, but because he is with them, and has called them by name.",
@@ -210,5 +211,7 @@ export const TEACHINGS: Teaching[] = [
     text: textOf("the-pleasure-and-the-price"),
   },
 ];
+/** the released teachings: those held back until their rights are confirmed (media-holds.ts) are left out */
+export const TEACHINGS: Teaching[] = ALL_TEACHINGS.filter((t) => !HELD_TEACHINGS.has(t.id));
 export const PODCAST_SHOWS: PodcastShow[] = [];
 export const PODCAST_EPISODES: PodcastEpisode[] = [];

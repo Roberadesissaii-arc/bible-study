@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
 import { sendBuffer } from "./http";
 import { streamStored } from "./stream";
+import { isHeldEpisode } from "../src/content/media-holds";
 
 const ID = /^[A-Z0-9]{2,4}-\d{1,3}(-REF)?$/;
 const FILES: Record<string, string> = { "manifest.json": "application/json", "episode.mp3": "audio/mpeg" };
@@ -78,6 +79,8 @@ export function mountCinema(mount: (path: string, fn: Mw) => void, opts: { previ
     const [id, file] = isPreview ? parts.slice(1) : parts;
     if (!id || !ID.test(id) || !file || !FILES[file]) return notFound(res);
     if (isPreview) return opts.preview ? preview(req, res, id, file) : unavailable(res, file);
+    // held back until their rights are confirmed (src/content/media-holds.ts)
+    if (isHeldEpisode(id)) return unavailable(res, file);
     published(req, res, id, file).catch(() => notFound(res));
   });
 }

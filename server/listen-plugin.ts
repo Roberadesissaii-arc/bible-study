@@ -6,6 +6,11 @@
 import type { Plugin } from "vite";
 import type { Drama } from "../src/content/dramas";
 import type { Episode } from "../src/content/cinema/types";
+import { HELD_DRAMAS, isHeldEpisode } from "../src/content/media-holds";
+
+/** recordings held back until their rights are confirmed don't reach the Reader */
+const released = (all: Drama[]) => all.filter((x) => !HELD_DRAMAS.has(x.id));
+const releasedEpisodes = (all: Episode[]) => all.filter((x) => !isHeldEpisode(x.id));
 
 type Builder = (dramas: Drama[], episodes: Episode[], bigPicture: boolean) => Map<string, unknown>;
 const NAME = /^[A-Za-z0-9-]{1,40}\.json$/;
@@ -19,7 +24,7 @@ export function listenFiles(): Plugin {
         if (!NAME.test(name)) return next();
         Promise.all([server.ssrLoadModule("/src/content/dramas.ts"), server.ssrLoadModule("/src/content/cinema/index.ts"), server.ssrLoadModule("/src/lib/listenSplit.ts")])
           .then(([d, c, s]) => {
-            const files = (s.buildListenFiles as Builder)(d.DRAMAS as Drama[], c.EPISODES as Episode[], !!c.BIG_PICTURE);
+            const files = (s.buildListenFiles as Builder)(released(d.DRAMAS as Drama[]), releasedEpisodes(c.EPISODES as Episode[]), !!c.BIG_PICTURE);
             const file = files.get(name);
             if (file === undefined) { res.statusCode = 404; return res.end(); }
             res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -33,7 +38,7 @@ export function listenFiles(): Plugin {
       const [{ DRAMAS }, { EPISODES, BIG_PICTURE }, { buildListenFiles }] = await Promise.all([
         import("../src/content/dramas"), import("../src/content/cinema/index"), import("../src/lib/listenSplit"),
       ]);
-      const files = buildListenFiles(DRAMAS, EPISODES, BIG_PICTURE);
+      const files = buildListenFiles(released(DRAMAS), releasedEpisodes(EPISODES), BIG_PICTURE);
       for (const [name, value] of files) this.emitFile({ type: "asset", fileName: `listen/${name}`, source: JSON.stringify(value) });
     },
   };
