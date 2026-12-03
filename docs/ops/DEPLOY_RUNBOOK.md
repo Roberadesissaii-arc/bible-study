@@ -150,3 +150,60 @@ On a **local** stack first: `node scripts/email-e2e.mjs …` (38 checks; the hea
 6. A guest (not signed in) can still read, save and use everything as before.
 7. The message headers show `spf=pass`, `dkim=pass` and `dmarc=pass`.
 8. Resend → Emails lists each send as Delivered.
+
+## 7. Private access: owner and invited people only
+
+The site stays at its address but only people on a list can open it. There are two layers, and both are needed:
+
+1. **Cloudflare Access** (the account's existing Zero Trust team, Free plan) stands in front of the address. A visitor signs in with a one-time PIN sent to their email, and only addresses on the application's policy get through. These PIN emails come from Cloudflare and have nothing to do with the app's own account emails (§6).
+2. **The server checks every request** (`server/access.ts`). Cloudflare adds a signed token to each request it lets through. With `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` set, the server refuses anything without a valid token for this application: pages, `/api/*`, media, data files, the service worker and the manifest. That closes the ways around Cloudflare, namely Render's own `onrender.com` address, Render's IP addresses, and direct API or media requests.
+   - **The one exception:** `GET /api/ready`, Render's health check, which reports only booleans.
+   - **Misconfiguration:** a half-set configuration refuses everything (503) rather than running open.
+   - **Tests:** `tests/private-access.test.ts` and `npm run test:server` (the `private:` checks).
+
+What it doesn't change:
+- The app's own sign-in, Supabase row-level security, and the media holds all stay as they are. Being let in by Access doesn't release a held recording.
+- Supabase's API is a separate address and stays reachable; row-level security protects it, as before.
+
+### 7.1 Setting up one address (staging first: `staging.bibleever.com`)
+
+1. **Render:** service → Settings → Custom Domains → add the address. **Cloudflare DNS:** add the CNAME Render shows, **DNS only** until Render says Verified and Certificate Issued.
+2. **Cloudflare → SSL/TLS → Overview:** Full (strict). Check this before any record is proxied.
+3. **Zero Trust → Access controls → Applications → Create → Self-hosted:**
+   - Name "Bible Ever" (or "Bible Ever staging"), and add the address(es): production takes `bibleever.com` and `www.bibleever.com`.
+   - Session duration: 1 week, or shorter if you prefer.
+   - Login method: One-time PIN only.
+   - Policy "Bible Ever owner": Allow, Include → Emails → the owner's address.
+   - A second application for the same address with the path `/.well-known/acme-challenge/` and the existing **Everyone Bypass** policy, so Render can renew its certificate.
+   - Cookie settings: HttpOnly on, SameSite Lax.
+4. Copy the application's **Application Audience (AUD) tag**. On the Render service, set `ACCESS_TEAM_DOMAIN=https://<team>.cloudflareaccess.com` and `ACCESS_AUD=<tag>`. These are not secrets, but they stay out of git like the rest of the environment.
+5. **Cloudflare DNS:** switch the record to **Proxied**.
+6. **Check:**
+   - a private window shows the Cloudflare sign-in; a PIN for an address not on the list is refused; the owner's address gets in and the app works;
+   - `https://<service>.onrender.com/` and `curl --resolve <address>:443:<Render IP> https://<address>/` both answer 403 "This site is private", and so do `/api/health`, a media path and `/sw.js` there;
+   - `/api/ready` still answers on the Render address;
+   - an email link (§6) still signs in after the PIN step.
+7. **Render → Custom Domains → Render Subdomain:** turn it off once everything works (a second layer; the server already refuses that address).
+
+### 7.2 Inviting and removing people
+
+- **Invite:** Zero Trust → Access controls → Applications → Bible Ever → Policies → "Bible Ever owner" → Include → Emails → add the address. They open the site, enter their email and type the PIN. They then create their own app account as usual.
+- **Remove:** take the address out of the policy, **and** revoke their session (Zero Trust → Team & Resources → Users → the person → Revoke session). Without the revoke, they keep access until their session runs out.
+- **Revoke everyone at once:** Access → Applications → Bible Ever → Revoke existing tokens.
+
+### 7.3 Production cutover (owner's go-ahead) and rollback
+
+Production runs `master`. The access check is a small, separate change (`server/access.ts`, its hook in `server/prod.ts`, and the manifest link in `index.html`), so it ships on its own and doesn't wait for the rest of `integration/staging`.
+
+1. **Deploy the change with the two variables unset.** Nothing changes for visitors; check that `/api/ready` answers 200.
+2. **Create the Access application** for `bibleever.com` and `www.bibleever.com` (§7.1, step 3). It has no effect while the records are DNS only.
+3. Set SSL/TLS to Full (strict), then proxy `www`, then the apex. Sign in as the owner on a phone and a computer.
+4. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` on Render. The service restarts. Run the §7.1 step 6 checks.
+5. Turn off the Render subdomain.
+
+**Rollback, from quickest:**
+- **The site breaks for the owner:** remove `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` on Render. The server stops checking; Access still guards the address.
+- **Cloudflare itself misbehaves:** switch both records back to DNS only. The site is then served straight from Render: open if the variables are unset, refused if they're set.
+- **Undo the whole thing:** delete the Access application. Nothing in the database changes at any step.
+
+You can't be locked out: the Render and Cloudflare dashboards are outside Access, so either rollback works from any browser.

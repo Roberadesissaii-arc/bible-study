@@ -9,6 +9,7 @@
 //   XAI_API_KEY                          painted pictures
 //   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN   per-minute burst limits shared by every instance
 //   SITE_URL                             the public address (robots.txt and sitemap.xml)
+//   ACCESS_TEAM_DOMAIN, ACCESS_AUD       private access through Cloudflare Access (server/access.ts)
 import { createServer } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,6 +21,7 @@ import { securityHeaders } from "./http";
 import { serveStatic } from "./static";
 import { log } from "./log";
 import { robotsTxt, sitemapXml } from "./seo";
+import { accessConfig, accessExempt, accessToken, makeAccessGate, PRIVATE_PAGE } from "./access";
 
 // Keys from .env.local / .env in the project folder are loaded too (the dev server does this through Vite), so the
 // same file works for `npm run dev` and `npm start`. Variables already set on the host always win.
@@ -64,9 +66,33 @@ for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => {
 
 const ROOT = join(process.cwd(), "dist");
 const api = apiHandler(env);
+
+// private access: with it on, nothing is served without a valid Cloudflare Access token (server/access.ts)
+const access = accessConfig(env);
+const gate = access && access !== "invalid" ? makeAccessGate(access) : null;
+if (access === "invalid") log("error", "config", { message: "ACCESS_TEAM_DOMAIN / ACCESS_AUD incomplete or invalid: every request is refused" });
+else if (access) log("info", "config", { message: "private access on" });
+function refuse(res: import("node:http").ServerResponse, status: number) {
+  res.statusCode = status;
+  for (const [k, v] of Object.entries(securityHeaders(env))) res.setHeader(k, v);
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.end(PRIVATE_PAGE);
+}
+
 const server = createServer((req, res) => {
+  const path = (req.url ?? "/").split("?")[0];
+  if (!access || accessExempt(req.method, path)) return handle(req, res, path);
+  if (!gate) return refuse(res, 503);
+  gate(accessToken(req)).then((r) => {
+    if (r.ok) return handle(req, res, path);
+    log("warn", "access_denied", { reason: r.reason, path: path.slice(0, 120) });
+    refuse(res, r.reason === "keys_unavailable" ? 503 : 403);
+  }, (e) => { log("error", "access_check_failed", { error: String((e as Error)?.message ?? e).slice(0, 200) }); refuse(res, 503); });
+});
+function handle(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse, path: string) {
   try {
-    const path = (req.url ?? "/").split("?")[0];
     if (path.startsWith("/api/")) {
       for (const [k, v] of Object.entries(securityHeaders(env))) res.setHeader(k, v);
       return api(req, res);
@@ -86,7 +112,7 @@ const server = createServer((req, res) => {
     if (!res.headersSent) { res.statusCode = 500; res.setHeader("Content-Type", "text/plain; charset=utf-8"); }
     res.end("Server error");
   }
-});
+}
 // a malformed request (bad request line, oversized headers) gets a plain 400 and is logged, never an exception
 server.on("clientError", (e: NodeJS.ErrnoException, socket) => {
   log("warn", "client_error", { code: e.code ?? "unknown" });

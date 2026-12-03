@@ -187,6 +187,17 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
     - no console errors.
   - **Also:** tsc and ESLint clean, vitest 831/831, both builds, e2e 52/52.
   - **Not yet tested:** real delivery to a real inbox, SPF/DKIM/DMARC, and the hosted staging project. These follow `docs/ops/DEPLOY_RUNBOOK.md` §6.3 once the domain is verified.
+- **Private access (owner decision, 3 Dec 2026: the site stays private, owner first, invitations later): server side DONE and tested; the Cloudflare side waits on the owner.** Design and steps: `docs/ops/DEPLOY_RUNBOOK.md` §7.
+  - **How it works:** Cloudflare Access with one-time PINs in front of the address, plus a server check of Access's signed token on every request (`server/access.ts`), so Render's own address, its IPs and direct API or media requests are refused too.
+  - **Tested:** `tests/private-access.test.ts` (7) and 10 `private:` checks in `npm run test:server` (47/47):
+    - without a token: pages, API, media, data files, the service workers and the manifest answer 403;
+    - with a valid token, the site works and media seeks;
+    - tokens signed by another key, for another app or issuer, expired, garbage, or only in a cookie are all refused;
+    - a half-set configuration refuses everything;
+    - refusals are logged without the token.
+  - **The manifest** is now requested with credentials, so installing the app works behind Access.
+  - **A production-only version** (on `master`'s older server, health check `/api/health`) is on a local branch, `hotfix/private-access`. It was tested the same way (7/7) and isn't pushed or deployed.
+  - **Not yet tested:** the real Cloudflare application, a real PIN sign-in, the onrender.com address behind it, and real phones.
 - **Test 10, migration rehearsal on a copy of production data: PASSED (3 Dec 2026).** A verified read-only export of production was restored into an isolated local stack, reachable only from this computer (proved before any data was restored). The three new migrations applied and rolled back cleanly against the real data, and the suites passed on it. The export, the report and the details are in the owner's private records, never in this repository. Production wasn't changed.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:

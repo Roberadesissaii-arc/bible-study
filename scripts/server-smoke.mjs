@@ -164,10 +164,53 @@ try {
   check("F05 a zero budget refuses the call (503 budget) without contacting the model", r.status === 503 && JSON.parse(r.body).error === "budget" && mockCalls === before);
 } finally { B.child.kill(); }
 
+// ── instance C: private access on (a local stand-in for Cloudflare's key endpoint) ──
+const { generateKeyPairSync, sign } = await import("node:crypto");
+const kp = generateKeyPairSync("rsa", { modulusLength: 2048 }), other = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const certs = createServer((req, res) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ keys: [{ ...kp.publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" }] })); });
+await new Promise((ok) => certs.listen(0, "127.0.0.1", ok));
+const TEAM = `http://127.0.0.1:${certs.address().port}`, AUD = "smoke-aud";
+const b64u = (x) => Buffer.from(typeof x === "string" ? x : JSON.stringify(x)).toString("base64url");
+const jwt = (over = {}, key = kp.privateKey) => {
+  const h = b64u({ alg: "RS256", kid: "k1" }), t = Math.floor(Date.now() / 1000);
+  const b = b64u({ iss: TEAM, aud: [AUD], email: "owner@example.test", iat: t, nbf: t, exp: t + 600, ...over });
+  return `${h}.${b}.${sign("RSA-SHA256", Buffer.from(`${h}.${b}`), key).toString("base64url")}`;
+};
+const C = await start({ ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, ACCESS_ALLOW_TEST_ISSUER: "1" }, 4393);
+try {
+  const tok = (t) => ({ "Cf-Access-Jwt-Assertion": t });
+  const home = await get(C.port, "/");
+  check("private: the site without a token is 403, says only that it is private, and isn't cached", home.status === 403 && home.body.includes("This site is private") && !home.body.includes('id="root"') && home.headers["cache-control"] === "no-store");
+  let closed = true;
+  for (const p of ["/index.html", "/api/health", "/api/drama/TST-1.mp3", "/api/drama/TST-1.json", "/api/cinema/DAN-3/manifest.json", "/api/teaching/x.mp3", "/sw.js", "/sw-push.js", "/manifest.webmanifest", "/robots.txt", "/data/web/GEN.json", "/assets/x.js", "/no-such-page"]) {
+    const r = await get(C.port, p); if (r.status !== 403) { closed = false; console.log(`   open: ${p} ${r.status}`); }
+  }
+  check("private: pages, API, media, service workers, manifest and data all refuse a request without a token", closed);
+  const calls = mockCalls, post = await raw(C.port, "/api/guide", { method: "POST", headers: origin(C.port), body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
+  check("private: a POST to the API without a token is refused before the API sees it", post.status === 403 && mockCalls === calls);
+  check("private: the deploy health check still answers without a token", (await get(C.port, "/api/ready")).status === 503);
+  check("private: with a valid token the site and the API work", (await get(C.port, "/", tok(jwt()))).status === 200 && (await get(C.port, "/api/health", tok(jwt()))).status === 200);
+  const media = await raw(C.port, "/api/drama/TST-1.mp3", { headers: { ...tok(jwt()), Range: "bytes=10-19" } });
+  check("private: with a valid token media still seeks (206)", media.status === 206 && media.headers["content-range"] === "bytes 10-19/1000");
+  let refused = true;
+  for (const [name, t] of [["another key", jwt({}, other.privateKey)], ["another app", jwt({ aud: ["not-this-app"] })], ["another issuer", jwt({ iss: "https://x.cloudflareaccess.com" })], ["expired", jwt({ exp: Math.floor(Date.now() / 1000) - 5 })], ["garbage", "a.b.c"]]) {
+    const r = await get(C.port, "/", tok(t)); if (r.status !== 403) { refused = false; console.log(`   accepted: ${name} ${r.status}`); }
+  }
+  check("private: a token signed by another key, for another app or issuer, expired or garbage is refused", refused);
+  check("private: a token in a cookie alone isn't enough", (await get(C.port, "/", { Cookie: `CF_Authorization=${jwt()}` })).status === 403);
+  check("private: refusals are logged without the token", /access_denied/.test(C.log()) && !C.log().includes(jwt().split(".")[0] + "."));
+} finally { C.child.kill(); }
+// ── instance D: half-configured private access refuses everything (never runs open by mistake) ──
+const D = await start({ ACCESS_AUD: AUD }, 4394);
+try {
+  check("private: only one of the two settings → every request refused (503)", (await get(D.port, "/")).status === 503 && (await get(D.port, "/api/health", { "Cf-Access-Jwt-Assertion": jwt() })).status === 503);
+} finally { D.child.kill(); }
+certs.close();
+
 mock.close();
 await sleep(300);
 // remove the link to dist/ FIRST (rmdir removes a junction itself, never what it points to), then the rest
-for (const d of [A.dir, B.dir]) {
+for (const d of [A.dir, B.dir, C.dir, D.dir]) {
   const link = join(d, "dist");
   try { rmdirSync(link); } catch { try { unlinkSync(link); } catch { /* already gone */ } }
   if (existsSync(join(link, "index.html"))) { console.error(`left ${d} in place: its dist link could not be removed safely`); continue; }
