@@ -101,6 +101,14 @@ Supabase's built-in sender only delivers to the project's own team, a few an hou
 
 **What the app sends.** Only two emails: "Confirm signup" and "Reset password". There's no magic-link sign-in and no email change.
 
+**The design.** Both are in the app's style:
+- the logo at the top;
+- a sans heading with an Instrument Serif italic accent word;
+- a pink pill button (confirm) or a charcoal one (reset), full width on phones;
+- the tagline at the foot.
+
+They're tables with inline styles, because mail apps ignore most CSS. There's no tracking and no web font is fetched: mail apps without Instrument Serif show Georgia italic. The logo is `{{ .SiteURL }}/email-logo.png`. While the site is private it is the only public file (§7.1 step 3), and a mail app that blocks images shows "Bible Ever" in its place. Checked at 1440 and 390 px.
+
 **The links.** Both templates (`supabase/templates/`) link to `{{ .SiteURL }}/?token_hash=…&type=email|recovery`. The app verifies the token itself (`verifyOtp` in `src/lib/account.ts`), so:
 - the link works in whichever browser or mail app opens it;
 - asking for a second email doesn't break the first link;
@@ -187,7 +195,9 @@ What it doesn't change:
    - Session duration: 24 hours (staging's setting). That is also the longest a removed person can keep a token the server accepts (§7.2).
    - Login method: One-time PIN only.
    - Policy "Bible Ever owner": Allow, Include → Emails → the owner's address.
-   - A second application for the same address with the path `/.well-known/acme-challenge/` and the existing **Everyone Bypass** policy, so Render can renew its certificate.
+   - A second application for the same address with the existing **Everyone Bypass** policy and two destinations:
+     - the path `/.well-known/acme-challenge/`, so Render can renew its certificate;
+     - the path `email-logo.png`, the logo in the account emails (§6). The server serves that one exact path without a token too, and nothing else.
    - Cookie settings: HttpOnly on, SameSite Lax.
 4. Copy the application's **Application Audience (AUD) tag**. On the Render service, set `ACCESS_TEAM_DOMAIN=https://<team>.cloudflareaccess.com` and `ACCESS_AUD=<tag>`. These are not secrets, but they stay out of git like the rest of the environment.
 5. **Cloudflare DNS:** switch the record to **Proxied**.
@@ -210,7 +220,7 @@ What it doesn't change:
 Production runs `master`. The access check is a small, separate change (`server/access.ts`, its hook in `server/prod.ts`, and the manifest link in `index.html`), so it ships on its own and doesn't wait for the rest of `integration/staging`.
 
 1. **Deploy the change with the two variables unset.** Nothing changes for visitors; check that `/api/ready` answers 200.
-2. **Create the Access application** for `bibleever.com` and `www.bibleever.com` (§7.1, step 3). It has no effect while the records are DNS only.
+2. **Create the Access application** for `bibleever.com` and `www.bibleever.com` (§7.1, step 3), with its Bypass application for the certificate challenge and `email-logo.png`. It has no effect while the records are DNS only. The production version of the change (`hotfix/private-access`) already serves the logo without a token.
 3. Set SSL/TLS to Full (strict), then proxy `www`, then the apex. Sign in as the owner on a phone and a computer.
 4. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` on Render. The service restarts. Run the §7.1 step 6 checks.
 5. Turn off the Render subdomain.

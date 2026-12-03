@@ -191,7 +191,9 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
     - **Tests:** with Resend's test addresses, sign-up, resend, the link (once only, an older link refused), reset, both no-enumeration answers, and a bounce all pass. Resend shows the messages Delivered (the bounce Bounced), with the right sender, subjects and links to `https://staging.bibleever.com/`.
     - **Cleanup:** the test accounts were deleted.
     - Steps and details: `docs/ops/DEPLOY_RUNBOOK.md` §6.3.
-  - **Not yet tested:** a real inbox (spam folder, the SPF/DKIM/DMARC results in the headers, a phone's mail app) waits for the owner to choose one. Production email isn't set up.
+  - **Real inbox (owner, 3 Dec 2026):** the owner created an account on staging. The confirmation reached their Gmail **Inbox** (not spam), and its link confirmed and signed them in, through the Cloudflare PIN.
+  - **Redesigned (owner's request):** both emails now use the app's style and logo (`DEPLOY_RUNBOOK.md` §6), checked at 1440 and 390 px. They are applied in staging. The logo, `/email-logo.png`, is the one file served without signing in, at Cloudflare and at the server; 54/54 unauthorized checks still pass with it.
+  - **Not yet tested:** the SPF/DKIM/DMARC results in a real message's headers, and the redesigned email in Gmail and a phone's mail app. Production email isn't set up.
 - **Private access (owner decision, 3 Dec 2026: the site stays private, owner first, invitations later): server side DONE and tested; the Cloudflare side waits on the owner.** Design and steps: `docs/ops/DEPLOY_RUNBOOK.md` §7.
   - **How it works:** Cloudflare Access with one-time PINs in front of the address, plus a server check of Access's signed token on every request (`server/access.ts`), so Render's own address, its IPs and direct API or media requests are refused too.
   - **Tested:** `tests/private-access.test.ts` (7) and 10 `private:` checks in `npm run test:server` (47/47):
@@ -208,7 +210,8 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
     - **At Render's own address:** everything except `/api/ready` answers 403 with no app code, writes and range requests included.
     - **Forged tokens** of five kinds are refused, as a header or as a cookie.
     - **Render's IP connected to directly** serves nothing.
-  - **Not yet tested:** the owner's real PIN sign-in, the app, media and an email link behind Access, session revocation, the Render subdomain turned off, and real phones. **Known limit:** the server can't see a Cloudflare revoke, so a copied token stays valid at the server until it expires (24 h) for anyone who can reach the server without Cloudflare (`DEPLOY_RUNBOOK.md` §7.2).
+  - **Owner sign-in (3 Dec 2026): works.** The owner signed in with a PIN, the app opened, and an email link confirmed their new account behind Access.
+  - **Not yet tested:** session revocation, the Render subdomain turned off, and real phones. **Known limit:** the server can't see a Cloudflare revoke, so a copied token stays valid at the server until it expires (24 h) for anyone who can reach the server without Cloudflare (`DEPLOY_RUNBOOK.md` §7.2).
 - **Test 10, migration rehearsal on a copy of production data: PASSED (3 Dec 2026).** A verified read-only export of production was restored into an isolated local stack, reachable only from this computer (proved before any data was restored). The three new migrations applied and rolled back cleanly against the real data, and the suites passed on it. The export, the report and the details are in the owner's private records, never in this repository. Production wasn't changed.
 
 `docs/ops/STAGING_SETUP_CHECKLIST.md` (setup) and `docs/ops/STAGING_TEST_PLAN.md` (tests 1–10), on a **separate** Supabase project and Render service. They cover what can't be proven locally:
