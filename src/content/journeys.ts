@@ -5,11 +5,11 @@ import { R, type Ref } from "@/lib/refs";
 import { ACTS16_MAP_POS, ACTS16_PLACES, ACTS16_ROUTE } from "./atlas";
 
 export type Certainty = "identified" | "approximate" | "region";
-export interface Stop { id: string; name: string; x: number; y: number; label?: "left" | "right" | "below"; certainty: Certainty; ref: Ref; note: string; modern?: string }
+export interface Stop { id: string; name: string; x: number; y: number; label?: "left" | "right" | "below"; /** px nudge up (−) or down (+) for a label among close neighbours */ dy?: number; certainty: Certainty; ref: Ref; note: string; modern?: string }
 export interface MapArt { src: string; width: number; height: number }
 export interface Journey { view?: { k: number; x: number; y: number }; id: string; title: string; short: string; person: string; book: string; summary: string; map: MapArt; stops: Stop[]; sources: string[]; seas?: { label: string; x: number; y: number }[] }
 
-const st = (id: string, name: string, x: number, y: number, certainty: Certainty, ref: string, note: string, modern?: string, label?: Stop["label"]): Stop => ({ id, name, x, y, certainty, ref: R(ref), note, modern, label });
+const st = (id: string, name: string, x: number, y: number, certainty: Certainty, ref: string, note: string, modern?: string, label?: Stop["label"], dy?: number): Stop => ({ id, name, x, y, certainty, ref: R(ref), note, modern, label, dy });
 const CREDIT = "Illustrated map generated with xAI grok-imagine-image-2.0 for this app. Coastlines are artistic; stops are placed by hand and are approximate.";
 export const MAP_CREDIT = CREDIT;
 const ISRAEL_NOTE = "Stops were placed using modern coordinates scaled from the Sea of Galilee and the north end of the Dead Sea as drawn on the illustration.";
@@ -33,18 +33,18 @@ export const JOURNEYS: Journey[] = [
     stops: [
       st("ur", "Ur of the Chaldees", 66.0, 59.6, "identified", "Genesis 11:31", "Terah takes Abram, Sarai and Lot from Ur to go to Canaan.", "Tell el-Muqayyar, southern Iraq (traditional identification)", "left"),
       st("haran", "Haran", 45.0, 22.2, "identified", "Genesis 11:31-12:4", "They settle in Haran. After Terah dies, the LORD calls Abram to go to a land he will show him; he leaves at seventy-five.", "Harran, southeastern Turkey", "right"),
-      st("shechem", "Shechem", 30.9, 46.2, "identified", "Genesis 12:6-7", "At the oak of Moreh the LORD appears: “I will give this land to your offspring.” Abram builds an altar.", "Tell Balata, near Nablus", "right"),
-      st("bethel", "Bethel and Ai", 30.7, 48.4, "approximate", "Genesis 12:8", "He pitches his tent between Bethel and Ai and calls on the name of the LORD.", "Near Beitin", "left"),
+      st("shechem", "Shechem", 30.9, 46.2, "identified", "Genesis 12:6-7", "At the oak of Moreh the LORD appears: “I will give this land to your offspring.” Abram builds an altar.", "Tell Balata, near Nablus", "right", -5),
+      st("bethel", "Bethel and Ai", 30.7, 48.4, "approximate", "Genesis 12:8", "He pitches his tent between Bethel and Ai and calls on the name of the LORD.", "Near Beitin", "left", -21),
       st("egypt", "Egypt", 16.5, 56.9, "region", "Genesis 12:10-20", "A famine drives Abram down to Egypt, where he passes Sarai off as his sister.", "The Nile delta region", "below"),
-      st("hebron", "Hebron (Mamre)", 30.5, 52.0, "identified", "Genesis 13:14-18", "After parting from Lot, Abram settles by the oaks of Mamre at Hebron and builds an altar.", "Hebron", "left"),
-      st("beersheba", "Beersheba", 29.9, 54.4, "identified", "Genesis 21:31-33", "Abraham plants a tamarisk tree and calls on the name of the LORD, the Everlasting God.", "Tel Be’er Sheva", "left"),
-      st("moriah", "Mount Moriah", 30.8, 50.2, "approximate", "Genesis 22:1-14", "The testing of Abraham. He names the place “The LORD will provide.” Later tradition links Moriah with Jerusalem (2 Chronicles 3:1).", "Traditionally Jerusalem", "right"),
+      st("hebron", "Hebron (Mamre)", 30.5, 52.0, "identified", "Genesis 13:14-18", "After parting from Lot, Abram settles by the oaks of Mamre at Hebron and builds an altar.", "Hebron", "left", -10),
+      st("beersheba", "Beersheba", 29.9, 54.4, "identified", "Genesis 21:31-33", "Abraham plants a tamarisk tree and calls on the name of the LORD, the Everlasting God.", "Tel Be’er Sheva", "below"),
+      st("moriah", "Mount Moriah", 30.8, 50.2, "approximate", "Genesis 22:1-14", "The testing of Abraham. He names the place “The LORD will provide.” Later tradition links Moriah with Jerusalem (2 Chronicles 3:1).", "Traditionally Jerusalem", "right", 5),
     ],
     sources: [
       "Stops follow Genesis 11:31–22:19 in the order of the text. The identification of Ur with Tell el-Muqayyar is traditional; some scholars propose a northern Ur.",
       "Mount Moriah’s location is given only as “the land of Moriah” in Genesis 22:2; 2 Chronicles 3:1 places the temple on Mount Moriah.",
     ],
-    seas: [{ label: "Mediterranean", x: 12, y: 38 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
+    seas: [{ label: "Mediterranean", x: 12, y: 33 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
   },
   {
     id: "exodus", title: "Moses: out of Egypt to Sinai", short: "Exodus 12–19", person: "moses", book: "EXO",
@@ -111,7 +111,7 @@ export const JOURNEYS: Journey[] = [
       "Stops follow Genesis 28–46 in the order of the text. Peniel and Mizpah of Gilead are not securely identified.",
       "Canaan is small on this map; zoom in to separate the stops around Bethel, Shechem and Hebron.",
     ],
-    seas: [{ label: "Mediterranean", x: 12, y: 38 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
+    seas: [{ label: "Mediterranean", x: 12, y: 33 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
   },
   {
     view: { k: 1.5, x: 50, y: 32 },
@@ -192,7 +192,7 @@ export const JOURNEYS: Journey[] = [
       "Stops follow Jonah 1–4. Where the fish put Jonah on dry land is not stated, so no stop is drawn for it.",
       "Gath Hepher comes from 2 Kings 14:25, which places Jonah in the reign of Jeroboam II.",
     ],
-    seas: [{ label: "Mediterranean", x: 12, y: 38 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
+    seas: [{ label: "Mediterranean", x: 12, y: 33 }, { label: "Persian Gulf", x: 79, y: 78 }, { label: "Red Sea", x: 25, y: 86 }],
   },
   {
     id: "peter", title: "Peter: from Galilee to Caesarea", short: "Gospels – Acts 10", person: "peter", book: "ACT",

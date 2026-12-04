@@ -129,17 +129,21 @@ export function PlansIndex() {
           {shown.map(({ p, s }) => (
             <Link key={p.id} to={`/plans/${p.id}`} className={`plan-card2 pv${isMyPlan(p) ? " mine" : ""}`}>
               <PlanCover p={p} className="pc-art">
-                <span className={`pc-status ${s.complete ? "done" : s.started ? "on" : ""}`}>{s.label}</span>
-                <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>
+                {/* one progress signal per state: a plan not started shows only its Start button; in progress, the chip and
+                    the ring; completed, the chip (the button reads Review) */}
+                {s.started && <span className={`pc-status ${s.complete ? "done" : "on"}`}>{s.label}</span>}
+                {s.started && !s.complete && <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>}
                 <span className="pv-title">
                   {p.category && (isMyPlan(p)
                     ? <small className="mine"><Sparkles size={11} /> Made for you</small>
                     : <small>{p.category}</small>)}
                   <h2>{p.title}</h2>
                 </span>
-                <span className="pc-views" aria-label={`${views[p.id] ?? 0} ${(views[p.id] ?? 0) === 1 ? "view" : "views"}`}>
-                  <Eye size={13} aria-hidden /> {formatViews(views[p.id] ?? 0)}
-                </span>
+                {(views[p.id] ?? 0) > 0 && (
+                  <span className="pc-views" aria-label={`${views[p.id]} ${views[p.id] === 1 ? "view" : "views"}`}>
+                    <Eye size={13} aria-hidden /> {formatViews(views[p.id])}
+                  </span>
+                )}
               </PlanCover>
               <div className="pc-body">
                 <p className="muted">{p.blurb}</p>
@@ -154,7 +158,6 @@ export function PlansIndex() {
                   <span><Signal size={13} /> {p.level}</span>
                   <span className="pv-go">{s.complete ? "Review" : s.started ? "Continue" : "Start"} <ArrowRight size={14} /></span>
                 </div>
-                <div className="progress accent"><i style={{ width: `${s.pct}%` }} /></div>
               </div>
             </Link>
           ))}

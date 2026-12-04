@@ -136,7 +136,7 @@ export default function Practice() {
   return (
     <div className="page">
       <div className="page-title">
-        <div><h1>Practice &amp; Review <span className="serif">test what you read</span></h1><p className="muted">{QUESTIONS.length} passage-linked questions · reflections are private and never scored</p></div>
+        <div><h1>Practice &amp; Review <span className="serif">test what you read</span></h1><p className="muted">{GRADED.length} passage-linked questions · {QUESTIONS.length - GRADED.length} reflections, private and never scored</p></div>
         <div className="stat-row"><span className="chip accent" data-testid="practice-stat">{answered}/{GRADED.length} attempted · {correct} correct</span></div>
       </div>
       <div ref={tabsRef} className="seg2 big practice-tabs" role="tablist" aria-label="Practice modes">

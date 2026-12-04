@@ -270,7 +270,6 @@
 .pv-meta span { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding: 4px 10px; border-radius: 999px; background: var(--surface-2); }
 .pv-meta .pv-go { margin-left: auto; background: var(--graphite); color: #fff; }
 .plan-card2.pv:hover .pv-go { background: var(--accent); }
-.plan-card2.pv .progress { height: 4px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {

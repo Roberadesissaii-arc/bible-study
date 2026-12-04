@@ -15,7 +15,7 @@ import { usePlans } from "@/lib/myPlans";
 import { passageOfTheDay } from "@/content/daily";
 import { SECTIONS, sectionBooks } from "@/content/sections";
 import { CHARACTERS, portrait } from "@/content/characters";
-import { QUESTIONS } from "@/content/practice";
+import { GRADED, QUESTIONS } from "@/content/practice";
 import { toggleBookmark } from "@/lib/marks";
 import { R, bookAbbr, formatRef, getBook, refKey, refToPath, type Ref } from "@/lib/refs";
 import { libraryStore, plansStore, practiceStore, readingStore, useStore } from "@/lib/store";
@@ -145,7 +145,8 @@ export default function Home() {
   // practice queue: what was missed, otherwise what is new
   const missed = QUESTIONS.filter((q) => attempts[q.id]?.correct === false);
   const queue = (missed.length ? missed : QUESTIONS.filter((q) => !attempts[q.id])).slice(0, 5);
-  const attempted = Object.keys(attempts).length, correct = Object.values(attempts).filter((a) => a.correct).length;
+  // counted like the Practice page: scored questions only (reflections are private and never scored)
+  const attempted = GRADED.filter((q) => attempts[q.id]).length, correct = GRADED.filter((q) => attempts[q.id]?.correct).length;
 
   // verse for today
   const daily = useMemo(() => passageOfTheDay(), []);
@@ -221,7 +222,7 @@ export default function Home() {
         {/* phones: Practice and Huddle (the live group quiz, otherwise a tab inside Practice), which aren't in the bottom bar;
             computers have them in the side rail, so it's hidden there */}
         <nav className="ov-shortcuts" aria-label="Practice shortcuts">
-          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{attempted} of {QUESTIONS.length} answered</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /><span className="ov-sc-bar" aria-hidden><i style={{ width: `${(attempted / QUESTIONS.length) * 100}%` }} /></span></Link>
+          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{attempted} of {GRADED.length} answered</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /><span className="ov-sc-bar" aria-hidden><i style={{ width: `${(attempted / GRADED.length) * 100}%` }} /></span></Link>
           <Link to="/practice?tab=huddle" className="ov-sc"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-live"><i aria-hidden />Live</span><span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span></Link>
         </nav>
 
@@ -289,8 +290,8 @@ export default function Home() {
           </ol>
           <div className="ov-queue-foot">
             <div>
-              <div className="ov-row sm"><span>{attempted ? `${correct} correct of ${attempted} attempted` : "No questions attempted yet"}</span><span className="num">{attempted}/{QUESTIONS.length}</span></div>
-              <div className="ov-track"><i style={{ width: `${(attempted / QUESTIONS.length) * 100}%` }} /></div>
+              <div className="ov-row sm"><span>{attempted ? `${correct} correct of ${attempted} attempted` : "No questions attempted yet"}</span><span className="num">{attempted}/{GRADED.length}</span></div>
+              <div className="ov-track"><i style={{ width: `${(attempted / GRADED.length) * 100}%` }} /></div>
             </div>
             <Link className="ov-pill dark sm" to="/practice">Practise <ArrowRight size={15} /></Link>
           </div>

@@ -208,6 +208,8 @@
 .imap-pin.lab-right .lab { left: calc(100% + 6px); }
 .imap-pin.lab-left .lab { right: calc(100% + 6px); }
 .imap-pin.lab-below .lab { top: calc(100% + 4px); }
+/* a stop among close neighbours nudges its label up or down (journeys.ts `dy`), e.g. Abraham's five stops in southern Canaan */
+.imap-pin .lab { translate: 0 var(--dy, 0px); }
 .imap-pin:focus-visible { outline: none; }
 .imap-pin:focus-visible .dotn { box-shadow: 0 0 0 3px var(--accent), 0 4px 10px -2px rgba(0,0,0,.5); }
 .imap-sea span { position: absolute; z-index: 1; font-family: var(--font-display); font-style: italic; font-size: clamp(14px, 1.7vw, 24px); color: rgba(40,62,82,.55); pointer-events: none; }
@@ -220,7 +222,7 @@
 @media (max-width: 640px) { .imap-pin .lab { font-size: 11px; padding: 2px 7px; } .imap-pin .dotn { width: 22px; height: 22px; font-size: 11px; } .imap-sea { display: none; } }
 @media (max-width: 640px) {
   .imap-pin:not(.on) .lab { display: none; }
-  .imap-pin.on .lab { top: calc(100% + 4px); left: 50%; right: auto; transform: translateX(-50%); }
+  .imap-pin.on .lab { top: calc(100% + 4px); left: 50%; right: auto; transform: translateX(-50%); translate: none; }
 
 }
 

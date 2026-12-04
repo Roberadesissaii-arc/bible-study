@@ -55,7 +55,7 @@ function JourneyMap({ j, sel, onSelect }: { j: Journey; sel: string; onSelect: (
             <polyline className="route-ink" points={points} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="2 7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
           {j.stops.map((p, i) => (
-            <button key={p.id} className={`imap-pin ${p.certainty}${sel === p.id ? " on" : ""} lab-${p.label ?? "right"}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}
+            <button key={p.id} className={`imap-pin ${p.certainty}${sel === p.id ? " on" : ""} lab-${p.label ?? "right"}`} style={{ left: `${p.x}%`, top: `${p.y}%`, ["--dy" as string]: p.dy ? `${p.dy}px` : undefined }}
               aria-pressed={sel === p.id} aria-label={`Stop ${i + 1}: ${p.name}. ${CERT[p.certainty]}. ${formatRef(p.ref)}`} onClick={() => onSelect(p.id)}>
               <span className="dotn" aria-hidden>{i + 1}</span>
               <span className="lab" aria-hidden>{p.name}</span>
