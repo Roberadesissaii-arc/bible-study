@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { PLANS } from "@/content/plans";
 import planCovers from "@/data/plan-covers.json";
 import { PODCAST_EPISODES, PODCAST_SHOWS, TEACHINGS } from "@/content/teachings";
+import planLessons from "@/content/plan-lessons.json";
+import lessonScripts from "@/content/plan-lessons-text.json";
 
 const root = join(__dirname, "..");
 const painter = readFileSync(join(root, "scripts", "paint-missing.mjs"), "utf8");
@@ -19,6 +21,27 @@ describe("plan covers", () => {
       expect(ids.has(id), id).toBe(true);
       expect(existsSync(join(root, "public", "plans", `${id}.webp`)), id).toBe(true);
       expect(existsSync(join(root, "public", "plans", "thumb", `${id}.webp`)), `thumb ${id}`).toBe(true);
+    }
+  });
+});
+
+describe("plan session teachings", () => {
+  it("has a recorded lesson for every Introduction to Mark session", () => {
+    const mark = PLANS.find((plan) => plan.id === "mark-intro")!;
+    for (const session of mark.sessions) {
+      expect(planLessons).toHaveProperty(`${mark.id}-${session.id}`);
+    }
+  });
+  it("only lists real sessions with scripts, audio and measured waveforms", () => {
+    const sessions = new Set(PLANS.flatMap((plan) => plan.sessions.map((session) => `${plan.id}-${session.id}`)));
+    const lessons: Record<string, { seconds: number; peaks: number[] }> = planLessons;
+    for (const [id, lesson] of Object.entries(lessons)) {
+      expect(sessions.has(id), id).toBe(true);
+      expect(lessonScripts, id).toHaveProperty(id);
+      expect(existsSync(join(root, "public", "plan-audio", `${id}.mp3`)), id).toBe(true);
+      expect(lesson.seconds, id).toBeGreaterThan(0);
+      expect(lesson.peaks.length, id).toBeGreaterThan(0);
+      expect(lesson.peaks.every((height) => height >= 0 && height <= 100), id).toBe(true);
     }
   });
 });

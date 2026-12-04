@@ -115,6 +115,10 @@ export default function Home() {
     return out;
   }, [recents, last]);
   const [fi, setFi] = useState(0);
+  // phones: which card of the swipeable Today row is in view (for its page dots)
+  const sideRef = useRef<HTMLDivElement>(null);
+  const [sideIx, setSideIx] = useState(0);
+  const onSideScroll = () => { const el = sideRef.current; if (el) setSideIx(el.scrollLeft > el.scrollWidth / 4 ? 1 : 0); };
   const cur = featured[Math.min(fi, featured.length - 1)];
   const book = getBook(cur.ref.book)!;
   const visited = new Set(recents.filter((r) => r.ref.book === book.id).map((r) => r.ref.ch));
@@ -217,12 +221,15 @@ export default function Home() {
         {/* phones: Practice and Huddle (the live group quiz, otherwise a tab inside Practice), which aren't in the bottom bar;
             computers have them in the side rail, so it's hidden there */}
         <nav className="ov-shortcuts" aria-label="Practice shortcuts">
-          <Link to="/practice" className="ov-sc ov-sc-dark"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{QUESTIONS.length} questions · games</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></Link>
-          <Link to="/practice?tab=huddle" className="ov-sc ov-sc-dark"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-live"><i aria-hidden />Live</span><span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span></Link>
+          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{attempted} of {QUESTIONS.length} answered</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /><span className="ov-sc-bar" aria-hidden><i style={{ width: `${(attempted / QUESTIONS.length) * 100}%` }} /></span></Link>
+          <Link to="/practice?tab=huddle" className="ov-sc"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-live"><i aria-hidden />Live</span><span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span></Link>
         </nav>
 
-        {/* right column, matched to the hero */}
-        <div className="ov-side c4">
+        {/* phones only: section labels and the page dots of the swipeable Today row (hidden on computers) */}
+        <h2 className="ov-sec ov-sec-today">Today <span className="serif">for you</span></h2>
+
+        {/* right column, matched to the hero; on phones a row that swipes sideways */}
+        <div className="ov-side c4" ref={sideRef} onScroll={onSideScroll}>
           <section className="ov-card ov-plan">
             <div className="ov-row"><span className="ov-strong">{pst.done ? "Continue your plan" : planInProgress ? "Your plan" : "Plan of the day"}</span><span className="num">{pst.done}/{pst.total}</span></div>
             <Link className="ov-plan-head" to={`/plans/${plan.id}`}>
@@ -246,6 +253,7 @@ export default function Home() {
             <PersonOfTheDay person={person} />
           )}
         </div>
+        {person && <div className="ov-dots" aria-hidden>{[0, 1].map((i) => <span key={i} className={i === sideIx ? "on" : ""} />)}</div>}
 
         {/* books of the Bible, like a periodic table */}
         <section className="ov-card ov-books c8" aria-labelledby="books-h">
@@ -264,6 +272,8 @@ export default function Home() {
           </Shelf>
           <Link className="ov-explore" to="/library"><span><b>Explore the Library</b><small>All 66 books · 39 Old Testament · 27 New Testament</small></span><ArrowRight size={18} /></Link>
         </section>
+
+        <h2 className="ov-sec ov-sec-grow">Keep <span className="serif">growing</span></h2>
 
         <section className="ov-card ov-queue c4" aria-labelledby="queue-h">
           <div className="ov-row"><h3 id="queue-h">{missed.length ? "Revisit what you missed" : "Practice queue"}</h3><Link className="ov-link" to="/practice">{QUESTIONS.length} questions</Link></div>

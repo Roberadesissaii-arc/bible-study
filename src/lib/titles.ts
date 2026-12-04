@@ -21,10 +21,10 @@ const FIXED: [RegExp, string][] = [
   [/^\/play(\/.*)?$/, "Huddle"],
   [/^\/tv\/?$/, "Huddle on the TV"],
   [/^\/admin\/?$/, "Usage dashboard"],
-  [/^\/me\/?$/, "Profile"],
+  [/^\/me\/?$/, "Settings"],
   [/^\/check\/?$/, "System check"],
-  [/^\/privacy\/?$/, "Privacy (draft)"],
-  [/^\/terms\/?$/, "Terms (draft)"],
+  [/^\/privacy\/?$/, "Privacy Policy"],
+  [/^\/terms\/?$/, "Terms of Use"],
 ];
 
 /** The title for a path (exported for the tests). */

@@ -268,15 +268,15 @@ try {
     if (w === 390 || w === 1440) { await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await shot(`overview-${w}x${h}`); }
   }
   // phones: a bottom menu bar (Home, Read, Library, Notes, Plans); Home has shortcuts to Practice and Huddle, and the
-  // settings icon at the top opens Profile (the account and Reading settings)
+  // settings icon at the top opens Settings with inline reading controls
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(BASE + "/", { waitUntil: "networkidle0" });
   const tabs = await page.$$eval(".tabbar > *", (t) => t.map((x) => x.textContent.trim()));
   const shortcuts = await page.$$eval(".ov-shortcuts a", (a) => a.filter((x) => x.offsetParent).map((x) => x.getAttribute("href")));
   await page.click(".topbar .me-link");
   await page.waitForSelector(".me-page");
-  const me = await page.$$eval(".me-row", (r) => r.map((x) => x.querySelector("strong")?.textContent.trim()));
-  check("mobile bottom bar (Home, Read, Library, Notes, Plans); Home shortcuts to Practice and Huddle; the settings icon opens Profile with Reading settings", tabs.join() === "Home,Read,Library,Notes,Plans" && shortcuts.join() === "/practice,/practice?tab=huddle" && me.includes("Reading settings") && page.url().endsWith("/me"), tabs.join(", ") + " | " + shortcuts.join(", ") + " | " + me.join(", "));
+  const controls = await page.$$eval(".me-reading input", (inputs) => inputs.map((input) => input.getAttribute("aria-label")));
+  check("mobile bottom bar, Home shortcuts, and inline reading controls from the Settings icon", tabs.join() === "Home,Read,Library,Notes,Plans" && shortcuts.join() === "/practice,/practice?tab=huddle" && controls.includes("Text size") && controls.includes("Show verse numbers") && page.url().endsWith("/me"), tabs.join(", ") + " | " + shortcuts.join(", ") + " | " + controls.join(", "));
 
   // Reader listening modes: Scripture Audio by default; Bible Cinema shows real availability and never plays what isn't published
   await page.goto(BASE + "/read/joshua/2", { waitUntil: "networkidle0" });

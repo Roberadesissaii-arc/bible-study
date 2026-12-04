@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
-import { securityHeaders } from "./http";
+import { securityHeaders, sendBuffer } from "./http";
 
 export const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -64,6 +64,9 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
     else if (/\bgzip\b/.test(accept) && isFile(file + ".gz")) { body = file + ".gz"; res.setHeader("Content-Encoding", "gzip"); }
   }
   const data = readFileSync(body);
+  if (ext === ".mp3" && urlPath.startsWith("/plan-audio/")) {
+    return sendBuffer(req, res, data, "audio/mpeg", "public, max-age=86400");
+  }
   res.setHeader("Content-Length", String(data.length));
   res.end(req.method === "HEAD" ? undefined : data);
 }

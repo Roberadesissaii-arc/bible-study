@@ -1,14 +1,13 @@
-// Profile (the phone's bottom bar opens it): who you are and your account, today's use, and Reading settings. Only
-// things about you; the study places are shortcuts on Home. Grouped lists like the iPhone's Settings.
+// Settings and account controls at /me, opened by the sliders button on any screen.
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity, BarChart3, Bell, ChevronRight, Cloud, CloudOff, FileText, LogIn, LogOut, RefreshCw, Shield, SlidersHorizontal, User, UserPlus } from "lucide-react";
+import { Activity, BarChart3, Bell, ChevronRight, Cloud, CloudOff, FileText, LogIn, LogOut, RefreshCw, Shield, User, UserPlus } from "lucide-react";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { ReadingSettings } from "@/components/SettingsDialogs";
 import { signOut, useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { resetAllStores } from "@/lib/store";
 import { useMyUsage } from "@/lib/limits";
-import { useUi } from "@/ui";
 import { Meter } from "@/components/AccountMenu";
 import { toast } from "@/components/Toast";
 import { TOPICS, usePush } from "@/lib/push";
@@ -74,7 +73,7 @@ function Notifications() {
 }
 
 export default function Profile() {
-  const acc = useAccount(), sync = useSync(), ui = useUi();
+  const acc = useAccount(), sync = useSync();
   const signedIn = acc.status === "signed-in", local = acc.status === "local";
   const usage = useMyUsage(signedIn);
   const who = signedIn ? (acc.name || acc.email || "Your account") : local ? "This device" : "Guest";
@@ -88,62 +87,73 @@ export default function Profile() {
 
   return (
     <div className="page me-page">
-      <header className="page-title"><div><h1>Your <span className="serif">profile</span></h1></div></header>
+      <header className="page-title"><div><h1>Settings</h1></div></header>
 
-      <section className="me-hero" aria-label="Account">
-        <span className="me-av" aria-hidden>{signedIn && acc.photo?.startsWith("https://") ? <img src={acc.photo} alt="" /> : signedIn ? initial : <User size={30} strokeWidth={1.8} />}</span>
-        <span className="me-who"><strong>{who}</strong><small>{line}</small></span>
-        {!local && (
-          <span className={`me-sync ${sync.status}`}>
-            {sync.status === "offline" || sync.status === "error" ? <CloudOff size={14} /> : sync.status === "synced" ? <Cloud size={14} /> : <RefreshCw size={14} className="nr-spin" />}
-            {syncLine}
-          </span>
-        )}
-        {!local && !signedIn && (
-          <span className="me-cta">
-            <button className="btn primary" onClick={() => ask("signup")}><UserPlus size={16} /> Create a free account</button>
-            <button className="btn me-ghost" onClick={() => ask("signin")}><LogIn size={16} /> Sign in</button>
-          </span>
-        )}
-        {!local && !signedIn && <p className="me-note">An account lets you use the Study Guide, voices and pictures, and keeps your notes and studies on every device. Nothing you have now is lost.</p>}
-      </section>
+      <div className="me-layout">
+        <section aria-labelledby="reading-settings" className="me-reading">
+          <div className="me-reading-head">
+            <h2 id="reading-settings">Reading settings</h2>
+            <p>Saved on this device</p>
+          </div>
+          <ReadingSettings />
+        </section>
 
-      {signedIn && (
-        <Group title="TODAY" note={usage?.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}>
-          {usage ? (
-            <div className="me-usage">
-              <Meter label="Study Guide messages" used={usage.used.guide} limit={usage.limits.guide} />
-              <Meter label="Listening" used={usage.used.voice_chars} limit={usage.limits.voice_chars} unit={minutes} />
-              <Meter label="Pictures" used={usage.used.pictures} limit={usage.limits.pictures} />
-            </div>
-          ) : (
-            // still loading: the three meters' shape as a shimmering placeholder, so nothing jumps in
-            <div className="me-usage" aria-busy="true" aria-label="Loading today’s use">
-              {[0, 1, 2].map((i) => <div key={i} className="acct-meter me-skel" aria-hidden><div className="acct-meter-row"><span /><b /></div><div className="acct-meter-bar" /></div>)}
-            </div>
+        <div className="me-sidebar">
+          <section className="me-hero" aria-label="Account">
+            <span className="me-av" aria-hidden>{signedIn && acc.photo?.startsWith("https://") ? <img src={acc.photo} alt="" /> : signedIn ? initial : <User size={30} strokeWidth={1.8} />}</span>
+            <span className="me-who"><strong>{who}</strong><small>{line}</small></span>
+            {!local && (
+              <span className={`me-sync ${sync.status}`}>
+                {sync.status === "offline" || sync.status === "error" ? <CloudOff size={14} /> : sync.status === "synced" ? <Cloud size={14} /> : <RefreshCw size={14} className="nr-spin" />}
+                {syncLine}
+              </span>
+            )}
+            {!local && !signedIn && (
+              <span className="me-cta">
+                <button className="btn primary" onClick={() => ask("signup")}><UserPlus size={16} /> Create a free account</button>
+                <button className="btn me-ghost" onClick={() => ask("signin")}><LogIn size={16} /> Sign in</button>
+              </span>
+            )}
+            {!local && !signedIn && <p className="me-note">An account lets you use the Study Guide, voices and pictures, and keeps your notes and studies on every device. Nothing you have now is lost.</p>}
+          </section>
+
+          {signedIn && (
+            <Group title="TODAY" note={usage?.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}>
+              {usage ? (
+                <div className="me-usage">
+                  <Meter label="Study Guide messages" used={usage.used.guide} limit={usage.limits.guide} />
+                  <Meter label="Listening" used={usage.used.voice_chars} limit={usage.limits.voice_chars} unit={minutes} />
+                  <Meter label="Pictures" used={usage.used.pictures} limit={usage.limits.pictures} />
+                </div>
+              ) : (
+                // still loading: the three meters' shape as a shimmering placeholder, so nothing jumps in
+                <div className="me-usage" aria-busy="true" aria-label="Loading today’s use">
+                  {[0, 1, 2].map((i) => <div key={i} className="acct-meter me-skel" aria-hidden><div className="acct-meter-row"><span /><b /></div><div className="acct-meter-bar" /></div>)}
+                </div>
+              )}
+            </Group>
           )}
-        </Group>
-      )}
 
-      <Group title="SETTINGS">
-        <Row icon={<SlidersHorizontal size={18} />} title="Reading settings" sub="Text size, line length, listening, edition" onClick={ui.openSettings} />
-        <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device: speed, audio, notifications" to="/check" />
-      </Group>
+          <Group title="DEVICE">
+            <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device: speed, audio, notifications" to="/check" />
+          </Group>
 
-      <Notifications />
+          <Notifications />
 
-      {!local && (
-        <Group title="ACCOUNT">
-          {signedIn && usage?.role === "admin" && <Row icon={<BarChart3 size={18} />} title="Usage dashboard" to="/admin" />}
-          {signedIn && <Row icon={<LogOut size={18} />} title="Sign out" sub="This device starts fresh as a guest" onClick={() => void out()} />}
-          <DeleteAccount guest={!signedIn} />
-        </Group>
-      )}
+          {!local && (
+            <Group title="ACCOUNT">
+              {signedIn && usage?.role === "admin" && <Row icon={<BarChart3 size={18} />} title="Usage dashboard" to="/admin" />}
+              {signedIn && <Row icon={<LogOut size={18} />} title="Sign out" sub="This device starts fresh as a guest" onClick={() => void out()} />}
+              <DeleteAccount guest={!signedIn} />
+            </Group>
+          )}
 
-      <Group title="PRIVACY">
-        <Row icon={<Shield size={18} />} title="Privacy policy" sub="What is stored, where, and who receives it (draft)" to="/privacy" />
-        <Row icon={<FileText size={18} />} title="Terms of use" sub="(draft)" to="/terms" />
-      </Group>
+          <Group title="LEGAL">
+            <Row icon={<Shield size={18} />} title="Privacy Policy" sub="How Bible Ever handles your data" to="/privacy" />
+            <Row icon={<FileText size={18} />} title="Terms of Use" sub="Rules for using Bible Ever" to="/terms" />
+          </Group>
+        </div>
+      </div>
     </div>
   );
 }
