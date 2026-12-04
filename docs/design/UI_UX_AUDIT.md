@@ -131,3 +131,19 @@ The listen area goes from 426–583 px to 120 px (desktop) or 160 px (phones). S
 - tsc, eslint, 841 unit tests, both builds, e2e 52/52.
 
 **Not tested:** a real iPhone or Android phone, and the device voice speaking in headless Edge. Nobody listened to the audio; playback was measured, not heard.
+
+## 10. Polish pass (4 Dec 2026, branch `design/ui-ux`)
+
+- **Reader strip:** the compact strip has the full card's pink corner glow over the chapter's picture (brighter while playing). Its now-playing line keeps the part or scene title, "Verse 4" and Bible Cinema's load error, which had been hidden. The full player stays the default (owner, 4 Dec 2026).
+- **Person page on phones (Previous/Next over the face, clipped subtitle):** no change on this branch. The owner's uncommitted work on `master` already rebuilds that layout: icon-only Previous/Next in the top bar, which keep their `aria-label`s, and the name and subtitle below the picture. Checked at 390 and 360 on David, Nebuchadnezzar and Ruth. A second fix here would conflict with it.
+- **Atlas:** stops can nudge their label (`dy` in `journeys.ts`). Abraham's map has no overlapping labels at 1440, 1024, 768 or 390. The same crowding is still on Jacob, Joshua, David, Elisha and Samson (measured, not fixed): five to eleven stops sit inside southern Canaan on a whole-Near-East map. The lasting fix is a closer regional map for those journeys, rather than nudging each label.
+- **Plan cards:** one progress signal per state (Start only / chip and ring / Completed), no bar, and the view count only above 0.
+- **Practice totals:** Home counted all 93 questions and reflections as attempts; it now counts the 87 scored ones, like Practice. The Practice header names the 6 reflections.
+- **Design tokens:** the proposal is in [DESIGN_TOKENS_PROPOSAL.md](DESIGN_TOKENS_PROPOSAL.md).
+
+**Before merging this branch** (checked read-only, 4 Dec 2026):
+- `master` has nothing new beyond the Reader commit already on it.
+- `master`'s uncommitted work:
+  - Plans merges cleanly.
+  - Home has one conflict, the Practice shortcut line that the owner rewrote. Keep the owner's markup and use `GRADED.length` where it says `QUESTIONS.length`.
+- `selfhost/arcellite` (5 commits ahead of the branch point) merges cleanly: `git merge-tree` shows no conflicts in the two shared files (`CinemaPlayer.tsx`, `drama.css`).
