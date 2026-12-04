@@ -130,6 +130,12 @@
 .lx-faces img, .ft-faces img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface); margin-left: -12px; }
 .lx-faces img:first-child, .ft-faces img:first-child { margin-left: 0; }
 .lx-gloss dt { display: flex; align-items: center; gap: 10px; }
+.lx-gloss-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 22px 24px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); }
+.lx-gloss-intro h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.03em; }
+.lx-gloss-intro h2 .serif { font-weight: 400; color: var(--ink-2); }
+.lx-gloss-intro p { max-width: 640px; margin: 6px 0 0; line-height: 1.55; }
+.lx-gloss-count { flex: none; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--ink-2); background: var(--surface-2); }
+.lx-gloss-count b { color: var(--ink); }
 .lx-letter { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); font-size: 14px; font-weight: 700; }
 
 /* ---------- family tree page ---------- */
@@ -257,9 +263,7 @@
 .plan-card2.pv:hover .cover img { transform: scale(1.05); }
 .pv-title { position: absolute; left: 18px; right: 92px; bottom: 16px; z-index: 1; color: #fff; display: grid; gap: 4px; }
 .pv-title small { justify-self: start; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.18); backdrop-filter: blur(6px); }
-.pv-title small.mine { display: inline-flex; align-items: center; gap: 5px; letter-spacing: .08em; background: var(--accent-fill); }
-.pv-title small.mine svg { flex: none; }
-.pv-title h2 { font-size: 24px; font-weight: 660; letter-spacing: -0.04em; line-height: 1.08; }
+.pv-title h2 { font-size: 24px; font-weight: 660; letter-spacing: -0.04em; line-height: 1.08; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .06em; }
 .pc-views { position: absolute; right: 14px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; color: #fff; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); }
 .pc-views svg { flex: none; }
 .pv-ring { position: absolute; right: 14px; top: 14px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(255,255,255,.25) 0); }

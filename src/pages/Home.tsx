@@ -1,6 +1,6 @@
 // Overview, laid out like LIMN's: a greeting, a dark hero (8) with two matched cards beside it (4),
 // then the books of the Bible (8) with the practice queue (4), and three cards along the bottom.
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, GraduationCap, Highlighter, Layers, NotebookPen, Sparkles, Users } from "lucide-react";
 import { BookCover, coverSrc } from "@/components/BookCover";
@@ -8,14 +8,14 @@ import { usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
 import { ListenButton } from "@/components/ListenButton";
 import { NarrateButton } from "@/components/Narrate";
-import { PEOPLE_OF_THE_DAY, personaOf, storyScript, voiceKind } from "@/content/voices";
+import { PEOPLE_OF_THE_DAY, personaOf, personStorySource, voiceKind } from "@/content/voices";
 import { useUi } from "@/ui";
 import { planStats } from "@/content/plans";
+import { PlanIntroduction } from "@/components/PlanIntroduction";
 import { usePlans } from "@/lib/myPlans";
 import { passageOfTheDay } from "@/content/daily";
 import { SECTIONS, sectionBooks } from "@/content/sections";
 import { CHARACTERS, portrait } from "@/content/characters";
-import { GRADED, QUESTIONS } from "@/content/practice";
 import { toggleBookmark } from "@/lib/marks";
 import { R, bookAbbr, formatRef, getBook, refKey, refToPath, type Ref } from "@/lib/refs";
 import { libraryStore, plansStore, practiceStore, readingStore, useStore } from "@/lib/store";
@@ -47,7 +47,6 @@ function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
   const key = person.keyRefs[0]?.ref ?? person.storyFrom[0];
   const saved = useStore(libraryStore, (l) => !!key && l.bookmarks.some((b) => refKey(b.ref) === refKey(key)));
   const pronoun = voiceKind(person.id).startsWith("f") ? "her" : "his";
-  const script = () => storyScript(person.story);
   return (
     <section className="ov-card ov-person" aria-labelledby="potd-h">
       <div className="ov-person-top">
@@ -60,11 +59,15 @@ function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
         <div className="ov-person-tx">
           <Link id="potd-h" to={`/library/people/${person.id}`} className="ov-title">{person.name}</Link>
           <span className="ov-muted sm">{person.title}</span>
+          {key && <div className="ov-person-passage">
+            <div className="ov-plan-next"><span className="ov-plan-step">Key passage</span><Link className="ov-plan-ref" to={refToPath(key)}>{formatRef(key)}</Link></div>
+            {person.keyRefs[0]?.why && <h3 className="ov-title">{person.keyRefs[0].why}</h3>}
+          </div>}
           <p className="ov-clamp3">{person.bio}</p>
         </div>
       </div>
       <div className="ov-person-foot">
-        <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={personaOf(person)} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" script={script} />
+        <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={personaOf(person)} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" {...personStorySource(person)} />
         <Link className="ov-round" to={`/library/people/${person.id}`} aria-label={`Open ${person.name}’s page`}><ArrowRight size={17} /></Link>
       </div>
     </section>
@@ -118,7 +121,10 @@ export default function Home() {
   // phones: which card of the swipeable Today row is in view (for its page dots)
   const sideRef = useRef<HTMLDivElement>(null);
   const [sideIx, setSideIx] = useState(0);
-  const onSideScroll = () => { const el = sideRef.current; if (el) setSideIx(el.scrollLeft > el.scrollWidth / 4 ? 1 : 0); };
+  const onSideScroll = () => {
+    const el = sideRef.current;
+    if (el) setSideIx(el.scrollLeft > (el.scrollWidth - el.clientWidth) / 2 ? 1 : 0);
+  };
   const cur = featured[Math.min(fi, featured.length - 1)];
   const book = getBook(cur.ref.book)!;
   const visited = new Set(recents.filter((r) => r.ref.book === book.id).map((r) => r.ref.ch));
@@ -143,10 +149,15 @@ export default function Home() {
   const person = pool[day % pool.length];
 
   // practice queue: what was missed, otherwise what is new
-  const missed = QUESTIONS.filter((q) => attempts[q.id]?.correct === false);
-  const queue = (missed.length ? missed : QUESTIONS.filter((q) => !attempts[q.id])).slice(0, 5);
+  // (the question bank is large, so it loads after Home has drawn)
+  const [bank, setBank] = useState<typeof import("@/content/practice-bank") | null>(null);
+  useEffect(() => { let on = true; void import("@/content/practice-bank").then((m) => { if (on) setBank(m); }); return () => { on = false; }; }, []);
+  const pq = useMemo(() => bank?.homeQueue(attempts) ?? { missed: 0, list: [] }, [bank, attempts]);
+  const missed = pq.missed, queue = pq.list;
   // counted like the Practice page: scored questions only (reflections are private and never scored)
-  const attempted = GRADED.filter((q) => attempts[q.id]).length, correct = GRADED.filter((q) => attempts[q.id]?.correct).length;
+  const graded = bank?.BANK_GRADED ?? [];
+  const total = graded.length || 1;
+  const attempted = graded.filter((q) => attempts[q.id]).length, correct = graded.filter((q) => attempts[q.id]?.correct).length;
 
   // verse for today
   const daily = useMemo(() => passageOfTheDay(), []);
@@ -222,15 +233,18 @@ export default function Home() {
         {/* phones: Practice and Huddle (the live group quiz, otherwise a tab inside Practice), which aren't in the bottom bar;
             computers have them in the side rail, so it's hidden there */}
         <nav className="ov-shortcuts" aria-label="Practice shortcuts">
-          <Link to="/practice" className="ov-sc"><span className="ov-sc-ic"><GraduationCap size={20} /></span><span className="ov-sc-tx"><b>Practice</b><small>{attempted} of {GRADED.length} answered</small></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /><span className="ov-sc-bar" aria-hidden><i style={{ width: `${(attempted / GRADED.length) * 100}%` }} /></span></Link>
-          <Link to="/practice?tab=huddle" className="ov-sc"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-live"><i aria-hidden />Live</span><span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span></Link>
+          <Link to="/practice" className="ov-sc">
+            <span className="ov-sc-head"><span className="ov-sc-ic"><GraduationCap size={20} /></span><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /></span>
+            <span className="ov-sc-tx"><b>Practice</b><small>{bank ? `${attempted} of ${graded.length.toLocaleString()} answered` : "Questions on every book"}</small></span>
+          </Link>
+          <Link to="/practice?tab=huddle" className="ov-sc">
+            <span className="ov-sc-head"><span className="ov-sc-ic"><Users size={20} /></span><span className="ov-sc-status"><ArrowUpRight size={17} className="ov-sc-go" aria-hidden /><span className="ov-sc-live"><i aria-hidden />Live</span></span></span>
+            <span className="ov-sc-tx"><b>Huddle</b><small>Quiz with your group</small></span>
+          </Link>
         </nav>
 
-        {/* phones only: section labels and the page dots of the swipeable Today row (hidden on computers) */}
-        <h2 className="ov-sec ov-sec-today">Today <span className="serif">for you</span></h2>
-
         {/* right column, matched to the hero; on phones a row that swipes sideways */}
-        <div className="ov-side c4" ref={sideRef} onScroll={onSideScroll}>
+        <div className="ov-side c4" aria-label="Today for you" ref={sideRef} onScroll={onSideScroll}>
           <section className="ov-card ov-plan">
             <div className="ov-row"><span className="ov-strong">{pst.done ? "Continue your plan" : planInProgress ? "Your plan" : "Plan of the day"}</span><span className="num">{pst.done}/{pst.total}</span></div>
             <Link className="ov-plan-head" to={`/plans/${plan.id}`}>
@@ -243,9 +257,10 @@ export default function Home() {
                 <span className="ov-plan-ref">{formatRef(pst.next.ref)}</span>
               </div>
               <div className="ov-title">{pst.next.title}</div>
-              <p className="ov-clamp2">{pst.next.objective}</p>
+              <p className="ov-clamp2"><span className="ov-plan-summary">{plan.blurb} </span>{pst.next.objective}</p>
             </> : <div className="ov-title"><Check size={20} /> {plan.title} complete</div>}
             <div className="ov-plan-foot">
+              <PlanIntroduction plan={plan} progress={{ ...pst, started: planInProgress }} variant="strip" label="About this plan" className="ov-plan-voice" />
               <div className="ov-bars">{plan.sessions.map((s) => <span key={s.id} className={progress[plan.id]?.completed[s.id] ? "done" : s.id === pst.next?.id ? "next" : ""} />)}</div>
               <Link className="ov-round" to={pst.next ? `/plans/${plan.id}?session=${pst.next.id}` : "/plans"} aria-label={pst.next ? `Open ${pst.next.title}` : "All plans"}><ArrowRight size={17} /></Link>
             </div>
@@ -277,7 +292,7 @@ export default function Home() {
         <h2 className="ov-sec ov-sec-grow">Keep <span className="serif">growing</span></h2>
 
         <section className="ov-card ov-queue c4" aria-labelledby="queue-h">
-          <div className="ov-row"><h3 id="queue-h">{missed.length ? "Revisit what you missed" : "Practice queue"}</h3><Link className="ov-link" to="/practice">{QUESTIONS.length} questions</Link></div>
+          <div className="ov-row"><h3 id="queue-h">{missed ? "Revisit what you missed" : "Practice queue"}</h3><Link className="ov-link" to="/practice">{bank ? `${graded.length.toLocaleString()} questions` : "All questions"}</Link></div>
           <ol>
             {queue.map((q, i) => (
               <li key={q.id}><Link to="/practice">
@@ -286,12 +301,13 @@ export default function Home() {
                 <ArrowRight size={16} />
               </Link></li>
             ))}
-            {!queue.length && <li className="ov-done">Every question answered correctly. Try a new plan for more.</li>}
+            {!bank && [0, 1, 2, 3, 4].map((n) => <li key={n} className="ov-q-skel" aria-hidden><span /></li>)}
+            {bank && !queue.length && <li className="ov-done">Every question answered correctly. Try a new plan for more.</li>}
           </ol>
           <div className="ov-queue-foot">
             <div>
-              <div className="ov-row sm"><span>{attempted ? `${correct} correct of ${attempted} attempted` : "No questions attempted yet"}</span><span className="num">{attempted}/{GRADED.length}</span></div>
-              <div className="ov-track"><i style={{ width: `${(attempted / GRADED.length) * 100}%` }} /></div>
+              <div className="ov-row sm"><span>{attempted ? `${correct} correct of ${attempted} attempted` : "No questions attempted yet"}</span><span className="num">{attempted}/{graded.length.toLocaleString()}</span></div>
+              <div className="ov-track"><i style={{ width: `${(attempted / total) * 100}%` }} /></div>
             </div>
             <Link className="ov-pill dark sm" to="/practice">Practise <ArrowRight size={15} /></Link>
           </div>
@@ -333,13 +349,13 @@ export default function Home() {
         </section>
 
         <section className="ov-card ov-verse c4" aria-labelledby="verse-h">
-          <div className="ov-row"><h3>Verse for today</h3><span className="ov-muted sm">World English Bible</span></div>
+          <div className="ov-verse-head"><h3 className="ov-h-serif">Verse <span className="serif">of the day</span></h3><span className="ov-muted sm">World English Bible</span></div>
           <blockquote id="verse-h" className={`ov-quote${verseText.length > 320 ? " xlong" : verseText.length > 170 ? " long" : ""}`}><span>{verses ? verseText : "…"}</span></blockquote>
           <div className="ov-row ov-verse-foot">
-            <strong>{formatRef(daily)}</strong>
+            <Link className="ov-verse-ref" to={refToPath(daily)}>{formatRef(daily)}</Link>
             <div className="ov-verse-actions">
-              <button className="icon-btn sm" aria-pressed={saved} aria-label={saved ? "Remove from review" : "Save verse for review"} onClick={() => toast(toggleBookmark(daily) === "added" ? `Saved ${formatRef(daily)} for review` : `Removed ${formatRef(daily)}`)}>{saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}</button>
-              <ListenButton id="daily" iconOnly className="icon-btn sm" label="Listen to the verse" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
+              <button className="ov-verse-tool" aria-pressed={saved} aria-label={saved ? "Remove from review" : "Save verse for review"} onClick={() => toast(toggleBookmark(daily) === "added" ? `Saved ${formatRef(daily)} for review` : `Removed ${formatRef(daily)}`)}>{saved ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}</button>
+              <ListenButton id="daily" iconOnly className="ov-verse-tool" label="Listen to the verse" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
               <Link className="ov-pill dark sm" to={refToPath(daily)}>Read <ArrowRight size={14} /></Link>
             </div>
           </div>

@@ -1,17 +1,25 @@
 // A natural narrator voice (Fish Audio, made on the server and cached) for introductions and teaching: plan intros,
 // whole sessions, and the Study Guide's answers. One narrator for the whole app, so only one voice plays at a time.
-import { useSyncExternalStore } from "react";
-import { Headphones, Loader2, Pause, Play } from "lucide-react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Headphones, Loader2, Pause, Play, X } from "lucide-react";
 import { stopSpeaking as stopSpeech } from "@/lib/speech";
 import { toast } from "./Toast";
 import { track } from "@/lib/usage";
 import { apiFetch, needAccount } from "@/lib/account";
+import { bibleOnScreen, closeBible, openBible, register, useBible } from "@/lib/nowPlaying";
 export type NarratorRole = "intro" | "session" | "guide" | `person:${string}`;
 
-type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number };
-let st: St = { id: null, status: "idle", t: 0, d: 0 };
+/** what is playing, for the "now playing" bar: a title, a line under it, and the page it was started on */
+export type NowPlaying = { title: string; sub?: string; path: string; /** a small picture: the plan cover, the person… */ art?: string };
+type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number; now: NowPlaying | null; /** when it last started */ at: number };
+let st: St = { id: null, status: "idle", t: 0, d: 0, now: null, at: 0 };
+const here = () => location.pathname + location.search;
 const subs = new Set<() => void>();
 const set = (p: Partial<St>) => { st = { ...st, ...p }; subs.forEach((f) => f()); };
+/** narrator buttons on screen, by id: the "now playing" bar shows only when the playing one isn't */
+const onScreen = new Map<string, number>();
+const mount = (id: string) => { onScreen.set(id, (onScreen.get(id) ?? 0) + 1); set({}); return () => { const n = (onScreen.get(id) ?? 1) - 1; if (n) onScreen.set(id, n); else onScreen.delete(id); set({}); }; };
 let audio: HTMLAudioElement | null = null;
 const urls = new Map<string, string>();
 
@@ -19,9 +27,10 @@ function player() {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "auto";
+  register(audio); // Scripture Audio and Bible Cinema pause it (not close it), and it pauses them
   audio.addEventListener("timeupdate", () => set({ t: audio!.currentTime, d: audio!.duration || st.d }));
   audio.addEventListener("loadedmetadata", () => set({ d: audio!.duration }));
-  audio.addEventListener("play", () => set({ status: "playing" }));
+  audio.addEventListener("play", () => set({ status: "playing", at: Date.now() }));
   audio.addEventListener("pause", () => { if (st.status === "playing") set({ status: "paused" }); });
   audio.addEventListener("ended", () => set({ status: "idle", t: 0 }));
   window.addEventListener("bible:speak", () => { if (st.status === "playing") audio?.pause(); });
@@ -33,7 +42,7 @@ export function speakable(s: string) {
   return s.replace(/<suggest>[\s\S]*?<\/suggest>/gi, "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`#>]+/g, "").replace(/\s+/g, " ").trim();
 }
 
-export async function narrate(id: string, script: string, role: NarratorRole = "session", persona?: string, mode?: "story" | "says", context?: string) {
+export async function narrate(id: string, script: string, role: NarratorRole = "session", persona?: string, mode?: "story" | "says", context?: string, now?: Omit<NowPlaying, "path">) {
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "paused") { void a.play(); return; }
@@ -41,7 +50,7 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
   // without an account. Only making a new clip needs one, and the server answers "account_required" for a guest.
   stopSpeech();
   a.pause();
-  set({ id, status: "loading", t: 0, d: 0 });
+  set({ id, status: "loading", t: 0, d: 0, now: now ? { ...now, path: here() } : null });
   void track("voice_play", { role: role.startsWith("person:") ? (mode === "says" ? "person_says" : "person_story") : role });
   let url = urls.get(id + script.length);
   if (!url) {
@@ -64,14 +73,14 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
 }
 export function seekTo(t: number) { if (audio && Number.isFinite(t)) audio.currentTime = Math.max(0, t); }
 /** Play a prepared recording through the same player as the plan intro and guide. */
-async function narrateRecording(id: string, src: string, seconds: number) {
+async function narrateRecording(id: string, src: string, seconds: number, now?: Omit<NowPlaying, "path">) {
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "loading") return;
   if (st.id !== id || st.status !== "paused") {
     a.pause();
     a.src = src;
-    set({ id, status: "loading", t: 0, d: seconds });
+    set({ id, status: "loading", t: 0, d: seconds, now: now ? { ...now, path: here() } : null });
   }
   stopSpeech();
   try {
@@ -87,7 +96,7 @@ const WAVE = [38, 62, 48, 80, 56, 92, 70, 44, 66, 86, 52, 74, 40, 60, 90, 58, 72
 export function stopNarration(id?: string) {
   if (id !== undefined && st.id !== id) return;
   audio?.pause();
-  set({ id: null, status: "idle", t: 0 });
+  set({ id: null, status: "idle", t: 0, now: null });
 }
 
 const useNarration = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => st, () => st);
@@ -98,15 +107,19 @@ const mmss = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${Strin
  * `script` is built only when pressed.
  */
 type NarrateSource = { script: () => string; recording?: never } | { script?: never; recording: { src: string; seconds: number; peaks: number[] } };
-type NarrateProps = NarrateSource & { id: string; label?: string; sub?: string; variant?: "hero" | "bar" | "icon" | "strip"; role?: NarratorRole; persona?: string; mode?: "story" | "says"; context?: string; className?: string };
+type NarrateProps = NarrateSource & { id: string; label?: string; sub?: string; variant?: "hero" | "bar" | "icon" | "strip"; role?: NarratorRole; persona?: string; mode?: "story" | "says"; context?: string; className?: string;
+  /** how it shows in the "now playing" bar once you leave the page (default: the label) */
+  now?: Omit<NowPlaying, "path"> };
 
-export function NarrateButton({ id, script, recording, label = "Listen", sub, variant = "bar", role = "session", persona, mode, context, className = "" }: NarrateProps) {
+export function NarrateButton({ id, script, recording, label = "Listen", sub, variant = "bar", role = "session", persona, mode, context, className = "", now }: NarrateProps) {
   const s = useNarration();
+  useEffect(() => mount(id), [id]);
   const mine = s.id === id, playing = mine && s.status === "playing", loading = mine && s.status === "loading";
   const pct = mine && s.d ? Math.min(100, (s.t / s.d) * 100) : 0;
   const icon = loading ? <Loader2 size={variant === "icon" ? 14 : 16} className="nr-spin" /> : playing ? <Pause size={variant === "icon" ? 14 : 16} /> : mine && s.status === "paused" ? <Play size={variant === "icon" ? 14 : 16} /> : variant === "icon" ? <Headphones size={14} /> : <Play size={16} />;
   const aria = loading ? "Preparing the narration" : playing ? `Pause: ${label}` : recording ? label : `${label} (narrated)`;
-  const toggle = () => recording ? void narrateRecording(id, recording.src, recording.seconds) : void narrate(id, script(), role, persona, mode, context);
+  const np = now ?? { title: label, art: role.startsWith("person:") ? `/people/thumb/${role.slice(7)}.webp` : undefined };
+  const toggle = () => recording ? void narrateRecording(id, recording.src, recording.seconds, np) : void narrate(id, script(), role, persona, mode, context, np);
   if (variant === "strip") {
     // a soft panel: play button, title and time, and a sound-wave strip that fills as it plays (click it to seek)
     const seek = (e: React.MouseEvent<HTMLSpanElement>) => { if (!mine || !s.d) return; e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); seekTo(((e.clientX - r.left) / r.width) * s.d); };
@@ -120,7 +133,7 @@ export function NarrateButton({ id, script, recording, label = "Listen", sub, va
         </span>
         <span className="nr-strip-wave" aria-hidden={!recording} onClick={recording ? undefined : seek}>
           {wave.map((h, i) => <i key={i} aria-hidden style={{ height: `${h}%` }} className={i / wave.length < pct / 100 ? "done" : ""} />)}
-          {recording && <input type="range" aria-label="Teaching playback position" aria-valuetext={mmss(mine ? s.t : 0)}
+          {recording && <input type="range" aria-label="Playback position" aria-valuetext={mmss(mine ? s.t : 0)}
             min={0} max={recording.seconds} step={0.1} value={mine ? Math.min(s.t, recording.seconds) : 0}
             disabled={!mine || (s.status !== "playing" && s.status !== "paused")} onChange={(e) => seekTo(Number(e.target.value))} />}
         </span>
@@ -138,5 +151,41 @@ export function NarrateButton({ id, script, recording, label = "Listen", sub, va
       {playing && <span className="nr-wave" aria-hidden><i /><i /><i /><i /></span>}
       {mine && s.status !== "idle" && <span className="nr-prog" aria-hidden><i style={{ width: `${pct}%` }} /></span>}
     </button>
+  );
+}
+
+/**
+ * The "now playing" bar, at the bottom centre (above the menu bar on phones). Narration, Scripture Audio and Bible Cinema
+ * keep playing when you leave their page; starting one pauses the others without closing them. The bar shows the one
+ * started last whose own player isn't on the page, to pause or resume it, go back to it, or stop it.
+ */
+export function NowPlayingBar() {
+  const s = useNarration(), b = useBible();
+  useLocation(); // re-check after every page change
+  const narr = s.id && s.status !== "idle" && s.now && !onScreen.has(s.id) ? s : null;
+  const bib = b && !bibleOnScreen(b.key) ? b : null;
+  const pick = narr && (!bib || narr.at >= bib.at) ? "narration" : bib ? "bible" : null;
+  if (!pick) return null;
+  const n = pick === "narration" ? narr! : null;
+  const item = n ? { ...n.now!, t: n.t, d: n.d } : { title: bib!.title, sub: bib!.sub, art: bib!.art, path: bib!.path, t: bib!.t, d: bib!.d };
+  const playing = n ? n.status === "playing" : bib!.playing, loading = n?.status === "loading";
+  const el = n ? audio : bib!.el;
+  const pct = item.d ? Math.min(100, (item.t / item.d) * 100) : 0;
+  const toggle = () => { if (!el) return; if (playing) el.pause(); else void el.play().catch(() => {}); };
+  return (
+    <div className="np-bar" role="region" aria-label="Now playing">
+      <Link to={item.path} className="np-tx" title="Go back to where it’s playing" onClick={n ? undefined : openBible}>
+        <span className="np-art" aria-hidden>{item.art ? <img src={item.art} alt="" /> : <Headphones size={18} />}</span>
+        <span className="np-text">
+          <strong>{item.title}</strong>
+          {item.sub && <small>{item.sub}</small>}
+          <span className="np-row"><span className="np-prog" aria-hidden><i style={{ width: `${pct}%` }} /></span><span className="np-time">{mmss(item.t)} / {mmss(item.d)}</span></span>
+        </span>
+      </Link>
+      <button type="button" className="np-play" onClick={toggle} disabled={loading} aria-label={loading ? "Loading" : playing ? `Pause ${item.title}` : `Play ${item.title}`}>
+        {loading ? <Loader2 size={18} className="nr-spin" /> : playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+      </button>
+      <button type="button" className="np-close" onClick={() => (n ? stopNarration() : closeBible())} aria-label="Stop and close"><X size={16} strokeWidth={2.2} /></button>
+    </div>
   );
 }

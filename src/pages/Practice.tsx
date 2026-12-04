@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowDown, ArrowUp, Check, PenLine, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, PenLine, Shuffle, X } from "lucide-react";
 import { PassageText } from "@/components/PassageText";
 import { ReviewSaved } from "@/components/ReviewSaved";
 import { HuddleHome } from "@/pages/Huddle";
@@ -11,19 +11,20 @@ import { Select } from "@/components/Select";
 import { ScrollArea } from "@/components/ScrollArea";
 import { BOOKS } from "@/lib/refs";
 import { toast } from "@/components/Toast";
-import { QUESTIONS, GRADED, shuffled, type Question } from "@/content/practice";
+import { pickRound, shuffled, type Question } from "@/content/practice";
+import { BANK, BANK_GRADED } from "@/content/practice-bank";
 import { formatRef, refToPath } from "@/lib/refs";
 import { practiceStore, recordAttempt, useStore } from "@/lib/store";
 
 type Result = { ok: boolean | null; detail?: string };
 
-function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index: number; total: number; onNext: () => void; onPrev: () => void }) {
+function QuestionView({ q, seed, index, total, onNext, onPrev, onNewRound }: { q: Question; seed: string; index: number; total: number; onNext: () => void; onPrev: () => void; onNewRound: () => void }) {
   const attempt = useStore(practiceStore, (s) => s.attempts[q.id]);
   const [choice, setChoice] = useState<number | null>(null);
-  const [order, setOrder] = useState<string[]>(() => (q.items ? shuffled(q.items, q.id) : []));
-  // options are shuffled deterministically (the authored answer is always listed first in the data)
-  const shownOptions = useMemo(() => (q.options ? shuffled(q.options.map((o, i) => ({ o, i })), q.id + "o") : []), [q]);
-  const rights = useMemo(() => (q.pairs ? shuffled(q.pairs.map((p) => p.right), q.id + "r") : []), [q]);
+  const [order, setOrder] = useState<string[]>(() => (q.items ? shuffled(q.items, q.id + seed) : []));
+  // options are shuffled afresh each round (the authored answer is always listed first in the data)
+  const shownOptions = useMemo(() => (q.options ? shuffled(q.options.map((o, i) => ({ o, i })), q.id + seed + "o") : []), [q, seed]);
+  const rights = useMemo(() => (q.pairs ? shuffled(q.pairs.map((p) => p.right), q.id + seed + "r") : []), [q, seed]);
   const [matches, setMatches] = useState<Record<string, string>>({});
   const [text, setText] = useState(attempt?.reflection ?? "");
   const [result, setResult] = useState<Result | null>(null);
@@ -41,7 +42,7 @@ function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index:
 
   return (
     <section className="card pad q-card" aria-labelledby="q-h">
-      <div className="row-between"><span className="chip">{q.kind} · {q.topic}</span><span className="tiny">Question {index + 1} of {total}</span></div>
+      <div className="row-between"><span className="chip">{q.kind === "Chapter" ? "Chapter recall" : q.kind} · {q.topic}</span><span className="tiny">Question {index + 1} of {total} in this round</span></div>
       <h2 id="q-h" className="q-prompt">{q.prompt}</h2>
       <p className="tiny"><Link to={refToPath(q.ref)}>{formatRef(q.ref)}</Link> · wording keyed to the World English Bible</p>
 
@@ -90,11 +91,13 @@ function QuestionView({ q, index, total, onNext, onPrev }: { q: Question; index:
         {q.type === "reflect" ? (
           <button className="btn primary" onClick={() => { recordAttempt(q.id, null, text); setResult({ ok: null }); toast("Reflection saved on this device"); }}>Save reflection</button>
         ) : !result ? <button className="btn primary" disabled={!canCheck} onClick={check}>Check answer</button> : (
-          <button className="btn" onClick={() => { setResult(null); setChoice(null); setMatches({}); setOrder(shuffled(q.items ?? [], q.id)); }}>Try again</button>
+          <button className="btn" onClick={() => { setResult(null); setChoice(null); setMatches({}); setOrder(shuffled(q.items ?? [], q.id + seed)); }}>Try again</button>
         )}
         <span style={{ flex: 1 }} />
         <button className="btn ghost" onClick={onPrev} disabled={index === 0}>Previous</button>
-        <button className="btn ghost" onClick={onNext} disabled={index === total - 1}>Next</button>
+        {index === total - 1
+          ? <button className="btn ghost" onClick={onNewRound}><Shuffle size={15} aria-hidden /> New round</button>
+          : <button className="btn ghost" onClick={onNext}>Next</button>}
       </div>
 
       {result && (
@@ -123,21 +126,32 @@ export default function Practice() {
   // on a phone the tabs scroll sideways: keep the chosen one in view
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
-  const [topic, setTopic] = useState("All");
+  const [book, setBook] = useState("All");
   const [kind, setKind] = useState("All");
-  // books in canonical order, then the mixed "Matching" set
-  const bookOrder = (t: string) => BOOKS.find((b) => b.name === t || `${b.name}s` === t || b.name === t.replace(/s$/, ""))?.order ?? 999;
-  const topics = [...new Set(QUESTIONS.map((q) => q.topic))].sort((a, b) => bookOrder(a) - bookOrder(b));
-  const list = QUESTIONS.filter((q) => (topic === "All" || q.topic === topic) && (kind === "All" || q.kind === kind));
+  // "All types" leaves out the reflections, which are private writing, not questions to score
+  const fits = (q: Question, k = kind) => (k === "All" ? q.type !== "reflect" : q.kind === k);
+  const pool = BANK.filter((q) => (book === "All" || q.ref.book === book) && fits(q));
+  // a fresh round of ten each visit, and whenever the book or type changes or you ask for one
+  const [round, setRound] = useState(() => ({ list: pickRound(pool, attempts), seed: String(Math.random()) }));
   const [i, setI] = useState(0);
+  const newRound = (from = pool) => { setRound({ list: pickRound(from, practiceStore.get().attempts), seed: String(Math.random()) }); setI(0); };
+  const pick = (b: string, k: string) => { setBook(b); setKind(k); newRound(BANK.filter((q) => (b === "All" || q.ref.book === b) && fits(q, k))); };
+  const list = round.list;
   const q = list[Math.min(i, list.length - 1)];
-  const answered = GRADED.filter((g) => attempts[g.id]).length;
-  const correct = GRADED.filter((g) => attempts[g.id]?.correct).length;
+  const answered = BANK_GRADED.filter((g) => attempts[g.id]).length;
+  const correct = BANK_GRADED.filter((g) => attempts[g.id]?.correct).length;
+  const reflections = BANK.length - BANK_GRADED.length;
   return (
     <div className="page">
       <div className="page-title">
-        <div><h1>Practice &amp; Review <span className="serif">test what you read</span></h1><p className="muted">{GRADED.length} passage-linked questions · {QUESTIONS.length - GRADED.length} reflections, private and never scored</p></div>
-        <div className="stat-row"><span className="chip accent" data-testid="practice-stat">{answered}/{GRADED.length} attempted · {correct} correct</span></div>
+        <div><h1>Practice &amp; Review <span className="serif">test what you read</span></h1><p className="muted">{BANK_GRADED.length.toLocaleString()} questions across all 66 books · a fresh round each time · {reflections} private reflections</p></div>
+        <div className="pr-score" data-testid="practice-stat" aria-label={`${answered} of ${BANK_GRADED.length} questions answered, ${correct} correct`}>
+          <div className="pr-score-row">
+            <span><b>{answered}</b> of {BANK_GRADED.length.toLocaleString()} answered</span>
+            <span className="pr-score-ok"><Check size={13} aria-hidden /> {correct} correct</span>
+          </div>
+          <span className="pr-track" aria-hidden><i style={{ width: `${(answered / BANK_GRADED.length) * 100}%` }} /></span>
+        </div>
       </div>
       <div ref={tabsRef} className="seg2 big practice-tabs" role="tablist" aria-label="Practice modes">
         <button role="tab" aria-selected={tab === "questions"} aria-pressed={tab === "questions"} onClick={() => setTab("questions")}>Questions</button>
@@ -152,13 +166,15 @@ export default function Practice() {
           <aside className="card pad q-nav">
             <div className="q-filters">
               <label className="lbl" htmlFor="pf-book">Book</label>
-              <Select id="pf-book" label="Book" className="block" value={topic} onChange={(v) => { setTopic(v); setI(0); }}
-                options={[{ value: "All", label: "All books", hint: String(QUESTIONS.length) }, ...topics.map((t) => ({ value: t, label: t, hint: String(QUESTIONS.filter((q) => q.topic === t).length) }))]} />
+              <Select id="pf-book" label="Book" className="block" value={book} onChange={(v) => pick(v, kind)}
+                options={[{ value: "All", label: "All books", hint: String(BANK.filter((x) => fits(x)).length) },
+                  ...BOOKS.map((b) => ({ value: b.id, label: b.name, hint: String(BANK.filter((x) => x.ref.book === b.id && fits(x)).length) }))]} />
               <label className="lbl" htmlFor="pf-kind" style={{ marginTop: 6 }}>Question type</label>
-              <Select id="pf-kind" label="Question type" className="block" value={kind} onChange={(v) => { setKind(v); setI(0); }}
-                options={["All", "Observation", "Sequence", "Matching", "Reflection"].map((k) => ({ value: k, label: k === "All" ? "All types" : k, hint: String(QUESTIONS.filter((q) => (k === "All" || q.kind === k) && (topic === "All" || q.topic === topic)).length) }))} />
+              <Select id="pf-kind" label="Question type" className="block" value={kind} onChange={(v) => pick(book, v)}
+                options={["All", "Observation", "Chapter", "Sequence", "Matching", "Reflection"].map((k) => ({ value: k, label: k === "All" ? "All types" : k === "Chapter" ? "Chapter recall" : k,
+                  hint: String(BANK.filter((x) => fits(x, k) && (book === "All" || x.ref.book === book)).length) }))} />
             </div>
-            <div className="q-dots-head"><span>Questions</span><span className="tiny">{list.length} shown · {list.filter((x) => attempts[x.id]).length} done</span></div>
+            <div className="q-dots-head"><span>This round</span><span className="tiny">{list.filter((x) => attempts[x.id]).length} of {list.length} done</span></div>
             <ScrollArea className="q-dots-scroll" label="question list">
               <ol className="q-dots">{list.map((x, n) => {
                 const a = attempts[x.id];
@@ -173,10 +189,12 @@ export default function Practice() {
                 );
               })}</ol>
             </ScrollArea>
+            <button className="btn sm q-new" onClick={() => newRound()} disabled={!pool.length}><Shuffle size={14} aria-hidden /> New round</button>
+            <p className="tiny q-pool">Ten at a time, drawn from {pool.length.toLocaleString()} {pool.length === 1 ? "question" : "questions"}</p>
             <div className="q-legend tiny"><span><i className="q-badge ok"><Check size={9} strokeWidth={3.5} /></i> correct</span><span><i className="q-badge bad"><X size={9} strokeWidth={3.5} /></i> try again</span><span><i className="q-badge ref"><PenLine size={8} strokeWidth={3} /></i> reflection</span></div>
           </aside>
           {!q && <div className="empty"><h3>No questions match</h3><p>Try another book or question type.</p></div>}
-          {q && <QuestionView key={q.id} q={q} index={Math.min(i, list.length - 1)} total={list.length} onNext={() => setI((n) => Math.min(list.length - 1, n + 1))} onPrev={() => setI((n) => Math.max(0, n - 1))} />}
+          {q && <QuestionView key={q.id + round.seed} q={q} seed={round.seed} index={Math.min(i, list.length - 1)} total={list.length} onNext={() => setI((n) => Math.min(list.length - 1, n + 1))} onPrev={() => setI((n) => Math.max(0, n - 1))} onNewRound={() => newRound()} />}
         </div>
       )}
     </div>

@@ -78,6 +78,8 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-side { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 20px; min-width: 0; }
 .ov-plan .ov-title { margin-top: 16px; }
 .ov-plan p { margin-top: 6px; }
+.ov-plan-summary { display: none; }
+.ov-plan-voice.nr-strip { display: none; }
 .ov-plan-foot { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 16px; }
 .ov-bars { display: flex; flex: 1; gap: 4px; }
 .ov-bars span { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); }
@@ -100,6 +102,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-queue li { flex: 1; }
 .ov-queue li a { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px; border-radius: 16px; background: var(--surface-2); color: var(--ink); transition: background .15s; }
 .ov-queue li a:hover { text-decoration: none; background: var(--surface-3); }
+.ov-queue li.ov-q-skel > span { display: block; height: 100%; min-height: 58px; border-radius: 16px; background: var(--surface-2); }
 .ov-queue li a > svg { flex: none; color: var(--ink-2); transition: transform .15s; }
 .ov-queue li a:hover > svg { transform: translateX(2px); }
 .ov-n { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -126,9 +129,13 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-mini circle { fill: var(--ink); }
 .ov-studio-foot .ov-pill { margin-left: auto; }
 /* the verse is always shown in full (daily passages are short: one to four verses); longer ones get smaller type */
-.ov-quote { display: flex; flex: 1; flex-direction: column; justify-content: center; margin: 16px 0 0; padding: 22px 20px; border-radius: 18px; background: var(--surface-2); font-family: var(--font-display); font-style: italic; font-size: 21px; line-height: 1.3; text-align: center; color: var(--ink); }
-.ov-quote.long { font-size: 18.5px; line-height: 1.32; padding: 20px 18px; }
-.ov-quote.xlong { font-size: 16.5px; line-height: 1.36; padding: 18px 16px; }
+.ov-verse-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.ov-verse-head h3 { font-size: 17px; font-weight: 560; letter-spacing: -.01em; margin: 0; }
+.ov-verse-head .ov-muted { font-size: 11.5px; }
+.ov-quote { display: flex; flex: 1; flex-direction: column; justify-content: center; margin: 18px 0 0; padding: 24px 22px; border-radius: 20px; background: linear-gradient(135deg, var(--accent-soft), var(--surface-2)); font-family: var(--font-display); font-style: italic; font-size: 26px; line-height: 1.4; text-align: left; color: var(--ink); }
+.ov-quote > span { display: block; padding-left: 16px; border-left: 3px solid var(--accent); }
+.ov-quote.long { font-size: 22px; }
+.ov-quote.xlong { font-size: 19px; }
 /* the cards beside it: a few example links (Auto connect) and recent activity (Notes & saves) that fill the height */
 .ov-links { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .ov-links li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: var(--surface-2); font-size: 13px; }
@@ -143,9 +150,13 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-starts a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; font-size: 13px; color: var(--ink); background: var(--surface-2); }
 .ov-starts a:hover { text-decoration: none; background: var(--surface-3); }
 .ov-starts .mf-ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: var(--accent); background: var(--surface); }
-.ov-verse-foot { margin-top: 12px; }
-.ov-verse-foot strong { font-size: 14.5px; color: var(--accent-ink, var(--accent)); }
-.ov-verse-actions { display: flex; align-items: center; gap: 6px; }
+.ov-verse-foot.ov-row { flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.ov-verse-ref { font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+.ov-verse-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.ov-verse-tool { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); transition: background .15s, color .15s; }
+.ov-verse-tool:hover, .ov-verse-tool[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+.ov-verse-tool:disabled { opacity: .45; cursor: default; }
+.ov-verse-actions .ov-pill { height: 44px; }
 .ov-recent .glance { margin-top: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ov-recent .glance a { padding: 10px 12px; border-radius: 14px; }
 .ov-recent .glance b { font-size: 22px; }
@@ -250,6 +261,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-person-tx .ov-title { color: var(--ink); }
 .ov-person-tx .ov-title:hover { text-decoration: none; color: var(--accent-ink, var(--accent)); }
 .ov-person-tx p { margin-top: 6px; }
+.ov-person-passage { display: none; }
 .ov-person-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; }
 .ov-person-voice.nr { flex: 1; min-width: 0; margin: 0; padding-right: 14px; }
 .ov-person-voice .nr-tx strong { overflow: hidden; text-overflow: ellipsis; }

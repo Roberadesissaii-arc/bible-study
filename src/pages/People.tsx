@@ -6,7 +6,7 @@ import { FamilyCard } from "./Family";
 import { ERAS, eraOf } from "@/content/eras";
 import { hasFamily, relativesOf, treeOf } from "@/content/family";
 import { NarrateButton } from "@/components/Narrate";
-import { personaOf, saysRole, saysScript, storyScript } from "@/content/voices";
+import { personaOf, personStorySource, saysRole, saysScript } from "@/content/voices";
 import { ScrollArea } from "@/components/ScrollArea";
 import { PassageText, usePassage } from "@/components/PassageText";
 import { toast } from "@/components/Toast";
@@ -127,7 +127,7 @@ export function PersonPage() {
           <div className="pp-actions">
             <Link className="btn primary" to={refToPath(c.keyRefs[0].ref)}><BookOpen size={16} /> Start reading</Link>
             {tree && <Link className="btn pp-ghost" to={`/library/family?t=${tree.id}&p=${c.id}`}><GitFork size={16} /> Family tree</Link>}
-            <NarrateButton variant="hero" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell the story`} className="pp-voice" script={() => storyScript(c.story)} />
+            <NarrateButton variant="hero" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell the story`} className="pp-voice" {...personStorySource(c)} />
           </div>
         </div>
         <aside className="pp-quote" aria-label={c.speaks.length ? `${first} in the Bible` : "What we can learn"}>
@@ -191,7 +191,7 @@ export function PersonPage() {
             <p className="story-label">Imagined first-person retelling · not Scripture</p>
             <blockquote className="story">{c.story}</blockquote>
             <p className="tiny">Based on {c.storyFrom.map((r, k) => <span key={k}>{k ? ", " : ""}<Link to={refToPath(r)}>{formatRef(r)}</Link></span>)}. Read the passages for the words themselves.</p>
-            <NarrateButton variant="strip" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell it`} sub="In their own voice" className="story-voice dark" script={() => storyScript(c.story)} />
+            <NarrateButton variant="strip" id={`person-${c.id}`} role={`person:${c.id}`} persona={personaOf(c)} label={`Hear ${first} tell it`} sub="In their own voice" className="story-voice dark" {...personStorySource(c)} />
           </section>
         );
         const speaks = c.speaks.length > 0 && (
@@ -294,7 +294,7 @@ export function PersonPage() {
         </div>
         <ul className="pp-more-strip">
           {[...ordered.filter((x) => x.id !== c.id && eraOf(x) === eraOf(c)), ...ordered.filter((x) => eraOf(x) !== eraOf(c))].slice(0, 14).map((x) => (
-            <li key={x.id}><Link to={`/library/people/${x.id}`} className="px-card"><img src={portrait(x.id)} alt="" loading="lazy" /><span className="px-tx"><strong>{x.name}</strong><em className="serif">{x.title}</em></span></Link></li>
+            <li key={x.id}><Link to={`/library/people/${x.id}`} className="px-card"><img src={portrait(x.id)} srcSet={`${portrait(x.id)} 480w, ${portrait(x.id, "full")} 1200w`} sizes="460px" alt="" loading="lazy" /><span className="px-tx"><strong>{x.name}</strong><em className="serif">{x.title}</em></span></Link></li>
           ))}
         </ul>
       </section>

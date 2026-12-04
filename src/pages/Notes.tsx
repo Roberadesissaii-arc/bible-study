@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Bookmark, BookOpen, Highlighter, NotebookPen, Download, Search, Tag, Trash2, X } from "lucide-react";
+import { Bookmark, BookOpen, ChevronDown, Highlighter, NotebookPen, Download, Search, Tag, Trash2, X } from "lucide-react";
 import { NoteEditor } from "@/components/NoteEditor";
 import { BookmarksStart, HighlightsStart, NotesStart } from "@/components/NotesStart";
 import { Select } from "@/components/Select";
@@ -93,10 +93,7 @@ function SavedItems({ tab, focusNote, setTab }: { tab: Tab; focusNote: string | 
           ) : (
             <div className="note-grid">
               {notes.map((n) => (
-                <article key={n.id} className={`card pad note-item${focusNote === n.id ? " focus" : ""}`} aria-labelledby={`nt-${n.id}`}>
-                  <header className="saved-head"><NotebookPen aria-hidden size={18} /><h2 id={`nt-${n.id}`}>{n.title || "Untitled note"}</h2><Link to={refToPath(n.ref)} className="chip accent">{formatRef(n.ref)}</Link></header>
-                  <blockquote className="scripture note-quote"><PassageText refValue={n.ref} max={3} /></blockquote>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{n.body || <span className="muted">No text yet.</span>}</p>
+                <NoteCard key={n.id} n={n} focus={focusNote === n.id}>
                   <div className="saved-foot">
                     <span className="nf-meta">
                       {n.tags.map((t) => <button key={t} type="button" className={`nf-tagchip${activeTag === t ? " on" : ""}`} aria-pressed={activeTag === t} aria-label={`Show notes tagged ${t}`} onClick={() => setTag(activeTag === t ? "" : t)}>{t}</button>)}
@@ -108,7 +105,7 @@ function SavedItems({ tab, focusNote, setTab }: { tab: Tab; focusNote: string | 
                       <button className="btn sm danger" onClick={() => { deleteNote(n.id); toast("Note deleted", { label: "Undo", run: () => restoreNote(n) }); }}><Trash2 size={13} /> Delete</button>
                     </span>
                   </div>
-                </article>
+                </NoteCard>
               ))}
             </div>
           )}
@@ -141,5 +138,35 @@ function SavedItems({ tab, focusNote, setTab }: { tab: Tab; focusNote: string | 
 
       {edit && <NoteEditor note={edit} refValue={edit.ref} onClose={() => setEdit(null)} onSaved={() => toast("Note updated")} />}
     </div>
+  );
+}
+
+/** A note card. Every card has the same height: the title takes one line, the passage and the note three lines each,
+ *  and "Show more" opens a card whose passage or note is longer. */
+function NoteCard({ n, focus, children }: { n: Note; focus: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const multi = (n.ref.v2 ?? n.ref.v1 ?? 0) - (n.ref.v1 ?? 0) >= 3 || (n.ref.ch2 !== undefined && n.ref.ch2 !== n.ref.ch) || n.ref.v1 === undefined;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const check = () => setMore(multi || [...el.querySelectorAll<HTMLElement>(".note-quote > p, .note-body, .saved-head h2")].some((x) => x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1));
+    check();
+    const ro = new ResizeObserver(check);
+    el.querySelectorAll(".note-quote, .note-body").forEach((x) => ro.observe(x));
+    const mo = new MutationObserver(check);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => { ro.disconnect(); mo.disconnect(); };
+  }, [open, multi, n.body, n.title]);
+  return (
+    <article ref={ref} className={`card pad note-item note-tile${open ? " open" : ""}${focus ? " focus" : ""}`} aria-labelledby={`nt-${n.id}`}>
+      <header className="saved-head"><NotebookPen aria-hidden size={18} /><h2 id={`nt-${n.id}`} title={n.title || undefined}>{n.title || "Untitled note"}</h2><Link to={refToPath(n.ref)} className="chip accent">{formatRef(n.ref)}</Link></header>
+      <blockquote className="scripture note-quote"><PassageText refValue={n.ref} max={open ? undefined : 3} /></blockquote>
+      <p className="note-body" style={{ whiteSpace: "pre-wrap" }}>{n.body || <span className="muted">No text yet.</span>}</p>
+      {/* always there (hidden when not needed), so every card keeps the same height */}
+      <button type="button" className={`note-more${more || open ? "" : " off"}`} aria-expanded={open} aria-hidden={!more && !open} tabIndex={more || open ? undefined : -1} onClick={() => setOpen(!open)}>{open ? "Show less" : "Show more"} <ChevronDown size={14} aria-hidden /></button>
+      {children}
+    </article>
   );
 }

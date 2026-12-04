@@ -2,10 +2,13 @@
 // and every choice/order question carries `evidence` phrases that tests verify against the corpus.
 import { R, type Ref } from "@/lib/refs";
 import { MORE_QUESTIONS } from "./practice-more";
+import { OT_QUESTIONS } from "./practice-ot";
+import { OT2_QUESTIONS } from "./practice-ot2";
+import { NT_QUESTIONS } from "./practice-nt";
 
 export type QType = "choice" | "order" | "match" | "reflect";
 export interface Question {
-  id: string; type: QType; kind: "Observation" | "Sequence" | "Matching" | "Reflection";
+  id: string; type: QType; kind: "Observation" | "Sequence" | "Matching" | "Reflection" | "Chapter";
   topic: string; ref: Ref; support?: Ref[]; prompt: string;
   options?: string[]; answer?: number;        // choice
   items?: string[];                            // order (listed in the CORRECT order)
@@ -54,9 +57,28 @@ const CORE: Question[] = [
   r("q23", "Psalms", "Psalm 23", "Which line of Psalm 23 is hardest for you to pray today, and why? (Private; not graded.)", "Reflections are private writing and are not scored."),
   r("q24", "Mark", "Mark 1:16-20", "What would “immediately” cost you if you heard the same invitation today? (Private; not graded.)", "Reflections are private writing and are not scored."),
 ];
-export const QUESTIONS: Question[] = [...CORE, ...MORE_QUESTIONS];
+export const QUESTIONS: Question[] = [...CORE, ...MORE_QUESTIONS, ...OT_QUESTIONS, ...OT2_QUESTIONS, ...NT_QUESTIONS];
 export const getQuestion = (id: string) => QUESTIONS.find((q) => q.id === id);
 export const GRADED = QUESTIONS.filter((q) => q.type !== "reflect");
+
+/** A plain random shuffle (a new order every time). */
+export function randomOrder<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/**
+ * A fresh round: a few you missed before (so they come back), then ones you haven't tried, then the rest — each group
+ * in a new random order every time — and the round itself mixed up.
+ */
+export function pickRound(pool: Question[], attempts: Record<string, { correct: boolean | null } | undefined>, size = 10): Question[] {
+  const missed = randomOrder(pool.filter((q) => attempts[q.id]?.correct === false));
+  const fresh = randomOrder(pool.filter((q) => !attempts[q.id]));
+  const done = randomOrder(pool.filter((q) => attempts[q.id] && attempts[q.id]!.correct !== false));
+  const take = Math.min(3, Math.ceil(size / 3));
+  return randomOrder([...missed.slice(0, take), ...fresh, ...done, ...missed.slice(take)].slice(0, size));
+}
 
 /** Deterministic shuffle so the "correct order" is never displayed as the starting order. */
 export function shuffled<T>(items: T[], seed: string): T[] {

@@ -28,7 +28,7 @@
   html.ios-gap, html.ios-gap body, html.ios-gap #root { height: calc(100dvh + var(--ios-gap, 0px)); }
   html.ios-gap body, html.ios-gap #root { position: relative; }
   html.ios-gap .app { height: 100%; }
-  html.ios-gap :is(.tabbar, .toasts, .drawer, .drawer-scrim, .overlay, .ai-panel) { position: absolute; }
+  html.ios-gap :is(.tabbar, .toasts, .drawer, .drawer-scrim, .overlay, .ai-panel, .np-bar) { position: absolute; }
   /* the top edge: the safe zone itself (where the time and battery are). The page scrolls up into it and fades out
      there, frosted and not fully transparent; nothing is added below it. On a phone without a safe zone it is a few px */
   .workspace::before { content: ""; position: absolute; z-index: 39; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 6px); pointer-events: none;
@@ -66,6 +66,21 @@
   .app.has-tabs .page.flush { padding-bottom: var(--tab-space); }
   .app.has-tabs .action-bar { bottom: calc(var(--tab-space) + 10px); }
   .app.has-tabs ~ .toasts { bottom: calc(var(--tab-space) + 14px); }
+  /* now playing: its own strip just above the menu bar, the bar's width */
+  .np-bar { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto; translate: none; bottom: calc(var(--tab-bottom) + 8px); min-height: 70px; padding: 10px 30px 10px 10px; gap: 12px; border-radius: 18px; }
+  .np-art { width: 48px; height: 48px; }
+  .app.has-tabs ~ .np-bar { bottom: calc(var(--tab-space) + 8px); }
+  @keyframes np-in { from { opacity: 0; translate: 0 12px; } }
+  .np-play { width: 42px; height: 42px; }
+  /* Plans: "Continue your plan" — the arrow moves to the top corner, so the progress bar has the whole width */
+  .plan-feature { height: auto; min-height: 260px; border-radius: 24px; }
+  .plan-feature .pf-body { justify-content: flex-end; min-height: 260px; padding: 20px; gap: 8px; }
+  .plan-feature .pf-body .glass-chip { margin-bottom: auto; }
+  .plan-feature .pf-body h2 { font-size: 28px; }
+  .plan-feature .pf-bar { max-width: none; }
+  .plan-feature .pf-go { top: 16px; right: 16px; bottom: auto; width: 44px; height: 44px; }
+  .plan-feature .pf-art .cover-shade { background: linear-gradient(0deg, rgba(10,10,10,.94) 0%, rgba(10,10,10,.72) 45%, rgba(10,10,10,.15) 85%); }
+  .np-close { top: 3px; right: 4px; }
 
   /* ── page titles: the serif accent moves to the next line as a whole phrase, never split in the middle ── */
   .page-title { gap: 14px; padding: 6px 0 18px; }
@@ -110,26 +125,20 @@
   .ov-seg::before { content: "Recent"; flex: none; margin-right: 2px; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); }
   .ov-seg button { flex: none; height: 40px; padding: 0 16px; font-size: 14px; background: rgba(255,255,255,.12); }
   .ov-seg:has(> button:only-of-type) { display: none; }
-  /* Study Plans and Practice as two shortcut cards under the hero (they're not in the bottom bar); the Studio card is left
-     out on phones, like Studio and Maps & Timelines themselves (owner: "we don't need the study studio and the map") */
+  /* Practice and Huddle share the same shortcut layout under the hero. */
   .ov-grid > .ov-shortcuts { order: -3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .ov-sc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 116px; padding: 16px; border-radius: 22px; color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(21,21,21,.03), 0 10px 28px -18px rgba(21,21,21,.14); }
+  .ov-sc { display: grid; grid-template-rows: 42px 1fr; gap: 12px; min-width: 0; padding: 16px; border-radius: 22px; color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(21,21,21,.03), 0 10px 28px -18px rgba(21,21,21,.14); }
   .ov-sc:hover, .ov-sc:active { text-decoration: none; }
   .ov-sc:active { transform: scale(.98); }
+  .ov-sc-head { display: flex; justify-content: space-between; align-items: flex-start; }
   .ov-sc-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: var(--accent-fill); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
-  .ov-sc-tx { display: grid; gap: 2px; margin-top: auto; }
+  .ov-sc-tx { display: grid; align-content: start; gap: 2px; min-width: 0; }
   .ov-sc-tx b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.015em; }
   .ov-sc-tx small { font-size: 12.5px; color: var(--ink-2); }
-  .ov-sc-go { position: absolute; top: 16px; right: 14px; color: var(--ink-3); }
-  /* Practice and Huddle: white cards like the rest of Home (owner, 4 Dec: the charcoal ones stood apart), the solid pink
-     icon tile kept; Practice shows how many questions are answered, Huddle keeps its live badge */
-  .ov-sc { min-height: 124px; overflow: hidden; }
-  .ov-sc-bar { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 3px; border-radius: 3px; background: var(--surface-3); }
-  .ov-sc-bar i { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--accent); }
-  .ov-sc .ov-sc-tx { max-width: 100%; padding-bottom: 8px; }
-  .ov-sc-tx small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* room for Practice's bar; the same on Huddle so the titles line up */
-  .ov-sc-live { position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(253,24,67,.9); }
-  .ov-sc-live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: sc-live 1.6s ease-in-out infinite; }
+  .ov-sc-go { color: var(--ink-3); }
+  .ov-sc-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .ov-sc-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent-soft); }
+  .ov-sc-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: sc-live 1.6s ease-in-out infinite; }
   .ov-grid > .ov-studio { display: none; }
   /* the Practice queue keeps its white card; its numbers and its Practise button are pink */
   .ov-queue .ov-n { color: #fff; background: var(--accent-fill); }
@@ -139,12 +148,34 @@
      row of equal cards with page dots, a shorter practice list and a compact notes card. The books row is unchanged. */
   .ov-sec { display: block; grid-column: 1 / -1; margin: 12px 4px -2px; font-size: 23px; font-weight: 650; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); }
   .ov-sec .serif { font-size: 1.04em; color: var(--ink-2); }
-  .ov-grid > .ov-sec-today { order: -2; }
-  .ov-grid > .ov-side { display: flex; gap: 12px; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ov-grid > .ov-side { display: flex; gap: 12px; padding-bottom: 4px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .ov-grid > .ov-side::-webkit-scrollbar { display: none; }
-  .ov-side > .ov-card { flex: none; width: calc(100% - 26px); scroll-snap-align: start; }
-  .ov-side .ov-person-main { flex: 1; } /* the person's card is as tall as the plan's: the bio uses the room */
-  .ov-side .ov-person .ov-clamp3 { -webkit-line-clamp: 5; line-clamp: 5; }
+  .ov-side > .ov-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+  .ov-side .ov-person > .ov-person-main { display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; gap: 0 14px; flex: 1; }
+  .ov-side .ov-person-pic { grid-row: 1 / 3; }
+  .ov-side .ov-person-tx { display: contents; }
+  .ov-side .ov-person-tx .ov-title { align-self: end; overflow-wrap: anywhere; line-height: 1.15; }
+  .ov-side .ov-person-tx > .ov-muted { align-self: start; }
+  .ov-side .ov-person-passage { display: block; grid-column: 1 / -1; }
+  .ov-side .ov-person-passage .ov-plan-next { margin-top: 14px; }
+  .ov-side .ov-person-passage .ov-title { margin: 6px 0 0; font-size: 22px; line-height: 1.2; }
+  .ov-side .ov-person .ov-clamp3 { grid-column: 1 / -1; }
+  .ov-side .ov-person-voice .nr-strip-tx { max-width: none; }
+  .ov-side .ov-person-voice .nr-strip-wave { display: none; }
+  .ov-side .ov-plan > .ov-row { min-height: 34px; }
+  .ov-side .ov-plan-head { align-items: center; margin-top: 10px; padding: 0; gap: 14px; background: transparent; }
+  .ov-side .ov-plan-head img { width: 84px; height: 96px; border-radius: 16px; }
+  .ov-side .ov-plan-head b { font-size: 22px; letter-spacing: -.025em; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+  .ov-side .ov-plan-head small { white-space: normal; margin-top: 3px; line-height: 1.4; }
+  .ov-side .ov-plan-next { flex-wrap: wrap; }
+  .ov-side .ov-plan-step { flex: none; }
+  .ov-side .ov-plan .ov-clamp2, .ov-side .ov-person .ov-clamp3 { height: 7.75em; min-height: 7.75em; margin-top: 10px; -webkit-line-clamp: 5; line-clamp: 5; font-size: 14px; line-height: 1.55; }
+  .ov-side .ov-plan-summary { display: inline; }
+  .ov-side .ov-plan-foot .ov-bars { display: none; }
+  .ov-side .ov-plan-foot { padding-top: 10px; gap: 10px; }
+  .ov-side .ov-plan-voice { display: flex; flex: 1; min-width: 0; }
+  .ov-side .ov-plan-voice .nr-strip-tx { max-width: none; }
+  .ov-side .ov-plan-voice .nr-strip-wave { display: none; }
   .ov-grid > .ov-dots { order: -2; grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; margin-top: -6px; }
   .ov-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--surface-3); transition: width .25s, background .25s; }
   .ov-dots span.on { width: 18px; background: var(--accent); }
@@ -310,29 +341,36 @@
   .auth-form .field { min-height: 50px; }
   .auth-submit { min-height: 54px; }
 
-  /* ── a person's page: the portrait is a full-width picture at the top of the card (fading into the dark), with the
-     back and previous / next buttons over it; the name, chips, buttons, quote and numbers follow below it, sized to
-     fit. Before, the text sat on the face, the long name ran off the edge and the quote card was cut on the right ── */
-  .pp-hero { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: 0; border-radius: 26px; background: #0d0d0d; }
-  .pp-hero > .pp-bg { position: relative; inset: auto; z-index: 0; display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.08; object-position: 64% 16%; }
-  .pp-hero > .pp-shade { inset: 0 0 auto; z-index: 1; height: auto; aspect-ratio: 1 / 1.08;
-    background: linear-gradient(180deg, rgba(8,8,8,.5) 0%, rgba(8,8,8,0) 24%, rgba(8,8,8,0) 52%, rgba(13,13,13,.86) 86%, #0d0d0d 100%); }
-  .pp-hero > .pp-topbar { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; gap: 8px; }
-  .pp-hero .pp-glass { min-height: 40px; background: rgba(12,12,12,.42); }
-  .pp-hero .pp-np { min-height: 44px; }
-  .pp-hero > .pp-body { position: relative; z-index: 2; min-width: 0; max-width: none; margin-top: -84px; padding: 0 18px 4px; gap: 8px; }
-  .pp-hero h1 { max-width: 100%; font-size: min(46px, 11.2vw); line-height: .95; letter-spacing: -0.05em; overflow-wrap: break-word; }
-  .pp-title { font-size: 24px; }
-  .pp-meaning { font-size: 14px; }
-  .pp-actions { width: 100%; }
-  .pp-actions .btn { flex: 1 1 auto; justify-content: center; }
-  .pp-actions .pp-voice { flex: 1 1 100%; min-width: 0; }
-  .pp-hero > .pp-quote { position: relative; z-index: 2; min-width: 0; margin: 16px 16px 16px; padding: 16px 18px; }
+  /* Person introduction, with the story and Scripture audio in separate panels. */
+  .pp-hero { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: 0; border-radius: 26px; background: #151515; color: #fff; }
+  .pp-hero > .pp-bg { position: relative; inset: auto; z-index: 0; display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-position: 58% 22%; background: #222; animation: none; }
+  .pp-hero > .pp-shade { inset: 0 0 auto; z-index: 1; height: auto; aspect-ratio: 5 / 4; background: linear-gradient(rgba(12,12,12,.46), transparent 30%, transparent 72%, #151515); pointer-events: none; }
+  .pp-hero > .pp-topbar { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px; flex-wrap: nowrap; gap: 6px; }
+  .pp-hero .pp-glass { min-height: 44px; padding-inline: 11px; background: rgba(12,12,12,.66); white-space: nowrap; font-size: 12px; }
+  .pp-topbar .pp-nav { width: auto; gap: 6px; }
+  .pp-topbar .pp-np { flex: none; justify-content: center; width: 44px; padding: 0; }
+  .pp-topbar .pp-np img, .pp-topbar .pp-np span { display: none; }
+  .pp-hero > .pp-body { align-self: stretch; min-width: 0; max-width: none; padding: 20px 18px 0; gap: 8px; }
+  .pp-hero .pp-chip { padding: 4px 9px; background: #2d2d2d; color: #eee; font-size: 11px; }
+  .pp-hero .pp-chip.accent { background: #40202a; color: #ffb0c0; }
+  .pp-hero h1 { max-width: 100%; margin-top: 4px; font-size: clamp(34px, 10.8vw, 48px); line-height: 1.02; letter-spacing: -.05em; overflow-wrap: anywhere; text-shadow: none; }
+  .pp-hero .pp-title { font-size: 24px; line-height: 1.12; color: #ff9db1; }
+  .pp-hero .pp-meaning { display: none; }
+  .pp-hero .pp-actions { width: 100%; gap: 8px; margin-top: 8px; }
+  .pp-actions .btn { flex: 1 1 auto; justify-content: center; padding-inline: 10px; }
+  .pp-hero .pp-voice.nr-hero { flex: 1 1 100%; margin-top: 6px; }
+  .pp-hero > .pp-quote { align-self: stretch; gap: 10px; min-width: 0; margin: 18px 18px 16px; padding: 16px; border-radius: 18px; background: #242424; border: 1px solid #373737; box-shadow: none; backdrop-filter: none; }
+  .pp-hero .pp-says.nr-hero { margin-top: 2px; background: #191919; border-color: #444; }
+  .pp-hero .pp-says.nr-hero:is(:hover, .active) { background: #2b2b2b; }
   .pp-hero .pp-q-label { flex-wrap: wrap; row-gap: 2px; }
+  .pp-hero .pp-q-label, .pp-hero .pp-q-label a, .pp-hero .pp-q-text .vn { color: #ff9db1; }
   .pp-hero .pp-q-label a { white-space: nowrap; }
   .pp-hero .pp-q-text { overflow-wrap: break-word; }
-  .pp-q-text, .pp-q-text .scripture-inline, .pp-q-text .scripture-inline span { font-size: 16px; }
-  .pp-hero > .pp-stats { position: relative; z-index: 2; margin: 0; padding: 0 16px; }
+  .pp-hero .pp-q-text, .pp-hero .pp-q-text .scripture-inline, .pp-hero .pp-q-text .scripture-inline span { font-size: 16px; }
+  .pp-hero > .pp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 0; padding: 12px 18px; background: #191919; backdrop-filter: none; }
+  .pp-stats:has(div:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pp-hero .pp-stats div { padding: 4px 0; }
+  .pp-hero .pp-stats dt, .pp-hero .pp-stats dd small { color: #bdbdbd; }
 
   /* ── Library: the search fields, the testament switch, the People menus and the Scenes categories match the tab bar
      above them (owner: "the
@@ -413,9 +451,15 @@
 .me-reading-head p { margin: 0; color: var(--ink-3); font-size: 12.5px; }
 @media (min-width: 900px) {
   .me-page > * { width: min(100%, 1050px); }
-  .me-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; }
+  .me-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px 28px; }
+  .me-reading { grid-area: 1 / 1 / 3 / 2; }
+  .me-hero { grid-area: 1 / 2; }
+  .me-sidebar { grid-area: 2 / 2; }
 }
-.me-hero { display: grid; justify-items: center; gap: 10px; margin-bottom: 24px; padding: 28px 20px 24px; border-radius: 26px; text-align: center; color: #fff;
+@media (max-width: 600px) {
+  .me-page-title, .me-reading-head { display: none; }
+}
+.me-hero { display: grid; justify-items: center; gap: 10px; padding: 28px 20px 24px; border-radius: 26px; text-align: center; color: #fff;
   background: radial-gradient(120% 120% at 100% 0%, #2a0d14 0%, #151515 50%, #0f0f0f 100%); }
 .me-av { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; font-size: 34px; font-weight: 650; color: #fff; background: var(--accent-fill); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
 .me-av img { width: 100%; height: 100%; object-fit: cover; }

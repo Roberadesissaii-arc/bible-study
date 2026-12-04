@@ -34,6 +34,15 @@
 /* a cover still being painted */
 .cover.painting::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.16) 50%, transparent 70%); background-size: 220% 100%; animation: pd2-shimmer 1.8s linear infinite; pointer-events: none; }
 @keyframes pd2-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.plan-cover.is-loading { background: var(--surface-3); }
+.plan-cover.is-loading > img { opacity: 0; }
+.plan-cover > img { transition: opacity .2s ease; }
+.plan-cover-skeleton { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,.5) 50%, transparent 75%) 0 0 / 220% 100%, var(--surface-3); animation: pd2-shimmer 1.8s linear infinite; pointer-events: none; }
+.plan-cover.is-loading > .cover-shade { background: linear-gradient(0deg, rgba(21,21,21,.55), transparent 65%); }
+@media (prefers-reduced-motion: reduce) {
+  .plan-cover-skeleton { animation: none; }
+  .plan-cover > img { transition: none; }
+}
 .cover-painting { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(20,20,20,.55); backdrop-filter: blur(8px); }
 .pd2-hero .cover-painting { right: auto; left: clamp(24px, 3.2vw, 44px); bottom: auto; top: 76px; }
 
@@ -168,6 +177,9 @@
 .nr-strip-tx strong { overflow: hidden; font-size: 13.5px; font-weight: 620; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); }
 .nr-strip-tx small { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .nr-strip-wave { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 2px; min-width: 40px; height: 26px; overflow: hidden; cursor: pointer; }
+.nr-strip-wave:has(input) { position: relative; }
+.nr-strip-wave input { position: absolute; inset: 0; width: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.nr-strip-wave:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
 .nr-strip-wave i { flex: 0 0 3px; border-radius: 2px; background: var(--line-strong); transition: background .2s; }
 .nr-strip-wave i.done { background: var(--accent); }
 .nr-strip.on .nr-strip-wave i:not(.done) { animation: nr-breathe 1.4s ease-in-out infinite; }
@@ -175,13 +187,15 @@
 @keyframes nr-breathe { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .nr-strip.on .nr-strip-wave i { animation: none; } }
 .story-voice { margin-bottom: 12px; }
-.pp-voice.nr-hero { margin-top: 0; min-width: 0; }
+.pp-voice.nr-hero, .pp-voice.nr-hero:is(:hover, .active) { margin-top: 0; min-width: 0; background: #151515; backdrop-filter: none; }
+.pp-voice.nr-hero:is(:hover, .active) { border-color: #656565; }
 .nr-strip-wave { justify-content: space-between; gap: 3px; }
 .nr-strip-wave i { flex: 1 1 0; max-width: 4px; min-width: 2px; }
 /* on a dark card (a person's story): a glass panel at the bottom of the card */
 .story-voice { margin: 18px 0 0; }
 .nr-strip.dark { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
-.nr-strip.dark.active { background: rgba(253,24,67,.14); border-color: rgba(253,24,67,.35); }
+.story-voice.nr-strip.dark { background: #151515; }
+.story-voice.nr-strip.dark.active { border-color: #656565; }
 .nr-strip.dark .nr-strip-play { color: #151515; background: #fff; }
 .nr-strip.dark.on .nr-strip-play, .nr-strip.dark.active .nr-strip-play { color: #fff; background: var(--accent-fill); }
 .nr-strip.dark .nr-strip-tx strong { color: #fff; }

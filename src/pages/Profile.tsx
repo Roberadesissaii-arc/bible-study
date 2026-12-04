@@ -87,9 +87,27 @@ export default function Profile() {
 
   return (
     <div className="page me-page">
-      <header className="page-title"><div><h1>Settings</h1></div></header>
+      <header className="page-title me-page-title"><div><h1>Settings</h1></div></header>
 
       <div className="me-layout">
+        <section className="me-hero" aria-label="Profile">
+          <span className="me-av" aria-hidden>{signedIn && acc.photo?.startsWith("https://") ? <img src={acc.photo} alt="" /> : signedIn ? initial : <User size={30} strokeWidth={1.8} />}</span>
+          <span className="me-who"><strong>{who}</strong><small>{line}</small></span>
+          {!local && (
+            <span className={`me-sync ${sync.status}`}>
+              {sync.status === "offline" || sync.status === "error" ? <CloudOff size={14} /> : sync.status === "synced" ? <Cloud size={14} /> : <RefreshCw size={14} className="nr-spin" />}
+              {syncLine}
+            </span>
+          )}
+          {!local && !signedIn && (
+            <span className="me-cta">
+              <button className="btn primary" onClick={() => ask("signup")}><UserPlus size={16} /> Create a free account</button>
+              <button className="btn me-ghost" onClick={() => ask("signin")}><LogIn size={16} /> Sign in</button>
+            </span>
+          )}
+          {!local && !signedIn && <p className="me-note">An account lets you use the Study Guide, voices and pictures, and keeps your notes and studies on every device. Nothing you have now is lost.</p>}
+        </section>
+
         <section aria-labelledby="reading-settings" className="me-reading">
           <div className="me-reading-head">
             <h2 id="reading-settings">Reading settings</h2>
@@ -99,24 +117,6 @@ export default function Profile() {
         </section>
 
         <div className="me-sidebar">
-          <section className="me-hero" aria-label="Account">
-            <span className="me-av" aria-hidden>{signedIn && acc.photo?.startsWith("https://") ? <img src={acc.photo} alt="" /> : signedIn ? initial : <User size={30} strokeWidth={1.8} />}</span>
-            <span className="me-who"><strong>{who}</strong><small>{line}</small></span>
-            {!local && (
-              <span className={`me-sync ${sync.status}`}>
-                {sync.status === "offline" || sync.status === "error" ? <CloudOff size={14} /> : sync.status === "synced" ? <Cloud size={14} /> : <RefreshCw size={14} className="nr-spin" />}
-                {syncLine}
-              </span>
-            )}
-            {!local && !signedIn && (
-              <span className="me-cta">
-                <button className="btn primary" onClick={() => ask("signup")}><UserPlus size={16} /> Create a free account</button>
-                <button className="btn me-ghost" onClick={() => ask("signin")}><LogIn size={16} /> Sign in</button>
-              </span>
-            )}
-            {!local && !signedIn && <p className="me-note">An account lets you use the Study Guide, voices and pictures, and keeps your notes and studies on every device. Nothing you have now is lost.</p>}
-          </section>
-
           {signedIn && (
             <Group title="TODAY" note={usage?.local ? "Counted on this computer (the dev server), which doesn’t limit use. Resets at midnight (UTC)." : "Resets at midnight (UTC)."}>
               {usage ? (

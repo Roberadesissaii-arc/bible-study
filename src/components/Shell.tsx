@@ -15,6 +15,7 @@ import { HelpDialog } from "./SettingsDialogs";
 import { useAccount } from "@/lib/account";
 import { StudyNotifications, useStudyNotifications } from "./StudyNotifications";
 import { Toasts } from "./Toast";
+import { NowPlayingBar } from "./Narrate";
 import { AiHand } from "./AiHand";
 import { UserInk } from "./UserInk";
 import { AiOrb } from "./AiOrb";
@@ -190,6 +191,7 @@ export default function Shell() {
       </div>
 
       {tabs && <TabBar />}
+      <NowPlayingBar />
       {drawer && (
         <>
           <div className="drawer-scrim" onClick={() => setDrawer(false)} />

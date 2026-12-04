@@ -47,6 +47,20 @@
 .saved-actions .btn:first-child { color: var(--surface); background: var(--ink); border-color: var(--ink); }
 .saved-actions .btn.danger { background: transparent; color: var(--ink-2); }
 .saved-actions .btn.danger:hover { color: var(--accent-ink); background: var(--accent-soft); }
+/* note cards: one height for all; "Show more" opens the long ones (and only that card grows) */
+.note-grid:has(.note-tile) { align-items: start; }
+.note-tile .saved-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.note-tile .note-quote { overflow: hidden; height: calc(3 * 1.6em + 28px); }
+.note-tile .note-quote > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin: 0; }
+.note-tile > .note-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; height: calc(3 * 1.55em); }
+.note-tile.open .saved-head h2 { white-space: normal; overflow-wrap: anywhere; }
+.note-tile.open .note-quote { height: auto; overflow: visible; }
+.note-tile.open .note-quote > p, .note-tile.open > .note-body { display: block; height: auto; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.note-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: -8px 0 -6px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.note-more:hover { color: var(--accent-ink); }
+.note-more.off { visibility: hidden; }
+.note-more svg { transition: rotate .2s; }
+.note-tile.open .note-more svg { rotate: 180deg; }
 .note-item .nf-tagchip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 
@@ -126,7 +140,7 @@
 /* plans index v2 */
 .plan-feature { position: relative; display: block; height: 240px; border-radius: 28px; overflow: hidden; color: #fff; margin-bottom: var(--gap); background: #111; }
 .plan-feature:hover { text-decoration: none; }
-.pf-art { position: absolute; inset: 0; }
+.plan-feature .pf-art { position: absolute; inset: 0; }
 .pf-art .cover-shade { background: linear-gradient(90deg, rgba(10,10,10,.92) 0%, rgba(10,10,10,.7) 45%, rgba(10,10,10,.1) 80%); }
 .pf-body { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 28px 32px; max-width: 560px; }
 .pf-body h2 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 680; letter-spacing: -0.045em; line-height: 1.05; }
@@ -169,6 +183,8 @@
 .q-badge.ok { background: var(--accent); }
 .q-badge.bad { background: var(--graphite); }
 .q-badge.ref { background: var(--ink-3); }
+.q-new { align-self: stretch; justify-content: center; gap: 6px; }
+.q-pool { margin: -4px 0 0; text-align: center; }
 .q-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .q-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .q-legend .q-badge { position: static; box-shadow: none; width: 14px; height: 14px; }

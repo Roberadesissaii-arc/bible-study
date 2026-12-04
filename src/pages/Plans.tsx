@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, GraduationCap, ImageOff, Layers, ListChecks, NotebookPen, Podcast, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, X } from "lucide-react";
-import { BookCover } from "@/components/BookCover";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, GraduationCap, ImageOff, Layers, ListChecks, NotebookPen, Podcast, RefreshCw, RotateCcw, Signal, Sparkles, Target, Trash2, UserRound, X } from "lucide-react";
+import { coverSrc } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
 import { TEACHINGS } from "@/content/teachings";
@@ -10,10 +10,11 @@ import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
 import { PassageText, usePassage } from "@/components/PassageText";
 import { ListenButton } from "@/components/ListenButton";
-import { NarrateButton, stopNarration } from "@/components/Narrate";
+import { NarrateButton } from "@/components/Narrate";
 import { toast } from "@/components/Toast";
 import { PLAN_CATEGORIES, planStats, type Plan } from "@/content/plans";
-import { formatRef, refKey, refToPath } from "@/lib/refs";
+import { PlanIntroduction } from "@/components/PlanIntroduction";
+import { BOOKS, formatRef, refKey, refToPath } from "@/lib/refs";
 import { toggleBookmark } from "@/lib/marks";
 import { addNote, libraryStore, plansStore, resetPlan, setSessionComplete, setSessionReflection, startPlan, useStore } from "@/lib/store";
 import { openPlanInStudio } from "@/lib/planStudy";
@@ -28,16 +29,24 @@ const lessons: Record<string, LessonRecording> = planLessons;
 const PAINTED = new Set<string>(planCovers);
 /** A plan’s cover: its own painted cover, else its picture (a portrait or scene), otherwise the book artwork
  *  (while a new cover is painted, a shimmer). */
-function PlanCover({ p, size = "thumb", className = "", children }: { p: Plan; size?: "thumb" | "full"; className?: string; children?: ReactNode }) {
-  const painting = isMyPlan(p) && p.imageStatus === "painting";
+const planImage = (p: Plan, size: "thumb" | "full") => {
   const image = !isMyPlan(p) && PAINTED.has(p.id) ? `/plans/${p.id}.webp` : p.image;
-  if (!image) return <BookCover book={coverBook(p)} size={size} title={false} className={`${className}${painting ? " painting" : ""}`}>{children}{painting && <span className="cover-painting"><Sparkles size={13} /> Painting the cover…</span>}</BookCover>;
-  const src = size === "thumb" ? image.replace(/\/(people|scenes|plans)\//, "/$1/thumb/") : image;
+  return image ? (size === "thumb" ? image.replace(/\/(people|scenes|plans)\//, "/$1/thumb/") : image) : coverSrc(coverBook(p), size);
+};
+function PlanCover({ p, size = "thumb", className = "", children }: { p: Plan; size?: "thumb" | "full"; className?: string; children?: ReactNode }) {
+  const [loadedSrc, setLoadedSrc] = useState("");
+  const [failedSrc, setFailedSrc] = useState("");
+  const painting = isMyPlan(p) && p.imageStatus === "painting";
+  const src = planImage(p, size);
+  const loading = !!src && loadedSrc !== src && failedSrc !== src;
   return (
-    <div className={`cover ${className}`}>
-      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: "center 25%" }} />
+    <div className={`cover plan-cover ${className}${loading ? " is-loading" : ""}${painting ? " painting" : ""}`} aria-busy={loading}>
+      {src && failedSrc !== src ? <img key={src} src={src} alt="" loading={size === "full" ? "eager" : "lazy"} decoding="async" draggable={false} style={{ objectPosition: "center 25%" }}
+        onLoad={(e) => { const img = e.currentTarget; void img.decode().catch(() => {}).then(() => { if (img.isConnected) setLoadedSrc(src); }); }} onError={() => setFailedSrc(src)} /> : <div className="cover-blank" />}
+      {loading && <span className="plan-cover-skeleton" aria-hidden />}
       <div className="cover-shade" aria-hidden />
       {children}
+      {painting && <span className="cover-painting"><Sparkles size={13} /> Painting the cover…</span>}
     </div>
   );
 }
@@ -56,6 +65,15 @@ const VIEWS: { id: View; label: string; icon: ReactNode; accent: string; soon?: 
 ];
 
 const catLabel = (c: string) => c === MY_CATEGORY ? "Made for you" : c;
+/** the section a plan the Study Guide made belongs to, from its passages: Old Testament, Gospels & Acts, Letters, or Topics when mixed */
+const ACTS = BOOKS.find((b) => b.id === "ACT")?.order ?? 44;
+const planSection = (p: Plan) => {
+  const secs = new Set(p.sessions.map(({ ref }) => {
+    const b = BOOKS.find((x) => x.id === ref.book);
+    return !b ? "Topics" : b.testament === "OT" ? "Old Testament" : b.order <= ACTS ? "Gospels & Acts" : "Letters";
+  }));
+  return secs.size === 1 ? [...secs][0] : "Topics";
+};
 
 export function PlansIndex() {
   const PLANS = usePlans();
@@ -129,21 +147,17 @@ export function PlansIndex() {
           {shown.map(({ p, s }) => (
             <Link key={p.id} to={`/plans/${p.id}`} className={`plan-card2 pv${isMyPlan(p) ? " mine" : ""}`}>
               <PlanCover p={p} className="pc-art">
-                {/* one progress signal per state: a plan not started shows only its Start button; in progress, the chip and
-                    the ring; completed, the chip (the button reads Review) */}
+                {/* every card shows its % ring (0% until started); a started or finished plan also gets the chip */}
                 {s.started && <span className={`pc-status ${s.complete ? "done" : "on"}`}>{s.label}</span>}
-                {s.started && !s.complete && <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>}
+                <span className="pv-ring" style={{ ["--p" as string]: `${s.pct}` }} aria-label={`${s.pct}% complete`}><b>{s.pct}%</b></span>
                 <span className="pv-title">
-                  {p.category && (isMyPlan(p)
-                    ? <small className="mine"><Sparkles size={11} /> Made for you</small>
-                    : <small>{p.category}</small>)}
-                  <h2>{p.title}</h2>
+                  {p.category && <small>{isMyPlan(p) ? planSection(p) : p.category}</small>}
+                  <h2 title={p.title}>{p.title}</h2>
                 </span>
-                {(views[p.id] ?? 0) > 0 && (
-                  <span className="pc-views" aria-label={`${views[p.id]} ${views[p.id] === 1 ? "view" : "views"}`}>
-                    <Eye size={13} aria-hidden /> {formatViews(views[p.id])}
-                  </span>
-                )}
+                {/* built-in plans show how often they were opened (0 included); a plan the Study Guide made is marked as yours */}
+                {isMyPlan(p)
+                  ? <span className="pc-views pc-mine" aria-label="Your plan"><UserRound size={13} aria-hidden /> Yours</span>
+                  : <span className="pc-views" aria-label={`${views[p.id] ?? 0} ${views[p.id] === 1 ? "view" : "views"}`}><Eye size={13} aria-hidden /> {formatViews(views[p.id] ?? 0)}</span>}
               </PlanCover>
               <div className="pc-body">
                 <p className="muted">{p.blurb}</p>
@@ -232,7 +246,7 @@ export function PlanDetail() {
           <h1 id="pd2-h">{plan.title}</h1>
           {tagline && <p className="pd2-sub serif">{tagline}</p>}
           <p className="pd2-blurb">{plan.blurb}</p>
-          <NarrateButton variant="hero" role="intro" id={`plan-intro-${plan.id}`} label="Listen to the introduction" className="pd2-listen" script={() => planIntroScript(plan, st)} />
+          <PlanIntroduction plan={plan} progress={st} variant="hero" className="pd2-listen" />
           <div className="pd2-meta">
             <span><ListChecks size={14} /> {plan.sessions.length} sessions</span>
             <span><Signal size={14} /> {plan.level}</span>
@@ -296,9 +310,9 @@ export function PlanDetail() {
           <section className="card pad session-view pd2-session" aria-labelledby="sess-h">
             <p className="eyebrow">Session {idx + 1} of {plan.sessions.length}{done ? " · complete" : ""}</p>
             <h2 id="sess-h">{session.title}</h2>
-            {!lesson && <NarrateButton id={`plan-${plan.id}-${session.id}-all`} label="Listen to this session" className="pd2-narrate" script={() => sessionScript(idx, session, verses)} />}
+            {!lesson && <NarrateButton id={`plan-${plan.id}-${session.id}-all`} label="Listen to this session" className="pd2-narrate" now={{ title: session.title, sub: plan.title, art: planImage(plan, "thumb") ?? undefined }} script={() => sessionScript(idx, session, verses)} />}
             <div className="pd2-objective"><Target size={16} /><p><strong>Objective</strong>{session.objective}</p></div>
-            {lesson && <SessionTeaching key={lessonId} lessonId={lessonId} lesson={lesson} />}
+            {lesson && <SessionTeaching key={lessonId} lessonId={lessonId} lesson={lesson} now={{ title: session.title, sub: plan.title, art: planImage(plan, "thumb") ?? undefined }} />}
             <SessionReading key={`${plan.id}/${session.id}`} plan={plan} session={session} />
             <div className="prompt-box"><strong>Question.</strong> {session.prompt}</div>
             {session.reflection && <Reflection key={`r-${plan.id}/${session.id}`} planId={plan.id} sessionId={session.id} prompt={session.reflection} initial={progress[plan.id]?.reflections[session.id] ?? ""} />}
@@ -313,23 +327,17 @@ export function PlanDetail() {
   );
 }
 
-function SessionTeaching({ lessonId, lesson }: { lessonId: string; lesson: LessonRecording }) {
+// keeps playing when you leave the page; the "now playing" bar (Shell) shows it there
+function SessionTeaching({ lessonId, lesson, now }: { lessonId: string; lesson: LessonRecording; now: { title: string; sub: string; art?: string } }) {
   const id = `plan-teaching-${lessonId}`;
-  useEffect(() => () => stopNarration(id), [id]);
   return (
     <section className="pd2-teaching" aria-label="Session teaching">
       <span className="pd2-teaching-label"><GraduationCap size={15} aria-hidden /> Session teaching</span>
-      <NarrateButton id={id} variant="strip" label="Listen to teaching" sub={`AI narrator · ${clock(lesson.seconds)}`} recording={{ src: `/plan-audio/${lessonId}.mp3?v=${lesson.seconds}`, ...lesson }} />
+      <NarrateButton id={id} variant="strip" label="Listen to teaching" sub={`AI narrator · ${clock(lesson.seconds)}`} now={now} recording={{ src: `/plan-audio/${lessonId}.mp3?v=${lesson.seconds}`, ...lesson }} />
     </section>
   );
 }
 
-/** What the narrator says when a plan opens: what it is, the sessions, and where to begin. */
-function planIntroScript(plan: Plan, st: ReturnType<typeof state>) {
-  const titles = plan.sessions.map((s, i) => `${i + 1}, ${s.title}`).join(". ");
-  const where = st.complete ? "You have finished every session. You can come back to any of them." : st.started && st.next ? `You are on session ${plan.sessions.indexOf(st.next) + 1}, ${st.next.title}.` : `When you are ready, press Start plan and begin with session one, ${plan.sessions[0].title}.`;
-  return `Welcome to ${plan.title}. ${plan.blurb} This plan has ${plan.sessions.length} sessions. ${titles}. Each one gives you a passage to read slowly, an objective, a question, and a moment to reflect. ${where}`;
-}
 /** What the narrator says for a session: the aim, the passage read aloud, then the question and the reflection. */
 function sessionScript(idx: number, s: Plan["sessions"][number], verses: { v: number; text: string }[] | null | undefined) {
   const reading = (verses ?? []).map((v) => v.text).join(" ").replace(/\bLORD\b/g, "Lord");

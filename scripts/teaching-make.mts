@@ -26,9 +26,9 @@ const GEMINI: Record<string, string> = { "jesus-wept": "alnilam", "the-kingdom-t
  *  192 kbps. Earlier teachings keep the original chain, so a rebuild leaves them as they are. */
 const POLISH = new Set(["the-kingdom-that-will-never-fall"]);
 type Para = string | { style?: string; text: string };
-const id = process.argv[2], PLAN = process.argv.includes("--plan"), LOCAL = PLAN || process.argv.includes("--local");
+const id = process.argv[2], INTRO = process.argv.includes("--plan-intro"), PLAN = INTRO || process.argv.includes("--plan"), LOCAL = PLAN || process.argv.includes("--local");
 const GEMINI_MODEL = PLAN && process.argv.includes("--lite") ? "gemini-3.8-flash-lite-tts" : "gemini-3.8-flash-tts";
-const paras = (JSON.parse(readFileSync(PLAN ? "src/content/plan-lessons-text.json" : "src/content/teachings-text.json", "utf8")) as Record<string, Para[]>)[id];
+const paras = (JSON.parse(readFileSync(INTRO ? "src/content/plan-intros-text.json" : PLAN ? "src/content/plan-lessons-text.json" : "src/content/teachings-text.json", "utf8")) as Record<string, Para[]>)[id];
 if (!paras) { console.error("Which teaching?"); process.exit(1); }
 const geminiVoice = PLAN ? "sadaltager" : GEMINI[id];
 const polishSections = PLAN || POLISH.has(id);

@@ -10,6 +10,8 @@ import { chapterImage, withThumb } from "@/content/chapter-images";
 import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, takeAutoplay, useBackgroundMusic, backgroundMusicOn, useContinuous, useFollowAlong, useProgressView, useSpeed } from "@/lib/listen";
 import { ViewSwitch } from "./ViewSwitch";
 import { startBed, stopBed } from "@/lib/bed";
+import { adoptBible, handOn, leaveBible, setBible, thumbOf, useBibleOnScreen } from "@/lib/nowPlaying";
+import { getBook } from "@/lib/refs";
 
 /** what the waveform needs: Scripture Audio tracks and Cinema manifests both have this shape */
 export interface Track { duration: number; scenes: { id: string; title: string; t: number }[]; verses?: { v: number; t: number }[]; peaks?: number[] }
@@ -36,8 +38,11 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
     fetch(`/api/drama/${drama.id}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => { if (!on) return; setTrack(t); setMissing(!t); }).catch(() => { if (on) setMissing(true); });
     return () => { on = false; };
   }, [drama.id]);
-  // stop when leaving the chapter
-  useEffect(() => () => { audio.current?.pause(); stopBed(); }, []);
+  // leaving the chapter: it plays on (shown in the "now playing" bar) only if it was playing and you left the page;
+  // switching to Bible Cinema stops it. A player for the same chapter picks up the same audio when you come back.
+  const off = useRef<AbortController | null>(null);
+  useBibleOnScreen(drama.id);
+  useEffect(() => { if (adoptBible(drama.id)) get(); return () => { off.current?.abort(); leaveBible(audio.current); audio.current = null; stopBed(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // background music (a Reading setting): under the narration while it plays, faded out when it stops
   const music = useBackgroundMusic(), freshBed = useRef(true);
   useEffect(() => { if (playing && music) { startBed(freshBed.current); freshBed.current = false; } else stopBed(); }, [playing, music]);
@@ -61,20 +66,26 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
 
   function get() {
     if (!audio.current) {
-      const a = new Audio(`/api/drama/${drama.id}.mp3`);
+      const kept = adoptBible(drama.id);
+      const a = kept ?? new Audio(`/api/drama/${drama.id}.mp3`);
       a.preload = "auto";
       a.playbackRate = speed;
-      a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(drama.id, a.currentTime, a.duration); });
-      a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); });
-      a.addEventListener("pause", () => setPlaying(false));
+      off.current = new AbortController();
+      const signal = off.current.signal;
+      a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(drama.id, a.currentTime, a.duration); }, { signal });
+      a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); }, { signal });
+      a.addEventListener("pause", () => setPlaying(false), { signal });
       a.addEventListener("ended", () => {
         setPlaying(false); setAt(0); a.currentTime = 0; savePosition(drama.id, 0, 1);
         const { next: n, continuous: c } = live.current;
-        if (n?.dramaId && c) { requestAutoplay(n.dramaId); n.go(); }
-      });
-      a.addEventListener("waiting", () => setLoading(true));
-      a.addEventListener("playing", () => setLoading(false));
+        // the same audio carries on, so phones let it keep sounding (a new player would need a tap)
+        if (n?.dramaId && c) { off.current?.abort(); audio.current = null; handOn(a, n.dramaId, `/api/drama/${n.dramaId}.mp3`); requestAutoplay(n.dramaId); n.go(); }
+      }, { signal });
+      a.addEventListener("waiting", () => setLoading(true), { signal });
+      a.addEventListener("playing", () => setLoading(false), { signal });
       audio.current = a;
+      if (kept) { setAt(a.currentTime); setPlaying(!a.paused); setResumeAt(0); }
+      setBible({ key: drama.id, mode: "scripture", title: drama.title, sub: `${getBook(drama.book)?.name ?? drama.book} ${drama.ch} · Scripture Audio`, art: thumbOf(chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp`), el: a });
       mediaSession({ title: drama.title, artist: `${drama.narrator.name} · World English Bible`, artwork: chapterImage(drama.book, drama.ch) ?? `/covers/${drama.book}.webp` }, {
         play: () => void a.play(), pause: () => a.pause(), back: () => { a.currentTime = Math.max(0, a.currentTime - 10); }, forward: () => { a.currentTime += 10; },
         next: live.current.next ? () => live.current.next?.go() : undefined,

@@ -69,7 +69,7 @@ export function LibraryIndex() {
         <div className="lx-mosaic" aria-hidden>
           <img className="m0" src={portrait("moses", "full")} alt="" />
           <img className="m1" src={portrait("esther")} alt="" />
-          <img className="m2" src={sceneImg("throne-room", "thumb")} alt="" />
+          <img className="m2" src={portrait("paul", "full")} alt="" />
           <img className="m3" src={portrait("david")} alt="" />
           <img className="m4" src={portrait("mary")} alt="" />
         </div>
@@ -139,7 +139,14 @@ export function LibraryIndex() {
       )}
       {tab === "glossary" && (
         <>
-          <div className="lx-toolbar"><div className="search-field" style={{ maxWidth: 420 }}><Search size={16} /><input aria-label="Search the glossary" placeholder="Search terms" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+          <div className="lx-gloss-intro">
+            <div>
+              <h2>Words you’ll meet <span className="serif">in the Bible</span></h2>
+              <p className="muted">Short, plain explanations of words that come up when you read Scripture or hear it taught, each with a passage where you can see it used. Tap a reference to open it in the Reader.</p>
+            </div>
+            <span className="lx-gloss-count"><b>{GLOSSARY.length}</b> words</span>
+          </div>
+          <div className="lx-toolbar"><div className="search-field" style={{ maxWidth: 420 }}><Search size={16} /><input aria-label="Search the glossary" placeholder="Search words, e.g. covenant" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
           {terms.length === 0 ? <div className="empty"><h3>No matching terms</h3><p>Try a shorter word.</p></div> : (
             <dl className="glossary lx-gloss">
               {terms.map((t) => (

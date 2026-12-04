@@ -15,6 +15,7 @@ import { stopSpeaking } from "@/lib/speech";
 import { getBook } from "@/lib/refs";
 import { clock, mediaSession, nextSpeed, playerKeys, requestAutoplay, savePosition, savedPosition, takeAutoplay, useContinuous, useProgressView, useSpeed } from "@/lib/listen";
 import { SkeletonControls, Wave } from "./DramaPlayer";
+import { adoptBible, handOn, leaveBible, setBible, thumbOf, useBibleOnScreen } from "@/lib/nowPlaying";
 
 type Source = { manifest: CinemaManifest; audio: string; label?: string };
 
@@ -119,16 +120,23 @@ function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep:
   const [resumeAt, setResumeAt] = useState(() => savedPosition(`cinema:${m.id}`));
   const speed = useSpeed();
   const audio = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => () => { audio.current?.pause(); }, []);
+  // plays on after you leave the page (the "now playing" bar shows it); a player for the same episode picks it up again
+  const key = `cinema:${m.id}`, off = useRef<AbortController | null>(null);
+  useBibleOnScreen(key);
+  useEffect(() => { if (adoptBible(key)) get(); return () => { off.current?.abort(); leaveBible(audio.current); audio.current = null; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed]);
   // "Next chapter" (a Reading setting): when the episode ends, the next chapter's episode plays on, if it is published
   const continuous = useContinuous(), live = useRef({ next, continuous });
   live.current = { next, continuous };
-  function playOn() {
+  function playOn(a: HTMLAudioElement) {
     const { next: n, continuous: c } = live.current;
     if (!n || !c) return;
-    void fetch(`/api/cinema/${n.id}/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((j: { available?: boolean; scenes?: unknown[] } | null) => {
-      if (j && j.available !== false && j.scenes?.length) { requestAutoplay(`cinema:${n.id}`); n.go(); }
+    void fetch(`/api/cinema/${n.id}/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((j: { available?: boolean; scenes?: unknown[]; version?: number } | null) => {
+      if (!j || j.available === false || !j.scenes?.length) return;
+      // the same audio carries on to the next episode, so phones let it keep sounding (a new player would need a tap)
+      if (audio.current === a) { off.current?.abort(); audio.current = null; }
+      handOn(a, `cinema:${n.id}`, `/api/cinema/${n.id}/episode.mp3${j.version ? `?v=${j.version}` : ""}`);
+      requestAutoplay(`cinema:${n.id}`); n.go();
     }).catch(() => {});
   }
 
@@ -148,16 +156,21 @@ function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep:
 
   function get() {
     if (!audio.current) {
-      const a = new Audio(source.audio);
+      const kept = adoptBible(key);
+      const a = kept ?? new Audio(source.audio);
       a.preload = "auto"; a.playbackRate = speed;
-      a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(`cinema:${m.id}`, a.currentTime, a.duration); });
-      a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); });
-      a.addEventListener("pause", () => setPlaying(false));
-      a.addEventListener("ended", () => { setPlaying(false); setAt(0); a.currentTime = 0; savePosition(`cinema:${m.id}`, 0, 1); playOn(); });
-      a.addEventListener("waiting", () => setLoading(true));
-      a.addEventListener("playing", () => { setLoading(false); setError(false); });
-      a.addEventListener("error", () => { setLoading(false); setError(true); });
+      off.current = new AbortController();
+      const signal = off.current.signal;
+      a.addEventListener("timeupdate", () => { setAt(a.currentTime); if (a.duration) savePosition(key, a.currentTime, a.duration); }, { signal });
+      a.addEventListener("play", () => { setPlaying(true); setResumeAt(0); }, { signal });
+      a.addEventListener("pause", () => setPlaying(false), { signal });
+      a.addEventListener("ended", () => { setPlaying(false); setAt(0); a.currentTime = 0; savePosition(key, 0, 1); playOn(a); }, { signal });
+      a.addEventListener("waiting", () => setLoading(true), { signal });
+      a.addEventListener("playing", () => { setLoading(false); setError(false); }, { signal });
+      a.addEventListener("error", () => { setLoading(false); setError(true); }, { signal });
       audio.current = a;
+      if (kept) { setAt(a.currentTime); setPlaying(!a.paused); setResumeAt(0); }
+      setBible({ key, mode: trailer ? "trailer" : "cinema", title: m.title, sub: `${trailer ? bookName : `${bookName} ${ch}`} · ${trailer ? "The Big Picture" : "Bible Cinema"}`, art: thumbOf(art), el: a });
       mediaSession({ title: m.title, artist: "Bible Cinema · dramatized adaptation", artwork: art }, {
         play: () => void a.play(), pause: () => a.pause(), back: () => { a.currentTime = Math.max(0, a.currentTime - 10); }, forward: () => { a.currentTime += 10; },
         prev: () => sceneBy(-1), next: () => sceneBy(1),

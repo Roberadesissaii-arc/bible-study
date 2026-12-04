@@ -1,7 +1,7 @@
 // A picture for a chapter's card in the Bible Reader. Most chapter paintings use public/chapters/<BOOK>-<ch>.webp.
 // Scene art and versioned Reader illustrations have explicit paths. Chapters without art use their book's cover.
 const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "DAN-10", "DAN-11", "DAN-12",
-  "OBA-1", "PHM-1", "2JN-1", "3JN-1", "HAG-1", "HAG-2",
+  "OBA-1", "PHM-1", "2JN-1", "3JN-1",
   "RUT-1", "RUT-2", "RUT-3", "RUT-4",
   "1JN-1", "1JN-2", "1JN-3", "1JN-4", "1JN-5",
   ...Array.from({ length: 8 }, (_, i) => `SNG-${i + 1}`),
@@ -11,6 +11,9 @@ const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "
   ...Array.from({ length: 9 }, (_, i) => `AMO-${i + 1}`),
   "JON-1", "JON-2", "JON-3", "JON-4",
   ...Array.from({ length: 7 }, (_, i) => `MIC-${i + 1}`),
+  "NAM-1", "NAM-2", "NAM-3",
+  "HAB-1", "HAB-2", "HAB-3",
+  "ZEP-1", "ZEP-2", "ZEP-3",
   ...Array.from({ length: 150 }, (_, i) => `PSA-${i + 1}`),
   "LAM-1", "LAM-2", "LAM-3", "LAM-4", "LAM-5",
   ...Array.from({ length: 28 }, (_, i) => `MAT-${i + 1}`),
@@ -51,6 +54,8 @@ const ART_PATHS: Record<string, string> = {
   "DAN-8": "/scenes/ram-and-goat.webp",
   "GEN-1": "/timeline/creation.webp", "GEN-5": "/timeline/enoch.webp",
   "JUD-1": "/chapters/JUD-1-reader.webp",
+  "HAG-1": "/chapters/HAG-1-reader.webp",
+  "HAG-2": "/chapters/HAG-2-reader.webp",
   ...Object.fromEntries(Array.from({ length: 22 }, (_, i) => [`REV-${i + 1}`, `/chapters/REV-${i + 1}-reader.webp`])),
 };
 export const CHAPTER_IMAGES = [...[...PAINTED].map((k) => `/chapters/${k}.webp`), ...Object.values(ART_PATHS)];

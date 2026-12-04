@@ -1,3 +1,5 @@
+import storyRecordings from "./person-story-recordings.json";
+
 // Which kind of voice tells each person's story in the first person: gender, and age at the time they are best known.
 // The server maps each kind to a narrator (see server/voice.ts). "m-deep" is for imposing figures (Goliath, Nimrod).
 export type VoiceKind = "m-young" | "m-mid" | "m-old" | "m-deep" | "f-young" | "f-mid" | "f-old";
@@ -35,6 +37,15 @@ export const PEOPLE_OF_THE_DAY = ["ruth", "abraham", "david", "mary-magdalene", 
 export const personOfDayId = (day = Math.floor(Date.now() / 864e5)) => PEOPLE_OF_THE_DAY[day % PEOPLE_OF_THE_DAY.length];
 /** a person's story as it is spoken */
 export const storyScript = (story: string) => story.replace(/LORD/g, "Lord");
+const recordings: Record<string, { seconds: number; peaks: number[] } | undefined> = storyRecordings;
+/** Use verified recordings when available, with live narration for stories awaiting a recording. */
+export function personStorySource(person: { id: string; story: string }) {
+  const key = `person-story-${person.id}`;
+  const recording = recordings[key];
+  return recording
+    ? { recording: { src: `/plan-audio/${key}.mp3?v=${recording.seconds}`, ...recording } }
+    : { script: () => storyScript(person.story) };
+}
 /** who is speaking, for the voice director */
 export const personaOf = (c: { name: string; title: string }) => `${c.name}, ${c.title}`;
 /** The words a person says in a passage: only what is inside the quotation marks (the lines with the evidence phrase

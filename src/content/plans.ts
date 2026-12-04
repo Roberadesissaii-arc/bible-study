@@ -102,6 +102,13 @@ export const PLAN_CATEGORIES = ["Old Testament", "Gospels & Acts", "Letters", "T
 export const getPlan = (id: string) => PLANS.find((p) => p.id === id);
 export const sessionIndex = (p: Plan, sid: string) => p.sessions.findIndex((x) => x.id === sid);
 
+/** Shared introduction for a plan's cover player and its daily card. */
+export function planIntroScript(plan: Plan, st: ReturnType<typeof planStats> & { started?: boolean }) {
+  const titles = plan.sessions.map((s, i) => `${i + 1}, ${s.title}`).join(". ");
+  const where = st.complete ? "You have finished every session. You can come back to any of them." : st.started && st.next ? `You are on session ${plan.sessions.indexOf(st.next) + 1}, ${st.next.title}.` : `When you are ready, press Start plan and begin with session one, ${plan.sessions[0].title}.`;
+  return `Welcome to ${plan.title}. ${plan.blurb} This plan has ${plan.sessions.length} sessions. ${titles}. Each one gives you a passage to read slowly, an objective, a question, and a moment to reflect. ${where}`;
+}
+
 /** Derived progress: counts and percentages come only from definitions + completion state. */
 export function planStats(p: Plan, completed: Record<string, number> | undefined) {
   const done = p.sessions.filter((x) => completed?.[x.id]).length;
