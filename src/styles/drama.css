@@ -234,25 +234,32 @@ a.cinema-actor:focus-visible, span.cinema-actor[tabindex]:focus-visible, .cinema
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 1.25fr) auto;
   grid-template-areas: "play title wave skip" "play now times skip";
   align-items: center; column-gap: 14px; row-gap: 1px;
-  padding: 10px 12px 10px 10px; border-radius: 22px; overflow: visible;
+  padding: 10px 12px 10px 10px; border-radius: 22px;
   box-shadow: 0 14px 30px -22px rgba(0,0,0,.55);
 }
 .listen.is-compact .drama :is(.drama-head, .drama-main, .dw) { display: contents; }
-.listen.is-compact .drama :is(.drama-glow, .drama-kicker, .drama-eq, .drama-foot, .cinema-state) { display: none; }
-/* the chapter's picture stays behind the strip (owner, 4 Dec 2026): on the right, under a left-to-right shade so the
-   title and the waveform stay readable. The strip doesn't clip, so the picture and shade round their own corners. */
-.listen.is-compact .drama-art { width: 72%; object-position: 50% 45%; opacity: .7; border-radius: 0 22px 22px 0; }
+.listen.is-compact .drama :is(.drama-kicker, .drama-eq, .drama-foot, .cinema-state) { display: none; }
+/* the chapter's picture and the pink glow stay behind the strip (owner, 4 Dec 2026), as on the full card: the picture on
+   the right under a left-to-right shade so the title and the waveform stay readable, the glow in the top-right corner */
+.listen.is-compact .drama-art { width: 72%; object-position: 50% 45%; opacity: .7; }
+.listen.is-compact .drama-glow { right: -60px; top: -120px; width: 240px; height: 240px; opacity: .24; filter: blur(46px); }
+.listen.is-compact .drama.is-playing .drama-glow { opacity: .38; }
 .listen.is-compact .drama.is-playing .drama-art { opacity: .85; transform: none; }
-.listen.is-compact .drama-shade { border-radius: inherit; background: linear-gradient(90deg, #151515 0%, #151515 22%, rgba(21,21,21,.82) 45%, rgba(21,21,21,.5) 72%, rgba(21,21,21,.38) 100%); }
+.listen.is-compact .drama-shade { background: linear-gradient(90deg, #151515 0%, #151515 22%, rgba(21,21,21,.82) 45%, rgba(21,21,21,.5) 72%, rgba(21,21,21,.38) 100%); }
 .listen.is-compact .drama-head > p:not(.sr-only) { display: none; }
 .listen.is-compact .drama-play { grid-area: play; width: 46px; height: 46px; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
 .listen.is-compact .drama-play svg { width: 19px; height: 19px; }
 .listen.is-compact .drama-spin { width: 18px; height: 18px; }
 .listen.is-compact .drama-head h2 { grid-area: title; align-self: end; min-width: 0; margin: 0; overflow: hidden; font-size: 15.5px; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; text-overflow: ellipsis; text-shadow: none; }
 .listen.is-compact .drama-head h2 .serif { font-size: 1.14em; color: rgba(255,255,255,.72); }
-.listen.is-compact .drama-now { grid-area: now; align-self: start; }
-.listen.is-compact .drama-now b { display: none; }
-.listen.is-compact .drama-now span { font-size: 12.5px; }
+.listen.is-compact .drama-now { grid-area: now; align-self: start; display: block; overflow: hidden; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; color: rgba(255,255,255,.6); }
+/* one line in the strip: what is heard ("In the Beginning · Part 1 of 5 · verse 3", "Verse 4 of 36 · John 3", an error),
+   leaving out the bold half only where it repeats the length the strip already shows (now-idle) */
+.listen.is-compact .drama-now :is(b, span) { display: inline; font-size: inherit; }
+.listen.is-compact .drama-now b { font-weight: 600; color: rgba(255,255,255,.88); }
+.listen.is-compact .drama-now b::after { content: " · "; font-weight: 400; color: rgba(255,255,255,.45); }
+.listen.is-compact .drama-now b.now-joined::after { content: " "; }
+.listen.is-compact .drama-now b.now-idle { display: none; }
 .listen.is-compact .dw-wave { grid-area: wave; align-self: end; height: 24px; }
 .listen.is-compact .dw-mark { top: -4px; width: 4px; height: 4px; margin-left: -2px; }
 .listen.is-compact .dw-head { top: -3px; bottom: -3px; }
@@ -290,6 +297,6 @@ a.cinema-actor:focus-visible, span.cinema-actor[tabindex]:focus-visible, .cinema
   .listen.is-compact .drama-play { width: 44px; height: 44px; }
   .listen.is-compact .drama-times { align-self: center; flex-direction: column; align-items: flex-end; gap: 1px; margin: 0; }
   .listen.is-compact .dw-wave { height: 30px; margin-top: 8px; }
-  .listen.is-compact .drama-art { width: 100%; object-position: 50% 40%; opacity: .55; border-radius: 20px; }
+  .listen.is-compact .drama-art { width: 100%; object-position: 50% 40%; opacity: .55; }
   .listen.is-compact .drama-shade { background: linear-gradient(90deg, rgba(21,21,21,.92) 0%, rgba(21,21,21,.7) 55%, rgba(21,21,21,.5) 100%); }
 }

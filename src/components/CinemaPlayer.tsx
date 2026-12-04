@@ -198,7 +198,7 @@ function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep:
           {loading ? <span className="drama-spin" aria-hidden /> : playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
         </button>
         <div className="drama-now" aria-live="polite">
-          <b>{error ? "Couldn’t load this episode" : started && scene ? scene.title : `${clock(m.duration)} · ${m.scenes.length} ${m.scenes.length === 1 ? "scene" : "scenes"}`}</b>
+          <b className={error || (started && scene) ? undefined : "now-idle"}>{error ? "Couldn’t load this episode" : started && scene ? scene.title : `${clock(m.duration)} · ${m.scenes.length} ${m.scenes.length === 1 ? "scene" : "scenes"}`}</b>
           <span>{error ? "Check your connection and try again" : started && scene ? `Scene ${sceneIx + 1} of ${m.scenes.length}${line ? ` · ${who(line.who)}` : ` · ${scene.ref}`}` : resumeAt ? `Resume at ${clock(resumeAt)}` : trailer ? "A dramatized introduction" : "A dramatized audio adaptation"}</span>
         </div>
         <div className="drama-eq" aria-hidden><i /><i /><i /><i /><i /></div>

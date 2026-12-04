@@ -115,7 +115,7 @@ export function DramaPlayer({ drama, root, next, fallback }: { drama: Drama; roo
           {loading ? <span className="drama-spin" aria-hidden /> : playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
         </button>
         <div className="drama-now" aria-live="polite">
-          <b>{started && scene ? scene.title : `${clock(track.duration)} · ${track.scenes.length} parts`}</b>
+          <b className={started && scene ? undefined : "now-idle"}>{started && scene ? scene.title : `${clock(track.duration)} · ${track.scenes.length} parts`}</b>
           <span>{started && verse ? `Part ${sceneIx + 1} of ${track.scenes.length} · verse ${verse.v}` : resumeAt ? `Resume at ${clock(resumeAt)}` : `Every word, read by ${drama.narrator.name}`}</span>
         </div>
         <div className="drama-eq" aria-hidden><i /><i /><i /><i /><i /></div>

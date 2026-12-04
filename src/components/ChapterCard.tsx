@@ -61,7 +61,7 @@ export function ChapterCard({ book, bookName, ch, verses, speechId, root }: {
           {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: 3 }} />}
         </button>
         <div className="drama-now" aria-live="polite">
-          <b>{playing && current ? `Verse ${current}` : `${verses.length} verses`}</b>
+          <b className={playing && current ? "now-joined" : "now-idle"}>{playing && current ? `Verse ${current}` : `${verses.length} verses`}</b>
           <span>{!ok ? "Reading aloud isn’t supported in this browser" : playing ? `of ${verses.length} · ${bookName} ${ch}` : "Read aloud with your device’s voice"}</span>
         </div>
         <div className="drama-eq" aria-hidden><i /><i /><i /><i /><i /></div>
