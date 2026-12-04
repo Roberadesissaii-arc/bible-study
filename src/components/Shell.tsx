@@ -11,7 +11,7 @@ import { formatRef, getBook, refToPath } from "@/lib/refs";
 import { PassagePicker } from "./PassagePicker";
 import { SearchDialog } from "./SearchDialog";
 import { GuidePanel } from "./GuidePanel";
-import { HelpDialog, SettingsDialog } from "./SettingsDialogs";
+import { HelpDialog } from "./SettingsDialogs";
 import { useAccount } from "@/lib/account";
 import { StudyNotifications, useStudyNotifications } from "./StudyNotifications";
 import { Toasts } from "./Toast";
@@ -108,7 +108,7 @@ export default function Shell() {
   const nav = useNavigate();
   const last = useStore(readingStore, (s) => s.last);
   const saveErr = useSaveError();
-  const [dlg, setDlg] = useState<null | "search" | "picker" | "ask" | "settings" | "help">(null);
+  const [dlg, setDlg] = useState<null | "search" | "picker" | "ask" | "help">(null);
   const [searchSeed, setSearchSeed] = useState("");
   const [drawer, setDrawer] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -118,7 +118,7 @@ export default function Shell() {
 
   const ui = useMemo(() => ({
     openSearch: (q = "") => { setSearchSeed(q); setDlg("search"); },
-    openPicker: () => setDlg("picker"), openAsk: () => setDlg((d) => (d === "ask" ? null : "ask")), openSettings: () => setDlg("settings"), openHelp: () => setDlg("help"),
+    openPicker: () => setDlg("picker"), openAsk: () => setDlg((d) => (d === "ask" ? null : "ask")), openHelp: () => setDlg("help"),
   }), []);
   const close = useCallback(() => setDlg(null), []);
 
@@ -172,12 +172,10 @@ export default function Shell() {
               <span className="ctx-label">{ctxLabel}</span>
               <ChevronDown size={16} aria-hidden />
             </button>
-            <div className="crumb crumb-wrap" aria-label="Breadcrumb"><ChevronRight size={16} aria-hidden /><span aria-current="page">{pathname.startsWith("/check") ? "System check" : pathname.startsWith("/me") ? "Profile" : pathname.startsWith("/admin") ? "Usage dashboard" : here.label}</span></div>
+            <div className="crumb crumb-wrap" aria-label="Breadcrumb"><ChevronRight size={16} aria-hidden /><span aria-current="page">{pathname.startsWith("/check") ? "System check" : pathname.startsWith("/me") ? "Settings" : pathname.startsWith("/admin") ? "Usage dashboard" : pathname.startsWith("/privacy") ? "Privacy Policy" : pathname.startsWith("/terms") ? "Terms of Use" : here.label}</span></div>
             <div className="spacer" />
             <RecentsMenu />
-            <button className="top-round" aria-label="Reading settings" title="Reading settings" aria-haspopup="dialog" aria-expanded={dlg === "settings"} onClick={ui.openSettings}><SlidersHorizontal size={18} /></button>
-            {/* phones: the same icon opens Profile, where Reading settings and the account are */}
-            <Link className="top-round me-link" to="/me" aria-label="Settings and profile" title="Settings and profile" aria-current={pathname === "/me" ? "page" : undefined}><SlidersHorizontal size={18} /></Link>
+            <Link className="top-round me-link" to="/me" aria-label="Settings and profile" title="Settings" aria-current={/^\/me\/?$/.test(pathname) ? "page" : undefined}><SlidersHorizontal size={18} /></Link>
             <button className="search-pill" onClick={() => ui.openSearch()} aria-label="Search passages, guides and plans">
               <Search size={18} aria-hidden /><span className="t">Search passages, guides…</span>
               <span className="keys" aria-hidden><span className="kbd">{mac ? "⌘" : "Ctrl"}</span><span className="kbd">K</span></span>
@@ -211,7 +209,6 @@ export default function Shell() {
       {dlg === "search" && <SearchDialog onClose={close} seed={searchSeed} />}
       {dlg === "picker" && <PassagePicker onClose={close} />}
       {dlg === "ask" && <GuidePanel onClose={close} />}
-      {dlg === "settings" && <SettingsDialog onClose={close} />}
       {dlg === "help" && <HelpDialog onClose={close} />}
       <StudyNotifications key={account.uid} inbox={inbox} />
       <Toasts />

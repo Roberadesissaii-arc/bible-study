@@ -1,7 +1,7 @@
 // A picture for a chapter's card in the Bible Reader. Most chapter paintings use public/chapters/<BOOK>-<ch>.webp.
 // Scene art and versioned Reader illustrations have explicit paths. Chapters without art use their book's cover.
 const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "DAN-10", "DAN-11", "DAN-12",
-  "OBA-1", "PHM-1", "2JN-1", "3JN-1", "JUD-1", "HAG-1", "HAG-2",
+  "OBA-1", "PHM-1", "2JN-1", "3JN-1", "HAG-1", "HAG-2",
   "RUT-1", "RUT-2", "RUT-3", "RUT-4",
   "1JN-1", "1JN-2", "1JN-3", "1JN-4", "1JN-5",
   ...Array.from({ length: 8 }, (_, i) => `SNG-${i + 1}`),
@@ -50,6 +50,7 @@ const ART_PATHS: Record<string, string> = {
   "DAN-7": "/scenes/four-beasts.webp",
   "DAN-8": "/scenes/ram-and-goat.webp",
   "GEN-1": "/timeline/creation.webp", "GEN-5": "/timeline/enoch.webp",
+  "JUD-1": "/chapters/JUD-1-reader.webp",
   ...Object.fromEntries(Array.from({ length: 22 }, (_, i) => [`REV-${i + 1}`, `/chapters/REV-${i + 1}-reader.webp`])),
 };
 export const CHAPTER_IMAGES = [...[...PAINTED].map((k) => `/chapters/${k}.webp`), ...Object.values(ART_PATHS)];

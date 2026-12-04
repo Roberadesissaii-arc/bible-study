@@ -5,11 +5,12 @@ import { BookCover } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
 import { TEACHINGS } from "@/content/teachings";
+import planLessons from "@/content/plan-lessons.json";
 import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
 import { PassageText, usePassage } from "@/components/PassageText";
 import { ListenButton } from "@/components/ListenButton";
-import { NarrateButton } from "@/components/Narrate";
+import { NarrateButton, stopNarration } from "@/components/Narrate";
 import { toast } from "@/components/Toast";
 import { PLAN_CATEGORIES, planStats, type Plan } from "@/content/plans";
 import { formatRef, refKey, refToPath } from "@/lib/refs";
@@ -18,8 +19,11 @@ import { addNote, libraryStore, plansStore, resetPlan, setSessionComplete, setSe
 import { openPlanInStudio } from "@/lib/planStudy";
 import { MY_CATEGORY, isMyPlan, myPlansStore, paintCover, removeMyPlan, restoreMyPlan, usePlans } from "@/lib/myPlans";
 import { formatViews, loadPlanViews, recordPlanView } from "@/lib/planViews";
+import { clock } from "@/lib/listen";
 
 const coverBook = (p: Plan) => p.guide ?? p.sessions[0].ref.book;
+type LessonRecording = { seconds: number; peaks: number[] };
+const lessons: Record<string, LessonRecording> = planLessons;
 /** plans with their own painted cover in public/plans/ (written by scripts/paint-missing.mjs) */
 const PAINTED = new Set<string>(planCovers);
 /** A plan’s cover: its own painted cover, else its picture (a portrait or scene), otherwise the book artwork
@@ -185,6 +189,8 @@ export function PlanDetail() {
     return <div className="page"><div className="empty" style={{ maxWidth: 560, margin: "40px auto" }}><h3>That plan doesn’t exist</h3><p>Choose one of the starter plans.</p><Link className="btn primary" to="/plans" style={{ marginTop: 12 }}>All plans</Link></div></div>;
   }
   const idx = session ? plan.sessions.indexOf(session) : -1;
+  const lessonId = session ? `${plan.id}-${session.id}` : "";
+  const lesson = lessonId ? lessons[lessonId] : undefined;
   const done = !!(session && p?.completed[session.id]);
   const complete = (v: boolean) => {
     if (!session) return;
@@ -287,8 +293,9 @@ export function PlanDetail() {
           <section className="card pad session-view pd2-session" aria-labelledby="sess-h">
             <p className="eyebrow">Session {idx + 1} of {plan.sessions.length}{done ? " · complete" : ""}</p>
             <h2 id="sess-h">{session.title}</h2>
-            <NarrateButton id={`plan-${plan.id}-${session.id}-all`} label="Listen to this session" className="pd2-narrate" script={() => sessionScript(idx, session, verses)} />
+            {!lesson && <NarrateButton id={`plan-${plan.id}-${session.id}-all`} label="Listen to this session" className="pd2-narrate" script={() => sessionScript(idx, session, verses)} />}
             <div className="pd2-objective"><Target size={16} /><p><strong>Objective</strong>{session.objective}</p></div>
+            {lesson && <SessionTeaching key={lessonId} lessonId={lessonId} lesson={lesson} />}
             <SessionReading key={`${plan.id}/${session.id}`} plan={plan} session={session} />
             <div className="prompt-box"><strong>Question.</strong> {session.prompt}</div>
             {session.reflection && <Reflection key={`r-${plan.id}/${session.id}`} planId={plan.id} sessionId={session.id} prompt={session.reflection} initial={progress[plan.id]?.reflections[session.id] ?? ""} />}
@@ -300,6 +307,17 @@ export function PlanDetail() {
         )}
       </div>
     </div>
+  );
+}
+
+function SessionTeaching({ lessonId, lesson }: { lessonId: string; lesson: LessonRecording }) {
+  const id = `plan-teaching-${lessonId}`;
+  useEffect(() => () => stopNarration(id), [id]);
+  return (
+    <section className="pd2-teaching" aria-label="Session teaching">
+      <span className="pd2-teaching-label"><GraduationCap size={15} aria-hidden /> Session teaching</span>
+      <NarrateButton id={id} variant="strip" label="Listen to teaching" sub={`AI narrator · ${clock(lesson.seconds)}`} recording={{ src: `/plan-audio/${lessonId}.mp3?v=${lesson.seconds}`, ...lesson }} />
+    </section>
   );
 }
 
@@ -339,7 +357,7 @@ function SessionReading({ plan, session }: { plan: Plan; session: Plan["sessions
           {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />} {saved ? "Bookmarked" : "Bookmark"}
         </button>
         <button className={`pd2-act${writing ? " on" : ""}`} aria-expanded={writing} onClick={() => setWriting((v) => !v)}><NotebookPen size={16} /> Write a note</button>
-        <ListenButton id={`plan-${plan.id}-${session.id}`} className="pd2-act" label="Listen" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
+        <ListenButton id={`plan-${plan.id}-${session.id}`} className="pd2-act" label="Listen to Scripture" parts={() => (verses ?? []).map((v) => ({ key: String(v.v), text: v.text }))} />
         <span className="pd2-act-gap" />
         <button className="pd2-act" title="Open this whole plan as a study on the canvas: every session’s passage, question and reflection, in order"
           onClick={() => { const r = openPlanInStudio(plan); toast(r.existed ? `Opened “${r.study.name}” in Study Studio` : `Laid out “${r.study.name}” in Study Studio — ${plan.sessions.length} sessions`); nav(r.existed && r.sessionCard[session.id] ? `/studio?focus=${r.sessionCard[session.id]}` : "/studio"); }}><Layers size={16} /> Open in Studio</button>

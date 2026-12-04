@@ -1,9 +1,9 @@
-// /privacy and /terms: the DRAFT policies in docs/legal/, shown with a clear "draft" notice until the owner approves
-// them (audit F04). A tiny Markdown reader (headings, paragraphs, lists, tables, bold, quotes) builds React elements,
-// so nothing is ever inserted as raw HTML.
+// Render the policy documents as React elements without inserting raw HTML.
 import { Fragment, type ReactNode } from "react";
-import privacy from "../../docs/legal/PRIVACY_POLICY_DRAFT.md?raw";
-import terms from "../../docs/legal/TERMS_OF_USE_DRAFT.md?raw";
+import { ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+import privacy from "../../docs/legal/PRIVACY_POLICY.md?raw";
+import terms from "../../docs/legal/TERMS_OF_USE.md?raw";
 
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((part, i) =>
@@ -44,9 +44,14 @@ export function renderMarkdown(md: string): ReactNode[] {
 }
 
 export default function Legal({ doc }: { doc: "privacy" | "terms" }) {
+  const isPrivacy = doc === "privacy";
   return (
     <div className="page legal-page">
-      <article className="legal">{renderMarkdown(doc === "privacy" ? privacy : terms)}</article>
+      <nav className="legal-nav" aria-label="Legal documents">
+        <Link className="btn" to="/me"><ArrowLeft size={16} aria-hidden /> Settings</Link>
+        <Link className="btn" to={isPrivacy ? "/terms" : "/privacy"}>{isPrivacy ? "Terms of Use" : "Privacy Policy"}</Link>
+      </nav>
+      <article className="legal">{renderMarkdown(isPrivacy ? privacy : terms)}</article>
     </div>
   );
 }

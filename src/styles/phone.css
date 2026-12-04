@@ -10,7 +10,7 @@
 .toasts { bottom: calc(22px + env(safe-area-inset-bottom)); }
 .drawer { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
 
-.tabbar, .sr-cancel, .ov-shortcuts, .ov-shelf-nav, .topbar .me-link { display: none; }
+.tabbar, .sr-cancel, .ov-shortcuts, .ov-shelf-nav, .ov-sec, .ov-dots { display: none; }
 .ov-shelf-wrap { display: contents; } /* the phone books row's frame for its arrows; no box on computers */
 
 @media (max-width: 600px) {
@@ -42,11 +42,8 @@
   .topbar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; padding: 0 12px; pointer-events: none; }
   .topbar > * { pointer-events: auto; }
   .topbar :is(.pill, .top-round, .search-pill, .ask-pill) { box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 22px -10px rgba(0,0,0,.35); }
-  /* the menu is the bottom bar, and the recent chapters are on Home, so the settings icon takes History's place; on
-     phones it opens Profile (Reading settings and the account), with the same sliders icon */
-  .topbar :is(.menu-btn, .recent-btn, button[aria-label="Reading settings"]) { display: none; }
-  .topbar .me-link { display: grid; }
-  .topbar .me-link[aria-current="page"] { color: var(--accent); }
+  /* The menu is the bottom bar, and recent chapters are on Home. */
+  .topbar :is(.menu-btn, .recent-btn) { display: none; }
   .page { padding-top: calc(env(safe-area-inset-top) + var(--top-h) + 2px); }
   .page.flush { padding-top: calc(env(safe-area-inset-top) + var(--top-h)); }
 
@@ -85,7 +82,7 @@
   .ov-grid { gap: 14px; }
   .ov-card { padding: 18px; border-radius: 22px; }
   /* daily items first: hero, plan + person of the day, verse for today, then books, practice and the rest */
-  .ov-grid > .ov-hero { order: -3; } .ov-grid > .ov-side { order: -2; gap: 14px; } .ov-grid > .ov-verse { order: -1; }
+  .ov-grid > .ov-hero { order: -3; } .ov-grid > .ov-side { order: -2; } .ov-grid > .ov-verse { order: -1; }
 
   /* the hero, shorter, top to bottom: the chapter's name and blurb, the recent chapters, its place in the book, and
      Continue reading at the bottom where the thumb is (the text, actions and art boxes dissolve so their pieces reorder) */
@@ -124,18 +121,42 @@
   .ov-sc-tx b { font-size: 15.5px; font-weight: 620; letter-spacing: -0.015em; }
   .ov-sc-tx small { font-size: 12.5px; color: var(--ink-2); }
   .ov-sc-go { position: absolute; top: 16px; right: 14px; color: var(--ink-3); }
-  /* Practice and Huddle: charcoal with a pink glow (owner liked Huddle's look and asked for it on Practice too); Huddle
-     also has a live badge, like the "Live" tag on its Practice tab */
-  .ov-sc-dark { overflow: hidden; isolation: isolate; color: #fff; background: radial-gradient(120% 110% at 100% 0%, #4a0f1d 0%, #1c1c1c 55%, #121212 100%); box-shadow: 0 14px 30px -16px rgba(0,0,0,.6); }
-  .ov-sc-dark::after { content: ""; position: absolute; z-index: -1; right: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: var(--accent); opacity: .22; filter: blur(30px); }
-  .ov-sc-dark .ov-sc-tx small { color: rgba(255,255,255,.7); }
-  .ov-sc-dark .ov-sc-go { color: rgba(255,255,255,.7); }
+  /* Practice and Huddle: white cards like the rest of Home (owner, 4 Dec: the charcoal ones stood apart), the solid pink
+     icon tile kept; Practice shows how many questions are answered, Huddle keeps its live badge */
+  .ov-sc { min-height: 124px; overflow: hidden; }
+  .ov-sc-bar { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 3px; border-radius: 3px; background: var(--surface-3); }
+  .ov-sc-bar i { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--accent); }
+  .ov-sc .ov-sc-tx { max-width: 100%; padding-bottom: 8px; }
+  .ov-sc-tx small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* room for Practice's bar; the same on Huddle so the titles line up */
   .ov-sc-live { position: absolute; top: 16px; right: 14px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(253,24,67,.9); }
   .ov-sc-live i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: sc-live 1.6s ease-in-out infinite; }
   .ov-grid > .ov-studio { display: none; }
   /* the Practice queue keeps its white card; its numbers and its Practise button are pink */
   .ov-queue .ov-n { color: #fff; background: var(--accent-fill); }
   .ov-queue .ov-pill.dark { color: #fff; background: var(--accent-fill); }
+
+  /* an app-like Home below the hero (owner, 4 Dec: "make it look like a mobile app"): section labels, a swipeable Today
+     row of equal cards with page dots, a shorter practice list and a compact notes card. The books row is unchanged. */
+  .ov-sec { display: block; grid-column: 1 / -1; margin: 12px 4px -2px; font-size: 23px; font-weight: 650; line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); }
+  .ov-sec .serif { font-size: 1.04em; color: var(--ink-2); }
+  .ov-grid > .ov-sec-today { order: -2; }
+  .ov-grid > .ov-side { display: flex; gap: 12px; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ov-grid > .ov-side::-webkit-scrollbar { display: none; }
+  .ov-side > .ov-card { flex: none; width: calc(100% - 26px); scroll-snap-align: start; }
+  .ov-side .ov-person-main { flex: 1; } /* the person's card is as tall as the plan's: the bio uses the room */
+  .ov-side .ov-person .ov-clamp3 { -webkit-line-clamp: 5; line-clamp: 5; }
+  .ov-grid > .ov-dots { order: -2; grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; margin-top: -6px; }
+  .ov-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--surface-3); transition: width .25s, background .25s; }
+  .ov-dots span.on { width: 18px; background: var(--accent); }
+  .ov-queue li:nth-child(n + 4) { display: none; } /* three at a time; the rest are a tap away in Practice */
+  .ov-recent .glance { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ov-recent .glance a { align-items: center; padding: 12px 4px 10px; text-align: center; }
+  .ov-recent .glance b { font-size: 22px; }
+  .ov-recent .glance span { font-size: 11.5px; }
+  .ov-starts { gap: 0; overflow: hidden; border-radius: 16px; background: var(--surface-2); }
+  .ov-starts li + li a { box-shadow: inset 0 1px 0 var(--line); }
+  .ov-starts a { gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 0; font-size: 14px; background: none; }
+  .ov-starts a::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border: solid var(--ink-3); border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); }
   /* books: one row that scrolls sideways instead of four rows of tall covers */
   /* exactly two books wide (it no longer bleeds into the card's padding, where half a third book showed), with 4 px of
      room all round so the pink ring on the book being read isn't clipped by the scroll area */
@@ -382,9 +403,18 @@
 @keyframes guide-page { from { opacity: 0; transform: translateY(14px); } }
 @keyframes sheet-down { from { transform: translateY(-24px); opacity: .5; } }
 
-/* Profile (/me; the phone's bottom bar opens it): the account on a dark card, then iPhone-style grouped lists (the
-   Reading settings .rs-* pieces). It works at any width, in one centred column. */
-.me-page > * { width: min(100%, 640px); margin-left: auto; margin-right: auto; }
+/* Settings (/me): inline reading controls, with account and device options alongside on wider screens. */
+.topbar .me-link[aria-current="page"] { color: var(--accent-ink); background: var(--accent-soft); }
+.me-page > * { width: min(100%, 640px); margin-inline: auto; }
+.me-layout { display: grid; gap: 24px; align-items: start; }
+.me-layout > * { min-width: 0; }
+.me-reading-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 14px; }
+.me-reading-head h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+.me-reading-head p { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+@media (min-width: 900px) {
+  .me-page > * { width: min(100%, 1050px); }
+  .me-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; }
+}
 .me-hero { display: grid; justify-items: center; gap: 10px; margin-bottom: 24px; padding: 28px 20px 24px; border-radius: 26px; text-align: center; color: #fff;
   background: radial-gradient(120% 120% at 100% 0%, #2a0d14 0%, #151515 50%, #0f0f0f 100%); }
 .me-av { display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 50%; font-size: 34px; font-weight: 650; color: #fff; background: var(--accent-fill); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }

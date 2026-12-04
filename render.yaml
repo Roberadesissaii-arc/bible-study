@@ -1,8 +1,8 @@
 # Render Blueprint: the whole app (the site and every /api route) as one Node web service.
 # Render → New → Blueprint → pick this repository.
-# Deploys: only after the GitHub checks (.github/workflows/ci.yml) pass on master (autoDeployTrigger: checksPass).
-#   For a manual approval of every release instead, set autoDeployTrigger: off and press "Deploy" in Render
-#   (docs/ops/DEPLOY_RUNBOOK.md).
+# Deploys: by hand only (autoDeployTrigger: off; owner, 4 Dec 2026). After the GitHub checks
+#   (.github/workflows/ci.yml) pass on master, press "Manual Deploy" in Render (docs/ops/DEPLOY_RUNBOOK.md).
+#   To deploy automatically after CI instead, set autoDeployTrigger: checksPass and sync the Blueprint.
 # Keys are never written here: Render asks for each `sync: false` value when the Blueprint is first created,
 # and they can be changed later under the service's Environment tab. See README → Deploying → Render.
 services:
@@ -14,7 +14,7 @@ services:
     # can't be changed after creation: next to the Supabase project (AWS us-west-2, Oregon)
     region: oregon
     branch: master
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: "off"
     # Render sets NODE_ENV=production only at runtime, so the build still installs Vite and esbuild
     buildCommand: npm ci && npm run build && npm run build:server
     startCommand: npm start
