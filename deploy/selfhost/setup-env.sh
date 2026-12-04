@@ -40,12 +40,13 @@ SMTP_HOST=smtp.resend.com
 SMTP_PORT=465
 SMTP_USER=resend
 SMTP_PASS=
-SMTP_SENDER_NAME=Bible Ever
+SMTP_SENDER_NAME="Bible Ever"
 RATE_LIMIT_EMAIL_SENT=30
 
 # Cloudflare: the tunnel token for this install's own tunnel, and the Access application's AUD tag
 TUNNEL_TOKEN=
-ACCESS_TEAM_DOMAIN=https://arcellites.cloudflareaccess.com
+# ACCESS_TEAM_DOMAIN is https://<team>.cloudflareaccess.com: the Zero Trust team that owns the Access application
+ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
 EOF
 chmod 600 "$ENV_FILE"

@@ -18,7 +18,7 @@ DEST="$REL/$SHA"
 [ -e "$DEST" ] && { echo "release $SHA is already installed at $DEST" >&2; exit 1; }
 
 # fill the placeholders in the built files, and drop their stale .br/.gz copies (rewritten below)
-docker run --rm -v "$TMP:/r" -w /r -e URL="$PUBLIC_URL" -e KEY="$ANON_KEY" node:24.22.3-bookworm-slim node -e '
+docker run --rm --user "$(id -u):$(id -g)" -v "$TMP:/r" -w /r -e URL="$PUBLIC_URL" -e KEY="$ANON_KEY" node:24.22.3-bookworm-slim node -e '
   const fs = require("fs"), path = require("path"), zlib = require("zlib");
   const A = "https://be-supabase-url.invalid", B = "be-supabase-public-key-placeholder";
   let n = 0;

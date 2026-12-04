@@ -4,7 +4,9 @@
 #   docker compose -p bibleever --env-file .env up -d
 # Images are pinned (supabase/supabase docker/ at d65dacd, 30 Nov 2026) and all publish linux/arm64.
 # No ports are published on the host: the only way in is the tunnel, behind Cloudflare Access.
-# Persistent data lives under ${DATA_ROOT} (the USB SSD), never in Docker's root on the microSD card.
+# Persistent data lives under ${DATA_ROOT} (the USB SSD), never in Docker's root on the microSD card. Its mounts use
+# create_host_path: false, so if the SSD isn't mounted (it's 'nofail' in fstab) the containers refuse to start instead
+# of creating an empty database on the microSD card.
 name: bibleever
 
 x-logging: &logging
@@ -12,10 +14,25 @@ x-logging: &logging
   options: { max-size: "10m", max-file: "3" }
 
 services:
+  # The image ships config in /etc/postgresql-custom that postgresql.conf includes; a bind mount (unlike the
+  # upstream named volume) starts empty, so copy the image's files in once, before the first start.
+  db-config-init:
+    container_name: bibleever-db-config-init
+    image: supabase/postgres:17.6.1.136
+    restart: "no"
+    logging: *logging
+    entrypoint: ["sh", "-c", "[ -e /out/supautils.conf ] || cp -a /etc/postgresql-custom/. /out/"]
+    volumes:
+      - type: bind
+        source: ${DATA_ROOT}/db/config
+        target: /out
+        bind: { create_host_path: false }
+
   db:
     container_name: bibleever-db
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
+    depends_on: { db-config-init: { condition: service_completed_successfully } }
     logging: *logging
     shm_size: 256mb
     mem_limit: 1536m
@@ -26,8 +43,15 @@ services:
       - ./supabase/db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
       - ./supabase/db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
       - ./supabase/db/_supabase.sql:/docker-entrypoint-initdb.d/migrations/97-_supabase.sql:ro
-      - ${DATA_ROOT}/db/data:/var/lib/postgresql/data
-      - ${DATA_ROOT}/db/config:/etc/postgresql-custom
+      - ./supabase/db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - type: bind
+        source: ${DATA_ROOT}/db/data
+        target: /var/lib/postgresql/data
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${DATA_ROOT}/db/config
+        target: /etc/postgresql-custom
+        bind: { create_host_path: false }
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
       interval: 10s
@@ -163,7 +187,7 @@ services:
       db: { condition: service_healthy }
       rest: { condition: service_started }
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -184,7 +208,10 @@ services:
       REGION: local
       ENABLE_IMAGE_TRANSFORMATION: "false"
     volumes:
-      - ${DATA_ROOT}/storage:/var/lib/storage
+      - type: bind
+        source: ${DATA_ROOT}/storage
+        target: /var/lib/storage
+        bind: { create_host_path: false }
 
   api-gw:
     container_name: bibleever-api-gw
@@ -236,7 +263,11 @@ services:
     depends_on:
       api-gw: { condition: service_healthy }
     volumes:
-      - ${DATA_ROOT}/releases/current:/app:ro
+      - type: bind
+        source: ${DATA_ROOT}/releases/current
+        target: /app
+        read_only: true
+        bind: { create_host_path: false }
     command: ["node", "dist-server/index.mjs"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:10000/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
