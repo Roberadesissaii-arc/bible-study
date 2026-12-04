@@ -22,6 +22,16 @@ describe("practice question bank", () => {
     expect(BANK_GRADED.length).toBeGreaterThan(2500);
   });
 
+  it("has Sequence questions on every book of three chapters or more, covering every chapter", () => {
+    for (const b of BOOKS.filter((x) => x.chapters >= 3)) {
+      const seq = BANK.filter((q) => q.ref.book === b.id && q.kind === "Sequence");
+      expect(seq.length, b.name).toBeGreaterThanOrEqual(1);
+      const covered = new Set(seq.filter((q) => q.id.startsWith("ch-")).flatMap((q) => Array.from({ length: q.ref.ch2! - q.ref.ch + 1 }, (_, k) => q.ref.ch + k)));
+      if (b.id !== "PSA") expect(covered.size, b.name).toBe(b.chapters); // Psalms skips groups whose titles repeat
+      for (const q of seq) expect(new Set(q.items).size, q.id).toBe(q.items!.length);
+    }
+  });
+
   it("gives every question its own id", () => {
     const ids = BANK.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);

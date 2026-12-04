@@ -135,7 +135,9 @@ export default function Practice() {
   const [round, setRound] = useState(() => ({ list: pickRound(pool, attempts), seed: String(Math.random()) }));
   const [i, setI] = useState(0);
   const newRound = (from = pool) => { setRound({ list: pickRound(from, practiceStore.get().attempts), seed: String(Math.random()) }); setI(0); };
-  const pick = (b: string, k: string) => { setBook(b); setKind(k); newRound(BANK.filter((q) => (b === "All" || q.ref.book === b) && fits(q, k))); };
+  const inSet = (b: string, k: string) => BANK.filter((q) => (b === "All" || q.ref.book === b) && fits(q, k));
+  // a book with none of the chosen type (no Sequence in a one-chapter letter) falls back to all types, never an empty page
+  const pick = (b: string, k: string) => { if (!inSet(b, k).length) k = "All"; setBook(b); setKind(k); newRound(inSet(b, k)); };
   const list = round.list;
   const q = list[Math.min(i, list.length - 1)];
   const answered = BANK_GRADED.filter((g) => attempts[g.id]).length;
@@ -172,7 +174,7 @@ export default function Practice() {
               <label className="lbl" htmlFor="pf-kind" style={{ marginTop: 6 }}>Question type</label>
               <Select id="pf-kind" label="Question type" className="block" value={kind} onChange={(v) => pick(book, v)}
                 options={["All", "Observation", "Chapter", "Sequence", "Matching", "Reflection"].map((k) => ({ value: k, label: k === "All" ? "All types" : k === "Chapter" ? "Chapter recall" : k,
-                  hint: String(BANK.filter((x) => fits(x, k) && (book === "All" || x.ref.book === book)).length) }))} />
+                  hint: String(inSet(book, k).length), disabled: !inSet(book, k).length }))} />
             </div>
             <div className="q-dots-head"><span>This round</span><span className="tiny">{list.filter((x) => attempts[x.id]).length} of {list.length} done</span></div>
             <ScrollArea className="q-dots-scroll" label="question list">

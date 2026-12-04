@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, ChevronLeft, Search, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Dialog } from "./Dialog";
+import { ScrollArea } from "./ScrollArea";
 import { BOOKS, DEFAULT_EDITION, formatRef, parseRef, refToPath, type Book } from "@/lib/refs";
 import { prefsStore, readingStore, useStore } from "@/lib/store";
 
@@ -96,7 +97,8 @@ export function PassagePicker({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </div>
-          <div className="pp-card pp-chapters">
+          {/* no scrollbar here: a floating arrow at the bottom shows there are more chapters (a new book starts at the top) */}
+          <ScrollArea key={book?.id ?? "none"} className="pp-card pp-chapters" label="chapters">
             {book && (
               <>
                 <div className="pp-bookhead">
@@ -114,7 +116,7 @@ export function PassagePicker({ onClose }: { onClose: () => void }) {
                 </div>
               </>
             )}
-          </div>
+          </ScrollArea>
         </div>
       </div>
     </Dialog>

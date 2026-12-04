@@ -201,7 +201,9 @@ label.rs-row:active { background: #f4f4f6; }
 .pp-book.on svg { color: var(--accent); }
 .pp-book:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* chapters: the book's cover and name, then round chapter buttons */
-.pp-chapters { padding: 16px 18px 20px; }
+.pp-chapters { overflow: hidden; }
+.pp-chapters .scroll-area-inner { padding: 16px 18px 20px; }
+.pp-chapters.scroll-area::after { border-radius: 0 0 14px 14px; }
 .pp-bookhead { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #eeeef1; }
 .pp-bookhead img { width: 46px; height: 62px; flex: none; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 12px -4px rgba(0,0,0,.35); }
 .pp-bookhead span { display: grid; gap: 1px; min-width: 0; }
