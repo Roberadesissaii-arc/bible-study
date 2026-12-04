@@ -16,7 +16,7 @@
 /* scripture typography */
 .scripture, .scripture-inline { font-family: var(--font-read); font-size: var(--read-size, 20px); line-height: 1.78; color: #1b1b1b; font-feature-settings: "onum", "kern"; hanging-punctuation: first; }
 .scripture-inline { font-size: inherit; line-height: inherit; }
-.scripture .blk { margin: 0 0 0.55em; }
+.scripture .blk { margin: 0 0 0.55em; text-wrap: pretty; } /* no one-word last lines; browsers without it wrap as before */
 .blk-q1 { padding-left: 0; margin-bottom: 0 !important; text-indent: 0; }
 .blk-q2 { padding-left: 1.6em; margin-bottom: 0 !important; }
 .blk-q3 { padding-left: 3.2em; margin-bottom: 0 !important; }

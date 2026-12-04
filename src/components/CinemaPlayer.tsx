@@ -185,7 +185,8 @@ function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep:
       <div className="drama-glow" aria-hidden />
       <div className="drama-head">
         <span className="drama-kicker" title={m.disclaimer}><Clapperboard size={14} /> {trailer ? "The Big Picture · A dramatized introduction inspired by Scripture" : <>Bible Cinema · Dramatized · {m.refs.join(", ").replace(/^([A-Z0-9]+) /, "")}</>}</span>
-        <h2>{first} <span className="serif">{rest.join(" ")}</span></h2>
+        {/* in the compact strip the kicker is hidden, so the episode keeps a visible "Dramatized" label (the disclaimer stays for screen readers) */}
+        <h2><span className="compact-tag" aria-hidden>{trailer ? "Big Picture" : "Dramatized"}</span>{first} <span className="serif">{rest.join(" ")}</span></h2>
         <p>{m.synopsis}</p>
         {/* a trailer has no spoken notice: the label above stays visible, with where to go next */}
         {trailer ? <p className="cinema-next">Experience {bookName} in Scripture Audio and Bible Cinema.</p> : <p className="sr-only">{m.disclaimer}</p>}

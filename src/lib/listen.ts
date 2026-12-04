@@ -25,6 +25,9 @@ export const setFollowAlong = (v: boolean) => write(KEY.follow, v);
 export const useBackgroundMusic = () => useSyncExternalStore(subscribe, () => read<boolean>(KEY.music, false), () => false);
 export const setBackgroundMusic = (v: boolean) => write(KEY.music, v);
 export const backgroundMusicOn = () => read<boolean>(KEY.music, false);
+/** the Reader's player: the full card (the default) or a compact strip above the text, so more Scripture shows */
+export const useListenExpanded = () => useSyncExternalStore(subscribe, () => read<boolean>("listen.expanded", true), () => true);
+export const setListenExpanded = (v: boolean) => write("listen.expanded", v);
 /** ask the next chapter's player to start on its own (continuous play) */
 export const requestAutoplay = (id: string) => { try { sessionStorage.setItem(KEY.autoplay, id); } catch { /* ignore */ } };
 export const takeAutoplay = (id: string) => { try { const yes = sessionStorage.getItem(KEY.autoplay) === id; if (yes) sessionStorage.removeItem(KEY.autoplay); return yes; } catch { return false; } };

@@ -82,7 +82,7 @@
 
 /* ── listening modes: Scripture Audio | Bible Cinema (components/ListenModes.tsx) ── */
 .listen { margin: 4px 0 26px; }
-.listen > .drama { margin: 0; }
+.listen > .drama, .listen-body > .drama { margin: 0; }
 .listen-switch { display: inline-grid; margin-bottom: 10px; max-width: 100%; }
 .listen-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; white-space: nowrap; }
 .listen-switch button svg { color: var(--ink-3); }
@@ -212,3 +212,84 @@ a.cinema-actor:focus-visible, span.cinema-actor[tabindex]:focus-visible, .cinema
 .sk-foot { min-height: 30px; }
 .sk-foot .sk-chip { display: inline-block; width: 86px; height: 26px; border-radius: 999px; }
 @media (max-width: 600px) { .sk-foot { min-height: 48px; } }
+
+/* ── the Reader's player size (components/ListenModes.tsx) ──
+   The mode switch and a "Full player" toggle share one row. Compact (chosen by the reader; the full card is the default) turns the card into one slim
+   strip, with the chapter's picture behind it, above the text: play, the chapter's title with what is heard now, the waveform with its times, and the transport
+   buttons. It is the same player in the same DOM (the head, controls and waveform wrappers become `display: contents`
+   and their pieces are placed on a grid), so expanding or collapsing never interrupts the sound or the verse sync. */
+.listen-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.listen-top .listen-switch { margin-bottom: 0; }
+/* the toggle wears the mode switch's own container (.segmented: 4 px grey track, a white 36 px pill inside), so the two
+   controls on this row are the same height and shape */
+.listen-size { display: inline-flex; flex: none; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.ls-size-in { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 560; color: var(--ink); background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: background .15s, color .15s; }
+.listen-size:hover:not(:disabled) .ls-size-in { background: var(--surface-2); }
+.listen-size:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.listen-size svg { color: var(--accent); }
+.listen-size:disabled { opacity: .5; cursor: default; }
+
+.listen.is-compact { margin-bottom: 22px; }
+.listen.is-compact .drama {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 1.25fr) auto;
+  grid-template-areas: "play title wave skip" "play now times skip";
+  align-items: center; column-gap: 14px; row-gap: 1px;
+  padding: 10px 12px 10px 10px; border-radius: 22px; overflow: visible;
+  box-shadow: 0 14px 30px -22px rgba(0,0,0,.55);
+}
+.listen.is-compact .drama :is(.drama-head, .drama-main, .dw) { display: contents; }
+.listen.is-compact .drama :is(.drama-glow, .drama-kicker, .drama-eq, .drama-foot, .cinema-state) { display: none; }
+/* the chapter's picture stays behind the strip (owner, 4 Dec 2026): on the right, under a left-to-right shade so the
+   title and the waveform stay readable. The strip doesn't clip, so the picture and shade round their own corners. */
+.listen.is-compact .drama-art { width: 72%; object-position: 50% 45%; opacity: .7; border-radius: 0 22px 22px 0; }
+.listen.is-compact .drama.is-playing .drama-art { opacity: .85; transform: none; }
+.listen.is-compact .drama-shade { border-radius: inherit; background: linear-gradient(90deg, #151515 0%, #151515 22%, rgba(21,21,21,.82) 45%, rgba(21,21,21,.5) 72%, rgba(21,21,21,.38) 100%); }
+.listen.is-compact .drama-head > p:not(.sr-only) { display: none; }
+.listen.is-compact .drama-play { grid-area: play; width: 46px; height: 46px; box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+.listen.is-compact .drama-play svg { width: 19px; height: 19px; }
+.listen.is-compact .drama-spin { width: 18px; height: 18px; }
+.listen.is-compact .drama-head h2 { grid-area: title; align-self: end; min-width: 0; margin: 0; overflow: hidden; font-size: 15.5px; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; text-overflow: ellipsis; text-shadow: none; }
+.listen.is-compact .drama-head h2 .serif { font-size: 1.14em; color: rgba(255,255,255,.72); }
+.listen.is-compact .drama-now { grid-area: now; align-self: start; }
+.listen.is-compact .drama-now b { display: none; }
+.listen.is-compact .drama-now span { font-size: 12.5px; }
+.listen.is-compact .dw-wave { grid-area: wave; align-self: end; height: 24px; }
+.listen.is-compact .dw-mark { top: -4px; width: 4px; height: 4px; margin-left: -2px; }
+.listen.is-compact .dw-head { top: -3px; bottom: -3px; }
+.listen.is-compact .drama-times { grid-area: times; align-self: start; margin-top: 3px; font-size: 11px; }
+.listen.is-compact .drama-skip { grid-area: skip; gap: 4px; }
+.listen.is-compact .drama-skip button { width: 34px; height: 34px; }
+.listen.is-compact .drama-skip .drama-speed { min-width: 42px; }
+/* Bible Cinema keeps a visible "Dramatized" label in the strip (its kicker is hidden there) */
+.compact-tag { display: none; }
+.listen.is-compact .compact-tag { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 999px; vertical-align: 2px; font-family: var(--font-ui); font-style: normal; font-size: 10.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,.14); }
+/* no player to show (not produced, not available yet): one quiet line instead of a card */
+.listen.is-compact .drama.is-unavailable { display: block; padding: 14px 18px; }
+.listen.is-compact .drama.is-unavailable h2 { font-size: 15.5px; }
+.listen.is-compact .drama.is-unavailable.is-empty .drama-head > p:not(.sr-only) { display: -webkit-box; max-width: none; margin-top: 2px; overflow: hidden; font-size: 13px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.listen.is-compact .drama.is-unavailable:not(.is-empty) .cinema-state { display: block; max-width: none; margin-top: 2px; font-size: 13px; }
+/* the loading placeholder takes the strip's shape too */
+.listen.is-compact .drama.is-loading .drama-head h2 { align-self: center; }
+.listen.is-compact .drama.is-loading .drama-now { display: none; }
+.listen.is-compact .drama.is-loading .drama-head h2 .sk-text { display: inline-block; max-width: 100%; }
+.listen.is-compact .drama.is-loading .sk-round { width: 34px; height: 34px; }
+.listen.is-compact .drama.is-loading .sk-speed { width: 42px; }
+.listen.is-compact[aria-busy="true"] { min-height: 0; }
+
+@media (max-width: 560px) {
+  .listen-top { gap: 8px; }
+  .listen-top .listen-switch { flex: 1; min-width: 0; }
+  /* the toggle keeps its words for screen readers; on a phone it shows only its chevron */
+  .ls-size-in { width: 36px; padding: 0; }
+  .listen-size .ls-size-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* the strip on a phone: play beside the title and what is heard now, the times on the right; the waveform underneath,
+     full width. The ±10 s and speed buttons are in the full player. */
+  .listen.is-compact .drama { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "play title times" "play now times" "wave wave wave"; column-gap: 12px; row-gap: 2px; padding: 10px 14px 12px 10px; border-radius: 20px; }
+  .listen.is-compact .drama-main { flex-wrap: nowrap; }
+  .listen.is-compact .drama-skip { display: none; }
+  .listen.is-compact .drama-play { width: 44px; height: 44px; }
+  .listen.is-compact .drama-times { align-self: center; flex-direction: column; align-items: flex-end; gap: 1px; margin: 0; }
+  .listen.is-compact .dw-wave { height: 30px; margin-top: 8px; }
+  .listen.is-compact .drama-art { width: 100%; object-position: 50% 40%; opacity: .55; border-radius: 20px; }
+  .listen.is-compact .drama-shade { background: linear-gradient(90deg, rgba(21,21,21,.92) 0%, rgba(21,21,21,.7) 55%, rgba(21,21,21,.5) 100%); }
+}
