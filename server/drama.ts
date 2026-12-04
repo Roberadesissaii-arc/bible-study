@@ -7,7 +7,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
 import { sendBuffer } from "./http";
 import { streamStored } from "./stream";
-import { HELD_DRAMAS, HELD_TEACHINGS } from "../src/content/media-holds";
+import { HELD_TEACHINGS, isHeldDrama } from "../src/content/media-holds";
+import { mediaProfile } from "./media-profile";
 
 const NAME = /^[A-Z0-9]{3}-\d{1,3}\.(mp3|json)$/;
 // timing files kept for 5 minutes, so a drama that is made again is picked up without restarting the server
@@ -30,9 +31,9 @@ async function serve(req: IncomingMessage, res: ServerResponse, dir = "drama", p
   const name = (req.url ?? "").replace(/^\//, "").split("?")[0];
   const notFound = () => { res.statusCode = 404; res.end(); };
   if (!pattern.test(name)) return notFound();
-  // held back until their rights are confirmed (src/content/media-holds.ts)
+  // held back until their rights are confirmed, for this server's media profile (src/content/media-holds.ts)
   const id = name.replace(/\.(mp3|json)$/, "");
-  if ((dir === "drama" ? HELD_DRAMAS : HELD_TEACHINGS).has(id)) return notFound();
+  if (dir === "drama" ? isHeldDrama(id, mediaProfile()) : HELD_TEACHINGS.has(id)) return notFound();
   if (name.endsWith(".json")) {
     const data = await small(`${dir}/${name}`);
     if (!data) return notFound();

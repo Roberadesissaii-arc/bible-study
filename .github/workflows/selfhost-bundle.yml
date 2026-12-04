@@ -27,6 +27,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://be-supabase-url.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: be-supabase-public-key-placeholder
+          # the owner-only install's listening data (src/content/media-holds.ts); never set for bibleever.com
+          MEDIA_PROFILE: private-personal
       - name: Server smoke test
         run: npm run test:server
       - name: Production dependencies only

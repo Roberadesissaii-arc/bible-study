@@ -1,8 +1,8 @@
 #!/bin/sh
 # Proves a backup restores, without touching the running install: checks the checksums, restores the physical database
 # copy into a throwaway Postgres container with no network, compares exact row counts of every table in public, auth
-# and storage with the live database, unpacks the Storage files and compares their contents and content types, then
-# removes everything it made.
+# and storage with the live database, unpacks the Storage files and compares their contents and content types, unpacks
+# the app release and compares it with the same release on the server, then removes everything it made.
 #   sh restore-test.sh /mnt/backup/bibleever/backups/<time>      (or a copy brought back from the PC)
 # The live database should be quiet while it runs (no writes), or the counts will differ for that reason alone.
 set -eu
@@ -57,4 +57,14 @@ for root,_,fs in sorted(os.walk(sys.argv[1])):
     p=os.path.join(root,f); print(os.path.relpath(p,sys.argv[1]), sorted((k,os.getxattr(p,k)) for k in os.listxattr(p)))' "$1"; }
 xa "$DATA_ROOT/storage" > "$T/live.xattr"; xa "$T/storage/storage" > "$T/restored.xattr"
 cmp -s "$T/live.xattr" "$T/restored.xattr" && ok "Storage content types kept" || bad "Storage attributes differ"
+# the app release: unpacks, and is byte for byte the release of that name on the server (when it is still there)
+if [ -f "$B/release.tar.gz" ]; then
+  R=$(cat "$B/release")
+  docker run --rm -v "$B:/b:ro" -v "$T:/t" node:24.22.3-bookworm-slim sh -c 'mkdir -p /t/release && tar -xzf /b/release.tar.gz -C /t/release'
+  if [ -f "$T/release/$R/dist/index.html" ] && [ -f "$T/release/$R/dist-server/index.mjs" ]; then ok "app release $R unpacks"; else bad "app release $R incomplete"; fi
+  if [ -d "$DATA_ROOT/releases/$R" ]; then
+    sum "$DATA_ROOT/releases/$R" > "$T/live.release"; sum "$T/release/$R" > "$T/restored.release"
+    cmp -s "$T/live.release" "$T/restored.release" && ok "app release matches the server's ($(wc -l < "$T/live.release") files)" || bad "app release differs from the server's"
+  fi
+else echo "      (this backup has no app release: made before 4 Dec 2026)"; fi
 [ "$fail" = 0 ] && echo "restore test passed: $B" || { echo "restore test FAILED: $B"; exit 1; }

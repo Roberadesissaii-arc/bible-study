@@ -23,6 +23,25 @@
 | Bible Cinema made between 30 Nov 17:17 and 1 Dec 06:18 UTC (Ruth 1, the first lines of Ruth 2) | ElevenLabs, a 10,000-credit allowance the ledger records as "after the owner paid the invoice" | Cinema | a 10,000 allowance is also the free plan's size | **Released**; owner to confirm that allowance was a paid plan (if not, hold Ruth 1 and 2 the same way) |
 | Live voice clips and pictures made **by users** | ElevenLabs, Fish and xAI through the app's keys | public addresses | covered by the Terms of Use; there is no in-app report button yet (the server endpoint exists) | **Released** with removal by contact; owner to decide on a report button |
 
+## The owner-only self-hosted install (owner's decision, 4 December 2026)
+
+The owner asked to listen privately, on their own owner-only install (Cloudflare Access with an owner-only policy, and
+the server's own Access check), to the held recordings whose licences permit personal, non-commercial use. That install
+runs with the media profile `private-personal` (`src/content/media-holds.ts`, `server/media-profile.ts`); the server
+honours it only while Access is configured. bibleever.com runs with the default profile, `public`, and **every hold
+above still applies there**.
+
+| Held item | On the owner-only install | Why |
+|---|---|---|
+| Fish free model, official voice Adrian: Exodus 21–23, 25–31, 35–39 and Proverbs 10–29 (35 chapters) | **Plays** | free-plan output is described as personal, non-commercial use; the voice is one of Fish's own |
+| Bible Cinema 1 Samuel 3, 5, 29, 2 Samuel 5, Genesis 14, Esther 5 | **Plays, with attribution** | their only restricted part is the two free-plan ElevenLabs sounds (non-commercial, attribution required); the player shows the credit |
+| Fish free model, community voice "Bible Story Teller": 1 Samuel 1–31, 2 Samuel 1–24, Daniel 1–2, 4–12 (66 chapters) | Held | the community voice's licence is unknown |
+| The four teachings read by the community voice "calm storyteller male" | Held | as above |
+| The Big Picture trailers | Held | the feature is off; Daniel's has free-plan lines |
+
+Nothing on that install is public: no public media addresses, no sharing outside the owner's Access policy, and no
+download button for recordings. The files themselves are unchanged and stay in Storage on both deployments.
+
 ## How to release a held item
 Confirm its rights (for the Fish free model: Fish's current terms for public use, and the community voice's licence), or remake it on a paid plan, record the date and the terms version in this file, then remove its ids from `src/content/media-holds.ts`. Re-recording a held chapter with Drama 3 on paid API credit is the alternative; it costs money, so it needs the owner's approval.
 

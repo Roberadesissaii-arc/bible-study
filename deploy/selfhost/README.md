@@ -83,14 +83,21 @@ The install's own Storage holds a copy of the release's media (Scripture Audio, 
 clips; about 2.9 GB), loaded once from the owner's PC on 4 Dec 2026. Plan-lesson narration ships inside the release
 (`dist/plan-audio`). To load more: put `media/<path>` and `types.json` (path → content type) in a folder under
 `incoming/`, then run `media-load.mjs` as its header shows. It goes through the Storage API (each file gets its database
-row and content type) and replaces files that are already there. Held recordings (`src/content/media-holds.ts`) stay
-held: the app answers 404 for them whatever Storage holds.
+row and content type) and replaces files that are already there.
+
+**Media profile.** This install runs with `MEDIA_PROFILE=private-personal` (in `docker-compose.yml`, and in the bundle
+build in `selfhost-bundle.yml`): for the owner's personal, non-commercial listening it also plays the held recordings
+whose licences allow that (the Fish free-model chapters read by Fish's official voice Adrian, and six Cinema episodes
+with two free-plan ElevenLabs sounds, which show their credit). The server ignores the setting unless Cloudflare Access
+is configured. Recordings read by Fish community voices, and the trailers, stay held: the app answers 404 for them
+whatever Storage holds. The reasons are in `docs/legal/MEDIA_RIGHTS_REVIEW.md`. bibleever.com never sets it.
 
 ## Backups
 
 - **Nightly, 03:30 server time** (the user crontab): `backup.sh` writes `base.tar.gz` (a physical copy of the database),
   `postgres.dump` (logical, checked with `pg_restore --list`), `roles.sql`, `storage.tar` (with the extended attributes
-  Storage keeps each file's content type in), `env` and `SHA256SUMS`. It keeps 14 and warns in the log when the SSD or
+  Storage keeps each file's content type in), `release.tar.gz` (the live app release, named in `release`), `env` and
+  `SHA256SUMS`. It keeps 14 and warns in the log when the SSD or
   the microSD card passes 85 %.
 - **Off the server:** `pull-backup.ps1` on the PC copies new backups to `E:\bibleever-selfhost\backups`, checks every
   checksum and keeps 7 (each backup is about 3 GB once the media are loaded). It uses a backup-only key that can run nothing but `backup-serve.sh` (list and get), from the
@@ -112,7 +119,8 @@ held: the app answers 404 for them whatever Storage holds.
 1. Fresh Ubuntu + Docker; mount the new SSD at `/mnt/backup`; create `/mnt/backup/bibleever` owned by the Docker user.
 2. Copy this folder to `/opt/docker/bibleever` and put the backup's `env` there as `.env` (mode 600): same keys, so
    sessions and the tunnel keep working.
-3. Pull the images (`sh pull-guarded.sh`), install the release (`release.sh`).
+3. Pull the images (`sh pull-guarded.sh`). Unpack the backup's `release.tar.gz` into `/mnt/backup/bibleever/releases/`
+   and point `releases/current` at it (it is already filled in for this install), or install a new bundle with `release.sh`.
 4. Database: unpack `base.tar.gz` into `/mnt/backup/bibleever/db/data` as the container's `postgres` user
    (`restore-test.sh` shows the exact commands), mode 700. Media: `tar --xattrs --xattrs-include='user.*' -xf storage.tar
    -C /mnt/backup/bibleever`.

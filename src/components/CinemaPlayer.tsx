@@ -10,6 +10,7 @@ import { NameLink } from "./NameLink";
 import { ViewSwitch } from "./ViewSwitch";
 import { portraitOf, voiceEntry } from "@/content/cast";
 import { chapterImage } from "@/content/chapter-images";
+import { CREDITS } from "@/content/media-holds";
 import type { CinemaManifest, Episode } from "@/content/cinema/types";
 import { stopSpeaking } from "@/lib/speech";
 import { getBook } from "@/lib/refs";
@@ -190,6 +191,7 @@ function CinemaPlayer({ source, ep, art, ch, root, next }: { source: Source; ep:
         {/* a trailer has no spoken notice: the label above stays visible, with where to go next */}
         {trailer ? <p className="cinema-next">Experience {bookName} in Scripture Audio and Bible Cinema.</p> : <p className="sr-only">{m.disclaimer}</p>}
         {source.label && <p className="cinema-preview">{source.label}</p>}
+        {CREDITS[ep.id] && <p className="cinema-credit">{CREDITS[ep.id]}</p>}
       </div>
 
       <div className="drama-main">

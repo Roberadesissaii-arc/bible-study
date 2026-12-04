@@ -286,6 +286,9 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN}
       ACCESS_AUD: ${ACCESS_AUD}
+      # owner-only install: also plays the recordings licensed for personal, non-commercial use
+      # (src/content/media-holds.ts); the server honours it only while Access is configured above
+      MEDIA_PROFILE: private-personal
       # paid providers stay off unless set in .env (empty budget = off, server/budget.ts)
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_DAILY_TOKENS: ${DEEPSEEK_DAILY_TOKENS:-}

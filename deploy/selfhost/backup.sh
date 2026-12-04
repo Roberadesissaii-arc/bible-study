@@ -4,6 +4,7 @@
 #   postgres.dump  a logical dump of every schema (auth and storage included), checked with pg_restore --list
 #   roles.sql      the roles, without passwords
 #   storage.tar    the Storage files, with the extended attributes Storage keeps their content type in
+#   release.tar.gz the live app release (releases/current, named in `release`), so a restore brings back exactly what ran
 #   env            this install's .env (secrets; mode 600), so a restore keeps the same keys and sessions
 #   docker-compose.yml and SHA256SUMS
 # Keeps the newest $KEEP. This copy is on the same SSD as the data: pull-backup.ps1 on the owner's PC copies each one off.
@@ -20,10 +21,13 @@ docker exec bibleever-db pg_dumpall -U supabase_admin --roles-only --no-role-pas
 docker exec bibleever-db pg_dump -U supabase_admin -d postgres -Fc -Z 6 > "$OUT/postgres.dump"
 docker exec -i bibleever-db pg_restore --list < "$OUT/postgres.dump" > "$OUT/postgres.list"
 tar --xattrs --xattrs-include='user.*' -C "$DATA_ROOT" -cf "$OUT/storage.tar" storage
+REL=$(readlink -f "$DATA_ROOT/releases/current")
+basename "$REL" > "$OUT/release"
+tar -C "$(dirname "$REL")" -czf "$OUT/release.tar.gz" "$(basename "$REL")"
 cp "$HERE/.env" "$OUT/env"
 cp "$HERE/docker-compose.yml" "$OUT/"
-( cd "$OUT" && sha256sum base.tar.gz roles.sql postgres.dump storage.tar env docker-compose.yml > SHA256SUMS )
-echo "$(date -u +%FT%TZ) backup ok: $OUT $(du -sh "$OUT" | cut -f1), $(grep -c ' TABLE DATA ' "$OUT/postgres.list") tables"
+( cd "$OUT" && sha256sum base.tar.gz roles.sql postgres.dump storage.tar release release.tar.gz env docker-compose.yml > SHA256SUMS )
+echo "$(date -u +%FT%TZ) backup ok: $OUT $(du -sh "$OUT" | cut -f1), $(grep -c ' TABLE DATA ' "$OUT/postgres.list") tables, release $(cat "$OUT/release")"
 ls -1d "$DATA_ROOT"/backups/20*/ | sort | head -n -"$KEEP" | xargs -r rm -rf
 # disk alert: say it loudly when the SSD or the microSD card passes 85 %
 for m in "$DATA_ROOT" /var/lib/docker; do
