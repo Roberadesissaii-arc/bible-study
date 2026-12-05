@@ -98,6 +98,8 @@ The expected results are:
 
 **Timing note (fixed 26 Nov 2026):** the Reader's selection is read from the URL, and react-router 7 applies navigation in a React transition. After a click the URL changes at once, but the action-bar label (`sel-label`) updates 10–25 ms later. The e2e range step used to read the label straight after the Shift-click, so it failed 3 checks on the second computer. It now waits for the label (`scripts/e2e.mjs`). Any new e2e step that reads the selection must wait for the DOM the same way, not just for the URL. The John 3:16 search step had the same race (the chapter text loads separately), and it now waits for the verse text too.
 
+**Practice is dealt at random (fixed 5 Dec 2026):** a Practice round mixes every question type, so the e2e practice step failed whenever the round opened on a Sequence or Match question. It now deals new rounds (`.q-new`) until a multiple-choice question shows.
+
 On the second computer `npm run e2e` can't launch Edge by itself, so start headless Edge first (README, Testing).
 
 The e2e run refreshes `docs/screenshots/*`, which is expected, so commit them.

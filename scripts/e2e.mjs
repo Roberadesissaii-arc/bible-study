@@ -223,6 +223,8 @@ try {
   const tl = await page.$$eval(".tl-detail a.btn", (a) => a.map((x) => x.getAttribute("href")));
   check("timeline entry links to the chapter and its source story", tl.length === 2 && tl[0].startsWith("/read/hebrews/11") && tl[1].startsWith("/read/genesis"), tl.join(", "));
   await page.goto(BASE + "/practice", { waitUntil: "networkidle0" });
+  // a round is dealt at random from every question type: deal new rounds until it opens on a multiple-choice one
+  for (let n = 0; n < 40 && !(await page.$('input[type="radio"]')); n++) { await page.click(".q-new"); await new Promise((r) => setTimeout(r, 60)); }
   await page.click('input[type="radio"]');
   await clickByText("button", "Check answer");
   await page.waitForSelector(".q-feedback");

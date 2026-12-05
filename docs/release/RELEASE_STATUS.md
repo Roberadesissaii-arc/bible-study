@@ -8,9 +8,11 @@
   - the owner decisions and settings in Gate 2 (legal drafts, media rights, email for real people, monitoring);
   - staging leftovers (Gate 3): notifications on a real phone;
   - **Supabase storage quota:** the organization is over its Storage Size quota; Supabase says projects will be restricted from **2 Jan 2027** if it stays over. To be resolved separately before then;
-  - production Auto-Deploy is "After CI Checks Pass", not Off (see Gate 4);
+  - production Auto-Deploy was turned Off on 4 Dec 2026 (`render.yaml` `autoDeployTrigger: "off"`), so a push to `master` deploys nothing; production changes only with a manual deploy;
   - production email: custom SMTP isn't set up, so Supabase's built-in sender reaches only the project's team (enough while the site is owner-only);
   - one performance target isn't met.
+**Check before the next release (5 Dec 2026), on `master` after merging `integration/staging` and `selfhost/arcellite`:** tsc and eslint clean; 900/900 unit tests; both builds; server smoke 48/48; process safety 16/16; e2e 52/52; `npm audit --omit=dev` 0 vulnerabilities (one low, dev-only: `minimatch`). Production database (read-only dry run, `db-migrate.mjs --expect <ref> --dry`): all 16 migrations applied, none pending (`20261209000000_teaching_views` was applied on 5 Dec). Render: both services were suspended by the owner on 3 Dec 2026; resuming and deploying is the owner's step. New on this release: teachings that open on a schedule, with a notification from the production server when one opens (it needs `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `VITE_VAPID_PUBLIC_KEY` on the host; not tried with a real phone).
+
 - **Not claimed:** "100 % secure" or "production ready".
 - **The detailed security audit is private.** The per-finding notes and the remediation and hardening reports are kept by the owner outside this public repository.
 
