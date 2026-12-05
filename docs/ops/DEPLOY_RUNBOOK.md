@@ -58,6 +58,16 @@ Neither clash loses data. So:
 | A budget is spent too fast | Lower `DEEPSEEK_DAILY_TOKENS` (or set 0). It applies at once to new requests; no redeploy is needed. |
 | Audio and pictures | Not touched by deploys. A Cinema episode's live version is the `published.json` pointer in Storage; older versions were deleted on 30 Nov 2026, so an older episode can only be rebuilt by remix from the local asset cache. |
 
+### Recovery that keeps new data (the post-launch Phase 2 release)
+
+Never restore a backup over production to undo a release: that throws away everything people saved since the backup. Go forward instead, from the smallest step:
+
+1. **Code only.** Render → Deploys → the previous live deploy → **Rollback**. The older client works with both migrations in place (tested with old and new tabs open together): it ignores `sync_tombstones` and the two new `published_teachings` columns, and a refused view count is ignored. Notes, plans, practice and reading saved meanwhile stay, because they are ordinary rows.
+2. **A migration misbehaves.** Run only its file in `supabase/rollback/`. `20261212`'s rollback keeps every view count and only drops the availability columns. `20261213`'s drops the deletion records, never the notes, highlights, bookmarks or studies themselves; the new client then stops writing records (it checks for the missing table) and deletes the way it did before.
+3. **Data was damaged.** Take a fresh export first, then restore the pre-release export into an **isolated** database (the owner's private rehearsal script does this) and copy back only the rows that need repairing. Rows created after the release are never overwritten.
+
+Take a fresh export just before applying the migrations, so step 3 has a copy from that moment.
+
 ## 4. Watching it
 
 - **Render logs** are JSON lines (`server/log.ts`). Set up Render log alerts, or forward them, for:
