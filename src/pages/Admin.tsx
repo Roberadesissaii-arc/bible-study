@@ -1,9 +1,9 @@
 // The owner's usage dashboard (/admin): accounts, guests, daily use of the AI guide, voices and pictures, the most used
 // parts of the app, every account with its plan and use, and the plans' daily limits. Admins only: the database
 // functions behind it refuse anyone whose profile role is not 'admin'.
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { Activity, Bookmark, Headphones, Image as ImageIcon, MessageSquare, RefreshCw, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAccount } from "@/lib/account";
 import { toast } from "@/components/Toast";
@@ -16,6 +16,28 @@ interface PlanRow { id: string; name: string; guide_daily: number; voice_chars_d
 const fmt = (n: number) => Number(n ?? 0).toLocaleString();
 const mins = (c: number) => `${Math.round(Number(c ?? 0) / 1000)} min`;
 const when = (s: string) => new Date(s).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** "Fri 5 Dec" for a UTC day (YYYY-MM-DD); with `long`, "Friday 5 December" */
+const dayName = (day: string, long = false) => new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", timeZone: "UTC" });
+/** "just now", "5 min ago", "3 h ago", "2 d ago", then the date */
+function ago(s: string) {
+  const m = Math.round((Date.now() - new Date(s).getTime()) / 60000);
+  return m < 2 ? "just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : m < 14 * 1440 ? `${Math.round(m / 1440)} d ago` : when(s);
+}
+
+function Stat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub: string }) {
+  return <div className="adm-stat"><span className="adm-stat-ic" aria-hidden>{icon}</span><span className="adm-stat-l">{label}</span><b>{value}</b><small>{sub}</small></div>;
+}
+
+/** a ranked list with a bar behind each row, scaled to the largest */
+function Rank({ rows, max, empty, events }: { rows: { k: string; label: string; n: number }[]; max: number; empty: string; events?: boolean }) {
+  if (!rows.length) return <p className="adm-empty">{empty}</p>;
+  return (
+    <ol className={`adm-rank${events ? " is-events" : ""}`}>{rows.map((r, i) => (
+      <li key={r.k}><span className="adm-rank-bar" style={{ width: `${(r.n / max) * 100}%` }} aria-hidden /><span className="adm-rank-i">{i + 1}</span><span className="adm-rank-l">{r.label}</span><b>{fmt(r.n)}</b></li>
+    ))}</ol>
+  );
+}
 
 export default function Admin() {
   const acc = useAccount();
@@ -56,73 +78,108 @@ export default function Admin() {
   const shown = people.filter((p) => showGuests || !p.guest);
   const maxDay = Math.max(1, ...totals.days.map((d) => Number(d.guide)));
 
+  const byDay = new Map(totals.days.map((d) => [d.day, d]));
+  const last14 = Array.from({ length: 14 }, (_, i) => { const day = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return { day, d: byDay.get(day) }; });
+  const maxEvent = Math.max(1, ...totals.events.map((e) => Number(e.n)));
+  const maxPage = Math.max(1, ...totals.pages.map((e) => Number(e.n)));
+  const accountsN = people.filter((p) => !p.guest).length;
+
   return (
     <div className="page admin">
-      <div className="page-title">
-        <div><Link to="/" className="tiny-link"><ArrowLeft size={13} /> Home</Link><h1>Usage <span className="serif">who uses what</span></h1><p className="muted">Accounts, limits and the AI, voice and picture use behind your bills.</p></div>
-        <button className="btn" onClick={() => void load()} disabled={busy}><RefreshCw size={15} className={busy ? "nr-spin" : ""} /> Refresh</button>
-      </div>
+      <header className="page-title adm-head">
+        <div><h1>Usage <span className="serif">who uses what</span></h1><p className="sub">Accounts, limits and the AI, voice and picture use behind your bills.</p></div>
+        <div className="adm-head-act">
+          <Link className="btn" to="/check"><Activity size={15} /> System check</Link>
+          <button className="btn" onClick={() => void load()} disabled={busy}><RefreshCw size={15} className={busy ? "nr-spin" : ""} /> Refresh</button>
+        </div>
+      </header>
 
-      <div className="adm-cards">
-        <div className="adm-card"><span>Accounts</span><b>{fmt(totals.accounts)}</b><small>{fmt(totals.guests)} guests</small></div>
-        <div className="adm-card"><span>Study Guide today</span><b>{fmt(today?.guide ?? 0)}</b><small>messages · {fmt(today?.people ?? 0)} people</small></div>
-        <div className="adm-card"><span>Listening today</span><b>{mins(today?.voice_chars ?? 0)}</b><small>{fmt(today?.voice_chars ?? 0)} characters</small></div>
-        <div className="adm-card"><span>Pictures today</span><b>{fmt(today?.pictures ?? 0)}</b><small>painted</small></div>
-      </div>
-
-      <div className="adm-grid">
-        <section className="card pad">
-          <h2 className="card-h-sm">Last 14 days</h2>
-          {totals.days.length === 0 ? <p className="muted">No AI, voice or picture use yet.</p> : (
-            <table className="adm-table">
-              <thead><tr><th>Day</th><th>People</th><th>Guide</th><th>Listening</th><th>Pictures</th></tr></thead>
-              <tbody>{totals.days.map((d) => (
-                <tr key={d.day}><td>{d.day}</td><td>{fmt(d.people)}</td><td><span className="adm-bar"><i style={{ width: `${(Number(d.guide) / maxDay) * 100}%` }} /></span>{fmt(d.guide)}</td><td>{mins(d.voice_chars)}</td><td>{fmt(d.pictures)}</td></tr>
-              ))}</tbody>
-            </table>
-          )}
-        </section>
-        <section className="card pad">
-          <h2 className="card-h-sm">What people use (14 days)</h2>
-          <ul className="adm-list">{totals.events.map((e) => <li key={e.name}><span>{e.name.replace(/_/g, " ")}</span><b>{fmt(e.n)}</b></li>)}</ul>
-          <h2 className="card-h-sm" style={{ marginTop: 16 }}>Most visited pages</h2>
-          <ul className="adm-list">{totals.pages.map((e) => <li key={e.page}><span>{e.page}</span><b>{fmt(e.n)}</b></li>)}</ul>
-        </section>
-      </div>
-
-      <section className="card pad">
-        <div className="row-between"><h2 className="card-h-sm">People (use in the last 7 days)</h2><label className="tiny"><input type="checkbox" checked={showGuests} onChange={(e) => setShowGuests(e.target.checked)} /> Show guests</label></div>
-        <div className="adm-scroll">
-          <table className="adm-table">
-            <thead><tr><th>Account</th><th>Plan</th><th>Guide</th><th>Listening</th><th>Pictures</th><th>Saved items</th><th>Last seen</th></tr></thead>
-            <tbody>{shown.map((p) => (
-              <tr key={p.id}>
-                <td>{p.guest ? <span className="muted">Guest {p.id.slice(0, 6)}</span> : p.email}{p.role === "admin" && <span className="adm-badge">admin</span>}</td>
-                <td>{p.guest ? "—" : <Select label="Plan" size="sm" value={p.plan} onChange={(v) => void setPlan(p.id, v)} options={plans.filter((x) => x.id !== "guest").map((x) => ({ value: x.id, label: x.name }))} />}</td>
-                <td>{fmt(p.guide)}</td><td>{mins(p.voice_chars)}</td><td>{fmt(p.pictures)}</td><td>{fmt(p.items)}</td><td>{when(p.last_seen)}</td>
-              </tr>
-            ))}</tbody>
-          </table>
+      <section className="adm-hero" aria-label="Today">
+        <div className="adm-hero-top">
+          <span className="adm-eyebrow">Today · {dayName(today?.day ?? new Date().toISOString().slice(0, 10), true)}</span>
+          <span className="adm-live"><i aria-hidden /> {fmt(today?.people ?? 0)} {Number(today?.people ?? 0) === 1 ? "person" : "people"} used the AI, voices or pictures</span>
+        </div>
+        <div className="adm-stats">
+          <Stat icon={<Users size={18} />} label="Accounts" value={fmt(totals.accounts)} sub={`${fmt(totals.guests)} guests`} />
+          <Stat icon={<MessageSquare size={18} />} label="Study Guide" value={fmt(today?.guide ?? 0)} sub="messages today" />
+          <Stat icon={<Headphones size={18} />} label="Listening" value={mins(today?.voice_chars ?? 0)} sub={`${fmt(today?.voice_chars ?? 0)} characters`} />
+          <Stat icon={<ImageIcon size={18} />} label="Pictures" value={fmt(today?.pictures ?? 0)} sub="painted today" />
         </div>
       </section>
 
-      <section className="card pad">
-        <h2 className="card-h-sm">Plans · daily limits</h2>
-        <p className="tiny" style={{ marginTop: 2 }}>Change a number and save; everyone on that plan gets the new limit within a minute. Per-minute bursts: {plans.filter((p) => p.id !== "guest").map((p) => `${p.name} ${p.guide_per_minute}/${p.voice_per_minute}/${p.pictures_per_minute}`).join(" · ")} (guide/voice/pictures).</p>
-        <div className="adm-scroll">
-          <table className="adm-table">
-            <thead><tr><th>Plan</th><th>Guide messages</th><th>Listening (characters)</th><th>Pictures</th><th /></tr></thead>
-            <tbody>{plans.filter((p) => p.id !== "guest").map((p) => (
-              <tr key={p.id}>
-                <td><b>{p.name}</b></td>
-                {(["guide_daily", "voice_chars_daily", "pictures_daily"] as const).map((k) => (
-                  <td key={k}><input className="field adm-num" type="number" min={0} value={p[k]} onChange={(e) => setPlans((all) => all.map((x) => (x.id === p.id ? { ...x, [k]: Number(e.target.value) } : x)))} aria-label={`${p.name} ${k}`} /></td>
-                ))}
-                <td><button className="btn sm" onClick={() => void savePlan(plans.find((x) => x.id === p.id) ?? p)}>Save</button></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
+      <div className="adm-grid">
+        <section className="adm-card">
+          <header className="adm-card-h"><h2>Last 14 <span className="serif">days</span></h2><small>Study Guide messages a day</small></header>
+          <div className="adm-chart" role="img" aria-label={`Study Guide messages over the last 14 days: ${last14.map((x) => Number(x.d?.guide ?? 0)).join(", ")}`}>
+            {last14.map(({ day, d }, i) => (
+              <div key={day} className={`adm-col${i === 13 ? " is-today" : ""}`} title={`${dayName(day)} · ${fmt(d?.guide ?? 0)} messages`}>
+                <span className="adm-col-bar"><i style={{ height: `${(Number(d?.guide ?? 0) / maxDay) * 100}%` }} /></span>
+                <span className="adm-col-d">{Number(day.slice(8))}</span>
+              </div>
+            ))}
+          </div>
+          {totals.days.length === 0 ? <p className="adm-empty">No AI, voice or picture use yet.</p> : (
+            <ul className="adm-days">{totals.days.map((d) => (
+              <li key={d.day}>
+                <span className="adm-date"><b>{dayName(d.day)}</b><small>{fmt(d.people)} {Number(d.people) === 1 ? "person" : "people"}</small></span>
+                <span className="adm-mini">
+                  <span title="Study Guide messages"><MessageSquare size={13} aria-label="Study Guide" /> {fmt(d.guide)}</span>
+                  <span title="Listening"><Headphones size={13} aria-label="Listening" /> {mins(d.voice_chars)}</span>
+                  <span title="Pictures"><ImageIcon size={13} aria-label="Pictures" /> {fmt(d.pictures)}</span>
+                </span>
+              </li>
+            ))}</ul>
+          )}
+        </section>
+
+        <section className="adm-card">
+          <header className="adm-card-h"><h2>What people <span className="serif">use</span></h2><small>Last 14 days</small></header>
+          <Rank rows={totals.events.map((e) => ({ k: e.name, label: e.name.replace(/_/g, " "), n: Number(e.n) }))} max={maxEvent} empty="Nothing recorded yet." events />
+          <header className="adm-card-h adm-card-h2"><h2>Most visited <span className="serif">pages</span></h2></header>
+          <Rank rows={totals.pages.map((e) => ({ k: e.page, label: e.page, n: Number(e.n) }))} max={maxPage} empty="No page views yet." />
+        </section>
+      </div>
+
+      <section className="adm-card">
+        <header className="adm-card-h adm-card-hrow">
+          <div><h2>People <span className="serif">this week</span></h2><small>Use in the last 7 days · change a plan from the menu</small></div>
+          <div className="pl-seg adm-seg" role="radiogroup" aria-label="Who to show">
+            <button role="radio" aria-checked={!showGuests} onClick={() => setShowGuests(false)}>Accounts <b>{accountsN}</b></button>
+            <button role="radio" aria-checked={showGuests} onClick={() => setShowGuests(true)}>Everyone <b>{people.length}</b></button>
+          </div>
+        </header>
+        {shown.length === 0 ? <p className="adm-empty">No one yet.</p> : (
+          <ul className="adm-people">{shown.map((p) => (
+            <li key={p.id} className="adm-person">
+              <span className={`adm-avatar${p.role === "admin" ? " is-admin" : ""}${p.guest ? " is-guest" : ""}`} aria-hidden>{p.guest ? "G" : (p.email ?? "?").charAt(0).toUpperCase()}</span>
+              <span className="adm-who">
+                <b>{p.guest ? `Guest ${p.id.slice(0, 6)}` : p.email}</b>
+                <small>{p.role === "admin" && <span className="adm-badge">Admin</span>}Last seen {ago(p.last_seen)}</small>
+              </span>
+              <span className="adm-chips">
+                <span title="Study Guide messages"><MessageSquare size={13} aria-hidden /> {fmt(p.guide)}<em> guide</em></span>
+                <span title="Listening"><Headphones size={13} aria-hidden /> {mins(p.voice_chars)}</span>
+                <span title="Pictures"><ImageIcon size={13} aria-hidden /> {fmt(p.pictures)}<em> pictures</em></span>
+                <span title="Saved notes, highlights, bookmarks and studies"><Bookmark size={13} aria-hidden /> {fmt(p.items)}<em> saved</em></span>
+              </span>
+              <span className="adm-plan">{p.guest ? <span className="adm-guest">Guest</span> : <Select label="Plan" size="sm" value={p.plan} onChange={(v) => void setPlan(p.id, v)} options={plans.filter((x) => x.id !== "guest").map((x) => ({ value: x.id, label: x.name }))} align="end" />}</span>
+            </li>
+          ))}</ul>
+        )}
+      </section>
+
+      <section className="adm-card">
+        <header className="adm-card-h"><h2>Plans · <span className="serif">daily limits</span></h2><small>Change a number and save; everyone on that plan gets the new limit within a minute.</small></header>
+        <div className="adm-plans">{plans.filter((p) => p.id !== "guest").map((p) => (
+          <div key={p.id} className="adm-plan-card">
+            <div className="adm-plan-h"><b>{p.name}</b><small title="Most per minute: guide / voice / pictures">{p.guide_per_minute}/{p.voice_per_minute}/{p.pictures_per_minute} a minute</small></div>
+            {([["guide_daily", "Study Guide messages"], ["voice_chars_daily", "Listening (characters)"], ["pictures_daily", "Pictures"]] as const).map(([k, label]) => (
+              <label key={k} className="adm-field"><span>{label}</span>
+                <input className="field adm-num" type="number" min={0} inputMode="numeric" value={p[k]} onChange={(e) => setPlans((all) => all.map((x) => (x.id === p.id ? { ...x, [k]: Number(e.target.value) } : x)))} /></label>
+            ))}
+            <button className="btn primary adm-save" onClick={() => void savePlan(plans.find((x) => x.id === p.id) ?? p)}>Save {p.name}</button>
+          </div>
+        ))}</div>
       </section>
     </div>
   );

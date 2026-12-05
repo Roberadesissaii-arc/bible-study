@@ -3,7 +3,7 @@
 // account or signing in.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, ChevronUp, Cloud, CloudOff, LogOut, RefreshCw, User } from "lucide-react";
+import { Activity, BarChart3, ChevronUp, Cloud, CloudOff, LogOut, RefreshCw, User } from "lucide-react";
 import { signOut, useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
 import { resetAllStores } from "@/lib/store";
@@ -69,6 +69,7 @@ export function AccountMenu({ where, onDone }: { where: "rail" | "drawer"; onDon
             </div>
           )}
           {usage?.role === "admin" && <Link role="menuitem" className="menu-item" to="/admin" onClick={done}><span><BarChart3 size={14} style={{ verticalAlign: -2 }} /> Usage dashboard</span></Link>}
+          {usage?.role === "admin" && <Link role="menuitem" className="menu-item" to="/check" onClick={done}><span><Activity size={14} style={{ verticalAlign: -2 }} /> System check</span></Link>}
           <button role="menuitem" className="menu-item" onClick={out}><span><LogOut size={14} style={{ verticalAlign: -2 }} /> Sign out</span></button>
         </>
       ) : (

@@ -135,8 +135,9 @@ export default function Profile() {
           )}
 
           {signedIn && usage?.role === "admin" && (
-            <Group title="DEVICE">
+            <Group title="ADMIN" note="Only you see these: you're the site's admin.">
               <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device, and see how many have installed it" to="/check" />
+              <Row icon={<BarChart3 size={18} />} title="Usage dashboard" sub="Who uses what: accounts, the Study Guide, listening, pictures, plans" to="/admin" />
             </Group>
           )}
 
@@ -144,7 +145,6 @@ export default function Profile() {
 
           {!local && (
             <Group title="ACCOUNT">
-              {signedIn && usage?.role === "admin" && <Row icon={<BarChart3 size={18} />} title="Usage dashboard" to="/admin" />}
               {signedIn && <Row icon={<LogOut size={18} />} title="Sign out" sub="This device starts fresh as a guest" onClick={() => void out()} />}
               <DeleteAccount guest={!signedIn} />
             </Group>
