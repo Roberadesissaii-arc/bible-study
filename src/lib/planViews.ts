@@ -12,7 +12,8 @@ export function formatViews(n: number): string {
   return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
 }
 
-async function whenUid(): Promise<string | null> {
+/** the signed-in (or guest) account id, waiting up to 8 s for a first sign-in to finish */
+export async function whenUid(): Promise<string | null> {
   if (!supabase) return null;
   const now = getAccount();
   if (now.uid) return now.uid;

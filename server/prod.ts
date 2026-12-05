@@ -10,12 +10,15 @@
 //   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN   per-minute burst limits shared by every instance
 //   SITE_URL                             the public address (robots.txt and sitemap.xml)
 //   ACCESS_TEAM_DOMAIN, ACCESS_AUD       private access through Cloudflare Access (server/access.ts)
+//   VITE_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT   notifications: the System check test and "New teaching"
+//                                        when a scheduled teaching opens (server/teaching-announce.ts)
 import { createServer } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { apiHandler } from "./guide-api";
 import { setRuntime } from "./runtime";
 import { supabaseRuntime } from "./supabase-runtime";
+import { startTeachingAnnouncer } from "./teaching-announce";
 import { makeCounter, setCounter } from "./redis";
 import { securityHeaders } from "./http";
 import { serveStatic } from "./static";
@@ -123,4 +126,8 @@ server.on("error", (e: NodeJS.ErrnoException) => {
   log("error", "listen_failed", { fatal: true, code: e.code ?? "unknown", port: Number(env.PORT ?? 3000) });
   process.exit(1);
 });
-server.listen(Number(env.PORT ?? 3000), () => log("info", "listening", { port: Number(env.PORT ?? 3000) }));
+server.listen(Number(env.PORT ?? 3000), () => {
+  log("info", "listening", { port: Number(env.PORT ?? 3000) });
+  // a notification to "New teachings" devices when a scheduled teaching opens (needs storage, so only when hosted)
+  if (env.SUPABASE_URL && secret) startTeachingAnnouncer(env);
+});

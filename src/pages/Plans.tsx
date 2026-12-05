@@ -5,6 +5,7 @@ import { coverSrc } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
 import { TEACHINGS } from "@/content/teachings";
+import { isTeachingOpen } from "@/content/teaching-schedule";
 import planLessons from "@/content/plan-lessons.json";
 import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
@@ -96,7 +97,7 @@ export function PlansIndex() {
   const filtered = cat !== "all" || filter !== "all";
   const v = VIEWS.find((x) => x.id === view)!;
   const sub = view === "plans" ? `${PLANS.length} guided plans · ${totalSessions} sessions · ${doneSessions} finished · ask the Study Guide to make one for you`
-    : view === "teachings" ? (TEACHINGS.length ? `${TEACHINGS.length} short teachings on a passage, a few minutes each · each says who reads it and is labelled as teaching, not Scripture` : "Short teachings on a passage or a theme, to listen to. Coming soon.") : "Longer conversations about the Bible, in episodes. Coming soon.";
+    : view === "teachings" ? (TEACHINGS.length ? `${TEACHINGS.filter((t) => isTeachingOpen(t.id)).length} short teachings on a passage, a few minutes each · each says who reads it and is labelled as teaching, not Scripture` : "Short teachings on a passage or a theme, to listen to. Coming soon.") : "Longer conversations about the Bible, in episodes. Coming soon.";
   return (
     <div className="page">
       <div className="page-title pl-head">

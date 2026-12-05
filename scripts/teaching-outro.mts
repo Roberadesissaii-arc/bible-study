@@ -31,7 +31,7 @@ execFileSync("ffmpeg", ["-v", "error", "-y", "-i", pre, "-i", "public/sounds/scr
   `[v][b]amix=inputs=2:normalize=0:duration=first[o]`, "-map", "[o]", mixed]);
 const m = JSON.parse(/\{[\s\S]*\}/.exec(spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", mixed, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { encoding: "utf8" }).stderr)![0]) as Record<string, string>;
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", mixed, "-af", `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "192k", cur]);
-const stats = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", cur, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr.split("Summary:").pop() ?? "";
+const stats = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", cur, "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], { encoding: "utf8" }).stderr.split("Summary:").pop() ?? "";
 const num = (re: RegExp) => Number(re.exec(stats)?.[1]);
 const seconds = Math.round(Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", cur]).toString()) * 10) / 10;
 const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", cur, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], { maxBuffer: 1 << 28 });

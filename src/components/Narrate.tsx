@@ -73,7 +73,7 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
 }
 export function seekTo(t: number) { if (audio && Number.isFinite(t)) audio.currentTime = Math.max(0, t); }
 /** Play a prepared recording through the same player as the plan intro and guide. */
-async function narrateRecording(id: string, src: string, seconds: number, now?: Omit<NowPlaying, "path">) {
+export async function narrateRecording(id: string, src: string, seconds: number, now?: Omit<NowPlaying, "path">) {
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "loading") return;
@@ -91,6 +91,8 @@ async function narrateRecording(id: string, src: string, seconds: number, now?: 
     toast("Couldn’t play this teaching. Try again.");
   }
 }
+/** a player for this narration is on the page, so the "now playing" bar leaves it to that player */
+export const useNarrationOnScreen = (id: string) => useEffect(() => mount(id), [id]);
 /** bar heights for the sound-wave strip (fixed, so it looks the same every time) */
 const WAVE = [38, 62, 48, 80, 56, 92, 70, 44, 66, 86, 52, 74, 40, 60, 90, 58, 72, 46, 82, 64, 50, 78, 42, 68, 88, 54, 36, 62];
 export function stopNarration(id?: string) {
@@ -99,7 +101,7 @@ export function stopNarration(id?: string) {
   set({ id: null, status: "idle", t: 0, now: null });
 }
 
-const useNarration = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => st, () => st);
+export const useNarration = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => st, () => st);
 const mmss = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 
 /**

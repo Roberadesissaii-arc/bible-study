@@ -7,6 +7,7 @@ import type { Ref } from "@/lib/refs";
 import { R } from "@/lib/refs";
 import TEXT from "./teachings-text.json";
 import { HELD_TEACHINGS } from "./media-holds";
+import { TEACHING_OPENS } from "./teaching-schedule";
 
 /** a teaching's text as read, without Gemini's inline vocal tags (<short pause>, <breath>…) */
 const textOf = (id: string): string[] => ((TEXT as Record<string, (string | { text: string })[]>)[id] ?? [])
@@ -205,13 +206,53 @@ const ALL_TEACHINGS: Teaching[] = [
     refs: [R("Proverbs 7:1-27"), R("Luke 15:11-32"), R("Proverbs 4:5-7"), R("Hebrews 11:24-26")],
     speakers: [{ name: "Robera", role: "Teacher" }],
     production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
-    audio: "teachings/the-pleasure-and-the-price.mp3", seconds: 485.1, image: "/teachings/the-pleasure-and-the-price.webp", published: "2026-12-01T16:05:00Z",
+    audio: "teachings/the-pleasure-and-the-price.mp3", seconds: 485.1, image: "/teachings/the-pleasure-and-the-price.webp", published: TEACHING_OPENS["the-pleasure-and-the-price"],
     notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
     peaks: [0.92, 0.76, 0.73, 0.72, 0.86, 0.81, 0.82, 0.73, 0.77, 0.64, 0.79, 0.92, 0.64, 0.85, 0.88, 0.8, 0.68, 0.56, 0.4, 0.5, 0.67, 0.66, 0.58, 0.62, 0.67, 0.48, 0.46, 0.54, 0.47, 0.55, 0.76, 0.62, 0.68, 0.94, 1, 0.73, 0.54, 0.54, 0.66, 0.52, 0.65, 0.78, 0.95, 0.49, 0.7, 0.77, 0.84, 0.91, 0.7, 0.91, 0.53, 0.61, 0.68, 0.65, 0.96, 0.83, 0.42, 0.75, 0.94, 0.25],
     text: textOf("the-pleasure-and-the-price"),
   },
+  {
+    kind: "teaching", id: "while-it-is-still-day", title: "While It Is Still Day", level: "All levels",
+    subtitle: "Ecclesiastes 12:1: remember your Creator now, and return to God before the darkness comes.",
+    category: "Repentance",
+    blurb: "Our time is limited, yet we keep putting repentance off until later. From “Remember also your Creator in the days of your youth” to Jesus' call to walk while you have the light: why God's patience is an invitation, not permission, and why today is the day to return.",
+    refs: [R("Ecclesiastes 12:1-7"), R("James 4:14"), R("John 12:35-36"), R("Matthew 24:37-39"), R("2 Peter 3:9"), R("Isaiah 55:6-7"), R("Luke 15:17-24"), R("Hebrews 3:15"), R("2 Corinthians 6:2")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/while-it-is-still-day.mp3", seconds: 414.3, image: "/teachings/while-it-is-still-day.webp", published: TEACHING_OPENS["while-it-is-still-day"],
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.73, 0.63, 0.7, 0.76, 0.65, 0.6, 0.67, 0.54, 0.72, 0.52, 0.54, 0.56, 0.82, 0.71, 0.67, 0.53, 0.8, 1, 0.69, 0.61, 0.45, 0.44, 0.39, 0.41, 0.43, 0.84, 0.59, 0.57, 0.46, 0.51, 0.43, 0.59, 0.41, 0.53, 0.47, 0.62, 0.52, 0.41, 0.42, 0.5, 0.54, 0.52, 0.58, 0.62, 0.45, 0.31, 0.44, 0.58, 0.97, 0.81, 0.88, 0.67, 0.45, 0.49, 0.62, 0.32, 0.39, 0.36, 0.54, 0.25],
+    text: textOf("while-it-is-still-day"),
+  },
+  {
+    kind: "teaching", id: "chasing-the-wind", title: "Chasing the Wind", level: "All levels",
+    subtitle: "Ecclesiastes 1:2: why a king who had everything called it vanity, and the peace the world cannot give.",
+    category: "Wisdom",
+    blurb: "Solomon had wisdom, wealth and whatever his eyes desired, and he called it all vanity, a chasing after wind. Why must we chase the same things to learn the same lesson? On the vapor of earthly life, the peace Christ gives that the world cannot, and seeking first the Kingdom.",
+    refs: [R("Ecclesiastes 1:2"), R("Ecclesiastes 2:1-11"), R("1 Kings 3:5-13"), R("1 Kings 11:3"), R("Ecclesiastes 5:10"), R("John 14:27"), R("Philippians 4:7"), R("Revelation 3:17-20"), R("Matthew 6:33"), R("2 Timothy 4:7"), R("Psalms 27:4"), R("Ecclesiastes 12:13")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/chasing-the-wind.mp3", seconds: 574.6, image: "/teachings/chasing-the-wind.webp", published: TEACHING_OPENS["chasing-the-wind"],
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.78, 0.63, 0.65, 0.7, 0.76, 0.62, 0.54, 0.79, 0.66, 0.68, 0.73, 0.73, 0.76, 0.76, 0.83, 0.41, 0.32, 0.44, 0.31, 0.43, 0.43, 0.25, 0.48, 0.45, 0.45, 0.7, 0.6, 0.49, 0.58, 0.5, 0.56, 0.43, 0.34, 0.49, 0.39, 0.31, 0.59, 0.68, 0.35, 0.43, 0.27, 0.54, 0.69, 0.51, 0.63, 0.62, 0.45, 0.7, 0.62, 0.74, 0.7, 0.86, 0.43, 0.65, 0.76, 1, 0.58, 0.53, 0.71, 0.27],
+    text: textOf("chasing-the-wind"),
+  },
+  {
+    kind: "teaching", id: "what-pleases-the-lord", title: "What Pleases the Lord", level: "All levels",
+    subtitle: "From “Is this a sin?” to “Does this honor my Savior?”: surrendering our desires to God.",
+    category: "Christian Living",
+    blurb: "“How far can I go?” can be the flesh negotiating with the truth. From Paul’s “not all things build up” to David strengthening himself in the LORD at Ziklag and asking before he pursued: why love asks a better question, what is pleasing to the Lord.",
+    refs: [R("Ephesians 5:8-10"), R("1 Corinthians 10:23"), R("1 Samuel 30:1-8"), R("Galatians 5:17"), R("2 Corinthians 5:14-15"), R("1 Corinthians 8:13"), R("Psalms 1:1"), R("Proverbs 3:5-6"), R("Isaiah 55:7-9"), R("Jeremiah 29:11"), R("Romans 12:2"), R("John 14:15"), R("Ephesians 2:10")],
+    speakers: [{ name: "Robera", role: "Teacher" }],
+    production: { provider: "ElevenLabs", model: "eleven_v4", voice: "Robera 2", version: 1 },
+    audio: "teachings/what-pleases-the-lord.mp3", seconds: 751.3, image: "/teachings/what-pleases-the-lord.webp", published: TEACHING_OPENS["what-pleases-the-lord"],
+    notice: "Taught by Robera. It quotes and paraphrases Scripture (WEB); the rest is teaching, not Scripture.",
+    peaks: [0.73, 0.59, 0.7, 0.62, 0.78, 0.62, 0.71, 0.84, 0.89, 0.67, 0.67, 0.66, 0.68, 0.45, 0.47, 0.5, 0.65, 0.41, 0.27, 0.61, 0.34, 0.8, 0.87, 0.44, 0.43, 0.44, 0.89, 0.5, 0.63, 0.56, 0.93, 0.59, 0.43, 0.59, 0.52, 0.43, 0.51, 0.43, 0.55, 0.46, 0.49, 0.48, 0.62, 0.7, 0.86, 0.66, 0.65, 0.57, 0.41, 0.57, 0.62, 0.75, 1, 0.94, 0.25, 0.36, 0.5, 0.47, 0.75, 0.51],
+    text: textOf("what-pleases-the-lord"),
+  },
 ];
-/** the released teachings: those held back until their rights are confirmed (media-holds.ts) are left out */
+/** the released teachings: those held back until their rights are confirmed (media-holds.ts) are left out. Scheduled ones
+ *  (teaching-schedule.ts) are included; the page and the server check `isTeachingOpen` before playing them. */
 export const TEACHINGS: Teaching[] = ALL_TEACHINGS.filter((t) => !HELD_TEACHINGS.has(t.id));
 export const PODCAST_SHOWS: PodcastShow[] = [];
 export const PODCAST_EPISODES: PodcastEpisode[] = [];

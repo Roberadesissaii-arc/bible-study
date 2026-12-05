@@ -5,13 +5,10 @@
 //   npx tsx … scripts/push.mts --teaching <id> [--dry]   announces a teaching from teachings.ts
 //   npx tsx … scripts/push.mts --keys    makes a new VAPID key pair and writes it to .env.local (prints nothing secret)
 import { appendFileSync, readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
-import { pushEndpointOk } from "../server/push-endpoint";
+import { sendToTopic, type PushMessage, type Topic } from "../server/push-send";
 
-export type Topic = "teachings" | "podcasts" | "updates";
-export interface PushMessage { topic: Topic; title: string; body: string; url: string; tag?: string }
-
+export type { PushMessage, Topic };
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
   try { for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const m = /^([A-Z0-9_]+)=(.*)$/.exec(l); if (m) out[m[1]] = m[2].trim(); } } catch { /* host env only */ }
@@ -20,33 +17,7 @@ function env(): Record<string, string> {
 }
 
 /** send one message to every device subscribed to its topic; returns counts */
-export async function sendPush(msg: PushMessage, opts: { dry?: boolean } = {}) {
-  const e = env();
-  const need = ["SUPABASE_URL", "VITE_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"].filter((k) => !e[k]);
-  if (!(e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY)) need.push("SUPABASE_SECRET_KEY");
-  if (need.length) throw new Error(`push: missing ${need.join(", ")}`);
-  webpush.setVapidDetails(e.VAPID_SUBJECT, e.VITE_VAPID_PUBLIC_KEY, e.VAPID_PRIVATE_KEY);
-  const db = createClient(e.SUPABASE_URL, e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-  const { data, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").contains("topics", [msg.topic]);
-  if (error) throw new Error(`push: couldn't read subscriptions (${error.code ?? error.message})`);
-  const subs = data ?? [];
-  if (opts.dry) return { devices: subs.length, sent: 0, gone: 0, failed: 0 };
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag ?? msg.topic });
-  let sent = 0, gone = 0, failed = 0, refused = 0;
-  for (const s of subs) {
-    // never contact an address that is not a browser push service (F11: no requests to arbitrary or internal hosts)
-    if (!pushEndpointOk(s.endpoint)) { refused++; continue; }
-    try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 24 * 3600, urgency: "normal" });
-      sent++;
-    } catch (err) {
-      const code = (err as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) { gone++; await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint); }
-      else failed++;
-    }
-  }
-  return { devices: subs.length, sent, gone, failed, refused };
-}
+export const sendPush = (msg: PushMessage, opts: { dry?: boolean } = {}) => sendToTopic(env(), msg, opts);
 
 const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : undefined; };
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/push.mts")) {

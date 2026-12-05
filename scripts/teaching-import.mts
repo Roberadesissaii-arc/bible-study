@@ -16,10 +16,11 @@ if (!id || !src) { console.error("usage: teaching-import.mts <id> <file.mp3> [--
 const OUT = join(".data", "teach"); mkdirSync(OUT, { recursive: true });
 const original = join(OUT, `${id}.original.mp3`), out = join(OUT, `${id}.mp3`);
 copyFileSync(src, original);
-const stats = (f: string, af = "ebur128=peak=true") => spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-af", af, "-f", "null", "-"], { encoding: "utf8" }).stderr.split("Summary:").pop() ?? "";
+const stats = (f: string, af = "ebur128=peak=true:framelog=quiet") => spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-af", af, "-f", "null", "-"], { encoding: "utf8" }).stderr.split("Summary:").pop() ?? "";
 const num = (s: string, re: RegExp) => Number(re.exec(s)?.[1]);
 const before = stats(original);
 const I0 = num(before, /I:\s+(-?[\d.]+) LUFS/);
+if (!Number.isFinite(I0) || I0 < -60) throw new Error(`couldn't measure the loudness of ${src} (${I0} LUFS)`); // never level (or upload) silence
 // raise to about −16, catching only the peaks that would pass −2 dBFS (fast attack, smooth release)
 const gain = (-16 - I0).toFixed(2);
 const pre = join(OUT, `${id}.pre.wav`);

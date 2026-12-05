@@ -8,6 +8,7 @@ import { runtime } from "./runtime";
 import { sendBuffer } from "./http";
 import { streamStored } from "./stream";
 import { HELD_DRAMAS, HELD_TEACHINGS } from "../src/content/media-holds";
+import { isTeachingOpen } from "../src/content/teaching-schedule";
 
 const NAME = /^[A-Z0-9]{3}-\d{1,3}\.(mp3|json)$/;
 // timing files kept for 5 minutes, so a drama that is made again is picked up without restarting the server
@@ -33,6 +34,8 @@ async function serve(req: IncomingMessage, res: ServerResponse, dir = "drama", p
   // held back until their rights are confirmed (src/content/media-holds.ts)
   const id = name.replace(/\.(mp3|json)$/, "");
   if ((dir === "drama" ? HELD_DRAMAS : HELD_TEACHINGS).has(id)) return notFound();
+  // a scheduled teaching is refused until it opens (src/content/teaching-schedule.ts)
+  if (dir === "teachings" && !isTeachingOpen(id)) return notFound();
   if (name.endsWith(".json")) {
     const data = await small(`${dir}/${name}`);
     if (!data) return notFound();

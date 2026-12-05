@@ -10,6 +10,7 @@ import { useSync } from "@/lib/sync";
 import { unavailableReason } from "@/lib/push";
 import { loadListenFor } from "@/lib/listenData";
 import { TEACHINGS } from "@/content/teachings";
+import { isTeachingOpen } from "@/content/teaching-schedule";
 import { toast } from "@/components/Toast";
 
 type Status = "pass" | "warn" | "fail" | "run";
@@ -29,7 +30,7 @@ const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (
 const browserName = () => { const u = navigator.userAgent; return /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox\//.test(u) ? "Firefox" : /Chrome\//.test(u) ? ((navigator as Navigator & { brave?: unknown }).brave ? "Brave" : "Chrome") : /Safari\//.test(u) ? "Safari" : "Browser"; };
 
 function tests(): Test[] {
-  const newest = [...TEACHINGS].sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""))[0];
+  const newest = TEACHINGS.filter((t) => isTeachingOpen(t.id)).sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""))[0];
   return [
     { id: "device", group: "This device", title: "Device and browser", run: async () => {
       const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
