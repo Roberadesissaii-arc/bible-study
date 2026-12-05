@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOOK_ROUNDS, FIRST_ROUNDS, FIRST_TIMELINES, VERSE_POOL, WHICH_ROUNDS, firstRounds, whichRounds, WHO_PEOPLE, WHO_ROUNDS, bookRounds, cluesFor, gamesStore, isNextTile, maskName, nameWords, recordGame, sectionOf, tilesFor, verseRounds, whoPoints, whoRounds } from "@/lib/games";
+import { BOOK_ROUNDS, fresh, markSeen, seenOf, verseKey, FIRST_ROUNDS, FIRST_TIMELINES, VERSE_POOL, WHICH_ROUNDS, firstRounds, whichRounds, WHO_PEOPLE, WHO_ROUNDS, bookRounds, cluesFor, gamesStore, isNextTile, maskName, nameWords, recordGame, sectionOf, tilesFor, verseRounds, whoPoints, whoRounds } from "@/lib/games";
 
 describe("Who am I?", () => {
   it("has four clues for every person, and no clue gives away their name", () => {
@@ -62,6 +62,8 @@ describe("Books in Order", () => {
       expect(x.books.map((b) => b.order)).toEqual([...x.books].map((b) => b.order).sort((a, b) => a - b));
       expect([...x.shown].sort((a, b) => a.order - b.order)).toEqual(x.books);
       for (const b of x.books) expect(sectionOf(b)).not.toBe("");
+      // the heading names exactly the parts the five books come from (Esther and Isaiah aren't "Poetry & Wisdom")
+      expect(x.parts).toEqual([...new Set(x.books.map(sectionOf))]);
     }
   });
 });
@@ -113,5 +115,48 @@ describe("best scores", () => {
     expect(recordGame("who", 800)).toBe(false);
     expect(gamesStore.get().best.who).toBe(1200);
     expect(gamesStore.get().plays.who).toBe(2);
+  });
+});
+
+describe("a fresh game every time", () => {
+  it("has a large verse pool, every reference real in the WEB text", async () => {
+    const { GAME_VERSES } = await import("@/content/game-verses");
+    const { readFileSync } = await import("node:fs");
+    expect(GAME_VERSES.length).toBeGreaterThanOrEqual(150);
+    expect(new Set(GAME_VERSES.map(verseKey)).size).toBe(GAME_VERSES.length);
+    expect(new Set(GAME_VERSES.map((r) => r.book)).size).toBe(66);
+    const cache: Record<string, { chapters: { n: number; blocks: { s?: { v: number }[] }[] }[] }> = {};
+    for (const r of GAME_VERSES) {
+      const book = (cache[r.book] ??= JSON.parse(readFileSync(`public/data/web/${r.book}.json`, "utf8")));
+      const ch = book.chapters.find((c) => c.n === r.ch);
+      const verses = new Set(ch?.blocks.flatMap((b) => (b.s ?? []).map((s) => s.v)));
+      for (let v = r.v1!; v <= (r.v2 ?? r.v1!); v++) expect(verses.has(v), `${verseKey(r)} v${v}`).toBe(true);
+    }
+  });
+  it("puts what was dealt lately at the back, the longest-unseen first", () => {
+    const out = fresh(["a", "b", "c", "d"], "s", (x) => x, ["c", "a"]);
+    expect(out.slice(0, 2).sort()).toEqual(["b", "d"]);
+    expect(out.slice(2)).toEqual(["c", "a"]);
+  });
+  it("deals other people, verses and events in the next game", () => {
+    const a = whoRounds("one").map((x) => x.person.id);
+    const b = whoRounds("two", undefined, a).map((x) => x.person.id);
+    expect(b.filter((id) => a.includes(id))).toEqual([]);
+    const v1 = verseRounds("one").map(verseKey);
+    expect(verseRounds("two", undefined, v1).map(verseKey).filter((k) => v1.includes(k))).toEqual([]);
+    const w1 = whichRounds("one").map((x) => verseKey(x.ref));
+    expect(whichRounds("two", undefined, w1).map((x) => verseKey(x.ref)).filter((k) => w1.includes(k))).toEqual([]);
+    const f1 = firstRounds("one").flatMap((x) => x.shown.map((e) => e.who));
+    const f2 = firstRounds("two", undefined, f1).flatMap((x) => x.shown.map((e) => e.who));
+    expect(f2.filter((k) => f1.includes(k)).length).toBeLessThanOrEqual(2);
+    const s = bookRounds("one").map((x) => x.span);
+    expect(new Set(s).size).toBe(Math.min(BOOK_ROUNDS, s.length));
+  });
+  it("remembers what was dealt on this device, at most 150 per game", () => {
+    markSeen("verse", ["x1", "x2"]);
+    markSeen("verse", ["x1"]);
+    expect(seenOf("verse").slice(-2)).toEqual(["x2", "x1"]);
+    markSeen("verse", Array.from({ length: 200 }, (_, i) => `k${i}`));
+    expect(seenOf("verse")).toHaveLength(150);
   });
 });

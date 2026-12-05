@@ -76,21 +76,18 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 
 /* side cards */
 .ov-side { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 20px; min-width: 0; }
-.ov-plan .ov-title { margin-top: 16px; }
-.ov-plan p { margin-top: 6px; }
+/* the plan card and Person of the day are built alike: a head, a pink badge with its passage, a title, two lines,
+   then a play strip and a round arrow (owner, 4 Dec 2026: "match it exactly", the play button as on phones) */
+.ov-side .ov-card > .ov-row { min-height: 34px; }
+.ov-plan .ov-title, .ov-person .ov-title { margin-top: 16px; }
+.ov-plan p, .ov-person p { margin-top: 6px; }
 .ov-plan-summary { display: none; }
-.ov-plan-voice.nr-strip { display: none; }
-.ov-plan-foot { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 16px; }
-.ov-bars { display: flex; flex: 1; gap: 4px; }
-.ov-bars span { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); }
-.ov-bars span.done { background: var(--ink); }
-.ov-bars span.next { background: var(--accent); }
+.ov-plan-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; }
+.ov-plan-foot > .ov-plan-voice, .ov-plan-foot > .ov-person-voice { display: flex; flex: 1; min-width: 0; margin: 0; padding-top: 6px; padding-bottom: 6px; padding-right: 14px; }
+.ov-plan-foot .nr-play { width: 38px; height: 38px; }
+.ov-plan-foot .nr-tx strong { overflow: hidden; text-overflow: ellipsis; }
 .ov-round { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; }
 .ov-round:hover { opacity: .9; }
-.ov-person { flex-direction: row; gap: 20px; }
-.ov-person img { flex: none; width: 104px; height: 128px; border-radius: 18px; object-fit: cover; object-position: center 20%; background: var(--surface-2); }
-.ov-person > div { display: flex; flex-direction: column; min-width: 0; }
-.ov-person p { margin-top: 8px; }
 
 /* books table */
 
@@ -179,7 +176,6 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 @media (max-width: 480px) {
   .ov-hero { padding: 22px; border-radius: 26px; }
   .ov-seg button { padding: 0 10px; }
-  .ov-person img { width: 84px; height: 104px; }
   .ov-recent .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .ov-bk:hover, .ov-frame:hover img { transform: none; } }
@@ -246,33 +242,12 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 @media (max-width: 767px) { .ov-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .ov-book img, .ov-explore svg { transition: none; } }
 
-/* Person of the day: portrait and story, their voice, a bookmark for their passage */
-.ov-person { flex-direction: column; gap: 12px; }
-.ov-person-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Person of the day: a bookmark for their passage; the portrait shows their face */
+.ov-person .ov-plan-head img { object-position: center 20%; }
 .ov-bookmark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink-2); background: var(--surface-2); transition: background .15s, color .15s, transform .15s; }
 .ov-bookmark:hover { color: var(--ink); background: var(--surface-3); }
 .ov-bookmark.on { color: #fff; background: var(--accent-fill); }
 .ov-bookmark:active { transform: scale(.92); }
-.ov-person-main { display: flex; gap: 16px; min-height: 0; }
-.ov-person-pic { flex: none; width: 96px; height: 116px; overflow: hidden; border-radius: 18px; background: var(--surface-2); }
-.ov-person-pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; transition: transform .5s ease; }
-.ov-person-pic:hover img { transform: scale(1.06); }
-.ov-person-tx { display: flex; flex-direction: column; min-width: 0; }
-.ov-person-tx .ov-title { color: var(--ink); }
-.ov-person-tx .ov-title:hover { text-decoration: none; color: var(--accent-ink, var(--accent)); }
-.ov-person-tx p { margin-top: 6px; }
-.ov-person-passage { display: none; }
-.ov-person-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; }
-.ov-person-voice.nr { flex: 1; min-width: 0; margin: 0; padding-right: 14px; }
-.ov-person-voice .nr-tx strong { overflow: hidden; text-overflow: ellipsis; }
-.ov-person-voice .nr-play { width: 38px; height: 38px; }
-.ov-person > .ov-person-top, .ov-person > .ov-person-main, .ov-person > .ov-person-foot { flex-direction: row; }
-.ov-person > .ov-person-main { align-items: flex-start; }
-.ov-person .ov-person-voice.nr { margin: 0; padding-top: 6px; padding-bottom: 6px; }
-.ov-person { gap: 10px; }
-.ov-person-pic { width: 84px; height: 96px; border-radius: 16px; }
-.ov-person-tx p { -webkit-line-clamp: 2; line-clamp: 2; }
-.ov-person .ov-person-voice { flex: 1; }
 
 /* hero: the chapter's place in its book — one glass panel with a tick per chapter */
 .ov-place { width: 100%; max-width: 360px; margin-top: 10px; padding: 14px 16px 12px; border-radius: 20px; color: #fff; background: rgba(20,20,20,.46); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px -24px rgba(0,0,0,.7); }
@@ -302,7 +277,7 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
 .ov-plan-next { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .ov-plan-step { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .ov-plan-ref { font-size: 12.5px; color: var(--ink-3); }
-.ov-plan .ov-plan-next + .ov-title { margin-top: 6px; }
+.ov-plan .ov-plan-next + .ov-title, .ov-person .ov-plan-next + .ov-title { margin-top: 6px; }
 
 
 /* hero: "Continue reading" and the recent chapters side by side on one row (the text side gets a little more width;
@@ -312,3 +287,16 @@ a.ov-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(21,21,21,.04
   .ov-hero .ov-hero-actions { flex-wrap: wrap; row-gap: 12px; }
   .ov-hero .ov-hero-actions .ov-pill { padding-inline: 20px; white-space: nowrap; }
 }
+/* computers: the two cards keep the height they had before the play strip and badge came in (the hero beside them follows it) */
+@media (min-width: 601px) {
+  .ov-side .ov-card > .ov-row { min-height: 30px; }
+  .ov-side .ov-bookmark { width: 30px; height: 30px; }
+  .ov-side .ov-plan-head { margin-top: 10px; padding: 6px; }
+  .ov-side .ov-plan-head img { width: 50px; height: 50px; }
+  .ov-side .ov-plan-next { margin-top: 12px; }
+  .ov-plan .ov-title, .ov-person .ov-title { margin-top: 12px; }
+  .ov-side .ov-plan-foot { padding-top: 12px; }
+  .ov-plan-foot > .ov-plan-voice, .ov-plan-foot > .ov-person-voice { padding-top: 4px; padding-bottom: 4px; }
+}
+/* narrow cards (tablets): the play strips drop their little waveform so the words keep their room */
+@media (max-width: 900px) { .ov-plan-foot .nr-strip-wave { display: none; } .ov-plan-foot .nr-strip-tx { max-width: none; } }

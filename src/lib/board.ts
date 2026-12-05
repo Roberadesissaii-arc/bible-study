@@ -5,7 +5,7 @@
 //   • the Study Guide can write a board on any topic (create_board), saved on this device;
 //   • any board can be shared as a link that carries the whole board (packed into the address after #, so it never
 //     reaches a server); whoever opens it can play it and add it to their boards.
-import { DAILY } from "@/content/daily";
+import { GAME_VERSES } from "@/content/game-verses";
 import { GRADED, shuffled } from "@/content/practice";
 import { SECTIONS } from "@/content/sections";
 import { BOOKS, formatRef, getBook, parseRef, type Book } from "./refs";
@@ -44,7 +44,7 @@ function whoCat(seed: string): BoardCat {
 }
 // Which book? the other books come from further away at 100 and from the same part of the Bible at 500
 function whichCat(seed: string): BoardCat {
-  const seen = new Set<string>(), refs = shuffled(DAILY, `bb:${seed}`).filter((r) => !seen.has(r.book) && seen.add(r.book)).slice(0, 5);
+  const seen = new Set<string>(), refs = shuffled(GAME_VERSES, `bb:${seed}`).filter((r) => !seen.has(r.book) && seen.add(r.book)).slice(0, 5);
   return { name: "Which book?", qs: refs.map((r, i) => {
     const book = getBook(r.book)!, sec = sectionIndex(book);
     const pool = BOOKS.filter((b) => b.id !== book.id && (i === 0 ? b.testament !== book.testament : i <= 2 ? b.testament === book.testament : Math.abs(sectionIndex(b) - sec) <= (i === 3 ? 1 : 0)));

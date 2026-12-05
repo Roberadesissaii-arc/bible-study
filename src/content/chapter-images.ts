@@ -1,7 +1,6 @@
 // A picture for a chapter's card in the Bible Reader. Most chapter paintings use public/chapters/<BOOK>-<ch>.webp.
 // Scene art and versioned Reader illustrations have explicit paths. Chapters without art use their book's cover.
-const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "DAN-10", "DAN-11", "DAN-12",
-  "PHM-1", "2JN-1", "3JN-1",
+const PAINTED = new Set(["2JN-1", "3JN-1",
   "RUT-1", "RUT-2", "RUT-3", "RUT-4",
   "1JN-1", "1JN-2", "1JN-3", "1JN-4", "1JN-5",
   ...Array.from({ length: 8 }, (_, i) => `SNG-${i + 1}`),
@@ -30,6 +29,15 @@ const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "
   "2TI-1", "2TI-2", "2TI-3", "2TI-4",
   ...Array.from({ length: 16 }, (_, i) => `MRK-${i + 1}`),
   ...Array.from({ length: 16 }, (_, i) => `ROM-${i + 1}`),
+  ...Array.from({ length: 16 }, (_, i) => `1CO-${i + 1}`),
+  ...Array.from({ length: 13 }, (_, i) => `2CO-${i + 1}`),
+  ...Array.from({ length: 6 }, (_, i) => `GAL-${i + 1}`),
+  ...Array.from({ length: 6 }, (_, i) => `EPH-${i + 1}`),
+  "PHP-1", "PHP-2", "PHP-3", "PHP-4",
+  "COL-1", "COL-2", "COL-3", "COL-4",
+  "1TH-1", "1TH-2", "1TH-3", "1TH-4", "1TH-5",
+  "2TH-1", "2TH-3",
+  "TIT-1", "TIT-3",
   ...Array.from({ length: 28 }, (_, i) => `ACT-${i + 1}`),
   ...Array.from({ length: 66 }, (_, i) => `ISA-${i + 1}`),
   ...Array.from({ length: 40 }, (_, i) => `EXO-${i + 1}`),
@@ -52,14 +60,15 @@ const PAINTED = new Set(["DAN-1", "DAN-3", "DAN-4", "DAN-5", "DAN-6", "DAN-9", "
   ...Array.from({ length: 24 }, (_, i) => `JOS-${i + 1}`),
   ...Array.from({ length: 50 }, (_, i) => `GEN-${i + 1}`).filter((k) => k !== "GEN-1" && k !== "GEN-5")]);
 const ART_PATHS: Record<string, string> = {
-  "DAN-2": "/scenes/great-statue.webp",
-  "DAN-7": "/scenes/four-beasts.webp",
-  "DAN-8": "/scenes/ram-and-goat.webp",
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`DAN-${i + 1}`, `/chapters/DAN-${i + 1}-reader.webp`])),
   "GEN-1": "/timeline/creation.webp", "GEN-5": "/timeline/enoch.webp",
   "JUD-1": "/chapters/JUD-1-reader.webp",
   "HAG-1": "/chapters/HAG-1-reader.webp",
   "HAG-2": "/chapters/HAG-2-reader.webp",
   "OBA-1": "/chapters/OBA-1-reader.webp",
+  "PHM-1": "/chapters/PHM-1-reader.webp",
+  "2TH-2": "/chapters/2TH-2-reader.webp",
+  "TIT-2": "/chapters/TIT-2-reader.webp",
   ...Object.fromEntries(Array.from({ length: 22 }, (_, i) => [`REV-${i + 1}`, `/chapters/REV-${i + 1}-reader.webp`])),
 };
 export const CHAPTER_IMAGES = [...[...PAINTED].map((k) => `/chapters/${k}.webp`), ...Object.values(ART_PATHS)];

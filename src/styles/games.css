@@ -85,15 +85,6 @@
 .gm-tiles button.used { visibility: hidden; }
 
 /* Books in Order */
-.gm-slots { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.gm-slots li { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 14px 6px 8px; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-.gm-slots li.on { background: rgba(255,255,255,.1); animation: rv-in .2s ease-out; }
-.gm-slots li.next { box-shadow: none; outline: 1.5px dashed rgba(253,24,67,.7); outline-offset: -1.5px; }
-.gm-slot-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; font-size: 13px; font-weight: 800; color: #fff; background: rgba(255,255,255,.12); }
-.gm-slots li.on .gm-slot-n { background: var(--accent); }
-.gm-slots b { font-size: 16px; font-weight: 650; color: #fff; }
-.gm-slots small { margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: rgba(255,255,255,.75); background: rgba(255,255,255,.1); }
-.gm-slot-empty { font-size: 13px; color: rgba(255,255,255,.45); }
 .gm-books { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .gm-books button { display: grid; gap: 0; overflow: hidden; padding: 0; border-radius: 16px; color: #fff; background: #222; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: transform .12s, opacity .2s; }
 .gm-books button:not(:disabled):hover { transform: translateY(-2px); }
@@ -149,7 +140,7 @@
   .gm-books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gm-side { padding: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .gm-shaking, .gm-caret, .gm-clues li.on, .gm-slots li.on, .gm-end-ic { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gm-shaking, .gm-caret, .gm-clues li.on, .gm-end-ic { animation: none; } }
 /* the hub keeps the shared start-page height: blurbs stay to two lines, and the pictures shrink on narrower screens */
 .gm-card-tx small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 1200px) and (min-width: 901px) { .gm-art { width: 72px; height: 72px; border-radius: 16px; } .gm-list { padding: 18px; gap: 10px; } .gm-card { padding: 12px 14px 12px 12px; gap: 12px; } .gm-card-tx > b { font-size: 17px; } }
@@ -304,3 +295,140 @@
   .gm-bd-opts button { min-height: 52px; font-size: 15px; }
 }
 .gm-bd-acts .btn { background: var(--surface); }
+
+/* ── each game in the look of its picture on the hub (owner, 4 Dec 2026: "the poster in the game doesn't match") ──
+   chips of soft white on charcoal, one piece in pink; spines on a shelf; covers fanned; round faces; numbered cards */
+
+/* Verse Builder: the verse grows as the picture's small chips; only the newest is pink and tipped; no box around it */
+.gm-built.gm-chips { gap: 7px; min-height: 140px; padding: 16px 0 18px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1.5px dashed rgba(255,255,255,.16); }
+.gm-built.gm-chips.done { background: none; border-bottom-color: rgba(253,24,67,.6); }
+.gm-chips > i { padding: 6px 12px; border-radius: 9px; font-size: 17px; color: rgba(255,255,255,.88); background: rgba(255,255,255,.12); box-shadow: none; }
+.gm-chips > i.on { color: #fff; background: var(--accent-fill); transform: translateX(6px) rotate(-3deg); box-shadow: none; }
+.gm-built.gm-chips.done > i { background: rgba(255,255,255,.12); }
+.gm-built.gm-chips.done > i:last-of-type { background: var(--accent-fill); }
+.gm-built.gm-chips.long > i { padding: 5px 9px; border-radius: 8px; }
+.gm-tiles { gap: 9px; }
+.gm-tiles button { padding: 8px 13px; border-radius: 9px; font-weight: 650; color: rgba(255,255,255,.9); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2); }
+.gm-tiles button:not(:disabled):hover { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.32); }
+
+/* Books in Order: a shelf of spines; the book just placed is pink, the next gap waits with a pink "?" */
+.gm-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 200px; margin: 0; padding: 0 8px; list-style: none; border-bottom: 4px solid #3a3a3a; }
+.gm-shelf li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; max-width: 66px; height: var(--h, 90%); padding: 12px 0 34px; border-radius: 8px 8px 3px 3px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12); }
+.gm-shelf li.on { background: #3a3a3a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); animation: rv-in .2s ease-out; }
+.gm-shelf li.new { background: var(--accent-fill); }
+.gm-shelf li.next { background: none; box-shadow: none; outline: 1.5px dashed rgba(253,24,67,.75); outline-offset: -1.5px; }
+.gm-shelf b { overflow: hidden; max-height: 100%; font-size: 15px; font-weight: 750; letter-spacing: .01em; white-space: nowrap; color: #fff; writing-mode: vertical-rl; transform: rotate(180deg); }
+.gm-shelf em { margin: auto 0; font-size: 22px; font-weight: 800; font-style: normal; color: var(--accent); }
+.gm-spine-n { position: absolute; bottom: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.75); background: rgba(0,0,0,.28); }
+.gm-shelf li:not(.on) .gm-spine-n { background: rgba(255,255,255,.08); }
+
+/* the covers to pick from (Books in Order, Which Book?): upright, a little crooked like the picture's fan */
+.gm-books { gap: 12px; padding: 4px 2px 2px; }
+.gm-books button { gap: 7px; overflow: visible; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: rotate(var(--r, 0deg)); transition: transform .14s, opacity .2s; }
+.gm-books button:nth-child(odd) { --r: -2deg; }
+.gm-books button:nth-child(even) { --r: 2deg; }
+.gm-books button:not(:disabled):hover { transform: rotate(0deg) translateY(-3px); }
+.gm-books img { border-radius: 8px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.14), 0 14px 24px -14px rgba(0,0,0,.9); transition: box-shadow .14s; }
+.gm-books button:not(:disabled):hover img { box-shadow: 0 0 0 2px var(--accent), 0 14px 24px -14px rgba(0,0,0,.9); }
+.gm-books span { padding: 0 2px; font-size: 13.5px; color: rgba(255,255,255,.9); background: none; }
+.gm-pick img { aspect-ratio: 4 / 5; }
+.gm-pick button.right, .gm-pick button.wrong { box-shadow: none; }
+.gm-pick button.right img { box-shadow: 0 0 0 3px var(--accent), 0 18px 36px -16px rgba(253,24,67,.8); }
+.gm-pick button.right span { justify-self: center; padding: 2px 10px; border-radius: 999px; color: #fff; background: var(--accent-fill); }
+.gm-pick button.wrong img { box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+.gm-pick .gm-mark { top: -8px; right: -8px; }
+
+/* Which Book?: the verse on the stage itself, the question as the picture's pink "?" */
+.gm-quote, .gm-built.gm-quote { min-height: 130px; padding: 6px 2px; border-radius: 0; background: none; box-shadow: none; }
+.gm-built.gm-quote.done { background: none; box-shadow: none; }
+.gm-quote p.scripture { color: #f5f3ef; }
+.gm-quote-ref { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.08); }
+.gm-quote-ref i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800; font-style: normal; color: #fff; background: var(--accent-fill); }
+
+/* Who am I?: round faces, like the picture; the right one gets the pink ring */
+.gm-faces { gap: 12px; }
+.gm-faces button { justify-items: center; gap: 8px; overflow: visible; border-radius: 0; text-align: center; background: none; box-shadow: none; }
+.gm-faces button:not(:disabled):hover { transform: translateY(-2px); box-shadow: none; }
+.gm-face { position: relative; display: block; width: min(100%, 108px); }
+.gm-faces img { width: 100%; aspect-ratio: 1; border-radius: 50%; object-position: 50% 20%; box-shadow: 0 0 0 3px #1b1b1b, 0 0 0 4.5px rgba(255,255,255,.16); transition: box-shadow .14s; }
+.gm-faces button:not(:disabled):hover img { box-shadow: 0 0 0 3px #1b1b1b, 0 0 0 5px var(--accent); }
+.gm-faces span:not(.gm-face) { max-width: 100%; padding: 0; font-size: 14px; background: none; }
+.gm-faces button.right { box-shadow: none; }
+.gm-faces button.right img { box-shadow: 0 0 0 3px #1b1b1b, 0 0 0 6px var(--accent); }
+.gm-faces button.right span:not(.gm-face) { padding: 2px 10px; border-radius: 999px; background: var(--accent-fill); }
+.gm-faces button.wrong { box-shadow: none; }
+.gm-faces .gm-face, .gm-faces button.right .gm-face { overflow: visible; padding: 0; background: none; }
+.gm-faces .gm-mark { top: 2px; right: 2px; }
+
+/* Which came first?: two picture cards tipped apart, each with the picture's round badge: "?" until answered, then 1 and 2 */
+.gm-pair { gap: 18px; padding: 4px 6px; }
+.gm-pair button { min-width: 0; }
+.gm-pair button { overflow: visible; border-radius: 16px; background: #222; box-shadow: 0 0 0 1.5px rgba(255,255,255,.12), 0 20px 34px -22px rgba(0,0,0,.9); }
+.gm-pair button:nth-child(1) { transform: rotate(-1.5deg); }
+.gm-pair button:nth-child(2) { transform: rotate(1.5deg); }
+.gm-pair button:not(:disabled):hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 0 0 2px var(--accent), 0 20px 34px -22px rgba(0,0,0,.9); }
+.gm-pair-art img { border-radius: 16px 16px 0 0; }
+.gm-pair-n { position: absolute; left: 50%; bottom: -15px; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; transform: translateX(-50%); border-radius: 50%; font-size: 14px; font-weight: 800; font-style: normal; color: #fff; background: #3a3a3a; box-shadow: 0 0 0 3px #222; }
+.gm-pair-tx { padding-top: 20px; text-align: center; justify-items: center; }
+.gm-pair button.right { box-shadow: 0 0 0 3px var(--accent), 0 18px 36px -16px rgba(253,24,67,.8); }
+.gm-pair button.right .gm-pair-n { background: var(--accent); }
+.gm-pair button.wrong { box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+
+/* Bible Board: the picture's charcoal tiles; categories as plain labels, the square you pick turns pink */
+.gm-bd-cat { min-height: 40px; padding: 4px 6px; border-radius: 0; font-size: 11.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.72); background: none; box-shadow: inset 0 -1.5px 0 rgba(255,255,255,.12); }
+.gm-bd-sq { border-radius: 10px; background: #2c2c2c; box-shadow: none; }
+.gm-bd-sq:not(:disabled):hover { transform: rotate(-3deg) scale(1.04); background: var(--accent-fill); }
+.gm-bd-sq.won { color: #fff; background: rgba(253,24,67,.32); box-shadow: none; }
+.gm-bd-sq.lost { color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); box-shadow: none; }
+
+@media (max-width: 560px) {
+  .gm-shelf { height: 170px; gap: 7px; }
+  .gm-shelf b { font-size: 13px; }
+  .gm-books { gap: 10px; }
+  .gm-face { width: min(100%, 92px); }
+  .gm-pick img { aspect-ratio: 1; }
+  .gm-pair { gap: 12px; padding: 4px 2px; }
+  .gm-bd-cat { font-size: 9.5px; letter-spacing: .03em; }
+}
+@media (prefers-reduced-motion: reduce) { .gm-shelf li.on { animation: none; } }
+
+/* ── Emoji Riddles: the emoji sit in soft tiles like the game's picture, one pink and tipped ── */
+.gm-art.emoji { gap: 5px; }
+.gm-art.emoji i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; font-size: 14px; font-style: normal; background: rgba(255,255,255,.12); }
+.gm-art.emoji i.on { background: var(--accent-fill); transform: translateY(-3px) rotate(-6deg); }
+.gm-em-kind { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); }
+.gm-em-kind svg { color: var(--accent); }
+.gm-em { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 14px; min-height: 130px; }
+.gm-em i { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 22px; font-size: 48px; font-style: normal; line-height: 1; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); animation: rv-in .25s ease-out both; }
+.gm-em i:nth-child(2) { animation-delay: .05s; } .gm-em i:nth-child(3) { animation-delay: .1s; } .gm-em i:nth-child(4) { animation-delay: .15s; } .gm-em i:nth-child(n+5) { animation-delay: .2s; }
+.gm-em i.on { background: var(--accent-fill); box-shadow: none; rotate: -5deg; }
+.gm-em-hint { min-height: 34px; }
+.gm-em-clue { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14.5px; line-height: 1.45; color: rgba(255,255,255,.85); }
+.gm-em-clue svg { flex: none; margin-top: 3px; color: var(--accent); }
+.gm-em-opts { margin-top: 0; }
+.gm-em-opts button { min-height: 54px; min-width: 0; height: 100%; }
+.gm-em-answer { min-width: 0; overflow-wrap: anywhere; }
+.gm-em-say { display: flex; align-items: center; gap: 12px; }
+.gm-em-say img { flex: none; width: 44px; height: 44px; object-fit: cover; }
+.gm-em-say img.face { border-radius: 50%; object-position: 50% 20%; box-shadow: 0 0 0 2px var(--accent); }
+.gm-em-say img.cover { height: 56px; border-radius: 6px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.2); }
+.gm-em-say .gm-link + .gm-link { margin-left: 10px; }
+@media (max-width: 560px) {
+  .gm-em { gap: clamp(5px, 1.6vw, 9px); min-height: 100px; }
+  .gm-em i { width: clamp(40px, 13vw, 62px); aspect-ratio: 1; height: auto; border-radius: 17px; font-size: clamp(25px, 8vw, 34px); }
+  .gm-em-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-em-opts button { min-height: 52px; padding: 8px 10px; gap: 8px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .gm-em i { animation: none; } }
+/* ── seven games on the hub: the cards still share the start-page height (560 at 1440, 460 at 1024) ── */
+@media (min-width: 901px) {
+  .nb-example.gm-list { gap: 6px; }
+  .gm-list .gm-card { padding-top: 5px; padding-bottom: 5px; }
+  .gm-list .gm-art { width: 88px; height: 58px; }
+  .gm-list .gm-card-tx { gap: 1px; }
+}
+@media (max-width: 1200px) and (min-width: 901px) {
+  .gm-list .gm-art { width: 70px; height: 48px; }
+  .gm-list .gm-card { padding-top: 3px; padding-bottom: 3px; }
+  .gm-list .gm-card-meta { display: none; }
+}

@@ -42,31 +42,27 @@ const TOP_BOOKS = ["GEN", "EXO", "PSA", "PRO", "ISA", "MAT", "MRK", "LUK", "JHN"
 const sectionOf = (id: string) => SECTIONS.findIndex((s) => sectionBooks(s).some((b) => b.id === id));
 
 /** Person of the day: their portrait and story, told in their own voice (made once a day, then saved), with a
- *  bookmark for their key passage and a way to their page. */
+ *  bookmark for their key passage and a way to their page. Built like the plan card beside it (owner, 4 Dec 2026):
+ *  the same head, the same pink badge and title, the same play strip and round arrow, on computers and phones. */
 function PersonOfTheDay({ person }: { person: (typeof CHARACTERS)[number] }) {
   const key = person.keyRefs[0]?.ref ?? person.storyFrom[0];
   const saved = useStore(libraryStore, (l) => !!key && l.bookmarks.some((b) => refKey(b.ref) === refKey(key)));
   const pronoun = voiceKind(person.id).startsWith("f") ? "her" : "his";
   return (
     <section className="ov-card ov-person" aria-labelledby="potd-h">
-      <div className="ov-person-top">
-        <span className="ov-muted">Person of the day</span>
+      <div className="ov-row">
+        <span className="ov-strong">Person of the day</span>
         {key && <button className={`ov-bookmark${saved ? " on" : ""}`} aria-pressed={saved} aria-label={saved ? `Remove ${person.name}’s passage from your saves` : `Save ${person.name}’s key passage (${formatRef(key)})`} title={saved ? "Saved" : `Save ${formatRef(key)}`}
           onClick={() => toast(toggleBookmark(key) === "added" ? `Saved ${person.name}’s passage, ${formatRef(key)}` : "Removed from your saves")}>{saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}</button>}
       </div>
-      <div className="ov-person-main">
-        <Link to={`/library/people/${person.id}`} className="ov-person-pic" aria-label={`${person.name}’s page`}><img src={portrait(person.id)} alt="" /></Link>
-        <div className="ov-person-tx">
-          <Link id="potd-h" to={`/library/people/${person.id}`} className="ov-title">{person.name}</Link>
-          <span className="ov-muted sm">{person.title}</span>
-          {key && <div className="ov-person-passage">
-            <div className="ov-plan-next"><span className="ov-plan-step">Key passage</span><Link className="ov-plan-ref" to={refToPath(key)}>{formatRef(key)}</Link></div>
-            {person.keyRefs[0]?.why && <h3 className="ov-title">{person.keyRefs[0].why}</h3>}
-          </div>}
-          <p className="ov-clamp3">{person.bio}</p>
-        </div>
-      </div>
-      <div className="ov-person-foot">
+      <Link className="ov-plan-head" to={`/library/people/${person.id}`}>
+        <img src={portrait(person.id)} alt="" />
+        <span><b id="potd-h">{person.name}</b><small>{person.title}</small></span>
+      </Link>
+      {key && <div className="ov-plan-next"><span className="ov-plan-step">Key passage</span><Link className="ov-plan-ref" to={refToPath(key)}>{formatRef(key)}</Link></div>}
+      {key && person.keyRefs[0]?.why && <h3 className="ov-title">{person.keyRefs[0].why}</h3>}
+      <p className="ov-clamp2">{person.bio}</p>
+      <div className="ov-plan-foot">
         <NarrateButton variant="strip" id={`person-${person.id}`} role={`person:${person.id}`} persona={personaOf(person)} label={`${person.name} tells ${pronoun} story`} sub="In their own voice · new each day" className="ov-person-voice" {...personStorySource(person)} />
         <Link className="ov-round" to={`/library/people/${person.id}`} aria-label={`Open ${person.name}’s page`}><ArrowRight size={17} /></Link>
       </div>
@@ -261,7 +257,6 @@ export default function Home() {
             </> : <div className="ov-title"><Check size={20} /> {plan.title} complete</div>}
             <div className="ov-plan-foot">
               <PlanIntroduction plan={plan} progress={{ ...pst, started: planInProgress }} variant="strip" label="About this plan" className="ov-plan-voice" />
-              <div className="ov-bars">{plan.sessions.map((s) => <span key={s.id} className={progress[plan.id]?.completed[s.id] ? "done" : s.id === pst.next?.id ? "next" : ""} />)}</div>
               <Link className="ov-round" to={pst.next ? `/plans/${plan.id}?session=${pst.next.id}` : "/plans"} aria-label={pst.next ? `Open ${pst.next.title}` : "All plans"}><ArrowRight size={17} /></Link>
             </div>
           </section>

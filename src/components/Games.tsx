@@ -1,17 +1,18 @@
 // Practice & Review → Games. A hub of five solo games (rules and scoring in src/lib/games.ts), each played on a dark
 // stage with a side panel for the rounds and the score, in the Notes & Saves start-page layout like Review and Huddle.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Check, Gamepad2, Lightbulb, Library, RotateCcw, Trophy, UserRound, X } from "lucide-react";
-import { portrait } from "@/content/characters";
+import { ArrowRight, BookOpen, Check, Gamepad2, Lightbulb, Library, MapPin, RotateCcw, ScrollText, Trophy, UserRound, X } from "lucide-react";
+import { CHARACTERS, portrait } from "@/content/characters";
+import { KIND_LABEL, type RiddleKind } from "@/content/emoji-riddles";
 import { chapterImage } from "@/content/chapter-images";
 import { eventPicture, type TLEntry } from "@/content/timelines";
 import { getPassage } from "@/lib/corpus";
-import { formatRef, refToPath } from "@/lib/refs";
+import { formatRef, parseRef, refToPath } from "@/lib/refs";
 import { useStore } from "@/lib/store";
 import {
-  BOOK_ROUNDS, FIRST_POINTS, FIRST_ROUNDS, VERSE_ROUNDS, WHICH_POINTS, WHICH_ROUNDS, WHO_ROUNDS, bookPoints, bookRounds, firstRounds,
-  gamesStore, isNextTile, newSeed, recordGame, sectionOf, tilesFor, versePoints, verseRounds, whichRounds, whoPoints, whoRounds, type GameId,
+  BOOK_ROUNDS, EMOJI_CLUE_COST, EMOJI_POINTS, EMOJI_ROUNDS, emojiPoints, emojiRounds, emojiTiles, FIRST_POINTS, FIRST_ROUNDS, VERSE_ROUNDS, WHICH_POINTS, WHICH_ROUNDS, WHO_ROUNDS, bookPoints, bookRounds, firstRounds,
+  gamesStore, isNextTile, markSeen, newSeed, recordGame, sectionOf, seenOf, tilesFor, verseKey, versePoints, verseRounds, whichRounds, whoPoints, whoRounds, type GameId,
 } from "@/lib/games";
 import { shuffled } from "@/content/practice";
 
@@ -27,6 +28,8 @@ const GAMES: { id: GameId; title: string; accent: string; blurb: string; short: 
     how: ["Read the verse; its reference is hidden.", "Pick the book it comes from, out of four.", `A right answer is ${WHICH_POINTS} points.`] },
   { id: "first", title: "Which came", accent: "first?", blurb: "Two moments from the Bible's story. Tap the earlier one.", short: "Tap the moment that comes first.", rounds: FIRST_ROUNDS,
     how: ["Two events from one of the timelines.", "Tap the one the Bible tells first.", `Each right answer is ${FIRST_POINTS} points.`] },
+  { id: "emoji", title: "Emoji", accent: "Riddles", blurb: "A person, book, place or story told in emoji. Guess it.", short: "Guess the Bible from emoji.", rounds: EMOJI_ROUNDS,
+    how: ["People, books, places and stories, mixed.", "Look for the detail that rules out similar answers.", `A right answer is ${EMOJI_POINTS}; a clue costs ${EMOJI_CLUE_COST}.`] },
   // played in BoardGame.tsx (its own screen: a board of squares, players taking turns)
   { id: "board", title: "Bible", accent: "Board", blurb: "Five categories, 100 to 500 points. Play alone or with friends.", short: "Pick a square, win its points.", rounds: 25, unit: "squares",
     how: [] },
@@ -71,28 +74,78 @@ function GameArt({ id }: { id: GameId }) {
   if (id === "who") return <span className="gm-art who" aria-hidden>{["ruth", "david", "miriam"].map((p) => <img key={p} src={portrait(p)} alt="" />)}</span>;
   if (id === "verse") return <span className="gm-art verse" aria-hidden><i>In the</i><i className="on">beginning</i><i>God</i><i>created</i></span>;
   if (id === "board") return <span className="gm-art board" aria-hidden>{[100, 200, 300, 100, 200, 300].map((v, i) => <i key={i} className={i === 4 ? "on" : ""}>{v}</i>)}</span>;
+  if (id === "emoji") return <span className="gm-art emoji" aria-hidden><i>🦁</i><i className="on">🙏</i><i>🪨</i></span>;
   if (id === "which") return <span className="gm-art which" aria-hidden>{["PSA", "JHN", "ISA"].map((b) => <img key={b} src={`/covers/thumb/${b}.webp`} alt="" />)}<i>?</i></span>;
   if (id === "first") return <span className="gm-art first" aria-hidden>{["creation", "red-sea"].map((p, i) => <span key={p}><img src={eventPicture(p)} alt="" /><i>{i + 1}</i></span>)}</span>;
   return <span className="gm-art books" aria-hidden>{["GEN", "EXO", "LEV", "NUM"].map((b, i) => <i key={b} style={{ height: `${70 + (i % 2) * 16}%` }}>{b}</i>)}</span>;
 }
 
 /* ───────── playing a game ───────── */
+interface EmojiResponse { clue: boolean; pick: string | null }
+interface GameProgress {
+  seed: string;
+  avoid: string[];
+  round: number;
+  scores: number[];
+  done: { total: number; best: boolean } | null;
+  response: EmojiResponse | null;
+}
+const EMOJI_SESSION = "bible-study.v1.emoji-session";
+const freshGame = (id: GameId): GameProgress => ({
+  seed: newSeed(), avoid: seenOf(id), round: 0, scores: [], done: null, response: null,
+});
+function restoreGame(id: GameId): GameProgress {
+  if (id === "emoji") {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(EMOJI_SESSION) ?? "null") as GameProgress | null;
+      if (saved && typeof saved.seed === "string" && Array.isArray(saved.avoid) && Array.isArray(saved.scores)
+        && Number.isInteger(saved.round) && saved.round >= 0 && saved.round < EMOJI_ROUNDS) return saved;
+    } catch { /* the game can also run with tab storage disabled */ }
+  }
+  return freshGame(id);
+}
+
 export function GamePlay({ id, back }: { id: GameId; back: () => void }) {
   const g = GAMES.find((x) => x.id === id)!;
-  const [seed, setSeed] = useState(newSeed);
-  const [scores, setScores] = useState<number[]>([]);
-  const [done, setDone] = useState<{ total: number; best: boolean } | null>(null);
+  const [progress, setProgress] = useState(() => restoreGame(id));
+  const { seed, avoid, round, scores, done, response } = progress;
+  const stageRef = useRef<HTMLElement>(null);
+  const resumedAnswer = useRef(id === "emoji" && !!response?.pick && !done);
+  // Save the revealed answer and its score together before the player can follow its passage link.
+  useLayoutEffect(() => {
+    if (id === "emoji") try { sessionStorage.setItem(EMOJI_SESSION, JSON.stringify(progress)); } catch { /* optional storage */ }
+  }, [id, progress]);
+  useEffect(() => {
+    if (!resumedAnswer.current) return;
+    const frame = requestAnimationFrame(() => {
+      stageRef.current?.querySelector(".gm-next")?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const best = useStore(gamesStore, (s) => s.best[id] ?? 0);
   const total = scores.reduce((a, b) => a + b, 0);
-  const finish = (all: number[]) => { const t = all.reduce((a, b) => a + b, 0); setDone({ total: t, best: recordGame(id, t) }); };
-  // the round moves on only when the player asks (they see the answer first); a round scores once
-  const [round, setRound] = useState(0);
-  const scored = (pts: number) => setScores((s) => (s.length > round ? s : [...s, pts]));
-  const next = () => { if (round + 1 >= g.rounds) finish(scores); else setRound(round + 1); };
-  const again = () => { setSeed(newSeed()); setScores([]); setRound(0); setDone(null); };
+  const scored = (pts: number, answer?: EmojiResponse) => setProgress((run) => (
+    run.round !== round || run.scores.length > round ? run : { ...run, scores: [...run.scores, pts], response: answer ?? null }
+  ));
+  const showClue = () => setProgress((run) => (
+    run.round !== round || run.response?.pick ? run : { ...run, response: { clue: true, pick: null } }
+  ));
+  const next = () => {
+    if (round + 1 >= g.rounds) {
+      const result = { total, best: recordGame(id, total) };
+      setProgress((run) => ({ ...run, done: result }));
+    } else {
+      setProgress((run) => ({ ...run, round: round + 1, response: null }));
+    }
+  };
+  const again = () => setProgress(freshGame(id));
+  const quit = () => {
+    if (id === "emoji") try { sessionStorage.removeItem(EMOJI_SESSION); } catch { /* optional storage */ }
+    back();
+  };
 
   return (
-    <section className={`nb-start gm-play gm-play-${id}`} aria-label={`${g.title} ${g.accent}`}>
+    <section ref={stageRef} className={`nb-start gm-play gm-play-${id}`} aria-label={`${g.title} ${g.accent}`}>
       <div className="nb-hero gm-stage">
         <div className="nb-hero-shade" aria-hidden />
         {done ? (
@@ -103,14 +156,15 @@ export function GamePlay({ id, back }: { id: GameId; back: () => void }) {
             <p>{done.best ? "A new best score on this device." : `Your best is ${best.toLocaleString()}.`}</p>
             <div className="nb-actions gm-end-acts">
               <button className="btn primary" onClick={again}><RotateCcw size={16} /> Play again</button>
-              <button className="btn nb-ghost" onClick={back}>All games</button>
+              <button className="btn nb-ghost" onClick={quit}>All games</button>
             </div>
           </div>
-        ) : id === "who" ? <WhoGame key={seed} seed={seed} round={round} onScore={scored} onNext={next} />
-          : id === "verse" ? <VerseGame key={seed} seed={seed} round={round} onScore={scored} onNext={next} />
-          : id === "which" ? <WhichGame key={seed} seed={seed} round={round} onScore={scored} onNext={next} />
-          : id === "first" ? <FirstGame key={seed} seed={seed} round={round} onScore={scored} onNext={next} />
-          : <BooksGame key={seed} seed={seed} round={round} onScore={scored} onNext={next} />}
+        ) : id === "who" ? <WhoGame key={seed} seed={seed} avoid={avoid} round={round} onScore={scored} onNext={next} />
+          : id === "verse" ? <VerseGame key={seed} seed={seed} avoid={avoid} round={round} onScore={scored} onNext={next} />
+          : id === "which" ? <WhichGame key={seed} seed={seed} avoid={avoid} round={round} onScore={scored} onNext={next} />
+          : id === "emoji" ? <EmojiGame key={seed} seed={seed} avoid={avoid} round={round} response={response} onClue={showClue} onScore={scored} onNext={next} />
+          : id === "first" ? <FirstGame key={seed} seed={seed} avoid={avoid} round={round} onScore={scored} onNext={next} />
+          : <BooksGame key={seed} seed={seed} avoid={avoid} round={round} onScore={scored} onNext={next} />}
       </div>
       <aside className="nb-example gm-side">
         <div className="gm-side-head">
@@ -132,10 +186,17 @@ export function GamePlay({ id, back }: { id: GameId; back: () => void }) {
           <b><Lightbulb size={14} /> How to play</b>
           <ul>{g.how.map((h) => <li key={h}>{h}</li>)}</ul>
         </div>
-        <button className="rv-more gm-quit" onClick={back}><ArrowRight size={14} className="flip" /> All games</button>
+        <button className="rv-more gm-quit" onClick={quit}><ArrowRight size={14} className="flip" /> All games</button>
       </aside>
     </section>
   );
+}
+
+interface PlayProps { seed: string; avoid: string[]; round: number; onScore: (p: number) => void; onNext: () => void }
+/** remembers what a game dealt, once, so the next game starts with something else */
+function useDealt(id: GameId, keys: string[]) {
+  const k = keys.join("|");
+  useEffect(() => { markSeen(id, k ? k.split("|") : []); }, [id, k]);
 }
 
 /** the bar over every round: what round it is and what it's worth */
@@ -147,8 +208,9 @@ function NextBar({ last, onNext, children }: { last: boolean; onNext: () => void
 }
 
 /* ── Who am I? ── */
-function WhoGame({ seed, round, onScore, onNext }: { seed: string; round: number; onScore: (p: number) => void; onNext: () => void }) {
-  const rounds = useMemo(() => whoRounds(seed), [seed]);
+function WhoGame({ seed, avoid, round, onScore, onNext }: PlayProps) {
+  const rounds = useMemo(() => whoRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("who", rounds.map((x) => x.person.id));
   const r = rounds[Math.min(round, rounds.length - 1)];
   const [seen, setSeen] = useState(1);
   const [pick, setPick] = useState<string | null>(null);
@@ -174,9 +236,8 @@ function WhoGame({ seed, round, onScore, onNext }: { seed: string; round: number
         {r.options.map((o) => (
           <button key={o.id} disabled={answered} onClick={() => choose(o.id)}
             className={answered ? (o.id === r.person.id ? "right" : o.id === pick ? "wrong" : "dim") : ""}>
-            <img src={portrait(o.id)} alt="" />
+            <span className="gm-face"><img src={portrait(o.id)} alt="" />{answered && o.id === r.person.id && <Check size={14} strokeWidth={3} className="gm-mark" />}</span>
             <span>{o.name}</span>
-            {answered && o.id === r.person.id && <Check size={16} strokeWidth={3} className="gm-mark" />}
           </button>
         ))}
       </div>
@@ -192,8 +253,9 @@ function WhoGame({ seed, round, onScore, onNext }: { seed: string; round: number
 /* ── Verse Builder ── */
 // the loose pieces lie a little crooked, like scattered cards
 const TILT = [-2.5, 1.5, -1, 2.5, 0.5, -2, 1, -1.5, 2, -0.5];
-function VerseGame({ seed, round, onScore, onNext }: { seed: string; round: number; onScore: (p: number) => void; onNext: () => void }) {
-  const refs = useMemo(() => verseRounds(seed), [seed]);
+function VerseGame({ seed, avoid, round, onScore, onNext }: PlayProps) {
+  const refs = useMemo(() => verseRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("verse", refs.map(verseKey));
   const ref = refs[Math.min(round, refs.length - 1)];
   const [tiles, setTiles] = useState<string[] | null>(null);
   const [placed, setPlaced] = useState(0);
@@ -248,8 +310,10 @@ function VerseGame({ seed, round, onScore, onNext }: { seed: string; round: numb
 }
 
 /* ── Books in Order ── */
-function BooksGame({ seed, round, onScore, onNext }: { seed: string; round: number; onScore: (p: number) => void; onNext: () => void }) {
-  const rounds = useMemo(() => bookRounds(seed), [seed]);
+const SPINE = [88, 100, 80, 94, 86];
+function BooksGame({ seed, avoid, round, onScore, onNext }: PlayProps) {
+  const rounds = useMemo(() => bookRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("books", rounds.map((x) => x.span));
   const r = rounds[Math.min(round, rounds.length - 1)];
   const [placed, setPlaced] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -267,12 +331,18 @@ function BooksGame({ seed, round, onScore, onNext }: { seed: string; round: numb
   return (
     <div className="gm-body">
       <RoundTop label={`Books in Order · round ${round + 1} of ${rounds.length}`} worth={finished ? `+${bookPoints(mistakes)}` : `${mistakes} ${mistakes === 1 ? "slip" : "slips"}`} />
-      <h2 className="gm-ref gm-ref-sm">Around <span className="serif">{r.span}</span></h2>
-      <ol className="gm-slots" aria-label="Your order">
+      {/* named by where the five books really come from: "From History to Major Prophets", not just the section it started from */}
+      <h2 className="gm-ref gm-ref-sm">{r.parts.length === 1
+        ? <>From <span className="serif">{r.parts[0]}</span></>
+        : <>From <span className="serif">{r.parts[0]}</span> to <span className="serif">{r.parts[r.parts.length - 1]}</span></>}</h2>
+      {/* the order is a shelf of spines, like the game's picture: the book just placed is pink, the next gap is marked */}
+      <ol className="gm-shelf" aria-label="Your order">
         {r.books.map((b, i) => (
-          <li key={b.id} className={i < placed ? "on" : i === placed && !finished ? "next" : ""}>
-            <span className="gm-slot-n">{i + 1}</span>
-            {i < placed ? <><b>{b.name}</b>{finished && <small>{sectionOf(b)}</small>}</> : <span className="gm-slot-empty">{i === placed ? "Which comes next?" : ""}</span>}
+          <li key={b.id} style={{ "--h": `${SPINE[i]}%` } as React.CSSProperties} title={i < placed ? `${b.name} · ${sectionOf(b)}` : undefined}
+            className={i < placed ? (i === placed - 1 && !finished ? "on new" : "on") : i === placed && !finished ? "next" : ""}
+            aria-label={i < placed ? `${i + 1}. ${b.name}` : `${i + 1}. empty`}>
+            {i < placed ? <b>{b.name}</b> : i === placed && !finished ? <em>?</em> : null}
+            <span className="gm-spine-n">{i + 1}</span>
           </li>
         ))}
       </ol>
@@ -296,8 +366,9 @@ function BooksGame({ seed, round, onScore, onNext }: { seed: string; round: numb
 }
 
 /* ── Which Book? ── */
-function WhichGame({ seed, round, onScore, onNext }: { seed: string; round: number; onScore: (p: number) => void; onNext: () => void }) {
-  const rounds = useMemo(() => whichRounds(seed), [seed]);
+function WhichGame({ seed, avoid, round, onScore, onNext }: PlayProps) {
+  const rounds = useMemo(() => whichRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("which", rounds.map((x) => verseKey(x.ref)));
   const r = rounds[Math.min(round, rounds.length - 1)];
   const [text, setText] = useState<string | null>(null);
   const [pick, setPick] = useState<string | null>(null);
@@ -315,8 +386,8 @@ function WhichGame({ seed, round, onScore, onNext }: { seed: string; round: numb
     <div className="gm-body">
       <RoundTop label={`Which Book? · verse ${round + 1} of ${rounds.length}`} worth={answered ? (right ? `+${WHICH_POINTS}` : "+0") : `Worth ${WHICH_POINTS}`} />
       <div className={`gm-built gm-quote${long ? " long" : ""}${answered ? " done" : ""}`} aria-live="polite">
-        {text ? <p className="scripture">“{text}”</p> : <span className="gm-wait">Opening the verse…</span>}
-        <span className="gm-quote-ref">{answered ? formatRef(r.ref) : "Where is this written?"}</span>
+        {text ? <p className="scripture">“{text.replace(/^[“‘"\s]+|[”’"\s]+$/g, "")}”</p> : <span className="gm-wait">Opening the verse…</span>}
+        <span className="gm-quote-ref"><i aria-hidden>{answered ? <Check size={12} strokeWidth={3} /> : "?"}</i>{answered ? formatRef(r.ref) : "Where is this written?"}</span>
       </div>
       <div className="gm-books gm-pick" role="group" aria-label="Which book?">
         {r.options.map((b) => (
@@ -345,8 +416,9 @@ function eventArt(e: TLEntry): string {
   if (ch) return ch;
   return e.people?.[0] ? portrait(e.people[0]) : `/covers/thumb/${e.ref.book}.webp`;
 }
-function FirstGame({ seed, round, onScore, onNext }: { seed: string; round: number; onScore: (p: number) => void; onNext: () => void }) {
-  const rounds = useMemo(() => firstRounds(seed), [seed]);
+function FirstGame({ seed, avoid, round, onScore, onNext }: PlayProps) {
+  const rounds = useMemo(() => firstRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("first", rounds.flatMap((x) => x.shown.map((e) => e.who)));
   const r = rounds[Math.min(round, rounds.length - 1)];
   const [pick, setPick] = useState<string | null>(null);
   useEffect(() => { setPick(null); }, [round]);
@@ -364,13 +436,12 @@ function FirstGame({ seed, round, onScore, onNext }: { seed: string; round: numb
           return (
             <button key={e.id} disabled={answered} onClick={() => choose(e.id)}
               className={answered ? (isFirst ? "right" : e.id === pick ? "wrong" : "dim") : ""}>
-              <span className="gm-pair-art"><img src={eventArt(e)} alt="" />{answered && <em>{isFirst ? "First" : "Later"}</em>}</span>
+              <span className="gm-pair-art"><img src={eventArt(e)} alt="" /><i className="gm-pair-n" aria-label={answered ? (isFirst ? "First" : "Later") : undefined}>{answered ? (isFirst ? 1 : 2) : "?"}</i></span>
               <span className="gm-pair-tx">
                 <b>{e.who}</b>
                 <small>{e.what}</small>
                 {answered && <span className="gm-pair-ref">{formatRef(e.ref)}</span>}
               </span>
-              {answered && isFirst && <Check size={16} strokeWidth={3} className="gm-mark" />}
             </button>
           );
         })}
@@ -378,6 +449,64 @@ function FirstGame({ seed, round, onScore, onNext }: { seed: string; round: numb
       {answered && (
         <NextBar last={round + 1 >= rounds.length} onNext={onNext}>
           <p className="gm-say">{right ? "Right — " : "Not this time: "}<b>{r.first.who}</b> comes first. <Link to={refToPath(r.first.ref)} className="gm-link"><BookOpen size={13} /> Read it</Link></p>
+        </NextBar>
+      )}
+    </div>
+  );
+}
+
+/* ── Emoji Riddles ── */
+const KIND_ICON: Record<RiddleKind, ReactNode> = { person: <UserRound size={13} />, book: <BookOpen size={13} />, place: <MapPin size={13} />, story: <ScrollText size={13} /> };
+const HAS_PAGE = new Set(CHARACTERS.map((c) => c.id));
+const LETTERS = ["A", "B", "C", "D"];
+type EmojiPlayProps = Omit<PlayProps, "onScore"> & {
+  response: EmojiResponse | null;
+  onClue: () => void;
+  onScore: (points: number, response: EmojiResponse) => void;
+};
+function EmojiGame({ seed, avoid, round, response, onClue, onScore, onNext }: EmojiPlayProps) {
+  const rounds = useMemo(() => emojiRounds(seed, undefined, avoid), [seed, avoid]);
+  useDealt("emoji", rounds.map((x) => x.riddle.id));
+  const r = rounds[Math.min(round, rounds.length - 1)];
+  if (!r) return null;
+  const clue = response?.clue ?? false;
+  const pick = response?.pick ?? null;
+  const { riddle } = r;
+  const answered = pick !== null, right = pick === r.answer, pts = emojiPoints(clue);
+  const choose = (o: string) => { if (answered) return; onScore(o === r.answer ? pts : 0, { clue, pick: o }); };
+  const parsed = parseRef(riddle.ref);
+  const pic = riddle.book ? `/covers/thumb/${riddle.book}.webp` : riddle.person && HAS_PAGE.has(riddle.person) ? portrait(riddle.person) : null;
+  const tiles = emojiTiles(riddle.emoji);
+  return (
+    <div className="gm-body">
+      <RoundTop label={`Emoji Riddles · round ${round + 1} of ${rounds.length}`} worth={answered ? (right ? `+${pts}` : "+0") : `Worth ${pts}`} />
+      <span className="gm-em-kind">{KIND_ICON[riddle.kind]} {KIND_LABEL[riddle.kind]}</span>
+      {/* the emoji as the game's picture shows them: soft tiles, one pink and tipped */}
+      <div className="gm-em" role="img" aria-label={`Emoji: ${riddle.emoji}`}>
+        {tiles.map((g, i) => <i key={i} className={i === Math.min(1, tiles.length - 1) ? "on" : undefined}>{g}</i>)}
+      </div>
+      <div className="gm-em-hint" aria-live="polite">
+        {clue || answered
+          ? <p className="gm-em-clue"><Lightbulb size={14} aria-hidden /> {riddle.clue}</p>
+          : <button className="btn sm nb-ghost gm-more" onClick={onClue}><Lightbulb size={14} aria-hidden /> Show a clue (−{EMOJI_CLUE_COST})</button>}
+      </div>
+      <div className="gm-bd-opts gm-em-opts" role="group" aria-label="Answers">
+        {r.options.map((o, i) => (
+          <button key={o} disabled={answered} onClick={() => choose(o)} className={answered ? (o === r.answer ? "right" : o === pick ? "wrong" : "dim") : ""}>
+            <span className="gm-bd-letter">{answered && o === r.answer ? <Check size={15} strokeWidth={3} /> : LETTERS[i]}</span>
+            <span className="gm-em-answer">{o}</span>
+          </button>
+        ))}
+      </div>
+      {answered && (
+        <NextBar last={round + 1 >= rounds.length} onNext={onNext}>
+          <p className="gm-say gm-em-say">
+            {pic && <img src={pic} alt="" className={riddle.book ? "cover" : "face"} />}
+            <span><span role="status">{right ? "Correct. " : "The answer is "}<b>{r.answer}</b>.</span>{" "}
+              {parsed.ok && <Link to={refToPath(parsed.ref)} className="gm-link"><BookOpen size={13} /> {formatRef(parsed.ref)}</Link>}
+              {riddle.person && HAS_PAGE.has(riddle.person) && <Link to={`/library/people/${riddle.person}`} className="gm-link"><UserRound size={13} /> Profile</Link>}
+            </span>
+          </p>
         </NextBar>
       )}
     </div>
