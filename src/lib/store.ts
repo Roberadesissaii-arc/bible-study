@@ -125,29 +125,34 @@ export function addBookmark(ref: Ref): Bookmark {
 export function removeBookmark(id: string) { libraryStore.set((s) => ({ ...s, bookmarks: s.bookmarks.filter((b) => b.id !== id) })); }
 
 /* ───────── plan progress (independent of everything else) ───────── */
-export interface PlanProgress { startedAt: number; completed: Record<string, number>; reflections: Record<string, string> }
-export interface PlansState { progress: Record<string, PlanProgress> }
+// `undone`, `reflectedAt` and `resets` let two copies be combined without losing a removal (src/lib/syncMerge.ts):
+// when a session was marked not done, when each reflection was written, and when a plan was restarted.
+export interface PlanProgress { startedAt: number; completed: Record<string, number>; reflections: Record<string, string>; undone?: Record<string, number>; reflectedAt?: Record<string, number> }
+export interface PlansState { progress: Record<string, PlanProgress>; resets?: Record<string, number> }
 export const plansStore = createStore<PlansState>("plans", () => ({ progress: {} }));
 export function startPlan(planId: string) {
   void import("./usage").then((u) => u.track("plan_started", { plan: planId.startsWith("my-") ? "my-plan" : planId }));
-  plansStore.set((s) => (s.progress[planId] ? s : { progress: { ...s.progress, [planId]: { startedAt: Date.now(), completed: {}, reflections: {} } } }));
+  plansStore.set((s) => (s.progress[planId] ? s : { ...s, progress: { ...s.progress, [planId]: { startedAt: Date.now(), completed: {}, reflections: {} } } }));
 }
 export function setSessionComplete(planId: string, sessionId: string, done: boolean) {
   plansStore.set((s) => {
     const p = s.progress[planId] ?? { startedAt: Date.now(), completed: {}, reflections: {} };
-    const completed = { ...p.completed };
-    if (done) completed[sessionId] = Date.now(); else delete completed[sessionId];
-    return { progress: { ...s.progress, [planId]: { ...p, completed } } };
+    const completed = { ...p.completed }, undone = { ...p.undone };
+    if (done) { completed[sessionId] = Date.now(); delete undone[sessionId]; } else { delete completed[sessionId]; undone[sessionId] = Date.now(); }
+    const next: PlanProgress = { ...p, completed, undone };
+    if (!Object.keys(undone).length) delete next.undone;
+    return { ...s, progress: { ...s.progress, [planId]: next } };
   });
 }
 export function setSessionReflection(planId: string, sessionId: string, text: string) {
   plansStore.set((s) => {
     const p = s.progress[planId] ?? { startedAt: Date.now(), completed: {}, reflections: {} };
-    return { progress: { ...s.progress, [planId]: { ...p, reflections: { ...p.reflections, [sessionId]: text } } } };
+    return { ...s, progress: { ...s.progress, [planId]: { ...p, reflections: { ...p.reflections, [sessionId]: text }, reflectedAt: { ...p.reflectedAt, [sessionId]: Date.now() } } } };
   });
 }
 export function resetPlan(planId: string) {
-  plansStore.set((s) => { const progress = { ...s.progress }; delete progress[planId]; return { progress }; });
+  // the restart time is kept, so a copy from another device can't bring the old progress back
+  plansStore.set((s) => { const progress = { ...s.progress }; delete progress[planId]; return { progress, resets: { ...s.resets, [planId]: Date.now() } }; });
 }
 
 /* ───────── practice + review ───────── */
@@ -173,5 +178,9 @@ export function exportData() {
   };
 }
 export function reloadAllStores() { allStores.forEach((s) => s.reload()); }
+// run just before the stores are cleared: sync (sync.ts) detaches first, so clearing the device on sign-out is never
+// taken as the person deleting their notes and progress
+const beforeReset = new Set<() => void>();
+export function onBeforeReset(f: () => void) { beforeReset.add(f); return () => { beforeReset.delete(f); }; }
 /** Clears every store on this device (used when signing out, so the next person starts fresh). */
-export function resetAllStores() { allStores.forEach((s) => s.reset()); }
+export function resetAllStores() { beforeReset.forEach((f) => f()); allStores.forEach((s) => s.reset()); }

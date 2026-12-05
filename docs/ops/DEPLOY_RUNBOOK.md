@@ -53,6 +53,7 @@ Neither clash loses data. So:
 |---|---|
 | The new code (site or server) | Render → Deploys → pick the previous deploy → **Rollback**. Or revert the merge commit on `master` (CI → auto-deploy). |
 | The migration | `psql "$SUPABASE_DB_URL" -f supabase/rollback/20261206000000_hardening.down.sql` (owner). It keeps every row. Roll the code back **too**: the new server needs the migration's functions. |
+| A later migration (`20261211` grants, `20261212` teaching view availability, `20261213` deletion records) | Run its file in `supabase/rollback/` (owner). Each is independent of the code: the app keeps working without it (without `20261213`, deletions work as before and a stale device can bring a deleted item back). |
 | A setting | Render → Environment → change it back. The service restarts. |
 | A budget is spent too fast | Lower `DEEPSEEK_DAILY_TOKENS` (or set 0). It applies at once to new requests; no redeploy is needed. |
 | Audio and pictures | Not touched by deploys. A Cinema episode's live version is the `published.json` pointer in Storage; older versions were deleted on 30 Nov 2026, so an older episode can only be rebuilt by remix from the local asset cache. |
