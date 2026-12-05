@@ -2,7 +2,11 @@
 
 **The one current release-readiness summary.** Update it in place; don't start a new one.
 
-**Verdict (4 Dec 2026, 01:15 UTC): DEPLOYED PRIVATELY. Production runs `1596dcf` at https://bibleever.com behind Cloudflare Access (owner only). It is not public.**
+**Verdict (5 Dec 2026, 20:30 UTC): PUBLIC. Production runs `549ce73` at https://bibleever.com (open to everyone since 5 Dec; deployed by hand, Auto-Deploy is Off).**
+- **5 Dec 2026, post-launch remediation:** Phase 1 (`8c80ccb`: dev server kept off production, alerts, uptime check, API-role grants) and Phase 2 (`549ce73`: teachings follow the server's clock, views only for opened teachings after playing, retried announcements, sync that merges progress, retries failed writes and keeps deletions) are live. Migrations `20261211` (grants), `20261212` (teaching view availability) and `20261213` (deletion records) are applied, each after a fresh verified backup. After the deploy, checked on production: sync between two devices 20/20, account and sign-in smoke 14/14, Reader and Scripture Audio 4/4, a teaching, a Cinema episode and the podcast play 8/8, Study Plans 3/3, database role checks 8/8, no error lines in the server logs. Recovery that keeps data saved after a release: `docs/ops/DEPLOY_RUNBOOK.md` §3.
+- **Open from it:** the Uptime workflow's 10-minute schedule hasn't fired since it was added (only manual runs, which pass); the Supabase storage quota (below); a second migration also numbered `20261211` (`dashboard_audience`) is applied to production but not yet in the repository, and needs renaming before it is committed, because `db-migrate.mjs` refuses duplicate versions.
+
+*Earlier verdict (4 Dec 2026, 01:15 UTC): deployed privately, `1596dcf` behind Cloudflare Access.*
 - **Done:** the security and reliability hardening, master's latest work and the plan-view privacy change are live in production (Gate 4). Migrations 13–15 were applied after a fresh verified backup. The owner gets through Access and the app works; visitors without a session, forged tokens, Render's own address and Render's IP addresses are all refused.
 - **Still open, none blocking the private release:**
   - the owner decisions and settings in Gate 2 (legal drafts, media rights, email for real people, monitoring);
