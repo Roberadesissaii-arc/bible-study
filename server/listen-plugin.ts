@@ -6,11 +6,14 @@
 import type { Plugin } from "vite";
 import type { Drama } from "../src/content/dramas";
 import type { Episode } from "../src/content/cinema/types";
-import { HELD_DRAMAS, isHeldEpisode } from "../src/content/media-holds";
+import { isHeldDrama, isHeldEpisode, type MediaProfile } from "../src/content/media-holds";
 
+/** The build's media profile: MEDIA_PROFILE=private-personal only for the owner-only self-hosted bundle (selfhost-bundle.yml).
+ *  The server checks again for every file (server/media-profile.ts), so a listing here never releases a recording by itself. */
+const profile: MediaProfile = process.env.MEDIA_PROFILE === "private-personal" ? "private-personal" : "public";
 /** recordings held back until their rights are confirmed don't reach the Reader */
-const released = (all: Drama[]) => all.filter((x) => !HELD_DRAMAS.has(x.id));
-const releasedEpisodes = (all: Episode[]) => all.filter((x) => !isHeldEpisode(x.id));
+const released = (all: Drama[]) => all.filter((x) => !isHeldDrama(x.id, profile));
+const releasedEpisodes = (all: Episode[]) => all.filter((x) => !isHeldEpisode(x.id, profile));
 
 type Builder = (dramas: Drama[], episodes: Episode[], bigPicture: boolean) => Map<string, unknown>;
 const NAME = /^[A-Za-z0-9-]{1,40}\.json$/;

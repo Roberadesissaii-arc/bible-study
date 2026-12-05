@@ -101,6 +101,7 @@
 .cinema .drama-kicker svg { color: var(--accent); }
 .cinema-disclaimer { display: inline-block; max-width: 60ch; margin-top: 10px !important; padding: 6px 11px; border-radius: 10px; font-size: 12.5px !important; line-height: 1.45; color: rgba(255,255,255,.82) !important; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
 .cinema-preview { margin-top: 8px !important; font-size: 12px !important; font-weight: 600; letter-spacing: .02em; color: color-mix(in srgb, var(--accent) 65%, #fff) !important; }
+.cinema-credit { margin-top: 6px !important; font-size: 11.5px !important; line-height: 1.4; color: rgba(255, 255, 255, .62) !important; max-width: 60ch; }
 /* a book trailer: where to go next, under the synopsis */
 .cinema-next { margin-top: 8px !important; font-size: 12.5px !important; font-weight: 600; color: rgba(255,255,255,.78) !important; }
 .cinema-state { position: relative; max-width: 52ch; margin-top: 18px; font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.75); }
