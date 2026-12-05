@@ -49,7 +49,7 @@ const peaks = rms.map((r) => Math.round((0.25 + (0.75 * (r - lo)) / (hi - lo || 
 if (!LOCAL) {
   const env: Record<string, string> = {};
   for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const mm = /^([A-Z0-9_]+)=(.*)$/.exec(l); if (mm) env[mm[1]] = mm[2].trim(); }
-  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY));
+  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, env));
   await runtime().put(`${DIR}/${id}.mp3`, readFileSync(out), "audio/mpeg");
 }
 const fmt = (s: string) => `${num(s, /I:\s+(-?[\d.]+) LUFS/)} LUFS, LRA ${num(s, /LRA:\s+([\d.]+) LU/)} LU, true peak ${num(s, /Peak:\s+(-?[\d.]+) dBFS/)} dBTP`;

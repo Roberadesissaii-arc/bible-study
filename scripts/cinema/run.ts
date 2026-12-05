@@ -116,7 +116,7 @@ if (cmd === "publish") {
   const { setRuntime, runtime } = await import("../../server/runtime");
   const { supabaseRuntime } = await import("../../server/supabase-runtime");
   const env = readEnv();
-  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY));
+  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, env));
   const dir = join(".data", "cinema", ep.id, `v${ep.version}`);
   const mp3 = join(dir, `${ep.id}.mp3`);
   if (!existsSync(mp3)) { console.error(`No render at ${mp3}`); process.exit(1); }

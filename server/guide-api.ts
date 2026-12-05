@@ -217,7 +217,7 @@ export function guideApi(env: Record<string, string>): Plugin {
   // saved to Supabase when it is set up, so what is made here is what the live site plays (and is made only once).
   const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (env.SUPABASE_URL && secret && env.VITE_CLOUD !== "off") {
-    const cloud = supabaseRuntime(env.SUPABASE_URL, secret);
+    const cloud = supabaseRuntime(env.SUPABASE_URL, secret, env);
     setRuntime({ ...localRuntime, get: cloud.get, signedUrl: cloud.signedUrl, put: cloud.put, has: cloud.has, list: cloud.list, record: cloud.record, saveRecord: cloud.saveRecord });
   }
   const mount = (server: { middlewares: { use: (path: string, fn: Mw) => void }; ssrLoadModule?: (url: string) => Promise<Record<string, unknown>> }) => {

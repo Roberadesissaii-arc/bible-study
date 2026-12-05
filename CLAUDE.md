@@ -1325,3 +1325,4 @@ What changes how to work here:
 - **CI:** `.github/workflows/ci.yml`; Render deploys only after the checks pass. **Staging:** `docs/ops/STAGING_SETUP_CHECKLIST.md` and `docs/ops/STAGING_TEST_PLAN.md`.
 - **Worktree setup:** `node_modules` is a junction to the main checkout's. There is no `.env.local`; `.data/drama/*.json` holds copied timing files used by the e2e.
 - **Production media takedown:** `scripts/media-takedown.mts` lists reports, and removes a reported file only with `--yes`.
+- **Media store (prepared 5 Dec 2026, not switched):** `MEDIA_STORE=s3` with `S3_*` moves every media read and write (server, upload scripts, takedown) from the Supabase `media` bucket to an S3-compatible bucket such as Cloudflare R2 (`server/s3-store.ts`). `scripts/media-migrate.mts` copies and verifies (plan unless `--yes`; never deletes from Supabase; `--reverse` copies back). Plan, tests, costs and rollback: `docs/ops/MEDIA_STORAGE.md`.

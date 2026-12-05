@@ -7,6 +7,8 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { REPORTABLE } from "../server/media";
+import { s3ConfigFrom, s3Store } from "../server/s3-store";
+import { supabaseMedia } from "../server/supabase-runtime";
 
 function env(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -32,20 +34,20 @@ const target = args.find((a) => !a.startsWith("--"));
 let path = "";
 try { path = new URL(target ?? "", "http://x").pathname; } catch { /* invalid */ }
 if (!REPORTABLE.test(path)) { console.error("give a reported address: /api/voice/<hash>.mp3 or /api/plan-image/[u/<owner>/]my-…"); process.exit(2); }
-const media = db.storage.from("media");
+// the same store the server uses (Supabase Storage, or R2 when MEDIA_STORE=s3)
+const s3 = s3ConfigFrom(e);
+const media = s3 ? s3Store(s3) : supabaseMedia(db);
 let files: string[] = [];
 if (path.startsWith("/api/voice/")) files = [`voice/${path.slice("/api/voice/".length)}`];
 else {
   const rest = path.slice("/api/plan-image/".length); // u/<owner>/<id> or <id>
   const dir = rest.includes("/") ? `plan-images/${rest.slice(0, rest.lastIndexOf("/"))}` : "plan-images";
   const id = rest.split("/").pop()!;
-  const { data } = await media.list(dir, { search: id, limit: 10 });
-  files = (data ?? []).filter((f) => f.name.replace(/\.(jpg|png|webp)$/, "") === id).map((f) => `${dir}/${f.name}`);
+  files = (await media.list(dir)).filter((name) => name.replace(/\.(jpg|png|webp)$/, "") === id).map((name) => `${dir}/${name}`);
 }
 if (!files.length) { console.log("nothing stored at that address"); process.exit(0); }
 console.log(`would remove: ${files.join(", ")}`);
 if (!args.includes("--yes")) { console.log("dry run — add --yes to remove"); process.exit(0); }
-const { error } = await media.remove(files);
-if (error) { console.error(error.message); process.exit(1); }
+try { await media.remove(files); } catch (err) { console.error((err as Error).message); process.exit(1); }
 await db.from("server_records").upsert({ key: `media-takedown/${new Date().toISOString()}`, value: { path, files }, at: new Date().toISOString() });
 console.log(`removed ${files.length} file(s)`);

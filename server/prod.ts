@@ -42,7 +42,7 @@ for (const file of [".env.local", ".env"]) {
 const env = process.env as Record<string, string>;
 const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 // alerts (fatal errors, budgets, announcements) reach the admins' devices and ALERT_WEBHOOK_URL only from here (F23)
-if (env.SUPABASE_URL && secret) { setRuntime(supabaseRuntime(env.SUPABASE_URL, secret)); enableAlerts(env); }
+if (env.SUPABASE_URL && secret) { setRuntime(supabaseRuntime(env.SUPABASE_URL, secret, env)); enableAlerts(env); }
 else log("warn", "config", { message: "SUPABASE_URL / SUPABASE_SECRET_KEY not set: files and counters are kept on this machine's disk" });
 
 // per-minute bursts in Redis (Upstash), shared by every server instance; without it, counted in memory

@@ -191,7 +191,7 @@ async function post(url: string, body: unknown): Promise<Response> {
   writeFileSync(join(OUT, `${drama.id}.json`), JSON.stringify(track, null, 1));
   if (LOCAL) { console.log(`Saved locally: ${mp3} — ${Math.floor(track.duration / 60)}:${String(Math.round(track.duration % 60)).padStart(2, "0")} · transcript: ${check} · not uploaded (--local)`); process.exit(0); }
   const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-  setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));
+  setRuntime(supabaseRuntime(env.SUPABASE_URL, secret, env));
   await runtime().put(`drama/${drama.id}.mp3`, readFileSync(mp3), "audio/mpeg");
   await runtime().put(`drama/${drama.id}.json`, JSON.stringify(track), "application/json");
   console.log(`Saved drama/${drama.id}.mp3 — ${Math.floor(track.duration / 60)}:${String(Math.round(track.duration % 60)).padStart(2, "0")}, ${(readFileSync(mp3).length / 1048576).toFixed(1)} MB · transcript: ${check} · ~${Math.round(spent)} credits`);

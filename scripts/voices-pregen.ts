@@ -28,7 +28,7 @@ const env: Record<string, string> = {};
 for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const m = /^([A-Z0-9_]+)=(.*)$/.exec(line); if (m) env[m[1]] = m[2].trim(); }
 const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
 if (!env.SUPABASE_URL || !secret) { console.error("SUPABASE_URL and SUPABASE_SECRET_KEY are needed in .env.local"); process.exit(1); }
-setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));
+setRuntime(supabaseRuntime(env.SUPABASE_URL, secret, env));
 
 // the Bible text is read from public/data like the page does
 const realFetch = globalThis.fetch;

@@ -45,7 +45,7 @@ writeFileSync(jf, JSON.stringify({ ...prev, id, seconds, peaks, outro: { from: M
 if (!LOCAL) {
   const env: Record<string, string> = {};
   for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const mm = /^([A-Z0-9_]+)=(.*)$/.exec(l); if (mm) env[mm[1]] = mm[2].trim(); }
-  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY));
+  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, env));
   await runtime().put(`teachings/${id}.mp3`, readFileSync(cur), "audio/mpeg");
 }
 console.log(`${id}: closing from ${Math.floor(t0 / 60)}:${String(Math.round(t0 % 60)).padStart(2, "0")} ("${t.matched || "last words"}"), voice ends ${ve.toFixed(1)} s · now ${seconds} s · ${num(/I:\s+(-?[\d.]+) LUFS/)} LUFS, peak ${num(/Peak:\s+(-?[\d.]+) dBFS/)} dBTP · ${LOCAL ? "local only" : "uploaded"}`);

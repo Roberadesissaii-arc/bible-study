@@ -5,8 +5,9 @@
 //   daily provider counters → public.server_records
 //   each person's daily use → public.usage_daily, through public.increment_usage()
 //   who is asking            → the person's Supabase access token (guest or Google)
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Limits, Runtime, UsageField } from "./runtime";
+import { s3ConfigFrom, s3Store, type MediaStore } from "./s3-store";
 
 /** when the plan can't be read, allow nothing (fail closed) */
 const NONE: Limits = { plan: "none", daily: { guide: 0, voiceChars: 0, pictures: 0 }, perMinute: { guide: 0, voiceChars: 0, pictures: 0 } };
@@ -14,47 +15,15 @@ const limitCache = new Map<string, { value: Limits; until: number }>();
 
 const COLUMN: Record<UsageField, string> = { guide: "guide", voiceChars: "voice_chars", pictures: "pictures" };
 
-export function supabaseRuntime(url: string, serviceKey: string): Runtime {
+/** `env` decides where media lives: the Supabase `media` bucket (default), or an S3-compatible bucket such as
+ *  Cloudflare R2 when MEDIA_STORE=s3 (server/s3-store.ts). Every caller passes its env, so the server and the upload
+ *  scripts always use the same store. */
+export function supabaseRuntime(url: string, serviceKey: string, env: Record<string, string | undefined> = {}): Runtime {
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const media = () => db.storage.from("media");
+  const s3 = s3ConfigFrom(env);
   const toUsage = (r: Record<string, number> | null) => ({ guide: r?.guide ?? 0, voiceChars: r?.voice_chars ?? 0, pictures: r?.pictures ?? 0 });
   return {
-    async get(path) {
-      const { data, error } = await media().download(path);
-      return error || !data ? null : Buffer.from(await data.arrayBuffer());
-    },
-    async put(path, data, contentType) {
-      const body = typeof data === "string" ? Buffer.from(data) : data;
-      // a dropped connection must not lose something already paid for: try a few times
-      for (let attempt = 0; ; attempt++) {
-        const r = await media().upload(path, body, { contentType, upsert: true, cacheControl: "31536000" }).catch((e: Error) => ({ error: e }));
-        if (!r.error) return;
-        if (attempt >= 3) throw r.error;
-        await new Promise((ok) => setTimeout(ok, 1500 * 2 ** attempt));
-      }
-    },
-    async signedUrl(path, seconds) {
-      const { data, error } = await media().createSignedUrl(path, seconds);
-      return error || !data?.signedUrl ? null : data.signedUrl;
-    },
-    async remove(paths) {
-      for (let i = 0; i < paths.length; i += 500) { const { error } = await media().remove(paths.slice(i, i + 500)); if (error) throw error; }
-    },
-    async has(path) {
-      const slash = path.lastIndexOf("/"), dir = path.slice(0, slash), name = path.slice(slash + 1);
-      const { data } = await media().list(dir, { search: name, limit: 1 });
-      return !!data?.some((f) => f.name === name);
-    },
-    async list(dir) {
-      const names: string[] = [];
-      for (let offset = 0; ; offset += 1000) {
-        const { data, error } = await media().list(dir, { limit: 1000, offset });
-        if (error || !data?.length) break;
-        names.push(...data.map((f) => f.name));
-        if (data.length < 1000) break;
-      }
-      return names;
-    },
+    ...(s3 ? s3Store(s3) : supabaseMedia(db)),
     async record<T>(key: string) {
       const { data } = await db.from("server_records").select("value").eq("key", key).maybeSingle();
       return (data?.value as T) ?? null;
@@ -106,6 +75,49 @@ export function supabaseRuntime(url: string, serviceKey: string): Runtime {
     async usage(uid, day) {
       const { data } = await db.from("usage_daily").select("guide, voice_chars, pictures").eq("user_id", uid).eq("day", day).maybeSingle();
       return toUsage(data as Record<string, number> | null);
+    },
+  };
+}
+
+/** The Supabase Storage `media` bucket (private). */
+export function supabaseMedia(db: { storage: SupabaseClient["storage"] }): MediaStore {
+  const media = () => db.storage.from("media");
+  return {
+    async get(path) {
+      const { data, error } = await media().download(path);
+      return error || !data ? null : Buffer.from(await data.arrayBuffer());
+    },
+    async put(path, data, contentType) {
+      const body = typeof data === "string" ? Buffer.from(data) : data;
+      // a dropped connection must not lose something already paid for: try a few times
+      for (let attempt = 0; ; attempt++) {
+        const r = await media().upload(path, body, { contentType, upsert: true, cacheControl: "31536000" }).catch((e: Error) => ({ error: e }));
+        if (!r.error) return;
+        if (attempt >= 3) throw r.error;
+        await new Promise((ok) => setTimeout(ok, 1500 * 2 ** attempt));
+      }
+    },
+    async signedUrl(path, seconds) {
+      const { data, error } = await media().createSignedUrl(path, seconds);
+      return error || !data?.signedUrl ? null : data.signedUrl;
+    },
+    async remove(paths) {
+      for (let i = 0; i < paths.length; i += 500) { const { error } = await media().remove(paths.slice(i, i + 500)); if (error) throw error; }
+    },
+    async has(path) {
+      const slash = path.lastIndexOf("/"), dir = path.slice(0, slash), name = path.slice(slash + 1);
+      const { data } = await media().list(dir, { search: name, limit: 1 });
+      return !!data?.some((f) => f.name === name);
+    },
+    async list(dir) {
+      const names: string[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await media().list(dir, { limit: 1000, offset });
+        if (error || !data?.length) break;
+        names.push(...data.map((f) => f.name));
+        if (data.length < 1000) break;
+      }
+      return names;
     },
   };
 }

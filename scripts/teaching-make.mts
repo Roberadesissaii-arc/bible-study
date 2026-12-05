@@ -145,7 +145,7 @@ const diff = d[ref.length][got.length], match = got.length ? Math.round((1 - dif
 
 // 5. upload
 if (!LOCAL) {
-  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY));
+  setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, env));
   await runtime().put(`teachings/${id}.mp3`, readFileSync(out), "audio/mpeg");
 }
 const report = { id, seconds, words: ref.length, ...(PLAN ? { provider: "Gemini", model: GEMINI_MODEL, voice: geminiVoice, audioTokensThisRun: geminiTokens } : { differences: diff, match, heard: heardParts.join(" ") }), peaks: wave };
