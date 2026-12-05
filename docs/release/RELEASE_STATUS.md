@@ -2,12 +2,14 @@
 
 **The one current release-readiness summary.** Update it in place; don't start a new one.
 
-**Verdict (3 Dec 2026): NOT READY FOR PRODUCTION. Staging is deployed (`eeb9448`) and its hosted tests pass; email delivery, the legal texts and the production steps remain.**
-- **Done:** the security and reliability hardening, master's latest work (Proverbs, teachings, plan views) and the plan-view privacy change are integrated on the branch `integration/staging`. Every local check passes (Gate 1). The staging service runs that branch, and the hosted tests pass (Gate 3).
-- **Blocking production:**
-  - the production steps (Gate 4), each with the owner's go-ahead;
-  - staging leftovers: the owner reads the staging service's Render logs and memory, and tries notifications on a real phone (Gate 3);
-  - several owner decisions and settings are open (Gate 2);
+**Verdict (4 Dec 2026, 01:15 UTC): DEPLOYED PRIVATELY. Production runs `1596dcf` at https://bibleever.com behind Cloudflare Access (owner only). It is not public.**
+- **Done:** the security and reliability hardening, master's latest work and the plan-view privacy change are live in production (Gate 4). Migrations 13–15 were applied after a fresh verified backup. The owner gets through Access and the app works; visitors without a session, forged tokens, Render's own address and Render's IP addresses are all refused.
+- **Still open, none blocking the private release:**
+  - the owner decisions and settings in Gate 2 (legal drafts, media rights, email for real people, monitoring);
+  - staging leftovers (Gate 3): notifications on a real phone;
+  - **Supabase storage quota:** the organization is over its Storage Size quota; Supabase says projects will be restricted from **2 Jan 2027** if it stays over. To be resolved separately before then;
+  - production Auto-Deploy is "After CI Checks Pass", not Off (see Gate 4);
+  - production email: custom SMTP isn't set up, so Supabase's built-in sender reaches only the project's team (enough while the site is owner-only);
   - one performance target isn't met.
 - **Not claimed:** "100 % secure" or "production ready".
 - **The detailed security audit is private.** The per-finding notes and the remediation and hardening reports are kept by the owner outside this public repository.
@@ -227,24 +229,33 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - plan-view privacy on the hosted API;
 - a migration rehearsal on restored production data.
 
-## Gate 4: production — NOT STARTED
-- **Done (3 Dec 2026):** the production service's Auto-Deploy is **Off** (owner). Production is deployed by hand until the new version passes its production smoke tests; nothing is merged into `master` or migrated while a mandatory blocker is open.
-- **Done (3 Dec 2026):** a verified read-only backup export, and the restore rehearsal (Gate 3, test 10). A fresh export is taken again right before the migration.
-
-Each step needs the owner's own go-ahead, in this order:
-1. Check Auto-Deploy is still Off.
-2. Run `docs/ops/PRE_MIGRATION_CHECKS.sql` on production (read-only). Every count should be 0, or each row has been decided.
-3. Take a fresh backup export (Gate 2, item 4).
-4. **Migrations:** list what production doesn't have yet with `node scripts/db-migrate.mjs --expect <production-ref> --dry`, then apply those files in order. Rollbacks are in `supabase/rollback/`, applied in reverse order.
-5. Set the Render environment. The paid budgets stay **empty (off)** until chosen. `ELEVENLABS_LIVE_API_KEY` must **not** be the Bible Cinema key.
-6. Fast-forward `master` to the release commit once CI has passed on it.
-7. Deploy that commit by hand on Render.
-8. After the deploy:
-   - run the smoke checks and the proxy check in `docs/ops/DEPLOY_RUNBOOK.md` §2, steps 5 and 6;
-   - check that the held media (`src/content/media-holds.ts`) answer 404 on the production address;
-   - for the first hour, watch the logs for `fatal`, `route_failed`, `budget_*` and `listen_failed`;
-   - open `/check` on a phone.
-9. Then switch the health check to `/api/ready` and Auto-Deploy to "After CI checks pass".
+## Gate 4: production — DEPLOYED PRIVATELY (3–4 Dec 2026)
+- **Release commit:** `1596dcf` on `master` (fast-forwarded from `integration/staging`); GitHub CI passed on that commit (checks and e2e). Render shows it **Live** from 01:02 UTC on 4 Dec (8:02 PM local, 3 Dec).
+- **Backup:** a fresh export right before migrating; `verify` passed 10/10 (kept on the owner's computer).
+- **Migrations:** the dry run listed exactly the three rehearsed files (13–15); applied in order, exit 0. Not run again since.
+- **Render:**
+  - the environment has the site address, the paid-service budgets and the Access settings (values not recorded here);
+  - the health check is `/api/ready`;
+  - the deploy was started by hand. The restart of the old commit that held the queue was cancelled first (it was waiting on a health path the old code didn't have);
+  - **the `onrender.com` subdomain is turned off:** every path there answers 404;
+  - **Auto-Deploy is "After CI Checks Pass", not Off.** Syncing the Blueprint set it from `render.yaml`, and the dashboard now offers only "On Commit" and "After CI Checks Pass". A push to `master` that passes CI deploys by itself. To make it Off: set `autoDeployTrigger: off` in `render.yaml` and sync the Blueprint (the owner's call).
+- **Cloudflare Access:** an owner-only application for `bibleever.com` and `www.bibleever.com`, with a bypass only for certificate renewal and the email logo. The shared sign-in page keeps its defaults; the other applications in the team are unchanged.
+- **Supabase:** the Site URL is `https://bibleever.com`, and `https://bibleever.com/**` is an allowed redirect.
+- **Unauthorized-access test (55/55):**
+  - **without a session:** every page, API, media, data file, the service worker and the manifest on both host names redirect to the Access sign-in;
+  - **at the origin:** before the subdomain was turned off, every path answered 403 except the health check, including POST, PUT, DELETE and range requests, and five kinds of forged token or cookie were refused;
+  - **Render's IP addresses:** with each host name, nothing answered 2xx;
+  - **after the subdomain was turned off:** the `onrender.com` address answers 404 everywhere.
+- **Owner:** signed in through Access with a one-time PIN; the app shows the owner's account.
+- **Smoke test, through Access:**
+  - `/api/ready` reports ready with the database reachable; `/check` passed 14, with 1 note (notifications not turned on) and 0 failures;
+  - Reader: John 3 and Genesis 1. Scripture Audio played Genesis 1 with the verse following, and Bible Cinema played Daniel 3 with a seek;
+  - notes (42) and highlights loaded from the account; the Study Studio and the Study together panel opened;
+  - a Huddle game was hosted, then ended;
+  - CSP is set, responses are compressed, a bad media id and a missing asset answer 404, and `www` redirects to the apex.
+- **Held media stay held:** sampled held Scripture Audio, teachings, Cinema episodes and the Daniel trailer answer 404 (Cinema manifests answer `{"available":false}`); released items answer 200/206. Nothing was deleted.
+- **Logs:** no `error` or `fatal` lines since the deploy; the only warnings are the test's own refused requests.
+- **Rollback, if needed:** Render's Rollback to the previous deploy, and remove `ACCESS_*` only if the owner is locked out. Don't run the `supabase/rollback/` files blindly: they drop tables with their rows (`docs/ops/DEPLOY_RUNBOOK.md` §3).
 
 ## Known limits a release would ship with
 - **Speed:** LCP is above 2.5 s on every page on a throttled phone. Home is 3.6 s and the Reader 3.8 s, down from 12.5 s and 25.8 s. (`docs/release/PERFORMANCE.md`)
