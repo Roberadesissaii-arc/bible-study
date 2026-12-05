@@ -8,7 +8,9 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
 
 /** true when the project is configured (otherwise everything stays on this device, as before) */
-export const cloudEnabled = !!(url && key) && import.meta.env.MODE !== "test" && import.meta.env.MODE !== "e2e";
+// __CLOUD_OFF__ (vite.config.ts): a dev server whose .env.local points at production keeps the page local (F23)
+const cloudOff = typeof __CLOUD_OFF__ === "boolean" && __CLOUD_OFF__;
+export const cloudEnabled = !!(url && key) && import.meta.env.MODE !== "test" && import.meta.env.MODE !== "e2e" && !cloudOff;
 
 /** The address the app opened at, noted before the client below starts: supabase-js handles (and tidies away) error
  *  and `code` links while it starts, so the account code reads email links from this. */

@@ -289,7 +289,7 @@ describe("F26 the dev server's paid routes answer only this computer", () => {
     expect(await admit(req("192.168.1.20"), "guide", 1, {})).toEqual({ status: 403, error: "local_only" });
   });
   it("allows it only when the owner opts in", async () => {
-    const r = await admit(req("192.168.1.20"), "guide", 1, { DEV_ALLOW_LAN_PAID: "1" });
+    const r = await admit(req("192.168.1.20"), "guide", 1, { DEV_ALLOW_LAN_PAID: "1", DEV_OWNER: "1" });
     expect("uid" in r).toBe(true);
   });
 });

@@ -104,7 +104,7 @@ On the second computer `npm run e2e` can't launch Edge by itself, so start headl
 
 The e2e run refreshes `docs/screenshots/*`, which is expected, so commit them.
 
-To try things with sample data without touching the live Supabase project, start `bible-dev-local` from `.claude/launch.json`. It runs `npm run dev -- --mode e2e --port 5175`, so cloud sync and server storage are off and everything stays in that browser. The normal dev server syncs guests to production.
+To try things with sample data without touching the live Supabase project, start `bible-dev-local` from `.claude/launch.json`. It runs `npm run dev -- --mode e2e --port 5175`, so cloud sync and server storage are off and everything stays in that browser. **Since the post-launch remediation (F23)** the normal dev server is also cloud off whenever `.env.local` points at the production project (`server/dev-guard.ts`): nothing is synced, stored or deleted there, and it prints a warning. `DEV_ALLOW_PRODUCTION=1` connects on purpose; a staging project is used as configured.
 
 For quick visual checks of a fresh, empty profile, see `.data/shots/shot.mjs` on the original computer (puppeteer-core and Edge). Or use any headless browser against the dev server.
 
@@ -474,7 +474,7 @@ On the second computer (checked 26 Nov 2026), `.data/cinema/` and `assets/` are 
 
 **Disk space (27 Nov 2026):** drive C: was full (60 MB free, 931 GB used), which caused ENOSPC write errors. The agent only removed its own temporary test data: the headless Edge test profile `%TEMP%\edge-e2e` and old scratch screenshots. That brought it to about 1.7 GB. The local Supabase stack's Docker disk (`docker_data.vhdx`, 24 GB) and each test run's Edge profile (about 0.7 GB) use space quickly, so free space before the next test round. What fills the rest of the disk wasn't looked into; that's for the owner.
 
-**Dev-server caution:** on `npm run dev`, a request from localhost *without* a sign-in token counts as the owner (`admit()` in `server/runtime.ts`). That means `POST /api/voice` can make new paid ElevenLabs clips outside the Cinema guard. A signed-in guest gets `account_required` instead. When testing in a browser, block `POST /api/voice` and `/api/plan-image`, or play only clips that return `cached: true`.
+**Dev-server caution:** on `npm run dev`, a request from localhost *without* a sign-in token counts as the owner (`admit()` in `server/runtime.ts`) **only when `DEV_OWNER=1` is set** (F23; otherwise the paid routes answer `dev_owner_off`). That means `POST /api/voice` can make new paid ElevenLabs clips outside the Cinema guard. A signed-in guest gets `account_required` instead. When testing in a browser, block `POST /api/voice` and `/api/plan-image`, or play only clips that return `cached: true`.
 
 ## 6. Recent work (26 Nov 2026)
 

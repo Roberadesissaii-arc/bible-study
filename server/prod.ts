@@ -23,6 +23,7 @@ import { makeCounter, setCounter } from "./redis";
 import { securityHeaders } from "./http";
 import { serveStatic } from "./static";
 import { log } from "./log";
+import { alert, enableAlerts } from "./alerts";
 import { robotsTxt, sitemapXml } from "./seo";
 import { accessConfig, accessExempt, accessToken, makeAccessGate, PRIVATE_PAGE } from "./access";
 
@@ -40,7 +41,8 @@ for (const file of [".env.local", ".env"]) {
 }
 const env = process.env as Record<string, string>;
 const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-if (env.SUPABASE_URL && secret) setRuntime(supabaseRuntime(env.SUPABASE_URL, secret));
+// alerts (fatal errors, budgets, announcements) reach the admins' devices and ALERT_WEBHOOK_URL only from here (F23)
+if (env.SUPABASE_URL && secret) { setRuntime(supabaseRuntime(env.SUPABASE_URL, secret)); enableAlerts(env); }
 else log("warn", "config", { message: "SUPABASE_URL / SUPABASE_SECRET_KEY not set: files and counters are kept on this machine's disk" });
 
 // per-minute bursts in Redis (Upstash), shared by every server instance; without it, counted in memory
@@ -55,6 +57,7 @@ function fatal(event: string, e: unknown) {
   log("error", event, { fatal: true, error: String((e as Error)?.stack ?? e).slice(0, 2000) });
   if (stopping) return;
   stopping = true;
+  void alert("fatal", { source: event }); // tried within the grace period below
   process.exitCode = 1; // even if the loop empties before the timer, the host sees a failure and restarts
   server.close();
   setTimeout(() => process.exit(1), Number(env.SHUTDOWN_GRACE_MS ?? 3000)).unref();

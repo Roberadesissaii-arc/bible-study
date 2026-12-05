@@ -71,7 +71,8 @@ for (const f of ["sw.js", "sw-push.js"]) {
 }
 
 // ── instance A: generous budget ──
-const A = await start({ DEEPSEEK_DAILY_TOKENS: "1000000", DEEPSEEK_MONTHLY_TOKENS: "5000000" }, 4391);
+// without Supabase the server runs as "this computer": owner privileges on paid routes only with DEV_OWNER=1 (F23)
+const A = await start({ DEV_OWNER: "1", DEEPSEEK_DAILY_TOKENS: "1000000", DEEPSEEK_MONTHLY_TOKENS: "5000000" }, 4391);
 try {
   const home = await get(A.port, "/");
   check("GET / serves the app", home.status === 200 && /text\/html/.test(home.headers["content-type"] ?? ""));
@@ -157,12 +158,20 @@ try {
 } finally { A.child.kill(); }
 
 // ── instance B: no DeepSeek budget set → fail closed (hosted-style zero budget) ──
-const B = await start({ DEEPSEEK_DAILY_TOKENS: "0" }, 4392);
+const B = await start({ DEV_OWNER: "1", DEEPSEEK_DAILY_TOKENS: "0" }, 4392);
 try {
   const before = mockCalls;
   const r = await raw(B.port, "/api/guide", { method: "POST", headers: origin(B.port), body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
   check("F05 a zero budget refuses the call (503 budget) without contacting the model", r.status === 503 && JSON.parse(r.body).error === "budget" && mockCalls === before);
 } finally { B.child.kill(); }
+
+// ── instance B2: no Supabase and no DEV_OWNER → paid routes refused, the model never called (F23) ──
+const B2 = await start({ DEEPSEEK_DAILY_TOKENS: "1000000" }, 4395);
+try {
+  const before = mockCalls;
+  const r = await raw(B2.port, "/api/guide", { method: "POST", headers: origin(B2.port), body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
+  check("F23 without DEV_OWNER a request with no account is refused (403 dev_owner_off), no model call", r.status === 403 && JSON.parse(r.body).error === "dev_owner_off" && mockCalls === before, `${r.status}`);
+} finally { B2.child.kill(); }
 
 // ── instance C: private access on (a local stand-in for Cloudflare's key endpoint) ──
 const { generateKeyPairSync, sign } = await import("node:crypto");

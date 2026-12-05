@@ -97,7 +97,7 @@ node scripts/db-migrate.mjs --env .env.staging.local --expect <staging-ref>
 | `XAI_API_KEY`, `XAI_DAILY_IMAGES` | **empty** (no painting) | — |
 | `UPSTASH_REDIS_REST_URL`, `_TOKEN` | empty (limits counted per process) or a separate staging database | production's Redis |
 | `TRUST_PROXY_HOPS` | leave unset (defaults to 1 on Render) | — |
-| `DEV_ALLOW_LAN_PAID`, `CINEMA_ALLOW_PAID` | **never set** on a hosted server | — |
+| `DEV_ALLOW_LAN_PAID`, `DEV_OWNER`, `DEV_ALLOW_PRODUCTION`, `CINEMA_ALLOW_PAID` | **never set** on a hosted server | — |
 | `SUPABASE_DB_URL` | **not on Render at all** (only the migration file on the owner's computer) | — |
 
 - [ ] After saving, `GET https://<staging>/api/health` shows `true`/`false` per service. Expected: Supabase true; DeepSeek, xAI and ElevenLabs-live false while empty.

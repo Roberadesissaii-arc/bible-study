@@ -9,6 +9,7 @@ import { TEACHING_SCHEDULE } from "../src/content/teaching-schedule";
 import { runtime } from "./runtime";
 import { log } from "./log";
 import { pushMissing, sendToTopic } from "./push-send";
+import { alert } from "./alerts";
 
 const FRESH = 24 * 3600_000;
 
@@ -26,6 +27,7 @@ export async function announceOpened(env: Record<string, string | undefined>, no
       log("info", "teaching_announced", { id, ...r });
     } catch (e) {
       log("error", "teaching_announce_failed", { id, message: (e as Error).message });
+      void alert("teaching_announce_failed", { id });
     }
   }
 }
@@ -37,7 +39,7 @@ export function startTeachingAnnouncer(env: Record<string, string | undefined>) 
   const tick = () => {
     if (busy) return;
     busy = true;
-    announceOpened(env).catch((e) => log("error", "teaching_announce_failed", { message: (e as Error).message })).finally(() => { busy = false; });
+    announceOpened(env).catch((e) => { log("error", "teaching_announce_failed", { message: (e as Error).message }); void alert("teaching_announce_failed", {}); }).finally(() => { busy = false; });
   };
   setTimeout(tick, 15_000).unref();
   setInterval(tick, 60_000).unref();

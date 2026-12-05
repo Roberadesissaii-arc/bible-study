@@ -65,8 +65,9 @@ Neither clash loses data. So:
   - `"event":"budget_exhausted"`;
   - `"event":"budget_unavailable"` (the database couldn't be asked, so paid features refused);
   - `"event":"uncaught_exception"`.
+- **Alerts from the server** (`server/alerts.ts`, since the post-launch remediation): a fatal error, a spent or unreadable provider budget, and a failed teaching announcement each log `"event":"alert"` with its `kind`, and the production server sends it as a web push to every device of an admin account that turned notifications on (no setup beyond the push keys it already has). Set `ALERT_WEBHOOK_URL` (an https Slack or Discord webhook) on Render to get them there too. One message per kind per 30 minutes.
 - **Render health check** `/api/ready` restarts or holds a deploy when Supabase isn't reachable.
-- **External uptime monitor** (owner's choice of service) on `https://<site>/api/ready`.
+- **Uptime check** `.github/workflows/uptime.yml`: every 10 minutes from GitHub, the home page, `/api/ready` and one Scripture Audio manifest (which fails if Supabase restricts the project). A failure is a red run in Actions and an email to the account that last changed the schedule. It runs only from `master`, may start a few minutes late, and GitHub pauses it after 60 days with no repository activity. A dedicated service (UptimeRobot, Better Stack) on `/api/ready` is still the more reliable choice.
 - **Provider dashboards** (DeepSeek balance, ElevenLabs usage, Fish credit, xAI). The budgets bound spending, but check monthly that the numbers match.
 
 ## 5. The test suites (run before any release)
@@ -94,6 +95,8 @@ node scripts/push-e2e.mjs <app> <api> <publishable> <secret>
 node scripts/email-e2e.mjs <app> <api> <mailpit> <publishable> <secret>   # stack set up as in §6
 node scripts/pwa-upgrade-test.mjs <app> <command that points the server's dist/ at a second build>
 ```
+
+**Table privileges** (read-only, any environment): `node scripts/grants-check.mjs --env <file> --expect <project-ref>` exits 1 if `anon` or `authenticated` hold TRUNCATE, TRIGGER or REFERENCES on anything in `public`, if `anon` may write anywhere, if `server_records` is open, or if new tables would get those privileges by default. Run it after `20261211000000_grants_hardening.sql` is applied, and after any migration that creates a table.
 
 ## 6. Email: sign-up confirmation and password reset
 

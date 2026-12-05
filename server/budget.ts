@@ -12,6 +12,7 @@
 //   XAI_DAILY_IMAGES                                  painted pictures for everyone together (default 0 hosted, 25 here)
 import { runtime } from "./runtime";
 import { log } from "./log";
+import { alert } from "./alerts";
 
 export type Provider = "deepseek" | "eleven-live" | "fish-live" | "xai";
 type Env = Record<string, string | undefined>;
@@ -51,7 +52,7 @@ export async function reserve(env: Env, p: Provider, amount: number): Promise<Re
       const limit = lim[span];
       if (limit === undefined) continue;
       const total = await rt.reserve(k[span], amount, limit);
-      if (total === null) { await release(got); log("warn", "budget_exhausted", { provider: p, span, limit }); return null; }
+      if (total === null) { await release(got); log("warn", "budget_exhausted", { provider: p, span, limit }); void alert("budget_exhausted", { provider: p, span, limit }); return null; }
       got.keys[span] = k[span];
       if (total >= limit * 0.8 && total - amount < limit * 0.8) log("warn", "budget_80_percent", { provider: p, span, used: total, limit });
     }
@@ -60,6 +61,7 @@ export async function reserve(env: Env, p: Provider, amount: number): Promise<Re
     // the budget can't be read: fail closed
     await release(got).catch(() => {});
     log("error", "budget_unavailable", { provider: p, error: String((e as Error)?.message ?? e).slice(0, 200) });
+    void alert("budget_unavailable", { provider: p });
     return null;
   }
 }

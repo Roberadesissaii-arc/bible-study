@@ -1,0 +1,41 @@
+# Uptime check for bibleever.com (audit F23). Every 10 minutes GitHub's runners ask the live site:
+#   - the home page answers 200;
+#   - /api/ready answers 200 with "ready": true (the server is up and reaches the database);
+#   - a published Scripture Audio manifest answers 200 (media Storage is reachable: catches a Supabase restriction).
+# Each check gets 3 tries 30 s apart, so one slow answer doesn't alert. A failed run is a red X in Actions and GitHub
+# emails the account that last changed this schedule (Settings → Notifications → Actions).
+# Limits: GitHub runs scheduled workflows only from the default branch, can start them minutes late, and pauses them
+# after 60 days with no repository activity. No secrets are used.
+name: Uptime
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check the live site
+        env:
+          SITE: https://bibleever.com
+        run: |
+          check() { # name, path, expected text (optional)
+            for i in 1 2 3; do
+              code=$(curl -s -o body -w '%{http_code}' --max-time 20 -H 'cache-control: no-cache' "$SITE$2") || code=000
+              if [ "$code" = 200 ] && { [ -z "$3" ] || grep -q "$3" body; }; then echo "ok   $1 ($code)"; return 0; fi
+              echo "try $i: $1 answered $code"; sleep 30
+            done
+            echo "::error title=$1 is down::$SITE$2 answered $code after 3 tries"; head -c 300 body || true; echo
+            return 1
+          }
+          fail=0
+          check "home page" "/" || fail=1
+          check "readiness" "/api/ready" '"ready":true' || fail=1
+          check "media storage" "/api/drama/JOB-1.json" || fail=1
+          exit $fail

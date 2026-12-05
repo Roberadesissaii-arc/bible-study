@@ -16,16 +16,15 @@ export function pushMissing(env: Record<string, string | undefined>) {
   return need;
 }
 
-export async function sendToTopic(env: Record<string, string | undefined>, msg: PushMessage, opts: { dry?: boolean } = {}) {
+const client = (env: Record<string, string | undefined>) => {
   const need = pushMissing(env);
   if (need.length) throw new Error(`push: missing ${need.join(", ")}`);
   webpush.setVapidDetails(env.VAPID_SUBJECT!, env.VITE_VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
-  const db = createClient(env.SUPABASE_URL!, (env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY)!, { auth: { persistSession: false } });
-  const { data, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").contains("topics", [msg.topic]);
-  if (error) throw new Error(`push: couldn't read subscriptions (${error.code ?? error.message})`);
-  const subs = data ?? [];
-  if (opts.dry) return { devices: subs.length, sent: 0, gone: 0, failed: 0, refused: 0 };
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag ?? msg.topic });
+  return createClient(env.SUPABASE_URL!, (env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY)!, { auth: { persistSession: false } });
+};
+type Sub = { endpoint: string; p256dh: string; auth: string };
+
+async function deliver(db: ReturnType<typeof client>, subs: Sub[], payload: string) {
   let sent = 0, gone = 0, failed = 0, refused = 0;
   for (const s of subs) {
     // never contact an address that is not a browser push service (F11: no requests to arbitrary or internal hosts)
@@ -40,4 +39,25 @@ export async function sendToTopic(env: Record<string, string | undefined>, msg: 
     }
   }
   return { devices: subs.length, sent, gone, failed, refused };
+}
+
+export async function sendToTopic(env: Record<string, string | undefined>, msg: PushMessage, opts: { dry?: boolean } = {}) {
+  const db = client(env);
+  const { data, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").contains("topics", [msg.topic]);
+  if (error) throw new Error(`push: couldn't read subscriptions (${error.code ?? error.message})`);
+  const subs = (data ?? []) as Sub[];
+  if (opts.dry) return { devices: subs.length, sent: 0, gone: 0, failed: 0, refused: 0 };
+  return deliver(db, subs, JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag ?? msg.topic }));
+}
+
+/** Operations alerts (server/alerts.ts): every device of every admin account, whatever topics it chose. */
+export async function sendToAdmins(env: Record<string, string | undefined>, msg: Omit<PushMessage, "topic">) {
+  const db = client(env);
+  const admins = await db.from("profiles").select("id").eq("role", "admin");
+  if (admins.error) throw new Error(`push: couldn't read admins (${admins.error.code ?? admins.error.message})`);
+  const ids = (admins.data ?? []).map((r) => (r as { id: string }).id);
+  if (!ids.length) return { devices: 0, sent: 0, gone: 0, failed: 0, refused: 0 };
+  const { data, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").in("user_id", ids);
+  if (error) throw new Error(`push: couldn't read subscriptions (${error.code ?? error.message})`);
+  return deliver(db, (data ?? []) as Sub[], JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag ?? "ops" }));
 }

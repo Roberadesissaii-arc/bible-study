@@ -120,6 +120,7 @@ const loopback = (a: string | undefined) => a === "127.0.0.1" || a === "::1" || 
  *    403 forbidden         another website
  *    403 local_only        the dev server's paid routes answer only this computer (not the Wi-Fi), unless
  *                          DEV_ALLOW_LAN_PAID=1 is set
+ *    403 dev_owner_off     the dev server gives the owner's paid-route privileges only with DEV_OWNER=1 (F23)
  *    401 sign_in_required  no account at all
  *    403 account_required  a guest: the AI guide, voices and pictures need a (free) account
  *    429 too_fast          over the plan's per-minute burst (Redis)
@@ -130,6 +131,9 @@ export async function admit(req: Req, field: UsageField, amount: number, env: Re
   if (!rt.requireUser && req.socket && !loopback(req.socket.remoteAddress) && env.DEV_ALLOW_LAN_PAID !== "1") return { status: 403, error: "local_only" };
   const w = await rt.who(req.headers.authorization as string | undefined);
   if (!w && rt.requireUser) return { status: 401, error: "sign_in_required" };
+  // without accounts (the dev server, or the production server run without Supabase) "no account" means the owner,
+  // with the owner's limits and paid providers: only when asked for with DEV_OWNER=1
+  if (!w && !rt.requireUser && env.DEV_OWNER !== "1") return { status: 403, error: "dev_owner_off" };
   if (w?.guest) return { status: 403, error: "account_required" };
   const uid = w?.uid ?? "owner";
   const lim = await rt.limits(uid);
