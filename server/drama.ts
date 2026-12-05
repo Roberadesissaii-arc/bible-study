@@ -2,6 +2,7 @@
 //   GET /api/drama/DAN-3.json   when each scene and verse starts
 //   GET /api/drama/DAN-3.mp3    the audio (with seeking; streamed, never buffered whole when hosted)
 //   GET /api/teaching/<id>.mp3  a teaching (teachings/<id>.mp3)
+//   GET /api/podcast/<id>.mp3   a podcast episode (podcasts/<id>.mp3)
 // Nothing is made here, so playing costs nothing. The small timing files are kept in memory for 5 minutes.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
@@ -57,5 +58,10 @@ export function mountDrama(mount: (path: string, fn: Mw) => void) {
   mount("/api/teaching", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     serve(req, res, "teachings", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
+  });
+  // podcast episodes (src/content/teachings.ts, PODCAST_EPISODES), added by scripts/teaching-import.mts --podcast:  GET /api/podcast/<id>.mp3
+  mount("/api/podcast", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    serve(req, res, "podcasts", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
   });
 }

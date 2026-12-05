@@ -4,8 +4,8 @@
 // owner approves real recordings.
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock, GraduationCap, Headphones, Link2, MessagesSquare, Play, Podcast, ScrollText } from "lucide-react";
-import { TEACHINGS } from "@/content/teachings";
-import { TeachingList } from "./Teachings";
+import { PODCAST_EPISODES, TEACHINGS } from "@/content/teachings";
+import { PodcastList, TeachingList } from "./Teachings";
 import { ShelfFilters } from "./ShelfFilters";
 
 const COPY = {
@@ -36,6 +36,7 @@ const COPY = {
 export function MediaShelf({ kind }: { kind: "teaching" | "podcast" }) {
   // real teachings exist: show them; podcasts (none yet) keep the coming-soon page
   if (kind === "teaching" && TEACHINGS.length) return <TeachingList />;
+  if (kind === "podcast" && PODCAST_EPISODES.length) return <PodcastList />;
   const c = COPY[kind];
   return (
     <>

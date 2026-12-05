@@ -1,9 +1,11 @@
-// System check (/check, from Profile): tests the app from the device that opens it — phone or desktop — and says
-// what works, what is slow and what is broken, with what to do. Nothing here changes data or costs anything, except
-// "Send me a test notification", which sends one notification to this person's own devices.
+// System check (/check, from Profile; admins only): tests the app from the device that opens it — phone or desktop —
+// and says what works, what is slow and what is broken, with what to do, and how many devices have added the app to
+// their home screen (src/lib/installs.ts). Nothing here changes data or costs anything, except "Send me a test
+// notification", which sends one notification to this person's own devices. The page is hidden from everyone but
+// admins (public.is_admin()); with the cloud off it opens only on the dev server.
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, BellRing, Check as CheckIcon, Copy, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { Activity, BellRing, Check as CheckIcon, Copy, RefreshCw, Smartphone, TriangleAlert, X } from "lucide-react";
 import { supabase, cloudEnabled } from "@/lib/supabase";
 import { useAccount } from "@/lib/account";
 import { useSync } from "@/lib/sync";
@@ -12,6 +14,7 @@ import { loadListenFor } from "@/lib/listenData";
 import { TEACHINGS } from "@/content/teachings";
 import { isTeachingOpen } from "@/content/teaching-schedule";
 import { toast } from "@/components/Toast";
+import { isInstalledApp, loadInstallTotals, type InstallTotals } from "@/lib/installs";
 
 type Status = "pass" | "warn" | "fail" | "run";
 interface Result { id: string; group: string; title: string; status: Status; detail: string; ms?: number }
@@ -126,7 +129,53 @@ function tests(): Test[] {
 
 const ICON: Record<Status, ReactNode> = { pass: <CheckIcon size={15} />, warn: <TriangleAlert size={14} />, fail: <X size={15} />, run: <RefreshCw size={14} className="nr-spin" /> };
 
+/** Admins only: the page itself, once is_admin() says yes (the dev server with the cloud off counts as the owner). */
 export default function Check() {
+  const acc = useAccount();
+  const [allowed, setAllowed] = useState<boolean | null>(() => (!supabase ? import.meta.env.DEV : null));
+  useEffect(() => {
+    if (!supabase || acc.status === "loading") return;
+    if (acc.status !== "signed-in") { setAllowed(false); return; }
+    let live = true;
+    void supabase.rpc("is_admin").then(({ data }) => { if (live) setAllowed(!!data); });
+    return () => { live = false; };
+  }, [acc.status, acc.uid]);
+  if (allowed === false) return <div className="page"><div className="empty" style={{ maxWidth: 520, margin: "40px auto" }}><h3>Admins only</h3><p>System check is for the site’s owner. Sign in with an admin account.</p><Link className="btn primary" to="/me" style={{ marginTop: 12 }}>Profile</Link></div></div>;
+  if (allowed === null) return <div className="page"><p className="muted">Loading…</p></div>;
+  return <CheckPage />;
+}
+
+const PLATFORM: [string, string][] = [["ios", "iPhone and iPad"], ["android", "Android"], ["desktop", "Computers"], ["other", "Other"]];
+
+/** how many devices have added the app to their home screen (admin_app_installs) */
+function Installs() {
+  const [t, setT] = useState<InstallTotals | { error: string } | null>(null);
+  useEffect(() => { void loadInstallTotals().then(setT); }, []);
+  const here = isInstalledApp() ? "This device is using the installed app." : "This device is in the browser, not the installed app.";
+  const err = t && "error" in t ? t.error : null;
+  const tot = t && !("error" in t) ? t : null;
+  return (
+    <section className="rs-group me-group">
+      <h2 className="rs-h">ADDED TO THE HOME SCREEN</h2>
+      <div className="rs-card">
+        <div className="ck-inst" aria-busy={!t}>
+          {[["Devices", tot?.devices], ["People", tot?.people], ["New this week", tot?.new_7d], ["Opened this week", tot?.active_7d]].map(([label, n]) => (
+            <div key={label as string} className="ck-stat"><b>{t ? (n ?? "—") : <span className="ck-skel" aria-hidden />}</b><span>{label}</span></div>
+          ))}
+        </div>
+        <div className="rs-row ck-row">
+          <span className="ck-dot ck-inst-ic" aria-hidden><Smartphone size={15} /></span>
+          <span className="rs-tx">
+            <strong>{tot ? PLATFORM.filter(([k]) => tot.platforms?.[k]).map(([k, name]) => `${name} ${tot.platforms[k]}`).join(" · ") || "No installs counted yet" : err ? "Can’t count installs here" : "Counting…"}</strong>
+            <span>{err === "cloud_off" ? "The cloud is off on this server, so installs aren’t counted. " : err === "not_applied" ? "The database doesn’t have the install count yet (20261210000000_app_installs.sql). " : err ? `The database answered: ${err}. ` : ""}A device counts once it opens the app from its home screen, or installs it from the browser’s menu. {here}</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CheckPage() {
   const acc = useAccount(), sync = useSync();
   const list = useMemo(tests, []);
   // every row is drawn from the first frame (as "checking…"), so results fill in without the page jumping (CLS)
@@ -180,6 +229,8 @@ export default function Check() {
           <button className="btn" onClick={() => void copy()} disabled={running}><Copy size={15} /> Copy report</button>
         </span>
       </section>
+
+      <Installs />
 
       {groups.map((g) => (
         <section key={g} className="rs-group me-group">

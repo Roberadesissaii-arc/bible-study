@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { BookOpen, ChevronDown, ChevronRight, Clock, Eye, GraduationCap, Lock, Pause, Play } from "lucide-react";
-import { TEACHINGS, type Teaching } from "@/content/teachings";
+import { BookOpen, ChevronDown, ChevronRight, Clock, Eye, GraduationCap, Lock, Pause, Play, Podcast } from "lucide-react";
+import { PODCAST_EPISODES, PODCAST_SHOWS, TEACHINGS, type PodcastEpisode, type Teaching } from "@/content/teachings";
 import { isTeachingOpen } from "@/content/teaching-schedule";
 import { formatRef, getBook, refToPath, type Ref } from "@/lib/refs";
 import { clock } from "@/lib/listen";
@@ -44,15 +44,22 @@ export function TeachingList() {
 
 // A teaching plays through the app's shared player (the one plan introductions and people's stories use), so it keeps
 // playing when you leave the page and shows in the "now playing" bar at the bottom; starting it pauses anything else.
-function TeachingCard({ t, isNew, views }: { t: Teaching; isNew: boolean; views: number }) {
-  const id = `teaching-${t.id}`;
+// A podcast episode uses the same card (the layout preview the owner chose): "Episode N" in place of "Teaching", and no
+// view count yet (counts exist for teachings only).
+function TeachingCard({ t, isNew, views }: { t: Teaching | PodcastEpisode; isNew: boolean; views?: number }) {
+  const ep = t.kind === "podcast";
+  const id = `${ep ? "podcast" : "teaching"}-${t.id}`;
   const s = useNarration();
   useNarrationOnScreen(id); // while this card is on the page, the bar leaves it to the card
   const mine = s.id === id && s.status !== "idle";
   const playing = mine && s.status === "playing";
   const at = mine ? s.t : 0;
   // the browser keeps a teaching for a day, so a re-made recording (a new length) gets a new address
-  const start = () => { void recordTeachingView(t.id); return narrateRecording(id, `/api/teaching/${t.id}.mp3?v=${t.seconds}`, t.seconds, { title: t.title, sub: `Teaching · ${t.speakers.map((p) => p.name).join(", ")}`, art: `/teachings/thumb/${t.id}.webp` }); };
+  const sub = ep ? `Podcast · ${PODCAST_SHOWS.find((x) => x.id === t.showId)?.title ?? "Episode"} · Episode ${t.episode}` : `Teaching · ${t.speakers.map((p) => p.name).join(", ")}`;
+  const start = () => {
+    if (!ep) void recordTeachingView(t.id);
+    return narrateRecording(id, `/api/${ep ? "podcast" : "teaching"}/${t.id}.mp3?v=${t.seconds}`, t.seconds, { title: t.title, sub, art: t.image ? thumbOf(t.image) : undefined });
+  };
   const toggle = () => { void start(); };
   // a seek before it has started is kept and applied once it plays
   const pending = useRef<number | null>(null);
@@ -73,11 +80,11 @@ function TeachingCard({ t, isNew, views }: { t: Teaching; isNew: boolean; views:
   return (
     <article className={`tc-card${playing ? " is-playing" : ""}`} aria-labelledby={`tc-${t.id}`}>
       <div className="tc-art">
-        {t.image && <img src={t.image} srcSet={`${t.image.replace("/teachings/", "/teachings/thumb/")} 800w, ${t.image} 1280w`} sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 320px" alt="" decoding="async" />}
-        <span className="tc-kind"><GraduationCap size={12} /> Teaching</span>
+        {t.image && <img src={t.image} srcSet={`${thumbOf(t.image)} 800w, ${t.image} 1280w`} sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 320px" alt="" decoding="async" />}
+        <span className="tc-kind">{ep ? <><Podcast size={12} /> Episode {t.episode}</> : <><GraduationCap size={12} /> Teaching</>}</span>
         {isNew && <span className="tc-new">New</span>}
         {/* how many people have played it (each person once), as plan cards show how often they were opened */}
-        <span className="tc-views" title={`Played by ${views} ${views === 1 ? "person" : "people"}`} aria-label={`${views} ${views === 1 ? "view" : "views"}`}><Eye size={12} aria-hidden /> {formatViews(views)}</span>
+        {views !== undefined && <span className="tc-views" title={`Played by ${views} ${views === 1 ? "person" : "people"}`} aria-label={`${views} ${views === 1 ? "view" : "views"}`}><Eye size={12} aria-hidden /> {formatViews(views)}</span>}
       </div>
       <div className="tc-body">
         <h3 id={`tc-${t.id}`}>{t.title}</h3>
@@ -210,7 +217,7 @@ function LockedCard({ t, now, views }: { t: Teaching; now: number; views: number
   return (
     <article className="tc-card is-locked" aria-labelledby={`tc-${t.id}`}>
       <div className="tc-art">
-        {t.image && <img src={t.image.replace("/teachings/", "/teachings/thumb/")} alt="" decoding="async" />}
+        {t.image && <img src={thumbOf(t.image)} alt="" decoding="async" />}
         <span className="tc-kind"><GraduationCap size={12} /> Teaching</span>
         <span className="tc-soon"><Clock size={12} aria-hidden /> {title}</span>
         <span className="tc-lock" aria-hidden><Lock size={22} /></span>
@@ -223,12 +230,38 @@ function LockedCard({ t, now, views }: { t: Teaching; now: number; views: number
           {shown.map((r) => <Link key={formatRef(r)} className="tc-chip link" to={refToPath(r)} title={`Read ${formatRef(r)}`}><BookOpen size={12} /> {formatRef(r)}</Link>)}
           {more.length > 0 && <MorePassages refs={t.refs} more={more.length} />}
         </div>
-        <div className="tc-player tc-opens" role="status">
+        {/* the player as it will be, locked: the pink button with a lock, the waveform greyed out, the length */}
+        <div className="tc-player tc-locked" role="img" aria-label={`Locked. ${title} at ${time}, ${untilLabel(at - now)}.`} title={`${title} at ${time} · ${untilLabel(at - now)}`}>
           <span className="tc-play is-locked" aria-hidden><Lock size={16} /></span>
-          <span className="tc-opens-text"><b>{title} at {time}</b><em>{untilLabel(at - now)}</em></span>
+          <span className="tc-wave is-locked" aria-hidden>{(t.peaks ?? Array.from({ length: 60 }, () => 0.5)).map((p, i) => <i key={i} style={{ height: `${Math.round(p * 100)}%` }} />)}</span>
+          <span className="tc-time" aria-hidden><Clock size={11} /> {clock(t.seconds)}</span>
         </div>
         <p className="tc-notice">{t.notice}</p>
       </div>
     </article>
+  );
+}
+
+/** the small copy of a picture: every picture folder keeps one under thumb/ */
+const thumbOf = (image: string) => image.replace(/\/([^/]+)$/, "/thumb/$1");
+
+/** The Podcasts view: every episode, newest first, on the same cards and filters as the teachings. */
+export function PodcastList() {
+  const [testament, setTestament] = useState<Testament>("all");
+  const [book, setBook] = useState("all");
+  const sorted = [...PODCAST_EPISODES].sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  const newest = sorted[0]?.id;
+  const shown = sorted.filter((t) => (book === "all" || t.refs[0].book === book) && (testament === "all" || testamentOf(t.refs[0].book) === testament));
+  return (
+    <>
+      <ShelfFilters noun={["episode", "episodes"]} books={sorted.map((t) => t.refs[0].book)} testament={testament} setTestament={setTestament} book={book} setBook={setBook} shown={shown.length} />
+      {shown.length ? (
+        <section className="tc-list" aria-label="Podcast episodes">
+          {shown.map((t) => <TeachingCard key={t.id} t={t} isNew={t.id === newest} />)}
+        </section>
+      ) : (
+        <div className="empty pl-empty"><h3>No episodes here yet</h3><p>Nothing matches these filters.</p><button className="btn" onClick={() => { setTestament("all"); setBook("all"); }}>Show all episodes</button></div>
+      )}
+    </>
   );
 }

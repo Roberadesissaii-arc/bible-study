@@ -4,7 +4,8 @@
 // 60-bar waveform, and, unless --local, uploads it as teachings/<id>.mp3.
 // --intro lays the Scripture Audio opening sound (the soft drum and strings every teaching starts with) under the
 // start, the voice entering at 1.8 s, as in teaching-make.mts.
-//   npx tsx --tsconfig tsconfig.app.json scripts/teaching-import.mts <id> <file.mp3> [--intro] [--local]
+// --podcast stores it as a podcast episode instead (podcasts/<id>.mp3, served by /api/podcast/<id>.mp3).
+//   npx tsx --tsconfig tsconfig.app.json scripts/teaching-import.mts <id> <file.mp3> [--intro] [--podcast] [--local]
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join } from "node:path";
@@ -12,6 +13,7 @@ import { setRuntime, runtime } from "../server/runtime";
 import { supabaseRuntime } from "../server/supabase-runtime";
 
 const [id, src] = process.argv.slice(2).filter((a) => !a.startsWith("--")), LOCAL = process.argv.includes("--local"), INTRO = process.argv.includes("--intro");
+const DIR = process.argv.includes("--podcast") ? "podcasts" : "teachings";
 if (!id || !src) { console.error("usage: teaching-import.mts <id> <file.mp3> [--local]"); process.exit(1); }
 const OUT = join(".data", "teach"); mkdirSync(OUT, { recursive: true });
 const original = join(OUT, `${id}.original.mp3`), out = join(OUT, `${id}.mp3`);
@@ -48,8 +50,8 @@ if (!LOCAL) {
   const env: Record<string, string> = {};
   for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const mm = /^([A-Z0-9_]+)=(.*)$/.exec(l); if (mm) env[mm[1]] = mm[2].trim(); }
   setRuntime(supabaseRuntime(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY));
-  await runtime().put(`teachings/${id}.mp3`, readFileSync(out), "audio/mpeg");
+  await runtime().put(`${DIR}/${id}.mp3`, readFileSync(out), "audio/mpeg");
 }
 const fmt = (s: string) => `${num(s, /I:\s+(-?[\d.]+) LUFS/)} LUFS, LRA ${num(s, /LRA:\s+([\d.]+) LU/)} LU, true peak ${num(s, /Peak:\s+(-?[\d.]+) dBFS/)} dBTP`;
 writeFileSync(join(OUT, `${id}.json`), JSON.stringify({ id, seconds, peaks, before: fmt(before), after: fmt(after) }, null, 1));
-console.log(`${id}${intro ? " (with the opening sound)" : ""}: ${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")} · original ${fmt(before)} → ${fmt(after)} · ${LOCAL ? "local only" : "uploaded to teachings/" + id + ".mp3"}`);
+console.log(`${id}${intro ? " (with the opening sound)" : ""}: ${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")} · original ${fmt(before)} → ${fmt(after)} · ${LOCAL ? "local only" : `uploaded to ${DIR}/${id}.mp3`}`);

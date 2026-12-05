@@ -454,9 +454,22 @@ label.rs-row:active { background: #f4f4f6; }
 .ck-push .ck-dot { color: var(--accent); background: #fde8ec; }
 .ck-ms { flex: none; margin-left: auto; padding-top: 2px; font-size: 12.5px; color: #6c6c72; font-variant-numeric: tabular-nums; }
 .ck-push .btn { flex: none; align-self: center; }
+/* home-screen installs (admin): four numbers in a row, then the platforms */
+.ck-inst { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line, #e6e6ea); }
+.ck-stat { display: grid; gap: 4px; padding: 16px; min-width: 0; }
+.ck-stat + .ck-stat { border-left: 1px solid var(--line, #e6e6ea); }
+.ck-stat b { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; min-height: 29px; }
+.ck-stat span { font-size: 12.5px; color: #6e6e73; }
+.ck-skel { display: block; width: 44px; height: 22px; margin-top: 4px; border-radius: 6px; background: linear-gradient(90deg, #ececef 0%, #f6f6f8 45%, #ececef 90%) 0 0 / 200% 100%; animation: ck-shimmer 1.3s linear infinite; }
+@keyframes ck-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ck-skel { animation: none; } }
+.ck-inst-ic { color: var(--accent); background: #fde8ec; }
 @media (max-width: 600px) {
   .ck-sum-act { width: 100%; margin-left: 0; }
   .ck-sum-act .btn { flex: 1; justify-content: center; }
+  .ck-inst { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ck-stat:nth-child(3) { border-left: 0; }
+  .ck-stat:nth-child(n + 3) { border-top: 1px solid var(--line, #e6e6ea); }
 }
 
 /* Dialogs (sign-up, search, reading settings…) sit above the Study Guide panel (z-index 95): at 1440 the open panel

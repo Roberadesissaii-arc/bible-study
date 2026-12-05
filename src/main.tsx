@@ -38,11 +38,13 @@ import { ErrorBoundary, reloadOnceForStaleChunk } from "./components/ErrorBounda
 import { startAccount } from "./lib/account";
 import { startSync } from "./lib/sync";
 import { startShare } from "./lib/share";
+import { trackInstalls } from "./lib/installs";
 
 // cloud: sign in (as a guest at first) and keep this device's data in step with Supabase; no-ops when not configured
 startAccount();
 startSync();
 startShare(); // Study together: shared studies for signed-in accounts
+trackInstalls(); // counts devices that added the app to their home screen (for the owner's System check)
 
 // a page file that is gone after a new version was published (Vite reports it here): reload once to get the new
 // version instead of a blank page (the error boundary covers the rest; ErrorBoundary.tsx)

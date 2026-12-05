@@ -78,5 +78,18 @@ describe("teachings and podcasts", () => {
     for (const [i, t] of times.entries()) expect(Number.isFinite(t), TEACHINGS[i].id).toBe(true);
     expect(new Set(times).size).toBe(times.length);
   });
-  it("lists no podcasts yet", () => { expect([PODCAST_SHOWS.length, PODCAST_EPISODES.length]).toEqual([0, 0]); });
+  it("every podcast episode belongs to a show, has a unique id and number, a recording, a waveform and a notice", () => {
+    const shows = new Set(PODCAST_SHOWS.map((x) => x.id));
+    expect(new Set(PODCAST_EPISODES.map((e) => e.id)).size).toBe(PODCAST_EPISODES.length);
+    for (const e of PODCAST_EPISODES) {
+      expect(shows.has(e.showId), e.id).toBe(true);
+      expect(e.audio, e.id).toBe(`podcasts/${e.id}.mp3`);
+      expect(e.peaks?.length, e.id).toBe(60);
+      expect(e.notice, e.id).toMatch(/AI/);
+      expect(Number.isFinite(Date.parse(e.published)), e.id).toBe(true);
+      if (e.image) expect(existsSync(join("public", e.image)), e.image).toBe(true);
+    }
+    const nums = PODCAST_EPISODES.map((e) => `${e.showId}:${e.season ?? 1}:${e.episode}`);
+    expect(new Set(nums).size).toBe(nums.length);
+  });
 });

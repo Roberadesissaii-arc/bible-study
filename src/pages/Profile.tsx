@@ -51,7 +51,7 @@ function Notifications() {
     : push.status === "blocked" ? "Notifications are blocked for this site. Click the lock icon at the left of the address bar (or open your phone’s settings for this app), allow Notifications, then come back."
     : push.status === "working" ? push.step
     : push.status === "off" && push.step ? push.step
-    : "We only send a note when something new is published. To try it, open System check and send yourself a test.";
+    : "We only send a note when something new is published.";
   // where they can't work, say so plainly instead of showing a switch that can't move
   if (push.status === "unavailable" || push.status === "blocked") return (
     <Group title="NOTIFICATIONS" note={note}>
@@ -134,9 +134,11 @@ export default function Profile() {
             </Group>
           )}
 
-          <Group title="DEVICE">
-            <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device: speed, audio, notifications" to="/check" />
-          </Group>
+          {signedIn && usage?.role === "admin" && (
+            <Group title="DEVICE">
+              <Row icon={<Activity size={18} />} title="System check" sub="Test the app on this device, and see how many have installed it" to="/check" />
+            </Group>
+          )}
 
           <Notifications />
 

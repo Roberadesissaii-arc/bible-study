@@ -295,10 +295,9 @@
 .tc-card.is-locked:hover .tc-art img { filter: blur(3px) brightness(.6) saturate(.85); }
 .tc-lock { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; background: rgba(15,15,15,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 10px 28px -10px rgba(0,0,0,.6); }
 .tc-play.is-locked { cursor: default; } /* the play button's own pink, with a lock in place of play */
-.tc-opens { min-height: 38px; }
-.tc-opens-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.tc-opens-text b { font-size: 13.5px; font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tc-opens-text em { font-style: normal; font-size: 12px; font-weight: 560; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.tc-locked { cursor: not-allowed; }
+.tc-wave.is-locked { cursor: not-allowed; opacity: .55; }
+.tc-wave.is-locked i, .tc-wave.is-locked:hover i:not(.on) { background: var(--line-strong); }
 .tc-views svg { flex: none; }
 .tc-body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 14px 16px 14px; }
 .tc-body h3 { margin: 0; font-size: 17px; font-weight: 680; letter-spacing: -.03em; line-height: 1.15; }

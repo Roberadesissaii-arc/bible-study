@@ -254,5 +254,19 @@ const ALL_TEACHINGS: Teaching[] = [
 /** the released teachings: those held back until their rights are confirmed (media-holds.ts) are left out. Scheduled ones
  *  (teaching-schedule.ts) are included; the page and the server check `isTeachingOpen` before playing them. */
 export const TEACHINGS: Teaching[] = ALL_TEACHINGS.filter((t) => !HELD_TEACHINGS.has(t.id));
-export const PODCAST_SHOWS: PodcastShow[] = [];
-export const PODCAST_EPISODES: PodcastEpisode[] = [];
+/** The two voices of the Bible Cinema Podcast: AI hosts (the episodes are made as AI audio conversations). */
+const HOSTS: Speaker[] = [{ name: "Two AI hosts", role: "AI voices", aiVoice: true }];
+export const PODCAST_SHOWS: PodcastShow[] = [
+  { id: "bible-cinema-podcast", title: "Bible Cinema Podcast", blurb: "Conversations that explore the history, meaning and truth of Scripture, a chapter at a time.", hosts: HOSTS },
+];
+export const PODCAST_EPISODES: PodcastEpisode[] = [
+  {
+    kind: "podcast", showId: "bible-cinema-podcast", episode: 1, id: "daniel-resisted-babylon", title: "How Daniel Resisted Babylonian Reeducation",
+    blurb: "Daniel 1: an empire that changed his food, his language and his name, the line Daniel drew before the pressure came, and the God who gave and outlasted Babylon.",
+    refs: [R("Daniel 1:1-21"), R("Jeremiah 25:9"), R("Isaiah 39:5-7"), R("Jeremiah 7:1-11"), R("Jeremiah 36:20-26"), R("Deuteronomy 28:47-52"), R("Genesis 11:1-9"), R("Jeremiah 29:4-7"), R("Proverbs 2:6"), R("John 17:15-16"), R("Romans 12:2"), R("1 Peter 2:11-12")],
+    speakers: HOSTS,
+    audio: "podcasts/daniel-resisted-babylon.mp3", seconds: 1285.8, image: "/chapters/DAN-1.webp", published: "2026-12-05T05:10:00Z",
+    notice: "An AI-generated conversation between two AI voices. It quotes Scripture from other translations, not the WEB, and paraphrases it; the rest is discussion, not Scripture.",
+    peaks: [0.52, 0.64, 0.75, 0.64, 0.56, 0.56, 0.67, 0.71, 0.56, 0.74, 0.67, 0.5, 0.53, 0.64, 0.65, 0.75, 0.82, 0.72, 0.57, 0.52, 0.78, 0.73, 0.63, 0.68, 0.75, 0.68, 0.85, 1, 0.64, 0.69, 0.65, 0.6, 0.45, 0.47, 0.42, 0.44, 0.5, 0.67, 0.68, 0.53, 0.81, 0.58, 0.69, 0.78, 0.25, 0.49, 0.76, 0.55, 0.75, 0.68, 0.72, 0.5, 0.57, 0.67, 0.72, 0.57, 0.76, 0.62, 0.64, 0.47],
+  },
+];
