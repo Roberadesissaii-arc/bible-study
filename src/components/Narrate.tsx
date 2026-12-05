@@ -12,8 +12,9 @@ export type NarratorRole = "intro" | "session" | "guide" | `person:${string}`;
 
 /** what is playing, for the "now playing" bar: a title, a line under it, and the page it was started on */
 export type NowPlaying = { title: string; sub?: string; path: string; /** a small picture: the plan cover, the person… */ art?: string };
-type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number; now: NowPlaying | null; /** when it last started */ at: number };
-let st: St = { id: null, status: "idle", t: 0, d: 0, now: null, at: 0 };
+type St = { id: string | null; status: "idle" | "loading" | "playing" | "paused"; t: number; d: number; now: NowPlaying | null; /** when it last started */ at: number;
+  /** the recording that last failed to play, so its own player can say so (cleared when it is started again) */ failed: string | null };
+let st: St = { id: null, status: "idle", t: 0, d: 0, now: null, at: 0, failed: null };
 const here = () => location.pathname + location.search;
 const subs = new Set<() => void>();
 const set = (p: Partial<St>) => { st = { ...st, ...p }; subs.forEach((f) => f()); };
@@ -22,6 +23,8 @@ const onScreen = new Map<string, number>();
 const mount = (id: string) => { onScreen.set(id, (onScreen.get(id) ?? 0) + 1); set({}); return () => { const n = (onScreen.get(id) ?? 1) - 1; if (n) onScreen.set(id, n); else onScreen.delete(id); set({}); }; };
 let audio: HTMLAudioElement | null = null;
 const urls = new Map<string, string>();
+/** called once, when this recording's audio has really started (narrateRecording's onPlaying) */
+let firstPlaying: { id: string; fn: () => void } | null = null;
 
 function player() {
   if (audio) return audio;
@@ -31,6 +34,9 @@ function player() {
   audio.addEventListener("timeupdate", () => set({ t: audio!.currentTime, d: audio!.duration || st.d }));
   audio.addEventListener("loadedmetadata", () => set({ d: audio!.duration }));
   audio.addEventListener("play", () => set({ status: "playing", at: Date.now() }));
+  audio.addEventListener("playing", () => { if (firstPlaying && firstPlaying.id === st.id) { const f = firstPlaying.fn; firstPlaying = null; f(); } });
+  // a recording that can't be loaded (404, offline) or breaks off: stop and say so, instead of a button that does nothing
+  audio.addEventListener("error", () => { if (st.id && (st.status === "loading" || st.status === "playing")) failRecording(st.id); });
   audio.addEventListener("pause", () => { if (st.status === "playing") set({ status: "paused" }); });
   audio.addEventListener("ended", () => set({ status: "idle", t: 0 }));
   window.addEventListener("bible:speak", () => { if (st.status === "playing") audio?.pause(); });
@@ -72,23 +78,34 @@ export async function narrate(id: string, script: string, role: NarratorRole = "
   try { await a.play(); } catch { set({ status: "paused" }); }
 }
 export function seekTo(t: number) { if (audio && Number.isFinite(t)) audio.currentTime = Math.max(0, t); }
-/** Play a prepared recording through the same player as the plan intro and guide. */
-export async function narrateRecording(id: string, src: string, seconds: number, now?: Omit<NowPlaying, "path">) {
+function failRecording(id: string) {
+  if (st.id !== id) return;
+  firstPlaying = null;
+  audio?.pause();
+  set({ id: null, status: "idle", t: 0, now: null, failed: id });
+  // its own player shows the message; elsewhere (the "now playing" bar) a toast does
+  if (!onScreen.has(id)) toast("Couldn’t play this recording. Check your connection and try again.");
+}
+/** Play a prepared recording through the same player as the plan intro and guide. `onPlaying` runs once, when the audio
+ *  has really started (a view is counted only then, never for a press that didn't play). */
+export async function narrateRecording(id: string, src: string, seconds: number, now?: Omit<NowPlaying, "path">, onPlaying?: () => void) {
   const a = player();
   if (st.id === id && st.status === "playing") { a.pause(); return; }
   if (st.id === id && st.status === "loading") return;
   if (st.id !== id || st.status !== "paused") {
     a.pause();
+    firstPlaying = onPlaying ? { id, fn: onPlaying } : null;
     a.src = src;
-    set({ id, status: "loading", t: 0, d: seconds, now: now ? { ...now, path: here() } : null });
+    set({ id, status: "loading", t: 0, d: seconds, now: now ? { ...now, path: here() } : null, failed: st.failed === id ? null : st.failed });
   }
   stopSpeech();
   try {
     await a.play();
-  } catch {
+  } catch (e) {
     if (st.id !== id) return;
-    stopNarration(id);
-    toast("Couldn’t play this teaching. Try again.");
+    // the browser refused to start without a tap: leave it ready to play, not failed
+    if ((e as Error).name === "NotAllowedError") { set({ status: "paused" }); return; }
+    failRecording(id);
   }
 }
 /** a player for this narration is on the page, so the "now playing" bar leaves it to that player */
@@ -98,9 +115,12 @@ const WAVE = [38, 62, 48, 80, 56, 92, 70, 44, 66, 86, 52, 74, 40, 60, 90, 58, 72
 export function stopNarration(id?: string) {
   if (id !== undefined && st.id !== id) return;
   audio?.pause();
+  firstPlaying = null;
   set({ id: null, status: "idle", t: 0, now: null });
 }
 
+/** what the shared player is doing now (outside React) */
+export const narrationState = () => st;
 export const useNarration = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => st, () => st);
 const mmss = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 

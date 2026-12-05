@@ -5,7 +5,7 @@ import { coverSrc } from "@/components/BookCover";
 import { Select } from "@/components/Select";
 import { MediaShelf } from "@/components/MediaShelf";
 import { PODCAST_EPISODES, TEACHINGS } from "@/content/teachings";
-import { isTeachingOpen } from "@/content/teaching-schedule";
+import { isOpenNow, useServerNow } from "@/lib/serverClock";
 import planLessons from "@/content/plan-lessons.json";
 import planCovers from "@/data/plan-covers.json";
 import { getCharacter, portrait } from "@/content/characters";
@@ -96,8 +96,10 @@ export function PlansIndex() {
   const catOptions = [{ value: "all", label: "All categories", hint: String(PLANS.length) }, ...cats.map((c) => ({ value: c, label: catLabel(c), hint: String(PLANS.filter((p) => p.category === c).length) }))];
   const filtered = cat !== "all" || filter !== "all";
   const v = VIEWS.find((x) => x.id === view)!;
+  // the teachings count follows the server's clock (audit F05)
+  const { now: serverTime } = useServerNow(5 * 60_000);
   const sub = view === "plans" ? `${PLANS.length} guided plans · ${totalSessions} sessions · ${doneSessions} finished · ask the Study Guide to make one for you`
-    : view === "teachings" ? (TEACHINGS.length ? `${TEACHINGS.filter((t) => isTeachingOpen(t.id)).length} short teachings on a passage, a few minutes each · each says who reads it and is labelled as teaching, not Scripture` : "Short teachings on a passage or a theme, to listen to. Coming soon.") : PODCAST_EPISODES.length ? `${PODCAST_EPISODES.length} ${PODCAST_EPISODES.length === 1 ? "episode" : "episodes"} · longer conversations about the Bible · each says who speaks and is labelled as discussion, not Scripture` : "Longer conversations about the Bible, in episodes. Coming soon.";
+    : view === "teachings" ? (TEACHINGS.length ? `${TEACHINGS.filter((t) => isOpenNow(t.id, serverTime)).length} short teachings on a passage, a few minutes each · each says who reads it and is labelled as teaching, not Scripture` : "Short teachings on a passage or a theme, to listen to. Coming soon.") : PODCAST_EPISODES.length ? `${PODCAST_EPISODES.length} ${PODCAST_EPISODES.length === 1 ? "episode" : "episodes"} · longer conversations about the Bible · each says who speaks and is labelled as discussion, not Scripture` : "Longer conversations about the Bible, in episodes. Coming soon.";
   return (
     <div className="page">
       <div className="page-title pl-head">

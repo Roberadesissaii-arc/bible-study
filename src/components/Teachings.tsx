@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { BookOpen, ChevronDown, ChevronRight, Clock, Eye, GraduationCap, Lock, Pause, Play, Podcast } from "lucide-react";
 import { PODCAST_EPISODES, PODCAST_SHOWS, TEACHINGS, type PodcastEpisode, type Teaching } from "@/content/teachings";
-import { isTeachingOpen } from "@/content/teaching-schedule";
+import { isOpenNow, opensAt, serverNow, useServerNow, whenScheduleKnown } from "@/lib/serverClock";
 import { formatRef, getBook, refToPath, type Ref } from "@/lib/refs";
 import { clock } from "@/lib/listen";
 import { ShelfFilters, testamentOf, type Testament } from "./ShelfFilters";
@@ -18,11 +18,12 @@ export function TeachingList() {
   const [testament, setTestament] = useState<Testament>("all");
   const [book, setBook] = useState("all");
   const views = useTeachingViews();
-  const now = useNow();
+  // the server's clock, not the device's (audit F05)
+  const { now } = useServerNow();
   // newest first; the newest of all is marked New. Scheduled teachings (teaching-schedule.ts) that haven't opened are
   // left out, except the next one to open, which shows first as a locked card with its opening time.
-  const open = TEACHINGS.filter((t) => isTeachingOpen(t.id, now)).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-  const next = TEACHINGS.filter((t) => !isTeachingOpen(t.id, now)).sort((a, b) => Date.parse(a.published) - Date.parse(b.published))[0];
+  const open = TEACHINGS.filter((t) => isOpenNow(t.id, now)).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  const next = TEACHINGS.filter((t) => !isOpenNow(t.id, now)).sort((a, b) => Date.parse(a.published) - Date.parse(b.published))[0];
   const newest = open[0]?.id;
   const fits = (t: Teaching) => (book === "all" || t.refs[0].book === book) && (testament === "all" || testamentOf(t.refs[0].book) === testament);
   const shown = open.filter(fits);
@@ -56,9 +57,18 @@ function TeachingCard({ t, isNew, views }: { t: Teaching | PodcastEpisode; isNew
   const at = mine ? s.t : 0;
   // the browser keeps a teaching for a day, so a re-made recording (a new length) gets a new address
   const sub = ep ? `Podcast · ${PODCAST_SHOWS.find((x) => x.id === t.showId)?.title ?? "Episode"} · Episode ${t.episode}` : `Teaching · ${t.speakers.map((p) => p.name).join(", ")}`;
-  const start = () => {
-    if (!ep) void recordTeachingView(t.id);
-    return narrateRecording(id, `/api/${ep ? "podcast" : "teaching"}/${t.id}.mp3?v=${t.seconds}`, t.seconds, { title: t.title, sub, art: t.image ? thumbOf(t.image) : undefined });
+  // why it can't play, when it can't: not open yet (by the server's clock), or the recording didn't load
+  const [notYet, setNotYet] = useState<string | null>(null);
+  const failed = s.failed === id;
+  const start = async () => {
+    // a scheduled teaching: wait for the server's clock before deciding, never the device's
+    if (!ep && opensAt(t.id)) {
+      await whenScheduleKnown();
+      if (!isOpenNow(t.id)) { const o = opensLabel(Date.parse(opensAt(t.id)!), serverNow()); setNotYet(`Not open yet. It opens ${o.when} at ${o.time}.`); return; }
+    }
+    setNotYet(null);
+    // a view counts only once the audio has really started
+    return narrateRecording(id, `/api/${ep ? "podcast" : "teaching"}/${t.id}.mp3?v=${t.seconds}`, t.seconds, { title: t.title, sub, art: t.image ? thumbOf(t.image) : undefined }, ep ? undefined : () => void recordTeachingView(t.id));
   };
   const toggle = () => { void start(); };
   // a seek before it has started is kept and applied once it plays
@@ -107,6 +117,7 @@ function TeachingCard({ t, isNew, views }: { t: Teaching | PodcastEpisode; isNew
           </div>
           <span className="tc-time"><Clock size={11} aria-hidden /> {at > 0 ? clock(at) : clock(t.seconds)}</span>
         </div>
+        {(notYet || failed) && <p className="tc-error" role="alert">{notYet ?? "Couldn’t play this teaching. Check your connection and try again."}</p>}
         <p className="tc-notice">{t.notice}</p>
       </div>
 
@@ -177,15 +188,6 @@ function MorePassages({ refs, more }: { refs: Ref[]; more: number }) {
   );
 }
 
-/** the time now, moved on every 30 s (and exactly when the next teaching opens), so a locked card opens by itself */
-function useNow() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
 
 const DAY = 86_400_000;
 /** "today at 6:00 AM", "tomorrow at 6:00 AM", "on Monday at 6:00 AM" or "on 14 Dec at 6:00 AM", in the reader's own time */
@@ -210,7 +212,7 @@ function untilLabel(ms: number) {
 /** The next scheduled teaching, shown before it opens: its picture dimmed behind a lock, its title and passages, and when
  *  it opens instead of the player. It can't be played until then (the server refuses its audio too). */
 function LockedCard({ t, now, views }: { t: Teaching; now: number; views: number }) {
-  const at = Date.parse(t.published);
+  const at = Date.parse(opensAt(t.id) ?? t.published);
   const { when, time } = opensLabel(at, now);
   const shown = t.refs.slice(0, 2), more = t.refs.slice(2);
   const title = `Opens ${when}`;

@@ -1,4 +1,4 @@
-// Alerts for the owner (audit F23): fatal errors, a spent or unreadable provider budget, and failed teaching
+// Alerts for the owner (audit F23): fatal errors, a spent or unreadable provider budget, and failed or missed teaching
 // announcements. Each alert is
 //   1. one structured log line, {"event":"alert","kind":…}, which Render's log search can filter;
 //   2. a web push to every device of an admin account (profiles.role = 'admin') that turned notifications on, using the
@@ -10,7 +10,7 @@
 import { log } from "./log";
 import { pushMissing, sendToAdmins } from "./push-send";
 
-export type AlertKind = "fatal" | "budget_exhausted" | "budget_unavailable" | "teaching_announce_failed";
+export type AlertKind = "fatal" | "budget_exhausted" | "budget_unavailable" | "teaching_announce_failed" | "teaching_announce_missed";
 type Env = Record<string, string | undefined>;
 type Fields = Record<string, string | number | boolean | undefined>;
 

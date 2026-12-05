@@ -54,6 +54,34 @@ try {
   const real = await record(ann.c, "hidden-in-my-heart");
   check("a real teaching from the app is published and counts", !real.error && typeof real.data === "number", real.error?.message ?? String(real.data));
 
+  // ── released only (20261212000000_teaching_view_availability.sql, audit F07) ──
+  const probe = await admin.from("published_teachings").select("held, available_at").limit(1);
+  if (probe.error) console.log("SKIP  held / not-yet-open checks: the availability migration isn't applied");
+  else {
+    const day = 86_400_000;
+    const ids = { held: `held-${tag}`, later: `later-${tag}`, opened: `opened-${tag}` };
+    const setup = await admin.from("published_teachings").insert([
+      { teaching_id: ids.held, held: true, available_at: null },
+      { teaching_id: ids.later, held: false, available_at: new Date(Date.now() + day).toISOString() },
+      { teaching_id: ids.opened, held: false, available_at: new Date(Date.now() - 60_000).toISOString() },
+    ]);
+    if (setup.error) throw new Error("setup: " + setup.error.message);
+    const h = await record(ann.c, ids.held);
+    check("a held teaching is refused (not_available) and gets no row", !!h.error && /not_available/.test(h.error.message) && (await rows(ids.held)).length === 0, h.error?.message ?? `accepted (${h.data})`);
+    const l = await record(guest.c, ids.later);
+    check("a scheduled teaching is refused before it opens, by the database's clock", !!l.error && /not_available/.test(l.error.message) && (await rows(ids.later)).length === 0, l.error?.message ?? `accepted (${l.data})`);
+    const o = await record(guest.c, ids.opened);
+    check("once its time has passed it counts", !o.error && o.data === 1, o.error?.message ?? String(o.data));
+    await admin.from("published_teachings").update({ held: false }).eq("teaching_id", ids.held);
+    const r2 = await record(ann.c, ids.held);
+    check("released (held = false) it counts", !r2.error && r2.data === 1, r2.error?.message ?? String(r2.data));
+    const sneak = await ann.c.from("published_teachings").update({ held: false, available_at: null }).eq("teaching_id", ids.later).select();
+    check("nobody can release or reschedule a teaching directly", !!sneak.error || (sneak.data ?? []).length === 0, sneak.error?.code ?? "0 rows");
+    const realHeld = await record(ann.c, "do-not-be-afraid");
+    check("the app's own held teaching (do-not-be-afraid) is refused", !!realHeld.error && /not_available/.test(realHeld.error.message), realHeld.error?.message ?? `accepted (${realHeld.data})`);
+    await admin.from("published_teachings").delete().in("teaching_id", Object.values(ids));
+  }
+
   // ── direct writes ──
   for (const [what, q] of [
     ["insert counts", () => ann.c.from("teaching_views").insert({ teaching_id: teaching, views: 999 })],

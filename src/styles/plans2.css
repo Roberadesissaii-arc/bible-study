@@ -350,6 +350,7 @@
 .tc-wave:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .tc-time { display: inline-flex; align-items: center; gap: 3px; flex: none; min-width: 34px; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: right; }
 .tc-notice { margin: auto 0 0; padding-top: 4px; font-size: 10.5px; line-height: 1.45; color: var(--ink-3); }
+.tc-error { margin: 0; font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--accent-fill); }
 @media (max-width: 1279px) { .tc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1023px) { .tc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .tc-list { grid-template-columns: minmax(0, 1fr); } }

@@ -3,14 +3,15 @@
 //   GET /api/drama/DAN-3.mp3    the audio (with seeking; streamed, never buffered whole when hosted)
 //   GET /api/teaching/<id>.mp3  a teaching (teachings/<id>.mp3)
 //   GET /api/podcast/<id>.mp3   a podcast episode (podcasts/<id>.mp3)
+//   GET /api/schedule           the server's clock and the teachings' opening times (never cached)
 // Nothing is made here, so playing costs nothing. The small timing files are kept in memory for 5 minutes.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { runtime } from "./runtime";
-import { sendBuffer } from "./http";
+import { sendBuffer, sendJson } from "./http";
 import { streamStored } from "./stream";
 import { HELD_TEACHINGS, isHeldDrama } from "../src/content/media-holds";
 import { mediaProfile } from "./media-profile";
-import { isTeachingOpen } from "../src/content/teaching-schedule";
+import { isTeachingOpen, TEACHING_OPENS } from "../src/content/teaching-schedule";
 
 const NAME = /^[A-Z0-9]{3}-\d{1,3}\.(mp3|json)$/;
 // timing files kept for 5 minutes, so a drama that is made again is picked up without restarting the server
@@ -58,6 +59,13 @@ export function mountDrama(mount: (path: string, fn: Mw) => void) {
   mount("/api/teaching", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     serve(req, res, "teachings", /^[a-z0-9-]{3,80}\.mp3$/).catch(() => { if (!res.headersSent) res.statusCode = 500; res.end(); });
+  });
+  // The Teachings page locks and opens scheduled teachings by this clock, not the device's, which may be wrong (audit
+  // F05). The opening times come with it, so a page still running an older build follows the server's schedule.
+  mount("/api/schedule", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    res.setHeader("Cache-Control", "no-store");
+    sendJson(res, 200, { now: Date.now(), opens: TEACHING_OPENS });
   });
   // podcast episodes (src/content/teachings.ts, PODCAST_EPISODES), added by scripts/teaching-import.mts --podcast:  GET /api/podcast/<id>.mp3
   mount("/api/podcast", (req, res, next) => {
