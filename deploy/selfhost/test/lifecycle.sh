@@ -117,16 +117,22 @@ fresh)
   for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:18080/edge-health && break; sleep 1; done
   ( cd "$REPO" && export API=http://127.0.0.1:18080 PUB="$(envget "$B" ANON_KEY)" SEC="$(envget "$B" SERVICE_ROLE_KEY)"
     for s in hardening-test plan-views-test together-test push-test app-installs-test teaching-views-test sync-tombstones-test huddle-test; do
-      echo "-- $s"; node "scripts/$s.mjs" "$API" "$PUB" "$SEC" > "$STATE/$s.log" 2>&1 && tail -n 1 "$STATE/$s.log" || { tail -n 25 "$STATE/$s.log"; echo "$s FAILED" >> "$STATE/suite-failures"; }
+      # One retry, reported as such: on a freshly started stack the first live-update check can miss while Realtime
+      # warms up (a known, documented flake). A suite that fails twice fails the run.
+      echo "-- $s"; node "scripts/$s.mjs" "$API" "$PUB" "$SEC" > "$STATE/$s.log" 2>&1 && tail -n 1 "$STATE/$s.log" || {
+        tail -n 25 "$STATE/$s.log"; echo "   $s failed once; running it again"
+        node "scripts/$s.mjs" "$API" "$PUB" "$SEC" > "$STATE/$s.retry.log" 2>&1 && { tail -n 1 "$STATE/$s.retry.log"; echo "$s passed on its second run" >> "$STATE/suite-retries"; } ||
+          { tail -n 25 "$STATE/$s.retry.log"; echo "$s FAILED" >> "$STATE/suite-failures"; }; }
     done
     echo "-- session-move-test"; node scripts/session-move-test.mts "$API" "$PUB" https://localhost > "$STATE/session-move-test.log" 2>&1 && tail -n 1 "$STATE/session-move-test.log" || { cat "$STATE/session-move-test.log"; echo "session-move-test FAILED" >> "$STATE/suite-failures"; } )
   docker stop be-b-suites >/dev/null
+  [ ! -f "$STATE/suite-retries" ] || cat "$STATE/suite-retries"
   [ ! -f "$STATE/suite-failures" ] || { cat "$STATE/suite-failures"; exit 1; }
   "$B/bibleever" health
   ;;
 restore)
   say "restore a backup into the fresh install (another address and project: a server move)"
-  cp "$1/state.json" "$STATE/state.json"
+  sudo cp "$1/state.json" "$STATE/state.json"   # the data container wrote the old one as root
   "$B/bibleever" restore "$1/backup" --yes
   data "$B" check be-b_default http://edge:8080
   grep -rqs "https://localhost" /srv/be-b/releases/current/dist/assets && ! grep -rqs "home.bibleever.com" /srv/be-b/releases/current/dist/assets

@@ -10,7 +10,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(URL_ ?? "") || !anon || !pub
   process.exit(2);
 }
 const OLD_KEY = "sb-rwqnvpbenzdpctawafhk-auth-token", OLD_ISS = "https://rwqnvpbenzdpctawafhk.supabase.co/auth/v1";
-let fail = 0; const t = (ok: boolean, m: string) => { if (!ok) fail = 1; console.log(`  ${ok ? "ok  " : "FAIL"}  ${m}`); };
+let fail = 0, runs = 0; const t = (ok: boolean, m: string) => { runs++; if (!ok) fail = 1; console.log(`  ${ok ? "ok  " : "FAIL"}  ${m}`); };
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const mem = new Map<string, string>();
 const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), key: (i: number) => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
@@ -45,4 +45,5 @@ t(!issuedElsewhere(fresh, publicUrl), "the new token's issuer is this install (P
 t(JSON.parse(mem.get(SITE_SESSION_KEY)!).access_token === fresh, "the new session is saved under the stable key");
 // 4. a managed project's address is untouched: supabase-js's own key, nothing copied
 t(sessionKeyFor("https://rwqnvpbenzdpctawafhk.supabase.co") === undefined, "production (managed) keeps supabase-js's own key");
+console.log(fail ? "session-move checks FAILED" : `${runs}/${runs} session-move checks passed`);
 process.exitCode = fail;
