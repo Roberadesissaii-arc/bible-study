@@ -1,6 +1,6 @@
 # Moving bibleever.com onto self-hosted Bible Ever
 
-**Status (5 Dec 2026): prepared and rehearsed, not started.** Production still runs on Render and managed Supabase.
+**Status (6 Dec 2026): prepared and rehearsed locally; the next milestone is the dress rehearsal on the real server (§5).** Production still runs on Render and managed Supabase.
 Nothing in this document has been done to production except read-only exports and media listings. Every step that
 changes production (DNS, Render, the Supabase project) is the owner's, at a time the owner picks.
 
@@ -41,7 +41,7 @@ Three things decide whether people notice the move:
    - The access token in that session was signed by Supabase's key, which the new server can't check (it has its own
      `JWT_SECRET`). The app sees the other issuer and refreshes the session once with its refresh token.
    - Covered by unit tests (`tests/session-move.test.ts`). **Not yet tried in a real browser across a real move:** do it
-     in the dress rehearsal (§5, step 4).
+     in the dress rehearsal (§5.3, step 9).
 
 ## 3. Rehearsal on real data (5 Dec 2026, local, nothing left the owner's computer)
 
@@ -86,18 +86,55 @@ A read-only export of production, imported into a throwaway local install (Windo
 
 ## 5. Dress rehearsal (on the real server, at a test hostname)
 
-1. `PUBLIC_URL=https://<test-host>`, tunnel or DNS for that hostname only, `./bibleever install`.
-2. Export production (read-only) and `./bibleever import-supabase <export> --yes`; `media copy` again.
-3. `./bibleever health`; browse as a visitor; sign in with the owner's account; open notes, a plan, the Reader with
-   Scripture Audio and Cinema, a teaching; host a Huddle; Study together with a second account; a push to the owner's
-   phone (System check → test notification).
-4. **Session carry-over:** in a browser signed in on bibleever.com, copy the `sb-<ref>-auth-token` entry to the test
-   hostname's local storage (or use a copy of the browser profile), open the test site, and check it is the same
-   account, without signing in. Do it for a guest too.
-5. `./bibleever monitor https://<test-host>` from the monitoring machine; `./bibleever backup`; restore that backup on
-   another machine (`./bibleever restore`), and check the counts.
-6. Throw the test data away: reinstall with an empty `DATA_ROOT` (or `init` a new one) before the real move. **The
-   real move always imports a fresh export.**
+The next milestone: the whole install and migration on the machine that will run the site, with a fresh copy of
+production, at a test hostname. Production, its DNS and Render are not touched. It ends either with the test data
+thrown away, or with the install kept and re-initialised for the real move.
+
+### 5.1 What the owner decides or provides first
+
+| Item | Why |
+| --- | --- |
+| **The machine.** A Raspberry Pi 5 (8 GB, NVMe), or the server that already runs other services. | On a server with other services, the rehearsal runs beside them (5.2) and must leave them alone. |
+| **A test hostname** and a **second Cloudflare Tunnel** for it (its own token). | The rehearsal never shares a tunnel or hostname with anything that is live. |
+| **Cloudflare Access on the test hostname** (the owner and the test accounts' emails), at Cloudflare's edge. | The rehearsal holds a copy of real people's data at a new address. This is not the app's private mode (`SITE_MODE` stays `public`), and `bibleever.com` gets no Access at the real move. |
+| **Approval for one read-only production export** (`export-supabase`) and for copying it to the server. | It is a copy of user data on new hardware. |
+| SSH access for the agent with a **key** (agents never type passwords). | Repeated failed logins can trip fail2ban. |
+| SMTP details, or `ENABLE_EMAIL_AUTOCONFIRM=true` for the rehearsal only. | Confirmations and resets on the test hostname. |
+
+### 5.2 Side by side with other services
+
+- Its own folder (`/opt/<name>`), its own `COMPOSE_PROJECT_NAME`, its own `DATA_ROOT` on the data disk
+  (`./bibleever init --data-root …`). Nothing is shared with an existing install: no folder, volume, network or
+  tunnel.
+- `INGRESS=tunnel` publishes **no** ports; `./bibleever check` must say so before `install`.
+- Headroom first: at least **1.5 GB of free memory** (the stack peaks at about 0.7 GB in CI) and **30 GB free** on
+  the data disk with `BACKUP_KEEP=3`. Watch `docker stats` for the other services during the rehearsal.
+- **Leave out:** `VAPID_*` (with production's pair and the imported push subscriptions, the new server's teaching
+  announcer would notify real people's phones), the paid-feature keys and budgets, and production's
+  `ALERT_WEBHOOK_URL`.
+
+### 5.3 Steps, and what each one records
+
+| # | Step | Commands | Record |
+| --- | --- | --- | --- |
+| 1 | Settings and checks | `./bibleever init --public-url https://<test-host> --data-root <dir> --ingress tunnel`; edit `.env`; `./bibleever check` | `check` output; the free memory and disk |
+| 2 | Install | the CI bundle for the commit to test (Actions → Self-host bundle; check its `.sha256`), `./bibleever install <bundle>` | how long it takes; `health` |
+| 3 | Empty-site checks | browse as a visitor; sign up and sign in with a test account | — |
+| 4 | **Realtime warm-up** | right after `up`, open Study together in two browsers and time the first live change; again 5 minutes later | seconds to the first live change. On arm64 in CI, the first change missed a 7.5 s wait on every run and arrived on the retry a minute later |
+| 5 | Load on this hardware | `docker run --rm --network <project>_default -v "$PWD/test:/t:ro" node:24.22.3-bookworm-slim node /t/load.mjs http://edge:8080 <ANON_KEY> 60 32`, with `docker stats` running | requests/s, p95, peak memory per service (these replace the CI figures in the README) |
+| 6 | Production export (approved) | on a trusted machine: `./bibleever export-supabase <env-file> <dir>`; copy it to the server; `./bibleever import-supabase <dir> --yes` | the counts the import prints; its notes |
+| 7 | Media | copy the owner's local media copies to the server; `./bibleever media list --source-env <f> --manifest m.json`; `media copy --manifest m.json --seed <copy> --yes`; `media verify --manifest m.json --deep` | time; objects copied, downloaded (expected 0) and verified |
+| 8 | Smoke test with real data | sign in as the owner; notes, highlights, a plan, the Reader with Scripture Audio and Cinema, a teaching, a podcast, Huddle, Study together with a second account, System check | anything that differs from bibleever.com |
+| 9 | **Session carry-over** | in a browser signed in on bibleever.com, copy the `sb-<ref>-auth-token` entry to the test hostname's local storage, then open the test site; again for a guest | same account, no sign-in (the automated version is `scripts/session-move-test.mts`, 12/12 in CI) |
+| 10 | Push, separately | empty `push_subscriptions` **in the rehearsal's copy**, set a **new** VAPID pair, subscribe the owner's phone on the test site, System check → test notification; then remove the keys again | delivered or not |
+| 11 | Backup and restore elsewhere | `./bibleever backup`, `verify-backup`, the off-site pull (`pull-backup.sh`/`.ps1`), `restore` on another Linux machine or VM | backup size and time; counts after the restore |
+| 12 | Upgrade and rollback here | `./bibleever upgrade <newer bundle>`, then `./bibleever rollback` and forward again | both pass `health`; time the site was down |
+| 13 | Reboot | reboot the server | the stack comes back by itself; an unmounted data disk stops it instead of writing to the system disk |
+| 14 | Monitoring | `./bibleever monitor https://<test-host>` from another machine, from cron; stop `edge` once to see the alert | alert received |
+| 15 | Late writes | a second read-only export some hours later; `./bibleever compare-exports <first> <second>` | what production wrote meanwhile (expected: a few sync rows and sessions) |
+| 16 | Clean up | `./bibleever down`; delete the rehearsal's `DATA_ROOT` and backups (they hold user data), the second tunnel and the test hostname; or keep the install and `init` an empty `DATA_ROOT` for the move | what was removed |
+
+**The real move always imports a fresh export** (§6), never the rehearsal's data.
 
 ## 6. The move (about 30–45 minutes, at a quiet hour)
 
@@ -108,7 +145,7 @@ A read-only export of production, imported into a throwaway local install (Windo
 | 3 | agent/owner | `./bibleever export-supabase` (read-only). Note the export time. |
 | 4 | agent/owner | On the new server, with `PUBLIC_URL=https://bibleever.com` and an empty `DATA_ROOT`: `install`, `import-supabase`, `media copy` (only what changed since the earlier copy), `media verify`, `health`. |
 | 5 | owner | **Switch:** in Cloudflare, give the tunnel the public hostnames `bibleever.com` (and `www`) with service `http://edge:8080`. That replaces the DNS records that pointed at Render. Note the old records first. |
-| 6 | owner/agent | Smoke test as in §5 step 3, on bibleever.com. Watch `./bibleever logs app` and the monitor. |
+| 6 | owner/agent | Smoke test as in §5.3 step 8, on bibleever.com. Watch `./bibleever logs app` and the monitor. |
 | 7 | agent | **Late writes:** a second read-only export of Supabase, then `./bibleever compare-exports <first> <second>` (§8). Expected: nothing outside `auth.refresh_tokens`/`auth.sessions`. If rows were written, carry them over (`--rows` lists them) before people use the new site much. |
 | 8 | owner | End the window. Keep Render suspended (not deleted) and the Supabase project untouched for at least 14 days. |
 
