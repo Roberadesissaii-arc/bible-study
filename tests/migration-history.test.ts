@@ -36,6 +36,13 @@ describe("the repository's migrations", () => {
     expect(cli).toMatch(/tar -czf[^\n]*supabase\/migration-renames\.txt/);
     expect(cli).toMatch(/supabase\/migration-renames\.txt"/);
   });
+  it("an upgrade applies the NEW release's migrations before switching to it", () => {
+    // found by CI: migrating with releases/current (still the old release) applied nothing new
+    const cli = readFileSync("deploy/selfhost/bibleever", "utf8");
+    const upgrade = cli.slice(cli.indexOf("cmd_upgrade() {"), cli.indexOf("cmd_rollback() {"));
+    expect(upgrade).toMatch(/cmd_migrate --release "\$RELEASE_ID"/);
+    expect(upgrade.indexOf("cmd_migrate")).toBeLessThan(upgrade.indexOf('switch_to "$RELEASE_ID"'));
+  });
 });
 
 describe("readMigrations rules", () => {

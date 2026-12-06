@@ -7,12 +7,13 @@
 #   ./bibleever check                    validate .env, the disks, Docker and the installed release
 #   ./bibleever install <bundle.tar.gz>  first install: release, start, migrate, health
 #   ./bibleever up | down | restart | status | logs [service]
+#   ./bibleever stop <service>           e.g. stop edge: the site is closed to visitors, the database keeps running
 #   ./bibleever health                   every service, the router's routes, the app's readiness
 #   ./bibleever bundle [--profile public|private-personal]   build a release bundle from this git checkout
 #   ./bibleever release <bundle.tar.gz>  unpack a bundle as a new release (doesn't switch to it)
 #   ./bibleever upgrade <bundle.tar.gz>  backup, release, migrate, switch the app, health; switches back on failure
 #   ./bibleever rollback [release]       switch the app back to the previous (or a named) release
-#   ./bibleever migrate [--dry]          apply the current release's database migrations that are missing
+#   ./bibleever migrate [--dry] [--release ID]  apply the release's (default: current) missing database migrations
 #   ./bibleever backup                   database (physical + logical), media, release, settings, checksums, counts
 #   ./bibleever verify-backup <dir>      checksums and that the database dump is readable
 #   ./bibleever restore <dir> --yes      replace this install's data with a backup (this server or another one)
@@ -264,7 +265,8 @@ cmd_health() {
   say "services"
   _svc=$(for id in $(dc ps -aq); do docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}} {{.State.ExitCode}}' "$id"; done | sed 's#^/##' | sort)
   _bad=$(printf '%s\n' "$_svc" | awk 'NF && !(($2 == "running" && ($3 == "healthy" || $3 == "-")) || ($2 == "exited" && $4 == 0))')
-  printf '%s\n' "$_svc" | awk 'NF { print "  " (($2 == "running" && ($3 == "healthy" || $3 == "-")) || ($2 == "exited" && $4 == 0) ? "ok    " : "FAIL  ") $1 " " $2 ($3 == "-" ? "" : " " $3) }'
+  printf '%s\n' "$_svc" | awk 'NF { if ($2 == "exited" && $4 == 0) { print "  ok    " $1 " ran once and finished"; next }
+    print "  " (($2 == "running" && ($3 == "healthy" || $3 == "-")) ? "ok    " : "FAIL  ") $1 " " $2 ($3 == "-" ? "" : " " $3) }'
   [ -z "$_bad" ] || HEALTH_FAIL=1
   if dc ps --status running -q edge | grep -q .; then
     say "routes (through the internal router)"
@@ -399,7 +401,7 @@ cmd_upgrade() {
   cmd_backup
   RELEASE_ID=""; cmd_release "$1"
   [ "$RELEASE_ID" != "$_from" ] || { say "already running $_from"; return 0; }
-  cmd_migrate || { say "a migration failed (each runs in one transaction, so it left nothing half done); the app still runs $_from"; return 1; }
+  cmd_migrate --release "$RELEASE_ID" || { say "a migration failed (each runs in one transaction, so it left nothing half done); the app still runs $_from"; return 1; }
   switch_to "$RELEASE_ID"
   if restart_app && cmd_health; then say "upgraded $_from → $RELEASE_ID"; return 0; fi
   say "the new release isn't healthy: switching the app back to $_from"
@@ -425,10 +427,12 @@ cmd_rollback() {
 # counts as applied where its earlier name is recorded.
 cmd_migrate() {
   load_env
-  _dry=false; _only=""
-  while [ $# -gt 0 ]; do case "$1" in --dry) _dry=true; shift ;; --only) _only=$2; shift 2 ;; *) die "migrate: unknown option $1" ;; esac; done
-  _dir="$REL/current/supabase/migrations"; _ren="$REL/current/supabase/migration-renames.txt"
-  [ -d "$_dir" ] || die "no migrations in the current release"
+  _dry=false; _only=""; _rel=current
+  while [ $# -gt 0 ]; do case "$1" in --dry) _dry=true; shift ;; --only) _only=$2; shift 2 ;; --release) _rel=$2; shift 2 ;;
+    *) die "migrate: unknown option $1" ;; esac; done
+  # an upgrade migrates with the NEW release's files before it switches to it
+  _dir="$REL/$_rel/supabase/migrations"; _ren="$REL/$_rel/supabase/migration-renames.txt"
+  [ -d "$_dir" ] || die "no migrations in release $_rel"
   _dups=$(ls "$_dir" | grep -E '^[0-9]{14}_.*\.sql$' | cut -c1-14 | sort | uniq -d)
   [ -z "$_dups" ] || die "two migration files share a version ($_dups); fix the release"
   [ "$(sql "select to_regclass('storage.buckets') is not null")" = t ] || die "Storage hasn't set up its tables yet (is the storage service healthy?)"
@@ -732,6 +736,7 @@ case "$cmd" in
   install) [ $# -ge 1 ] || die "usage: ./bibleever install <bundle.tar.gz>"; cmd_install "$1" ;;
   up) load_env; cmd_up ;;
   down) load_env; dc down --remove-orphans ;;
+  stop) load_env; [ $# -ge 1 ] || die "usage: ./bibleever stop <service> (stop edge closes the site to visitors; ./bibleever up opens it)"; dc stop "$@" ;;
   restart) load_env; dc restart "$@"; wait_healthy 300 ;;
   status) load_env; dc ps -a ;;
   logs) load_env; dc logs --tail 200 "$@" ;;

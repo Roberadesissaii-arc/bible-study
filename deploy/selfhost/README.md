@@ -1,151 +1,235 @@
-# Bible Ever, self-hosted on Arcellite
+# Bible Ever, self-hosted
 
-A second, independent install of Bible Ever on the owner's own server, at **https://home.bibleever.com**, behind its own
-Cloudflare Tunnel and an owner-only Cloudflare Access application. The public release (`bibleever.com`, Render and
-managed Supabase) is separate and unaffected: nothing here talks to the managed Supabase project.
+Bible Ever and its whole backend run on one Linux server you own: the app, PostgreSQL, accounts (Auth), live updates
+(Realtime) and media (Storage). The same files work on a Raspberry Pi 5 (linux/arm64) and on an ordinary amd64 server.
+Everything that differs between servers is in one `.env` file, and one command, `./bibleever`, does every job: install,
+check, upgrade, roll back, migrate, back up, restore, move servers, import from Supabase and monitor.
+
+The public release still runs on Render and managed Supabase (`bibleever.com`). This folder doesn't talk to them, except
+for the read-only export and media copy described in `docs/ops/SELF_HOST_MIGRATION.md`, the plan for moving there.
 
 ## What runs
 
-One Compose project, `bibleever`, on its own network `bibleever_net`. **No port is published on the host**; the only way in
-is the tunnel, and Cloudflare Access checks every request first (the app checks the Access token again).
+One Compose project (default name `bibleever`, from `COMPOSE_PROJECT_NAME`) on its own Docker network. **No database,
+Auth, Realtime, Storage or admin port is ever published on the host.** The only way in is the ingress you choose.
 
-| Container | Image (all linux/arm64) | Limit | Role |
-| --- | --- | --- | --- |
-| `bibleever-db` | `supabase/postgres:17.6.1.136` | 1.5 GB, 2 CPUs | PostgreSQL 17 with Supabase's extensions |
-| `bibleever-db-config-init` | same | runs once | copies the image's `/etc/postgresql-custom` onto the SSD before the first start |
-| `bibleever-auth` | `supabase/gotrue:v2.199.0` | 192 MB | accounts, sign-in, guests, email through Resend |
-| `bibleever-rest` | `postgrest/postgrest:v14.18` | 256 MB | the database API, with row-level security |
-| `bibleever-realtime` | `supabase/realtime:v2.177.1` | 640 MB | live updates (Study together, Huddle) |
-| `bibleever-storage` | `supabase/storage-api:v1.98.7` | 384 MB | media files, on the SSD |
-| `bibleever-api-gw` | `envoyproxy/envoy:v1.39.6` | 192 MB | `/auth/v1`, `/rest/v1`, `/realtime/v1`, `/storage/v1` |
-| `bibleever-app` | `node:24.22.3-bookworm-slim` | 512 MB | the Bible Ever server, read-only, from `releases/current` |
-| `bibleever-tunnel` | `cloudflare/cloudflared:2026.11.2` | 128 MB | the tunnel `bibleever-home` |
-
-The tunnel sends `^/(auth|rest|realtime|storage)/v1/` to the gateway and everything else to the app, so the browser
-reaches Supabase at the site's own address and the Access cookie covers the API, the WebSocket and the media too.
-Upstream: `supabase/supabase` `docker/` at `d65dacd` (30 Nov 2026), see `supabase/UPSTREAM.md`. Studio, Edge
-Functions, Supavisor, imgproxy and analytics are not run.
-
-## Where things are
-
-| What | Where |
-| --- | --- |
-| Compose file, scripts, `.env` (secrets, mode 600) | `/opt/docker/bibleever/` |
-| Database files | `/mnt/backup/bibleever/db/data` (USB SSD) |
-| Database config copied from the image | `/mnt/backup/bibleever/db/config` |
-| Media (Storage) | `/mnt/backup/bibleever/storage` |
-| App releases (`current` → the live one) | `/mnt/backup/bibleever/releases/` |
-| Backups on the server | `/mnt/backup/bibleever/backups/` (log: `backups/backup.log`) |
-| Backups off the server | the owner's PC, `E:\bibleever-selfhost\backups\` |
-
-Only the images live on the microSD card (Docker's root); every byte of data is on the SSD. The SSD's mounts use
-`create_host_path: false`: if the SSD isn't mounted (`nofail` in fstab), the containers refuse to start instead of
-creating an empty database on the microSD card.
-
-## Everyday commands (on Arcellite, in `/opt/docker/bibleever`)
-
-```sh
-docker compose -p bibleever ps                 # state and health
-docker compose -p bibleever logs -f --tail 50 app
-docker compose -p bibleever stop               # stop Bible Ever only
-docker compose -p bibleever up -d              # start (or apply a changed compose file)
-docker compose -p bibleever restart app
+```
+ visitors ── Cloudflare Tunnel (tunnel) ─┐
+          └─ Caddy, HTTPS on 80/443 (https)┴─▶ edge :8080 ─┬─ /auth|rest|realtime|storage/v1 ─▶ api-gw ─▶ auth, rest, realtime, storage ─▶ db
+                                                           └─ everything else ─────────────────▶ app ─────────────────────────────────┘
 ```
 
-Never `docker compose down -v`, `docker system prune` or `docker image prune` here: other services share the host.
+| Service | Image (multi-arch, pinned) | Memory limit | Role |
+| --- | --- | --- | --- |
+| `db` | `supabase/postgres:17.6.1.136` | `DB_MEMORY` 1536m | PostgreSQL 17 with Supabase's extensions |
+| `db-config-init` | same | runs once | copies the image's `/etc/postgresql-custom` into `DATA_ROOT` before the first start |
+| `auth` | `supabase/gotrue:v2.199.0` | `AUTH_MEMORY` 192m | accounts, sign-in, guests, email |
+| `rest` | `postgrest/postgrest:v14.18` | `REST_MEMORY` 256m | the database API, with row-level security |
+| `realtime` | `supabase/realtime:v2.177.1` | `REALTIME_MEMORY` 640m | live updates (Study together, Huddle) |
+| `storage` | `supabase/storage-api:v1.98.7` | `STORAGE_MEMORY` 384m | media files, on disk under `MEDIA_ROOT` |
+| `api-gw` | `envoyproxy/envoy:v1.39.6` | `GATEWAY_MEMORY` 192m | checks the API key and routes the four Supabase APIs |
+| `app` | `node:24.22.3-bookworm-slim` | `APP_MEMORY` 512m | the Bible Ever server, read-only, from `releases/current` |
+| `edge` | `caddy:2.10-alpine` | `EDGE_MEMORY` 96m | the internal router on :8080 (never published) |
+| `tunnel` | `cloudflare/cloudflared:2026.11.2` | `TUNNEL_MEMORY` 128m | only with `INGRESS=tunnel` |
+| `https` | `caddy:2.10-alpine` | 128m | only with `INGRESS=https`: the only service that publishes ports (80, 443) |
 
-## Updating the app
+The browser reaches Supabase at the site's own address (`/auth/v1`, `/rest/v1`, `/realtime/v1`, `/storage/v1`), so
+there is one hostname, one certificate and no cross-site requests.
 
-1. Push to a `selfhost/**` branch; GitHub Actions (`selfhost-bundle.yml`, an ARM64 runner) tests and builds
-   `bibleever-<sha>-arm64.tar.gz` with `SHA256SUMS`.
-2. Download it (`gh run download <run> -n bibleever-arm64-<sha>`), check `SHA256SUMS`, copy it to
-   `/mnt/backup/bibleever/incoming/`.
-3. `sh backup.sh`, then `sh release.sh /mnt/backup/bibleever/incoming/bibleever-<sha>-arm64.tar.gz` (fills in this
-   install's address and public key, switches `releases/current`).
-4. `sh migrate.sh --dry`, then `sh migrate.sh` if it lists new migrations.
-5. `docker compose -p bibleever restart app`.
+**Visitor addresses.** `edge` takes the visitor's address from `CF-Connecting-IP` (Cloudflare) or `X-Forwarded-For`
+only when the request comes from a private address (the tunnel or the `https` container), and passes it on as
+`X-Forwarded-For` and `X-Client-IP`. The app's limits and Auth's rate limits (`GOTRUE_RATE_LIMIT_HEADER`) count each
+visitor separately. The `https` container strips both headers from the internet, so they can't be forged.
 
-**Rollback:** `ln -sfn /mnt/backup/bibleever/releases/<older sha> /mnt/backup/bibleever/releases/current.new && mv -T
-/mnt/backup/bibleever/releases/current.new /mnt/backup/bibleever/releases/current && docker compose -p bibleever restart
-app`. A migration is undone with its `supabase/rollback/*.down.sql`, or by restoring the backup taken in step 3.
+Upstream Supabase files: `supabase/UPSTREAM.md`. Studio, Edge Functions, Supavisor, imgproxy and analytics are not run.
 
-## Updating the images
+## What you need
 
-The images are pinned. WUD reports new versions to Home Assistant; it doesn't install them. To update one: read its
-release notes (and the Supabase `docker/` changes), take a backup, change the tag in `docker-compose.yml`, check free
-space on the microSD card (`df -h /`: keep at least 4 GB free; `pull-guarded.sh` stops below that), `docker compose -p
-bibleever pull <service>` and `up -d <service>`. Keep the old image until the new one has run for a few days, then remove
-that one image by name.
+- Linux on amd64 or arm64 (a Raspberry Pi 5 with 64-bit Raspberry Pi OS or Ubuntu), Docker Engine with Compose v2,
+  `openssl`, `curl` and `sha256sum`. The user that runs `./bibleever` must be in the `docker` group.
+- A data disk with a Linux filesystem that keeps extended attributes (ext4, xfs or btrfs; **not** exFAT, NTFS or FAT).
+  Storage keeps each file's content type in them, and `./bibleever check` tests it.
+- An address and a way in: a Cloudflare Tunnel token, or a DNS name pointing at the server with ports 80 and 443 open.
+- For a public site: an SMTP account for sign-up confirmations and password resets (for example Resend).
 
-## Media
+### Resources
 
-The install's own Storage holds a copy of the release's media (Scripture Audio, Bible Cinema, teachings, People voice
-clips; about 2.9 GB), loaded once from the owner's PC on 4 Dec 2026. Plan-lesson narration ships inside the release
-(`dist/plan-audio`). To load more: put `media/<path>` and `types.json` (path → content type) in a folder under
-`incoming/`, then run `media-load.mjs` as its header shows. It goes through the Storage API (each file gets its database
-row and content type) and replaces files that are already there.
+See **Measured** below. The figures come from the CI runs (`selfhost-portable.yml`) on GitHub's amd64 and arm64
+runners with the Raspberry Pi sized limits in `.env.example`.
 
-**Media profile.** This install runs with `MEDIA_PROFILE=private-personal` (in `docker-compose.yml`, and in the bundle
-build in `selfhost-bundle.yml`): for the owner's personal, non-commercial listening it also plays the held recordings
-whose licences allow that (the Fish free-model chapters read by Fish's official voice Adrian, and six Cinema episodes
-with two free-plan ElevenLabs sounds, which show their credit). The server ignores the setting unless Cloudflare Access
-is configured. Recordings read by Fish community voices, and the trailers, stay held: the app answers 404 for them
-whatever Storage holds. The reasons are in `docs/legal/MEDIA_RIGHTS_REVIEW.md`. bibleever.com never sets it.
+| | Minimum | Recommended |
+| --- | --- | --- |
+| Memory | 4 GB (lower the limits, see below) | **8 GB** (Raspberry Pi 5 8 GB): the default limits add up to about 3.9 GB, leaving room for the OS, backups and other services |
+| CPU | 4 cores (Pi 5) | 4 cores or more |
+| System disk | 16 GB free for the OS and images (the images take about 3.5 GB) | 32 GB |
+| Data disk | database + media + 2 backups + 5 GB: about 15 GB with today's media | **NVMe SSD, 128 GB or more** (each backup holds a full copy of the media) |
+
+<!-- MEASURED -->
+
+On a 4 GB machine, lower `DB_MEMORY` to 1024m, `DB_SHARED_BUFFERS` to 128MB, `DB_CACHE_SIZE` to 512MB and
+`REALTIME_MEMORY` to 512m, and don't run other heavy services beside it. **These numbers aren't a promise about
+concurrent users**: they show what the measured load used. Most requests are pages and media served from disk, and
+live features (Study together, Huddle) hold one WebSocket each. Watch `docker stats` once real people use it.
+
+## Install on a new server
+
+```sh
+# 1. the files (only this folder is needed), owned by your user
+sudo mkdir -p /opt/bibleever && sudo chown "$USER" /opt/bibleever
+git clone --depth 1 --branch <branch> https://github.com/Roberadesissaii-arc/bible-study /tmp/be \
+  && cp -r /tmp/be/deploy/selfhost/. /opt/bibleever/ && rm -rf /tmp/be
+cd /opt/bibleever
+
+# 2. the data disk (example: an NVMe SSD at /srv/bibleever, mounted with nofail in /etc/fstab)
+sudo mkdir -p /srv/bibleever && sudo chown "$USER" /srv/bibleever
+
+# 3. settings: fresh secrets in .env (mode 600), folders under DATA_ROOT
+./bibleever init --public-url https://bible.example.org --data-root /srv/bibleever --ingress tunnel --site-mode public
+#    then edit .env: TUNNEL_TOKEN (or ACME_EMAIL for --ingress https), SMTP_*, VAPID_* (optional), ALERT_WEBHOOK_URL
+./bibleever check
+
+# 4. a release bundle: from CI (Actions → Self-host bundle → the bibleever-<sha>-public.tar.gz artifact, with its .sha256)
+#    or built here from a git checkout: ./bibleever bundle --profile public
+./bibleever install bibleever-<sha>-public.tar.gz     # release, start, migrate, health
+```
+
+**Cloudflare Tunnel** (`INGRESS=tunnel`): create a remotely managed tunnel, copy its token into `TUNNEL_TOKEN`, and give
+it **one** public hostname whose service is `http://edge:8080`. Nothing listens on the server's network.
+
+**Your own HTTPS** (`INGRESS=https`): point the DNS name at the server, open ports 80 and 443, and set `ACME_EMAIL`.
+Caddy gets and renews the certificate. `HTTPS_BIND` limits it to one address if the server has several.
+
+**Private site** (`SITE_MODE=private`): only people a Cloudflare Access application lets in. Set `ACCESS_TEAM_DOMAIN` and
+`ACCESS_AUD`; the app checks the Access token on every request too. `MEDIA_PROFILE=private-personal` (and a bundle
+built with `--profile private-personal`) is allowed only here: it also plays the held recordings whose licences allow
+personal, non-commercial listening (see `docs/legal/MEDIA_RIGHTS_REVIEW.md`). **A public site never uses either:** `check`
+refuses Access settings or a media profile with `SITE_MODE=public`, and every media hold applies.
+
+## Everyday commands (in the install folder)
+
+```sh
+./bibleever status            # every service and its health
+./bibleever health            # services, plus the routes through edge: page, /api/ready, Auth, REST, Storage
+./bibleever logs app          # last 200 lines of one service
+./bibleever restart [service]
+./bibleever down              # stop Bible Ever only (data stays)
+./bibleever up                # start; refuses while database migrations are pending
+./bibleever check             # settings, disks, Docker, published ports, the installed release
+```
+
+Never `docker compose down -v`, `docker system prune` or `docker volume prune`: other services may share the host, and
+the data lives in bind mounts under `DATA_ROOT`, which those don't touch, but the images and networks do.
+
+## Upgrading and rolling back
+
+```sh
+./bibleever upgrade bibleever-<sha>-public.tar.gz
+```
+
+It takes a backup, unpacks the bundle as a new release (filled in for this server's address and keys), applies the
+release's missing database migrations, switches `releases/current`, recreates the app and checks health. If anything
+fails it switches back to the previous release.
+
+```sh
+./bibleever rollback            # the previous release
+./bibleever rollback <id>       # a named one (ls $DATA_ROOT/releases)
+```
+
+Migrations aren't undone by a rollback: each is written to work with the release before it. To undo one, use its
+`supabase/rollback/*.down.sql`, or restore the backup the upgrade took.
+
+**Migrations** are the release's `supabase/migrations/*.sql`, recorded by name in `app_private.migrations` (the same
+table and rules as the cloud database, `scripts/migration-files.mjs`). `./bibleever migrate --dry` lists what's missing.
+A file renamed after it was applied somewhere is listed in `supabase/migration-renames.txt` ("current earlier"): where
+the earlier name is recorded the file counts as applied, and history is never rewritten.
+
+**Images** are pinned in `docker-compose.yml`. To update one: read its release notes (and the Supabase `docker/`
+changes), take a backup, change the tag, `docker compose pull <service>`, `./bibleever up`, `./bibleever health`. Keep
+the old image until the new one has run for a few days.
 
 ## Backups
 
-- **Nightly, 03:30 server time** (the user crontab): `backup.sh` writes `base.tar.gz` (a physical copy of the database),
-  `postgres.dump` (logical, checked with `pg_restore --list`), `roles.sql`, `storage.tar` (with the extended attributes
-  Storage keeps each file's content type in), `release.tar.gz` (the live app release, named in `release`), `env` and
-  `SHA256SUMS`. It keeps 14 and warns in the log when the SSD or
-  the microSD card passes 85 %.
-- **Off the server:** `pull-backup.ps1` on the PC copies new backups to `E:\bibleever-selfhost\backups`, checks every
-  checksum and keeps 7 (each backup is about 3 GB once the media are loaded). It uses a backup-only key that can run nothing but `backup-serve.sh` (list and get), from the
-  PC's address only:
+```sh
+./bibleever backup                     # writes $BACKUP_DIR/<time>/, keeps BACKUP_KEEP (14)
+./bibleever verify-backup <dir>        # checksums, the dump is readable, the base backup is readable
+```
 
-  ```
-  restrict,from="<PC address>",command="sh /opt/docker/bibleever/backup-serve.sh" ssh-ed25519 AAAA… bibleever-backup-pull-…
-  ```
+A backup holds the database twice (`base.tar.gz`, physical; `postgres.dump`, logical), `roles.sql`, the database
+settings, the media with their extended attributes (`storage.tar`) and their list, exact row counts of every table
+(`counts.tsv`), the migration history, the running release and its bundle, the `.env` and `docker-compose.yml`, and
+`SHA256SUMS`. **It holds the install's secrets:** keep copies only where only you can read them.
 
-  The PC runs it daily from Task Scheduler (see the private notes). The backups hold the install's secrets, so the
-  folder is readable by the owner's Windows account only.
-- **Prove a backup restores:** `sh restore-test.sh /mnt/backup/bibleever/backups/<time>` restores it into a throwaway
-  database with no network, compares exact row counts in every `public`, `auth` and `storage` table with the live one,
-  and compares every Storage file and its content type, then removes what it made. To test the PC's copy, copy that
-  folder back to the server first.
+Nightly, from the install user's crontab, with an off-site copy (`pull-backup.sh` on another Linux machine, or
+`pull-backup.ps1` on Windows, through a key that can run only `backup-serve.sh`):
 
-## Restoring for real (the server or its SSD is lost)
+```
+30 3 * * * cd /opt/bibleever && ./bibleever backup >> "$(grep ^DATA_ROOT= .env | cut -d= -f2)/backups/backup.log" 2>&1
+```
 
-1. Fresh Ubuntu + Docker; mount the new SSD at `/mnt/backup`; create `/mnt/backup/bibleever` owned by the Docker user.
-2. Copy this folder to `/opt/docker/bibleever` and put the backup's `env` there as `.env` (mode 600): same keys, so
-   sessions and the tunnel keep working.
-3. Pull the images (`sh pull-guarded.sh`). Unpack the backup's `release.tar.gz` into `/mnt/backup/bibleever/releases/`
-   and point `releases/current` at it (it is already filled in for this install), or install a new bundle with `release.sh`.
-4. Database: unpack `base.tar.gz` into `/mnt/backup/bibleever/db/data` as the container's `postgres` user
-   (`restore-test.sh` shows the exact commands), mode 700. Media: `tar --xattrs --xattrs-include='user.*' -xf storage.tar
-   -C /mnt/backup/bibleever`.
-5. `docker compose -p bibleever up -d`, then check `docker compose -p bibleever ps` and https://home.bibleever.com.
+## Restoring, and moving to another server
 
-## Power loss and reboots
+```sh
+./bibleever restore <backup-dir> --yes
+```
 
-Every service has `restart: unless-stopped` and Docker starts at boot, so the stack comes back by itself (a full
-restart measured 28 s to healthy). If the SSD didn't mount, the containers stay down (see above): fix the mount, then
-`docker compose -p bibleever up -d`.
+The same command restores on this server or on a new one (of either architecture: the backups are portable between
+amd64 and arm64, which CI tests). It stops the stack, sets the current database, settings and media aside (renamed
+`.before-restore-<time>`, never deleted), unpacks the backup, takes the data's secrets and keys from the backup's `env`
+(so passwords, sessions and push subscriptions keep working) and keeps this server's own settings (address, paths, way
+in). It refills the release for this server's address, compares every table's row count, the migration history and the
+media list with the backup, applies any newer migrations and checks health.
+
+**Moving servers:** install the files and `./bibleever init` on the new server. On the old one, `./bibleever stop
+edge` (the site closes to visitors, so nobody writes after the backup; the database keeps running), then `./bibleever
+backup`. Copy that backup over, `./bibleever restore <dir> --yes` on the new server, point the tunnel (or DNS) at it,
+and check the site. If the new server fails, `./bibleever up` on the old one opens it again, unchanged.
+
+**Power loss:** every service has `restart: unless-stopped` and Docker starts at boot. If the data disk didn't mount,
+the containers refuse to start (`create_host_path: false`) instead of creating an empty database on the system disk:
+fix the mount, then `./bibleever up`.
+
+## Moving from Supabase
+
+`./bibleever export-supabase <env-file> <dir>` (read-only, one consistent snapshot) and `./bibleever import-supabase
+<dir> --yes` (into a fresh install only) move the accounts, sign-in data and every app table; `./bibleever media copy`
+moves the files. The whole procedure, with verification, cutover and rollback: `docs/ops/SELF_HOST_MIGRATION.md`.
 
 ## Monitoring
 
-- **Beszel** sees the host and every container through its socket proxy (CPU, memory, disk, temperature).
-- **Uptime Kuma** (add by hand in its UI): a *Docker container* monitor for `bibleever-app`, `bibleever-db` and
-  `bibleever-tunnel`; and an *HTTP* monitor for `https://home.bibleever.com/` that accepts status 302 (the Access
-  sign-in), which proves the tunnel and Cloudflare are answering.
-- **Disk:** `backup.log` gets a `WARNING disk` line above 85 %.
+- `./bibleever monitor [https://site]`: the page, `/api/ready` (server and database) and a media file (Storage), 3
+  tries each. It prints one line, exits 1 when something is down, and posts to `ALERT_WEBHOOK_URL` (Slack- or
+  Discord-style JSON) when the state changes. **Run it from another machine** (the site being down shouldn't silence
+  its own alarm), from cron:
 
-## Access and secrets
+  ```
+  */5 * * * * cd /opt/bibleever && ./bibleever monitor https://bible.example.org >> /var/tmp/bibleever-monitor.log 2>&1
+  ```
 
-- `.env` holds the fresh local secrets (database password, JWT secret and the keys made from it, Realtime keys), the
-  tunnel token, the Access application's AUD and, once set by the owner, `SMTP_PASS` (a Resend API key). It is never
-  printed, committed or copied anywhere but the backups.
-- Cloudflare: tunnel `bibleever-home` (remotely managed), DNS `home` → the tunnel, Access application "Bible Ever home
-  (Arcellite)" with the reusable "Bible Ever owner only" policy. Deleting the Access application would leave the API
-  paths open to the internet: delete the DNS record or stop `bibleever-tunnel` first.
-- Paid providers (DeepSeek, ElevenLabs, Fish, xAI) are off: their keys and budgets are not set.
+  It needs only `curl` and an `.env` with `ALERT_WEBHOOK_URL` (and `MONITOR_STATE`, a writable file), not Docker.
+  An outside pinger (Uptime Kuma, UptimeRobot, Healthchecks) watching the same three URLs does the same job.
+- GitHub's `uptime.yml` is a second opinion only: GitHub starts scheduled workflows late or skips them (measured on 5
+  Dec 2026: one run in about 11 hours).
+- On the server: `docker stats`, `./bibleever health`, and the `WARNING disk` line `backup` writes above 85 % full.
+
+## Upgrading an install from before this layout (Arcellite, 4 Dec 2026)
+
+That install has fixed container names (`bibleever-app`…), its own network `bibleever_net`, the old scripts
+(`setup-env.sh`, `release.sh`, `migrate.sh`, `backup.sh`) and the tunnel routes `/auth|rest|realtime|storage/v1` to
+`bibleever-api-gw` and the rest to `bibleever-app`. CI repeats this upgrade on both architectures (`lifecycle.sh old-install`, `upgrade`).
+
+1. Take a backup with the old `backup.sh`, and copy it off the server.
+2. Copy the new files over the old ones (keep `.env`), and delete the old scripts.
+3. `./bibleever init` adds the settings `.env` lacks without changing any it has. Set `DATA_ROOT` (the old data
+   folder), `INGRESS=tunnel`, `SITE_MODE=private` and the Access settings, and `MEDIA_PROFILE=private-personal` if it
+   used that profile. Run `./bibleever check`.
+4. `./bibleever upgrade <bundle built with --profile private-personal>`. The first `migrate` copies the old migration
+   history (`supabase_migrations.schema_migrations`) into `app_private.migrations`; it never deletes the old table.
+5. In Cloudflare, change the tunnel to **one** public hostname with service `http://edge:8080` (the old container
+   names no longer exist), then check the site.
+6. The old network `bibleever_net` stays, unused: remove it with `docker network rm bibleever_net` once nothing uses it.
+
+## Secrets
+
+`.env` is mode 600 and is never printed (`check` and every command print names, counts and checks only), committed
+(`.gitignore`) or copied anywhere except into backups. Paid providers (DeepSeek, ElevenLabs, Fish, xAI) stay off unless
+their keys **and** budgets are set.
