@@ -340,7 +340,7 @@ cmd_package() {
   _bn=$(cd "$_pw/$_name/release" && ls bibleever-*.tar.gz)
   # nothing private goes in: no settings file but the template, no keys, no project addresses. A key is the prefix with
   # its body (supabase-js itself names the bare prefix sb_secret_), a token is a whole JWT.
-  _bad=$(find "$_pw/$_name" -name '.env*' ! -name .env.example; grep -rlE 'BEGIN [A-Z ]*PRIVATE[ ]KEY|sb_secre[t]_[A-Za-z0-9_-]{20,}|eyJhbGci[O]i[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}' "$_pw/$_name" --exclude-dir=release || true)
+  _bad=$(find "$_pw/$_name" -name '.env*' ! -name .env.example; find "$_pw/$_name" -path "$_pw/$_name/release" -prune -o -type f -print | xargs grep -lE 'BEGIN [A-Z ]*PRIVATE[ ]KEY|sb_secre[t]_[A-Za-z0-9_-]{20,}|eyJhbGci[O]i[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}' || true)
   [ -z "$_bad" ] || die "the package would carry something private: $_bad"
   tar -tzf "$_pw/$_name/release/$_bn" | grep -E '(^|/)\.env($|\.)' | grep -v '^node_modules/' && die "the release bundle carries a .env file"
   _scan=$(mktemp -d "$_pw/scan.XXXXXX"); tar -xzf "$_pw/$_name/release/$_bn" -C "$_scan" dist dist-server
