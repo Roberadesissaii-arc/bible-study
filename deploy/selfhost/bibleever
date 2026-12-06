@@ -5,13 +5,14 @@
 #
 #   ./bibleever init [--public-url URL] [--data-root DIR] [--ingress tunnel|https|none] [--site-mode public|private]
 #   ./bibleever check                    validate .env, the disks, Docker and the installed release
-#   ./bibleever install <bundle.tar.gz>  first install: release, start, migrate, health
+#   ./bibleever install [bundle.tar.gz]  first install: release (the package's own when none is named), start, migrate, health
 #   ./bibleever up | down | restart | status | logs [service]
 #   ./bibleever stop <service>           e.g. stop edge: the site is closed to visitors, the database keeps running
 #   ./bibleever health                   every service, the router's routes, the app's readiness
-#   ./bibleever bundle [--profile public|private-personal]   build a release bundle from this git checkout
+#   ./bibleever package [--profile P] [--out DIR]   build an install package (tools + release + pinned images) from git
+#   ./bibleever bundle [--profile public|private-personal]   build only a release bundle from this git checkout
 #   ./bibleever release <bundle.tar.gz>  unpack a bundle as a new release (doesn't switch to it)
-#   ./bibleever upgrade <bundle.tar.gz>  backup, release, migrate, switch the app, health; switches back on failure
+#   ./bibleever upgrade <package|bundle> backup, (new tools,) release, migrate, switch the app, health; back on failure
 #   ./bibleever rollback [release]       switch the app back to the previous (or a named) release
 #   ./bibleever migrate [--dry] [--release ID]  apply the release's (default: current) missing database migrations
 #   ./bibleever backup                   database (physical + logical), media, release, settings, checksums, counts
@@ -26,8 +27,8 @@ set -eu
 
 HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 ENV_FILE=${BIBLEEVER_ENV:-$HERE/.env}
-NODE_IMAGE=node:24.22.3-bookworm-slim
-PGTOOLS_IMAGE=${PGTOOLS_IMAGE:-postgres:18-alpine}
+NODE_IMAGE=node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+PGTOOLS_IMAGE=${PGTOOLS_IMAGE:-postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71}
 # the settings that belong to the data: a restore carries them over, an init never changes an existing one
 DATA_SECRETS="POSTGRES_PASSWORD JWT_SECRET ANON_KEY SERVICE_ROLE_KEY SECRET_KEY_BASE REALTIME_DB_ENC_KEY DASHBOARD_PASSWORD VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT"
 PLACEHOLDER_URL=https://be-supabase-url.invalid
@@ -211,6 +212,8 @@ cmd_check() {
   else bad "can't talk to Docker (is it running, and is $(id -un) in the docker group?)"; fi
 
   say "release"
+  if [ -f "$HERE/PACKAGE" ]; then ok "tools from package $(sed -n 's/^commit //p' "$HERE/PACKAGE" | cut -c1-7) ($(sed -n 's/^profile //p' "$HERE/PACKAGE"), built $(sed -n 's/^built //p' "$HERE/PACKAGE"))"
+  else warn "tools from a git checkout, not a package"; fi
   if [ -e "$REL/current" ]; then
     _cur=$(basename "$(readlink -f "$REL/current")"); _prof=$(release_profile "$REL/current")
     if [ "$_prof" = unknown ]; then
@@ -222,7 +225,7 @@ cmd_check() {
     fi
     grep -rqs -e "$PLACEHOLDER_URL" -e "$PLACEHOLDER_KEY" "$REL/current/dist" && bad "the release still has placeholders (install it with ./bibleever release)"
     grep -rqs -F "$PUBLIC_URL" "$REL/current/dist/assets" && ok "the release points at $PUBLIC_URL" || bad "the release was filled in for another address: ./bibleever release --refill"
-  else warn "no release installed yet (./bibleever install <bundle>)"; fi
+  else warn "no release installed yet (./bibleever install)"; fi
 
   [ "$CHECK_ERRORS" -eq 0 ] && { say "check passed"; return 0; }
   say "check failed: $CHECK_ERRORS problem(s)"; return 1
@@ -306,6 +309,53 @@ cmd_bundle() {
   say "built $_out/$_name ($(du -h "$_out/$_name" | cut -f1))"
 }
 
+# ------------------------------------------------------------------------------------------------------------- package
+# Everything a server needs, in one file: these tools (taken from git, so never a local .env), the app's release bundle,
+# the pinned images (each checked to exist for amd64 and arm64) and checksums. No credentials and no user data: an
+# install makes its own secrets, and data arrives later from a backup or an export.
+pinned_images() { # tools-dir
+  { sed -n 's/^x-pg-image: &pg-image //p; s/^ *image: \([a-z0-9][^ ]*\)$/\1/p' "$1/docker-compose.yml"
+    sed -n 's/^NODE_IMAGE=//p; s/^PGTOOLS_IMAGE=.{PGTOOLS_IMAGE:-\(.*\)}$/\1/p' "$1/bibleever"; } | sort -u
+}
+cmd_package() {
+  need git tar sha256sum
+  _profile=public; _pout=${PACKAGE_OUT:-$PWD}
+  while [ $# -gt 0 ]; do case "$1" in --profile) _profile=$2; shift 2 ;; --out) _pout=$2; shift 2 ;; *) die "package: unknown option $1" ;; esac; done
+  _root=$(git -C "$HERE" rev-parse --show-toplevel); _sha=$(git -C "$_root" rev-parse HEAD); _s7=$(printf '%s' "$_sha" | cut -c1-7)
+  _name="bibleever-$_s7-$_profile"; _pout=$(mkdir -p "$_pout" && cd "$_pout" && pwd)
+  _pw=$(mktemp -d); trap 'rm -rf "$_pw"' EXIT
+  git -C "$_root" archive --format=tar HEAD deploy/selfhost | tar -x -C "$_pw"
+  mv "$_pw/deploy/selfhost" "$_pw/$_name"; rmdir "$_pw/deploy"; mkdir "$_pw/$_name/release"
+  # every image the install runs, pinned by digest, for both kinds of server
+  _imgs=""
+  for i in $(pinned_images "$_pw/$_name"); do
+    case "$i" in *@sha256:*) ;; *) die "image $i isn't pinned by digest" ;; esac
+    _a=$(docker manifest inspect "$i" 2>/dev/null | grep -o '"architecture": *"[a-z0-9]*"' | sed 's/.*"\([a-z0-9]*\)"$/\1/' | sort -u | tr '\n' ' ')
+    case " $_a" in *" amd64 "*) ;; *) die "image $i has no amd64 variant (or the registry can't be reached)" ;; esac
+    case " $_a" in *" arm64 "*) ;; *) die "image $i has no arm64 variant" ;; esac
+    _imgs="$_imgs$i amd64,arm64
+"
+  done
+  ( BUNDLE_OUT="$_pw/$_name/release" cmd_bundle --profile "$_profile" )
+  _bn=$(cd "$_pw/$_name/release" && ls bibleever-*.tar.gz)
+  # nothing private goes in: no settings file but the template, no keys, no project addresses
+  _bad=$(find "$_pw/$_name" -name '.env*' ! -name .env.example; grep -rlE 'BEGIN [A-Z ]*PRIVATE[ ]KEY|sb_secre[t]_|eyJhbGci[O]i' "$_pw/$_name" --exclude-dir=release || true)
+  [ -z "$_bad" ] || die "the package would carry something private: $_bad"
+  tar -tzf "$_pw/$_name/release/$_bn" | grep -E '(^|/)\.env($|\.)' | grep -v '^node_modules/' && die "the release bundle carries a .env file"
+  _scan=$(mktemp -d "$_pw/scan.XXXXXX"); tar -xzf "$_pw/$_name/release/$_bn" -C "$_scan" dist dist-server
+  grep -rlE 'BEGIN [A-Z ]*PRIVATE[ ]KEY|sb_secre[t]_|eyJhbGci[O]i|[a-z]{20}\.supabase\.co' "$_scan" && die "the release bundle carries a key or a project address (above)"
+  grep -rqs "$PLACEHOLDER_URL" "$_scan/dist" || die "the release bundle has no address placeholder"
+  rm -rf "$_scan"
+  { echo "format 1"; echo "commit $_sha"; echo "profile $_profile"; echo "built $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "release release/$_bn"
+    printf '%s' "$_imgs" | sed 's/^/image /'; } > "$_pw/$_name/PACKAGE"
+  ( cd "$_pw/$_name" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | sed 's#^\./##' | xargs sha256sum > SHA256SUMS )
+  # PACKAGE first, so a reader can tell a package from a bundle without unpacking it all
+  ( cd "$_pw" && { echo "$_name/PACKAGE"; find "$_name" -mindepth 1 ! -path "$_name/PACKAGE" | LC_ALL=C sort; } > list ) 
+  tar -C "$_pw" --no-recursion -czf "$_pout/$_name.tar.gz" -T "$_pw/list"
+  ( cd "$_pout" && sha256sum "$_name.tar.gz" > "$_name.tar.gz.sha256" )
+  say "built $_pout/$_name.tar.gz ($(du -h "$_pout/$_name.tar.gz" | cut -f1)): tools, release $_bn, $(printf '%s' "$_imgs" | grep -c .) images for amd64 and arm64"
+}
+
 # ------------------------------------------------------------------------------------------------------------- release
 # fill the bundle's placeholders (or, with --refill, the values filled in for another address) with this install's
 FILL_JS='
@@ -382,9 +432,16 @@ refill() { # release-id: unpack it again from its stored bundle and fill in this
 # then the app again: its release is a symlink that Docker resolves only when the container is created
 restart_app() { dc up -d --remove-orphans; dc up -d --no-deps --force-recreate app; wait_healthy 300; }
 
+# the release bundle a package carries (release/<bundle>.tar.gz next to this script), when no bundle is named
+package_bundle() {
+  set -- "$HERE"/release/bibleever-*.tar.gz
+  [ "$#" = 1 ] && [ -f "$1" ] || die "name the bundle: ./bibleever install <bundle.tar.gz> (this folder holds no package release)"
+  printf '%s' "$1"
+}
 cmd_install() {
+  _tb=${1:-}; [ -n "$_tb" ] || _tb=$(package_bundle)
   cmd_check || die "fix the problems above first"
-  RELEASE_ID=""; cmd_release "$1"
+  RELEASE_ID=""; cmd_release "$_tb"
   switch_to "$RELEASE_ID"
   # shellcheck disable=SC2086
   dc up -d --remove-orphans $BACKEND
@@ -396,9 +453,35 @@ cmd_install() {
   say "installed. Back up nightly: ./bibleever backup (README → Backups)"
 }
 
+is_package() { tar -tzf "$1" 2>/dev/null | head -n 5 | grep -q '^[^/]*/PACKAGE$'; }
+# a new package: its tools replace these (the previous ones are kept in .previous-tooling/, .env is never touched),
+# settings it adds go into .env, then its release is upgraded to with the new tools
+upgrade_package() {
+  need tar sha256sum
+  _pk=$(readlink -f "$1")
+  if [ -f "$_pk.sha256" ]; then ( cd "$(dirname "$_pk")" && sha256sum -c --quiet "$(basename "$_pk").sha256" ) || die "the package's checksum doesn't match"; fi
+  _in=$(mktemp -d "$HERE/.incoming-package.XXXXXX"); tar -xzf "$_pk" -C "$_in"
+  _d=$(find "$_in" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  [ -f "$_d/PACKAGE" ] || { rm -rf "$_in"; die "$1 isn't a Bible Ever package"; }
+  ( cd "$_d" && sha256sum -c --quiet SHA256SUMS ) || { rm -rf "$_in"; die "a file in the package doesn't match its checksum"; }
+  _pp=$(sed -n 's/^profile //p' "$_d/PACKAGE")
+  [ "$_pp" = "${MEDIA_PROFILE:-public}" ] || { rm -rf "$_in"; die "the package is for media profile $_pp, this install is ${MEDIA_PROFILE:-public}"; }
+  _was=$(sed -n 's/^commit //p' "$HERE/PACKAGE" 2>/dev/null | cut -c1-7); _keep="$HERE/.previous-tooling/${_was:-unpackaged}-$(now)"
+  ( cd "$_d" && find . -type f ! -path './release/*' ! -name SHA256SUMS | sort ) | while IFS= read -r f; do
+    [ -f "$HERE/$f" ] && { mkdir -p "$(dirname "$_keep/$f")"; cp -p "$HERE/$f" "$_keep/$f"; }
+    mkdir -p "$(dirname "$HERE/$f")"; cp -p "$_d/$f" "$HERE/$f.new"; mv -f "$HERE/$f.new" "$HERE/$f"
+  done
+  say "tools updated to package $(sed -n 's/^commit //p' "$_d/PACKAGE" | cut -c1-7) (the previous ones: $_keep)"
+  "$HERE/bibleever" init
+  # the new tools carry on (this script's old text keeps running until then: its file was replaced, not rewritten)
+  set -- "$_d"/release/bibleever-*.tar.gz
+  _rc=0; "$HERE/bibleever" upgrade "$1" || _rc=$?
+  rm -rf "$_in"; return "$_rc"
+}
 cmd_upgrade() {
   load_env
   _from=$(current_id); [ -n "$_from" ] || die "nothing installed yet: use ./bibleever install"
+  if is_package "$1"; then upgrade_package "$1"; return; fi
   cmd_backup
   RELEASE_ID=""; cmd_release "$1"
   [ "$RELEASE_ID" != "$_from" ] || { say "already running $_from"; return 0; }
@@ -541,6 +624,10 @@ cmd_restore() {
   _b=$(readlink -f "${1:?usage: ./bibleever restore <backup-dir> --yes}")
   [ "${2:-}" = --yes ] || die "restore replaces this install's database and media (the old ones are kept aside): add --yes"
   cmd_verify_backup "$_b"
+  # the database files are physical: they start only under the PostgreSQL major version that wrote them
+  _bmaj=$(sed -n 's/^postgres \([0-9][0-9]*\).*/\1/p' "$_b/BACKUP" 2>/dev/null)
+  _tmaj=$(sed -n 's#^x-pg-image: .*supabase/postgres:\([0-9][0-9]*\)\..*#\1#p' "$HERE/docker-compose.yml")
+  [ -z "$_bmaj" ] || [ -z "$_tmaj" ] || [ "$_bmaj" = "$_tmaj" ] || die "the backup is from PostgreSQL $_bmaj and this install runs $_tmaj: restore it with the package it was made with, then upgrade"
   _ts=$(now); _id=$(cat "$_b/release")
   say "restoring $_b (release $_id) into $DATA_ROOT"
   dc down --remove-orphans >/dev/null 2>&1 || true
@@ -782,7 +869,7 @@ cmd=${1:-help}; [ $# -gt 0 ] && shift
 case "$cmd" in
   init) cmd_init "$@" ;;
   check) cmd_check ;;
-  install) [ $# -ge 1 ] || die "usage: ./bibleever install <bundle.tar.gz>"; cmd_install "$1" ;;
+  install) cmd_install "${1:-}" ;;
   up) load_env; cmd_up ;;
   down) load_env; dc down --remove-orphans ;;
   stop) load_env; [ $# -ge 1 ] || die "usage: ./bibleever stop <service> (stop edge closes the site to visitors; ./bibleever up opens it)"; dc stop "$@" ;;
@@ -791,8 +878,9 @@ case "$cmd" in
   logs) load_env; dc logs --tail 200 "$@" ;;
   health) cmd_health ;;
   bundle) cmd_bundle "$@" ;;
+  package) cmd_package "$@" ;;
   release) cmd_release "$@" ;;
-  upgrade) [ $# -ge 1 ] || die "usage: ./bibleever upgrade <bundle.tar.gz>"; cmd_upgrade "$1" ;;
+  upgrade) [ $# -ge 1 ] || die "usage: ./bibleever upgrade <package.tar.gz or bundle.tar.gz>"; cmd_upgrade "$1" ;;
   rollback) cmd_rollback "$@" ;;
   migrate) cmd_migrate "$@" ;;
   backup) cmd_backup ;;
