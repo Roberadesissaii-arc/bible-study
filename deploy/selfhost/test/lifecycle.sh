@@ -118,7 +118,8 @@ fresh)
   ( cd "$REPO" && export API=http://127.0.0.1:18080 PUB="$(envget "$B" ANON_KEY)" SEC="$(envget "$B" SERVICE_ROLE_KEY)"
     for s in hardening-test plan-views-test together-test push-test app-installs-test teaching-views-test sync-tombstones-test huddle-test; do
       echo "-- $s"; node "scripts/$s.mjs" "$API" "$PUB" "$SEC" > "$STATE/$s.log" 2>&1 && tail -n 1 "$STATE/$s.log" || { tail -n 25 "$STATE/$s.log"; echo "$s FAILED" >> "$STATE/suite-failures"; }
-    done )
+    done
+    echo "-- session-move-test"; node scripts/session-move-test.mts "$API" "$PUB" https://localhost > "$STATE/session-move-test.log" 2>&1 && tail -n 1 "$STATE/session-move-test.log" || { cat "$STATE/session-move-test.log"; echo "session-move-test FAILED" >> "$STATE/suite-failures"; } )
   docker stop be-b-suites >/dev/null
   [ ! -f "$STATE/suite-failures" ] || { cat "$STATE/suite-failures"; exit 1; }
   "$B/bibleever" health
