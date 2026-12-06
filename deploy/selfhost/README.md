@@ -102,12 +102,28 @@ live features (Study together, Huddle) hold one WebSocket each. Watch `docker st
 
 ## Install on a new server
 
+**The install package** is the one file to carry to a server: `bibleever-<sha>-<profile>.tar.gz` (with its `.sha256`),
+from CI (Actions → Self-host bundle) or built on any machine with Docker and a git checkout:
+`deploy/selfhost/bibleever package --profile public --out <folder>`. It holds:
+
+- this folder's tools (`bibleever`, `docker-compose.yml`, the Caddy config, `.env.example`, this README), taken from git;
+- `release/bibleever-<sha>-<profile>.tar.gz`, the built app and its database migrations;
+- `PACKAGE` (the commit, profile, build time and every image it runs, each pinned by digest and checked to exist for
+  both linux/amd64 and linux/arm64) and `SHA256SUMS`.
+
+It holds no `.env`, no keys and no user data: `package` refuses to finish if it finds a `.env`, a private key, a
+Supabase secret or service token, or a Supabase Cloud address in the build. Secrets are made on the server by `init`.
+
+**The server needs:** 64-bit Linux (arm64 or amd64), Docker Engine 24 or newer with the Compose plugin, `curl`, `tar`,
+`openssl`, `sha256sum` and `sudo`, a data disk (see Resources), and either a Cloudflare Tunnel token or a DNS name with
+ports 80 and 443 open. Nothing else is installed on the host.
+
 ```sh
-# 1. the files (only this folder is needed), owned by your user
+# 1. the folder, owned by your user, and the package unpacked into it
 sudo mkdir -p /opt/bibleever && sudo chown "$USER" /opt/bibleever
-git clone --depth 1 --branch <branch> https://github.com/Roberadesissaii-arc/bible-study /tmp/be \
-  && cp -r /tmp/be/deploy/selfhost/. /opt/bibleever/ && rm -rf /tmp/be
-cd /opt/bibleever
+sha256sum -c bibleever-<sha>-public.tar.gz.sha256
+tar -xzf bibleever-<sha>-public.tar.gz -C /opt/bibleever --strip-components=1
+cd /opt/bibleever && sha256sum -c SHA256SUMS
 
 # 2. the data disk (example: an NVMe SSD at /srv/bibleever, mounted with nofail in /etc/fstab)
 sudo mkdir -p /srv/bibleever && sudo chown "$USER" /srv/bibleever
@@ -117,10 +133,12 @@ sudo mkdir -p /srv/bibleever && sudo chown "$USER" /srv/bibleever
 #    then edit .env: TUNNEL_TOKEN (or ACME_EMAIL for --ingress https), SMTP_*, VAPID_* (optional), ALERT_WEBHOOK_URL
 ./bibleever check
 
-# 4. a release bundle: from CI (Actions → Self-host bundle → the bibleever-<sha>-public.tar.gz artifact, with its .sha256)
-#    or built here from a git checkout: ./bibleever bundle --profile public
-./bibleever install bibleever-<sha>-public.tar.gz     # release, start, migrate, health
+# 4. install the package's release: pull the pinned images, start, apply every migration, check health
+./bibleever install
 ```
+
+`./bibleever install <bundle.tar.gz>` still installs a bare release bundle (from CI, or `./bibleever bundle` in a git
+checkout); without an argument it uses the package's own `release/` bundle.
 
 **Cloudflare Tunnel** (`INGRESS=tunnel`): create a remotely managed tunnel, copy its token into `TUNNEL_TOKEN`, and give
 it **one** public hostname whose service is `http://edge:8080`. Nothing listens on the server's network.
@@ -152,8 +170,13 @@ the data lives in bind mounts under `DATA_ROOT`, which those don't touch, but th
 ## Upgrading and rolling back
 
 ```sh
-./bibleever upgrade bibleever-<sha>-public.tar.gz
+./bibleever upgrade /path/to/bibleever-<sha>-public.tar.gz     # a new install package
 ```
+
+With a package it first checks its checksums and that it has the same profile, moves the current tools aside to
+`.previous-tooling/<old-sha>-<time>/`, puts the package's tools and release in place (`.env` is never touched), runs
+`init` to add any new settings with their defaults, and then upgrades to the package's release as below. A bare release
+bundle (`./bibleever upgrade bibleever-<sha>-public.tar.gz`) upgrades the app only and keeps the tools.
 
 It takes a backup, unpacks the bundle as a new release (filled in for this server's address and keys), applies the
 release's missing database migrations, switches `releases/current`, recreates the app and checks health. If anything
@@ -172,9 +195,15 @@ table and rules as the cloud database, `scripts/migration-files.mjs`). `./biblee
 A file renamed after it was applied somewhere is listed in `supabase/migration-renames.txt` ("current earlier"): where
 the earlier name is recorded the file counts as applied, and history is never rewritten.
 
-**Images** are pinned in `docker-compose.yml`. To update one: read its release notes (and the Supabase `docker/`
-changes), take a backup, change the tag, `docker compose pull <service>`, `./bibleever up`, `./bibleever health`. Keep
-the old image until the new one has run for a few days.
+**Images** are pinned by tag and digest (`name:tag@sha256:…`, the multi-arch index, so the same line pulls the right
+image on arm64 and amd64) in `docker-compose.yml`, and the Node and backup-tool images at the top of `bibleever`. An
+upgrade by package brings its own pinned set. To change one by hand: read its release notes (and the Supabase `docker/`
+changes), take a backup, change the tag and digest (`docker buildx imagetools inspect <name:tag>` shows the index
+digest), `docker compose pull <service>`, `./bibleever up`, `./bibleever health`; then build a new package so the change
+is recorded. Keep the old image until the new one has run for a few days.
+
+**A backup restores only into the PostgreSQL major version it was made with**: `restore` refuses a backup from another
+major. Restore it with the package that made it, then upgrade.
 
 ## Backups
 
@@ -250,15 +279,40 @@ That install has fixed container names (`bibleever-app`…), its own network `bi
 `bibleever-api-gw` and the rest to `bibleever-app`. CI repeats this upgrade on both architectures (`lifecycle.sh old-install`, `upgrade`).
 
 1. Take a backup with the old `backup.sh`, and copy it off the server.
-2. Copy the new files over the old ones (keep `.env`), and delete the old scripts.
+2. Unpack the install package over the old folder (`tar -xzf <package> --strip-components=1`; it has no `.env`, so
+   yours stays), and delete the old scripts.
 3. `./bibleever init` adds the settings `.env` lacks without changing any it has. Set `DATA_ROOT` (the old data
    folder), `INGRESS=tunnel`, `SITE_MODE=private` and the Access settings, and `MEDIA_PROFILE=private-personal` if it
    used that profile. Run `./bibleever check`.
-4. `./bibleever upgrade <bundle built with --profile private-personal>`. The first `migrate` copies the old migration
+4. `./bibleever upgrade release/bibleever-<sha>-private-personal.tar.gz` (the package built with
+   `--profile private-personal`). The first `migrate` copies the old migration
    history (`supabase_migrations.schema_migrations`) into `app_private.migrations`; it never deletes the old table.
 5. In Cloudflare, change the tunnel to **one** public hostname with service `http://edge:8080` (the old container
    names no longer exist), then check the site.
 6. The old network `bibleever_net` stays, unused: remove it with `docker network rm bibleever_net` once nothing uses it.
+
+## An install from before packages (6 Dec 2026)
+
+Tools older than the install package don't know the package format. Unpack the package over the install folder once
+(`tar -xzf <package> --strip-components=1`; your `.env` and data stay), run `./bibleever init` and `./bibleever check`,
+then `./bibleever upgrade release/bibleever-<sha>-<profile>.tar.gz`. Every later upgrade is `./bibleever upgrade <package>`.
+
+## Trying it on Windows (Docker Desktop)
+
+The whole package can be installed and tested on a Windows computer with Docker Desktop, with synthetic data only and
+nothing published on the host. From Git Bash in a checkout:
+
+```sh
+# build the package from the committed branch (inside a small Linux helper container)
+deploy/selfhost/test/docker-desktop.sh D:/be-local sh -c 'git clone -q --depth 1 --branch <branch> "file://$GITDIR" "$W/src"   && cd "$W/src" && deploy/selfhost/bibleever package --out "$W/pkg"'
+# install an older bundle, upgrade it with the package, back up, export, import, copy media, restore into a second install
+deploy/selfhost/test/docker-desktop.sh D:/be-local sh deploy/selfhost/test/package-test.sh "$W/pkg/<package>" <older bundle>
+```
+
+`docker-desktop.sh` mounts every folder at the path Docker Desktop's engine uses (`/run/desktop/mnt/host/<drive>/…`), so
+`./bibleever` can hand those paths to its own containers unchanged, and keeps media in a Docker volume (a Windows folder
+can't keep the extended attributes Storage needs). Put the work folder on a drive with room: two installs, their
+backups and the images need about 15 GB.
 
 ## Secrets
 

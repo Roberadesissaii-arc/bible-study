@@ -69,8 +69,9 @@ echo "package $NAME: $(tar -tzf "$PKG" | grep -vc '/$') files, $(du -h "$PKG" | 
 step "2. A: the package's tools, an older release, synthetic data"
 new_install "$A" a http://localhost:18091
 "$A/bibleever" check
-"$A/bibleever" install "$OLD"
-OLD_ID=$(rel_id "$A"); migrations_match "$A"
+# an older bundle may predate BUNDLE_PROFILE (CI's 40f4b2f); a bundle that has one ignores this
+BUNDLE_PROFILE=public "$A/bibleever" install "$OLD"
+OLD_ID=$(rel_id "$A"); migrations_match "$A"; OLD_N=$(ls "$(envget "$A" DATA_ROOT)/releases/current/supabase/migrations" | grep -c '\.sql$')
 data "$A" seed "$ST/state.json"; data "$A" check "$ST/state.json"
 
 step "3. A: upgrade with the package, then rollback and forward"
@@ -79,6 +80,8 @@ NEW_ID=$(rel_id "$A"); [ "$NEW_ID" != "$OLD_ID" ] || fail "still on $OLD_ID"
 ls -d "$A"/.previous-tooling/*/ >/dev/null || fail "the previous tools weren't kept"
 [ "$(envget "$A" COMPOSE_PROJECT_NAME)" = be-pkg-a ] || fail ".env changed"
 migrations_match "$A"; data "$A" check "$ST/state.json"
+NEW_N=$(ls "$(envget "$A" DATA_ROOT)/releases/current/supabase/migrations" | grep -c '\.sql$')
+echo "the upgrade applied $((NEW_N - OLD_N)) new migration(s) to a database with data"; [ "$NEW_N" -gt "$OLD_N" ] || fail "the older release already had every migration, so the upgrade applied none: use an older bundle"
 "$A/bibleever" rollback; [ "$(rel_id "$A")" = "$OLD_ID" ] || fail "rollback didn't return to $OLD_ID"; data "$A" check "$ST/state.json"
 "$A/bibleever" rollback "$NEW_ID"; [ "$(rel_id "$A")" = "$NEW_ID" ] || fail "forward didn't return to $NEW_ID"; data "$A" check "$ST/state.json"
 

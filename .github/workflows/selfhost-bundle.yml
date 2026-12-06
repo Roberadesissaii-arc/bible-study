@@ -2,7 +2,9 @@
 # the database migrations, one tarball per media profile. Production dependencies are plain JavaScript, so one bundle
 # runs on linux/amd64 and linux/arm64 alike (selfhost-portable.yml runs it on both). No secrets: the Supabase address,
 # the public key and the push key are placeholders that `./bibleever release` fills in on each server.
-# Never deploys anything; a server installs a bundle with ./bibleever install|upgrade (deploy/selfhost/README.md).
+# It also builds the install packages (bibleever-<sha>-<profile>.tar.gz: the tools, the release and the pinned image
+# list, no keys), the one file a server needs. Never deploys anything; a server installs with ./bibleever install|upgrade
+# (deploy/selfhost/README.md).
 name: Self-host bundle
 on:
   push:
@@ -35,6 +37,18 @@ jobs:
           # the media profile for an owner-only private site (deploy/selfhost/README.md → Private site)
           BUNDLE_OUT=$PWD/out deploy/selfhost/bibleever bundle --profile private-personal
           ls -la out
+      - name: Install packages (tools + release + pinned images; what a server installs from)
+        run: |
+          mkdir -p pkg
+          deploy/selfhost/bibleever package --profile public --out "$PWD/pkg"
+          deploy/selfhost/bibleever package --profile private-personal --out "$PWD/pkg"
+          ls -la pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bibleever-packages-${{ github.sha }}
+          path: pkg/
+          retention-days: 30
+          compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
           name: bibleever-bundles-${{ github.sha }}

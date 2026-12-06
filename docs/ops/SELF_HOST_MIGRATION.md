@@ -1,6 +1,6 @@
 # Moving bibleever.com onto self-hosted Bible Ever
 
-**Status (6 Dec 2026): prepared and rehearsed locally; the next milestone is the dress rehearsal on the real server (§5).** Production still runs on Render and managed Supabase.
+**Status (6 Dec 2026): prepared and rehearsed locally, including the install package's whole lifecycle on Windows with Docker Desktop and synthetic data; the next milestone is the dress rehearsal on the real server (§5).** Production still runs on Render and managed Supabase.
 Nothing in this document has been done to production except read-only exports and media listings. Every step that
 changes production (DNS, Render, the Supabase project) is the owner's, at a time the owner picks.
 
@@ -72,8 +72,9 @@ A read-only export of production, imported into a throwaway local install (Windo
 - [ ] **Server:** the install in `deploy/selfhost/README.md` done on the real machine, `./bibleever check` clean,
       nightly backups running and their off-site copy pulled at least once, `./bibleever monitor` running from another
       machine.
-- [ ] **Bundle:** built from the commit to be released (`--profile public`), the same commit that is (or will be) live
-      on Render, so the app doesn't change at the move.
+- [ ] **Install package:** built from the commit to be released (`./bibleever package --profile public`, or CI's
+      Self-host bundle → packages artifact), the same commit that is (or will be) live on Render, so the app doesn't
+      change at the move. Its `PACKAGE` file names that commit and every pinned image.
 - [ ] **Settings parity** (Supabase dashboard → Authentication, against `.env` and `docker-compose.yml`): anonymous
       sign-ins on; email confirmation; password rules; rate limits; site URL `https://bibleever.com` and its redirect
       URLs; JWT expiry; refresh-token rotation; email templates and sender. Note every difference and decide each.
@@ -117,8 +118,8 @@ thrown away, or with the install kept and re-initialised for the real move.
 
 | # | Step | Commands | Record |
 | --- | --- | --- | --- |
-| 1 | Settings and checks | `./bibleever init --public-url https://<test-host> --data-root <dir> --ingress tunnel`; edit `.env`; `./bibleever check` | `check` output; the free memory and disk |
-| 2 | Install | the CI bundle for the commit to test (Actions → Self-host bundle; check its `.sha256`), `./bibleever install <bundle>` | how long it takes; `health` |
+| 1 | Settings and checks | unpack the install package (`sha256sum -c`, `tar -xzf … --strip-components=1`, `sha256sum -c SHA256SUMS`); `./bibleever init --public-url https://<test-host> --data-root <dir> --ingress tunnel`; edit `.env`; `./bibleever check` | `check` output; the free memory and disk |
+| 2 | Install | `./bibleever install` (the package's own release; pulls the pinned images for this architecture) | how long it takes; `health` |
 | 3 | Empty-site checks | browse as a visitor; sign up and sign in with a test account | — |
 | 4 | **Realtime warm-up** | right after `up`, open Study together in two browsers and time the first live change; again 5 minutes later | seconds to the first live change. On arm64 in CI, the first change missed a 7.5 s wait on every run and arrived on the retry a minute later |
 | 5 | Load on this hardware | `docker run --rm --network <project>_default -v "$PWD/test:/t:ro" node:24.22.3-bookworm-slim node /t/load.mjs http://edge:8080 <ANON_KEY> 60 32`, with `docker stats` running | requests/s, p95, peak memory per service (these replace the CI figures in the README) |
@@ -128,7 +129,7 @@ thrown away, or with the install kept and re-initialised for the real move.
 | 9 | **Session carry-over** | in a browser signed in on bibleever.com, copy the `sb-<ref>-auth-token` entry to the test hostname's local storage, then open the test site; again for a guest | same account, no sign-in (the automated version is `scripts/session-move-test.mts`, 12/12 in CI) |
 | 10 | Push, separately | empty `push_subscriptions` **in the rehearsal's copy**, set a **new** VAPID pair, subscribe the owner's phone on the test site, System check → test notification; then remove the keys again | delivered or not |
 | 11 | Backup and restore elsewhere | `./bibleever backup`, `verify-backup`, the off-site pull (`pull-backup.sh`/`.ps1`), `restore` on another Linux machine or VM | backup size and time; counts after the restore |
-| 12 | Upgrade and rollback here | `./bibleever upgrade <newer bundle>`, then `./bibleever rollback` and forward again | both pass `health`; time the site was down |
+| 12 | Upgrade and rollback here | `./bibleever upgrade <newer package>`, then `./bibleever rollback` and forward again | both pass `health`; time the site was down |
 | 13 | Reboot | reboot the server | the stack comes back by itself; an unmounted data disk stops it instead of writing to the system disk |
 | 14 | Monitoring | `./bibleever monitor https://<test-host>` from another machine, from cron; stop `edge` once to see the alert | alert received |
 | 15 | Late writes | a second read-only export some hours later; `./bibleever compare-exports <first> <second>` | what production wrote meanwhile (expected: a few sync rows and sessions) |

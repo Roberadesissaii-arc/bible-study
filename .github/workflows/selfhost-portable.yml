@@ -4,6 +4,7 @@
 #   forward → backup → a fresh https install with the security suites → restore the backup into it (a server move)
 #   → memory under load with the Raspberry Pi sized limits
 #   across architectures: each machine's backup restored on the other kind of machine
+#   per architecture: the install package (test/package-test.sh)
 name: Self-host portable stack
 on:
   push:
@@ -92,6 +93,42 @@ jobs:
           name: results-${{ matrix.arch }}
           path: "${{ env.STATE }}/*.t*"
           retention-days: 14
+
+  package:
+    # The install package on each architecture: built there, an older release upgraded by it (with new migrations),
+    # rollback, the suites, backup, an export over verified TLS, a fresh install from the package alone, import, media
+    # copy, no hosted address anywhere, and the backup restored into the second install (test/package-test.sh).
+    needs: bundles
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - name: Build the server (hardening-test starts one against the install)
+        run: npm run build && npm run build:server
+        env:
+          VITE_SUPABASE_URL: https://be-supabase-url.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: be-supabase-public-key-placeholder
+      - uses: actions/download-artifact@v4
+        with: { name: bundles, path: /tmp/bundles }
+      - name: Build the install package on $(uname -m)
+        run: mkdir -p /tmp/pkg && deploy/selfhost/bibleever package --profile public --out /tmp/pkg && ls -la /tmp/pkg
+      - name: The package's whole lifecycle
+        run: ROOT=/tmp/be-pkg sh deploy/selfhost/test/package-test.sh "$(ls /tmp/pkg/bibleever-*-public.tar.gz)" /tmp/bundles/old.tar.gz
+      - name: Logs on failure
+        if: failure()
+        run: |
+          for p in be-pkg-a be-pkg-b; do docker ps -a --filter label=com.docker.compose.project=$p --format '{{.Names}} {{.Status}}'; done
+          for c in $(docker ps -aq); do echo "--- $(docker inspect -f '{{.Name}}' $c)"; docker logs --tail 40 $c 2>&1 | grep -v -i -e key -e secret -e password -e token || true; done
+          tail -n 40 /tmp/be-pkg/state/*.log 2>/dev/null | grep -v -i -e key -e secret -e password -e token || true
 
   cross-arch:
     needs: lifecycle
