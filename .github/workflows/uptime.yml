@@ -1,4 +1,4 @@
-# Uptime check for bibleever.com (audit F23). Every 10 minutes GitHub's runners ask the live site:
+# Uptime check for bibleever.com (audit F23). Four times an hour GitHub's runners ask the live site:
 #   - the home page answers 200;
 #   - /api/ready answers 200 with "ready": true (the server is up and reaches the database);
 #   - a published Scripture Audio manifest answers 200 (media Storage is reachable: catches a Supabase restriction);
@@ -6,12 +6,17 @@
 #     (scripts/schedule-live-check.mjs, audit F04): a teaching opens only once the release carrying it is deployed.
 # Each check gets 3 tries 30 s apart, so one slow answer doesn't alert. A failed run is a red X in Actions and GitHub
 # emails the account that last changed this schedule (Settings → Notifications → Actions).
-# Limits: GitHub runs scheduled workflows only from the default branch, can start them minutes late, and pauses them
-# after 60 days with no repository activity. No secrets are used.
+# Limits: GitHub runs scheduled workflows only from the default branch, starts them late or skips them when it is busy,
+# and pauses them after 60 days with no repository activity. Measured after this was added (5 Dec 2026): the 10-minute
+# schedule fired once in about 11 hours. So this is a second opinion, not the alarm: the primary monitor runs elsewhere
+# (deploy/selfhost/README.md → Monitoring: `./bibleever monitor` from cron on another machine, or an outside pinger).
+# The schedule avoids the top of the hour, when GitHub drops the most scheduled runs. The address is the repository
+# variable UPTIME_URL (Settings → Secrets and variables → Actions → Variables); https://bibleever.com when unset.
+# No secrets are used.
 name: Uptime
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +36,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Check the live site
         env:
-          SITE: https://bibleever.com
+          SITE: ${{ vars.UPTIME_URL || 'https://bibleever.com' }}
         run: |
           check() { # name, path, expected text (optional)
             for i in 1 2 3; do
@@ -49,4 +54,6 @@ jobs:
           exit $fail
       - name: Scheduled teachings are live before they open
         if: always()
-        run: node scripts/schedule-live-check.mjs https://bibleever.com
+        env:
+          SITE: ${{ vars.UPTIME_URL || 'https://bibleever.com' }}
+        run: node scripts/schedule-live-check.mjs "$SITE"

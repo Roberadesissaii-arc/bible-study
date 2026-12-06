@@ -65,7 +65,11 @@ jobs:
       - name: 4. Backup
         run: deploy/selfhost/test/lifecycle.sh backup /tmp/move-${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
-        with: { name: move-${{ matrix.arch }}, path: /tmp/move-${{ matrix.arch }}, retention-days: 3, compression-level: 0 }
+        with:
+          name: move-${{ matrix.arch }}
+          path: /tmp/move-${{ matrix.arch }}
+          retention-days: 3
+          compression-level: 0
       - name: 5. A fresh install (https) and the security suites
         run: deploy/selfhost/test/lifecycle.sh fresh /tmp/bundles/new.tar.gz
       - name: 6. Restore the backup into the fresh install (a server move)
@@ -79,7 +83,10 @@ jobs:
           for c in $(docker ps -aq); do echo "--- $(docker inspect -f '{{.Name}}' $c)"; docker logs --tail 40 $c 2>&1 | grep -v -i -e key -e secret -e password -e token || true; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: results-${{ matrix.arch }}, path: "${{ env.STATE }}/*.t*", retention-days: 14 }
+        with:
+          name: results-${{ matrix.arch }}
+          path: "${{ env.STATE }}/*.t*"
+          retention-days: 14
 
   cross-arch:
     needs: lifecycle
@@ -94,7 +101,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: move-${{ matrix.from }}, path: /tmp/move }
+        with:
+          name: move-${{ matrix.from }}
+          path: /tmp/move
       - name: Restore the ${{ matrix.from }} machine's backup on $(uname -m)
         run: |
           uname -m

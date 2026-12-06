@@ -57,11 +57,20 @@ describe("media profiles: private-personal (owner-only install) releases only wh
 });
 
 describe("media profiles: the two deployments stay independent", () => {
-  it("only the self-hosted install asks for private-personal; Render and CI never do", () => {
+  it("private-personal is never a default: Render, CI and a self-hosted install all start public", () => {
     for (const f of readdirSync(".").filter((n) => /^render.*\.ya?ml$/.test(n))) expect(readFileSync(f, "utf8"), f).not.toMatch(/MEDIA_PROFILE/);
-    for (const f of readdirSync(".github/workflows").filter((n) => n !== "selfhost-bundle.yml"))
+    for (const f of readdirSync(".github/workflows"))
       expect(readFileSync(`.github/workflows/${f}`, "utf8"), f).not.toMatch(/MEDIA_PROFILE/);
-    expect(readFileSync("deploy/selfhost/docker-compose.yml", "utf8")).toMatch(/MEDIA_PROFILE: private-personal/);
-    expect(readFileSync(".github/workflows/selfhost-bundle.yml", "utf8")).toMatch(/MEDIA_PROFILE: private-personal/);
+    // the self-host stack takes the profile from the server's own .env, empty (public) unless someone sets it
+    const compose = readFileSync("deploy/selfhost/docker-compose.yml", "utf8");
+    expect(compose).toMatch(/MEDIA_PROFILE: \$\{MEDIA_PROFILE:-\}/);
+    expect(compose).not.toMatch(/private-personal\s*$/m);
+    expect(readFileSync("deploy/selfhost/.env.example", "utf8")).toMatch(/^MEDIA_PROFILE=$/m);
+    // and its command refuses it on a public site, and a bundle built for another profile
+    const cli = readFileSync("deploy/selfhost/bibleever", "utf8");
+    expect(cli).toMatch(/MEDIA_PROFILE=\$MEDIA_PROFILE is only for SITE_MODE=private/);
+    expect(cli).toMatch(/the bundle was built for media profile/);
+    // the private bundle is built only on request, by name
+    expect(readFileSync(".github/workflows/selfhost-bundle.yml", "utf8")).toMatch(/bundle --profile private-personal/);
   });
 });

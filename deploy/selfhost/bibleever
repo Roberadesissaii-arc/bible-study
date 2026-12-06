@@ -698,14 +698,28 @@ cmd_media() {
 cmd_monitor() {
   [ -f "$ENV_FILE" ] && load_env
   _url=${1:-${PUBLIC_URL:-}}; [ -n "$_url" ] || die "usage: ./bibleever monitor <https://site>"
+  need curl
   _state=${MONITOR_STATE:-${DATA_ROOT:-/tmp}/.monitor-state}
-  _body=$(curl -fsS --max-time 20 "$_url/api/ready" 2>&1) && _st=up || _st=down
+  # the same checks as .github/workflows/uptime.yml: the page, readiness (server + database), and media (Storage);
+  # each gets 3 tries 20 s apart, so one slow answer doesn't alert
+  _why=""
+  for spec in "page|/|" "readiness|/api/ready|\"ready\":true" "media|${MONITOR_MEDIA_PATH:-/api/drama/JOB-1.json}|"; do
+    _n=${spec%%|*}; _r=${spec#*|}; _p=${_r%%|*}; _t=${_r#*|}; _okc=false
+    for _i in 1 2 3; do
+      _b=$(curl -sS --max-time 20 -H 'cache-control: no-cache' -w '\n%{http_code}' "$_url$_p" 2>&1 || true)
+      _c=$(printf '%s' "$_b" | tail -n 1)
+      if [ "$_c" = 200 ] && { [ -z "$_t" ] || printf '%s' "$_b" | grep -qF "$_t"; }; then _okc=true; break; fi
+      [ "$_i" = 3 ] || sleep "${MONITOR_RETRY_SECONDS:-20}"
+    done
+    [ "$_okc" = true ] || _why="$_why $_n ($_c)"
+  done
+  [ -z "$_why" ] && _st=up || _st=down
   _prev=$(cat "$_state" 2>/dev/null || echo up)
   printf '%s\n' "$_st" > "$_state" 2>/dev/null || true
-  say "$(date -u +%FT%TZ) $_url $_st"
+  say "$(date -u +%FT%TZ) $_url $_st${_why:+:$_why}"
   if [ "$_st" != "$_prev" ] && [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
-    _msg="Bible Ever $_url is $_st"; [ "$_st" = down ] && _msg="$_msg: $(printf '%s' "$_body" | head -c 200)"
-    curl -fsS --max-time 20 -H 'content-type: application/json' -d "$(printf '{"text":"%s","content":"%s"}' "$_msg" "$_msg" | tr -d '\n')" "$ALERT_WEBHOOK_URL" >/dev/null || say "the alert couldn't be sent"
+    _msg=$(printf 'Bible Ever %s is %s%s' "$_url" "$_st" "${_why:+: failing$_why}" | tr -d '"\\')
+    curl -fsS --max-time 20 -H 'content-type: application/json' -d "{\"text\":\"$_msg\",\"content\":\"$_msg\"}" "$ALERT_WEBHOOK_URL" >/dev/null || say "the alert couldn't be sent"
   fi
   [ "$_st" = up ]
 }
