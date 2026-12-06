@@ -472,10 +472,15 @@ upgrade_package() {
     [ -f "$HERE/$f" ] && { mkdir -p "$(dirname "$_keep/$f")"; cp -p "$HERE/$f" "$_keep/$f"; }
     mkdir -p "$(dirname "$HERE/$f")"; cp -p "$_d/$f" "$HERE/$f.new"; mv -f "$HERE/$f.new" "$HERE/$f"
   done
+  # the package's release and checksums replace the old ones, so the folder is again exactly one package
+  # (the old release stays installed under $DATA_ROOT/releases for rollback)
+  [ -f "$HERE/SHA256SUMS" ] && { mkdir -p "$_keep"; cp -p "$HERE/SHA256SUMS" "$_keep/SHA256SUMS"; }
+  mkdir -p "$HERE/release"; rm -f "$HERE"/release/bibleever-*.tar.gz
+  mv "$_d"/release/bibleever-*.tar.gz "$HERE/release/"; cp -p "$_d/SHA256SUMS" "$HERE/SHA256SUMS"
   say "tools updated to package $(sed -n 's/^commit //p' "$_d/PACKAGE" | cut -c1-7) (the previous ones: $_keep)"
   "$HERE/bibleever" init
   # the new tools carry on (this script's old text keeps running until then: its file was replaced, not rewritten)
-  set -- "$_d"/release/bibleever-*.tar.gz
+  set -- "$HERE"/release/bibleever-*.tar.gz
   _rc=0; "$HERE/bibleever" upgrade "$1" || _rc=$?
   rm -rf "$_in"; return "$_rc"
 }

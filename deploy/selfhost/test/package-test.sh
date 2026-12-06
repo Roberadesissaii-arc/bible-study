@@ -78,6 +78,8 @@ step "3. A: upgrade with the package, then rollback and forward"
 "$A/bibleever" upgrade "$PKG"
 NEW_ID=$(rel_id "$A"); [ "$NEW_ID" != "$OLD_ID" ] || fail "still on $OLD_ID"
 ls -d "$A"/.previous-tooling/*/ >/dev/null || fail "the previous tools weren't kept"
+( cd "$A" && sha256sum -c --quiet SHA256SUMS ) || fail "after the upgrade the folder doesn't match the package's checksums"
+[ "$(ls "$A"/release/bibleever-*.tar.gz | wc -l)" = 1 ] || fail "the folder should hold exactly the package's release"
 [ "$(envget "$A" COMPOSE_PROJECT_NAME)" = be-pkg-a ] || fail ".env changed"
 migrations_match "$A"; data "$A" check "$ST/state.json"
 NEW_N=$(ls "$(envget "$A" DATA_ROOT)/releases/current/supabase/migrations" | grep -c '\.sql$')
