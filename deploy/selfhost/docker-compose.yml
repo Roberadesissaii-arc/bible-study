@@ -307,6 +307,13 @@ services:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_DAILY_TOKENS: ${DEEPSEEK_DAILY_TOKENS:-}
       DEEPSEEK_MONTHLY_TOKENS: ${DEEPSEEK_MONTHLY_TOKENS:-}
+      ELEVENLABS_LIVE_API_KEY: ${ELEVENLABS_LIVE_API_KEY:-}
+      ELEVENLABS_LIVE_MONTHLY_CHARS: ${ELEVENLABS_LIVE_MONTHLY_CHARS:-}
+      FISH_API_KEY: ${FISH_API_KEY:-}
+      FISH_VOICE_ID: ${FISH_VOICE_ID:-}
+      FISH_LIVE_DAILY_CHARS: ${FISH_LIVE_DAILY_CHARS:-}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      XAI_DAILY_IMAGES: ${XAI_DAILY_IMAGES:-}
 
   # The internal router: the single place that decides what reaches the Supabase gateway. Plain HTTP on :8080,
   # never published; the tunnel or the https proxy forwards to it.

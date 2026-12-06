@@ -19,6 +19,7 @@
 #   ./bibleever restore <dir> --yes      replace this install's data with a backup (this server or another one)
 #   ./bibleever export-supabase <env-file> <out-dir>   read-only export of a Supabase project's users and app data
 #   ./bibleever import-supabase <export-dir> --yes     load that export into this (fresh) install
+#   ./bibleever compare-exports <earlier> <later> [--rows F]   rows that differ between two exports or backups
 #   ./bibleever media copy|verify|list ...             media between Supabase, local copies and this install
 #   ./bibleever monitor [URL]            one health probe (for cron); alerts ALERT_WEBHOOK_URL when it fails
 set -eu
@@ -700,6 +701,37 @@ cmd_import_supabase() {
   say "imported. Next: the media (./bibleever media copy), then README → Moving from Supabase"
 }
 
+# Rows that differ between two snapshots, by table: an export (data.dump) or a backup (postgres.dump), compared on the
+# tables the earlier one holds. A changed row counts once as gone and once as new. Finds writes that reached the old
+# database after its export (at a move), or that the new install took after the move (before a rollback).
+cmd_compare_exports() {
+  need sha256sum
+  _a=$(readlink -f "${1:?usage: ./bibleever compare-exports <earlier export or backup> <later one> [--rows <file>]}")
+  _b=$(readlink -f "${2:?give the later export or backup}")
+  _rows=""; [ "${3:-}" = --rows ] && { _rows=${4:?give a file for the rows}; : > "$_rows" && chmod 600 "$_rows" && _rows=$(readlink -f "$_rows"); }
+  for d in "$_a" "$_b"; do ( cd "$d" && sha256sum -c --quiet SHA256SUMS ) || die "$d: the checksums don't match"; done
+  _fa=data.dump; [ -f "$_a/$_fa" ] || _fa=postgres.dump; _fb=data.dump; [ -f "$_b/$_fb" ] || _fb=postgres.dump
+  _w=$(mktemp -d "$(dirname "$_b")/.compare.XXXXXX")
+  docker run --rm -i -v "$_a:/a:ro" -v "$_b:/b:ro" -v "$_w:/w" -e FA="$_fa" -e FB="$_fb" "$PGTOOLS_IMAGE" sh -s <<'SH'
+set -e
+rows() { pg_restore --data-only -f - "$1" | awk '/^COPY /{t=$2; gsub(/"/,"",t); c=1; next} c && $0=="\\." {c=0; next} c {print t "\t" $0}'; }
+rows "/a/$FA" | LC_ALL=C sort > /w/a
+cut -f1 /w/a | LC_ALL=C sort -u > /w/tables
+rows "/b/$FB" | awk -F'\t' 'NR==FNR {keep[$1]=1; next} keep[$1]' /w/tables - | LC_ALL=C sort > /w/b
+LC_ALL=C comm -23 /w/a /w/b > /w/gone; LC_ALL=C comm -13 /w/a /w/b > /w/new
+SH
+  [ -s "$_w/tables" ] || { rm -rf "$_w"; die "couldn't read the tables of $_a"; }
+  _t=$(cut -f1 "$_w/gone" "$_w/new" | LC_ALL=C sort -u)
+  if [ -z "$_t" ]; then say "no differences in $(wc -l < "$_w/tables") tables"
+  else
+    say "table	only in the earlier	only in the later"
+    for t in $_t; do printf '%s\t%s\t%s\n' "$t" "$(grep -c "^$t	" "$_w/gone" || true)" "$(grep -c "^$t	" "$_w/new" || true)"; done
+    say "(a changed row shows in both columns; auth.refresh_tokens and auth.sessions change whenever someone's app refreshes its sign-in)"
+  fi
+  if [ -n "$_rows" ]; then { sed 's/^/-	/' "$_w/gone"; sed 's/^/+	/' "$_w/new"; } > "$_rows"; say "the differing rows are in $_rows (mode 600: they hold user data)"; fi
+  as_root "$_w" -- "rm -rf '$_w'/*" >/dev/null 2>&1 || true; rm -rf "$_w"
+}
+
 # --------------------------------------------------------------------------------------------------------------- media
 cmd_media() {
   load_env
@@ -768,6 +800,7 @@ case "$cmd" in
   restore) cmd_restore "$@" ;;
   export-supabase) cmd_export_supabase "$@" ;;
   import-supabase) cmd_import_supabase "$@" ;;
+  compare-exports) cmd_compare_exports "$@" ;;
   media) cmd_media "$@" ;;
   monitor) cmd_monitor "$@" ;;
   help|-h|--help) sed -n '2,/^set -eu/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;

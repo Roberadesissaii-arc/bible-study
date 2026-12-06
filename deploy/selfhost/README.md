@@ -192,7 +192,10 @@ fix the mount, then `./bibleever up`.
 
 `./bibleever export-supabase <env-file> <dir>` (read-only, one consistent snapshot) and `./bibleever import-supabase
 <dir> --yes` (into a fresh install only) move the accounts, sign-in data and every app table; `./bibleever media copy`
-moves the files. The whole procedure, with verification, cutover and rollback: `docs/ops/SELF_HOST_MIGRATION.md`.
+moves the files; `./bibleever compare-exports <earlier> <later>` lists the rows written between two snapshots (exports
+or backups). The env file holds two lines, kept private: `SUPABASE_DB_URL` (the project's **session pooler** URI, which
+works over IPv4) and `SUPABASE_DB_CA` (the path of the project's CA certificate; the export refuses an unverified
+connection). The whole procedure, with verification, cutover and rollback: `docs/ops/SELF_HOST_MIGRATION.md`.
 
 ## Monitoring
 

@@ -4,7 +4,10 @@
 
 **Verdict (5 Dec 2026, 20:30 UTC): PUBLIC. Production runs `549ce73` at https://bibleever.com (open to everyone since 5 Dec; deployed by hand, Auto-Deploy is Off).**
 - **5 Dec 2026, post-launch remediation:** Phase 1 (`8c80ccb`: dev server kept off production, alerts, uptime check, API-role grants) and Phase 2 (`549ce73`: teachings follow the server's clock, views only for opened teachings after playing, retried announcements, sync that merges progress, retries failed writes and keeps deletions) are live. Migrations `20261211` (grants), `20261212` (teaching view availability) and `20261213` (deletion records) are applied, each after a fresh verified backup. After the deploy, checked on production: sync between two devices 20/20, account and sign-in smoke 14/14, Reader and Scripture Audio 4/4, a teaching, a Cinema episode and the podcast play 8/8, Study Plans 3/3, database role checks 8/8, no error lines in the server logs. Recovery that keeps data saved after a release: `docs/ops/DEPLOY_RUNBOOK.md` §3.
-- **Open from it:** the Uptime workflow's 10-minute schedule hasn't fired since it was added (only manual runs, which pass); the Supabase storage quota (below); a second migration also numbered `20261211` (`dashboard_audience`) is applied to production but not yet in the repository, and needs renaming before it is committed, because `db-migrate.mjs` refuses duplicate versions.
+- **Open from it:** the Supabase storage quota (below). Two earlier items are settled on branch `selfhost/portable` (not merged yet):
+  - **the Uptime schedule:** GitHub ran the 10-minute schedule once in about 11 hours (scheduled workflows are best-effort there). It now runs off the hour and reads its address from the `UPTIME_URL` variable, but it is a second opinion only; the primary monitor is `deploy/selfhost/bibleever monitor` from cron on another machine, or an outside pinger (`deploy/selfhost/README.md` → Monitoring).
+  - **the second `20261211` migration (`dashboard_audience`):** it is `20261214000000_dashboard_audience.sql` in the repository, and `supabase/migration-renames.txt` maps it to the name production recorded, so every runner counts it as applied there. History isn't rewritten.
+- **Phase 3, self-hosting (5 Dec 2026, branch `selfhost/portable`, not deployed):** a portable Docker install for amd64 and arm64 servers, tested in CI on both, and a rehearsed plan to move production onto it: `deploy/selfhost/README.md` and `docs/ops/SELF_HOST_MIGRATION.md`. Production still runs on Render and managed Supabase; nothing has moved.
 
 *Earlier verdict (4 Dec 2026, 01:15 UTC): deployed privately, `1596dcf` behind Cloudflare Access.*
 - **Done:** the security and reliability hardening, master's latest work and the plan-view privacy change are live in production (Gate 4). Migrations 13–15 were applied after a fresh verified backup. The owner gets through Access and the app works; visitors without a session, forged tokens, Render's own address and Render's IP addresses are all refused.
@@ -15,7 +18,7 @@
   - production Auto-Deploy was turned Off on 4 Dec 2026 (`render.yaml` `autoDeployTrigger: "off"`), so a push to `master` deploys nothing; production changes only with a manual deploy;
   - production email: custom SMTP isn't set up, so Supabase's built-in sender reaches only the project's team (enough while the site is owner-only);
   - one performance target isn't met.
-**Check before the next release (5 Dec 2026), on `master` after merging `integration/staging` and `selfhost/arcellite`:** tsc and eslint clean; 900/900 unit tests; both builds; server smoke 48/48; process safety 16/16; e2e 52/52; `npm audit --omit=dev` 0 vulnerabilities (one low, dev-only: `minimatch`). Production database (read-only dry run, `db-migrate.mjs --expect <ref> --dry`): all 16 migrations applied, none pending (`20261209000000_teaching_views` was applied on 5 Dec). Render: both services were suspended by the owner on 3 Dec 2026; resuming and deploying is the owner's step. New on this release: teachings that open on a schedule, with a notification from the production server when one opens (it needs `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `VITE_VAPID_PUBLIC_KEY` on the host; not tried with a real phone).
+**Check before the next release (5 Dec 2026), on `master` after merging `integration/staging` and `selfhost/arcellite`:** tsc and eslint clean; 900/900 unit tests; both builds; server smoke 48/48; process safety 16/16; e2e 52/52; `npm audit --omit=dev` 0 vulnerabilities (one low, dev-only: `minimatch`). Production database (read-only dry run, `db-migrate.mjs --expect <ref> --dry`): all 16 migrations applied, none pending (`20261209000000_teaching_views` was applied on 5 Dec). Render: the owner resumed production on 5 Dec 2026 and deploys by hand. New on this release: teachings that open on a schedule, with a notification from the production server when one opens (it needs `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `VITE_VAPID_PUBLIC_KEY` on the host; not tried with a real phone).
 
 - **Not claimed:** "100 % secure" or "production ready".
 - **The detailed security audit is private.** The per-finding notes and the remediation and hardening reports are kept by the owner outside this public repository.
@@ -235,7 +238,8 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
 - plan-view privacy on the hosted API;
 - a migration rehearsal on restored production data.
 
-## Gate 4: production — DEPLOYED PRIVATELY (3–4 Dec 2026)
+## Gate 4: production — LIVE (privately 3–4 Dec 2026; public since 5 Dec, now `549ce73`)
+*The record below is the first, private deploy. Since 5 Dec the site is open to everyone (no Access application in front of it), Auto-Deploy is Off, and the live commit is `549ce73` (see the verdict at the top).*
 - **Release commit:** `1596dcf` on `master` (fast-forwarded from `integration/staging`); GitHub CI passed on that commit (checks and e2e). Render shows it **Live** from 01:02 UTC on 4 Dec (8:02 PM local, 3 Dec).
 - **Backup:** a fresh export right before migrating; `verify` passed 10/10 (kept on the owner's computer).
 - **Migrations:** the dry run listed exactly the three rehearsed files (13–15); applied in order, exit 0. Not run again since.
@@ -244,7 +248,7 @@ Run on the integration commit, on a fresh local Supabase stack. Nothing was run 
   - the health check is `/api/ready`;
   - the deploy was started by hand. The restart of the old commit that held the queue was cancelled first (it was waiting on a health path the old code didn't have);
   - **the `onrender.com` subdomain is turned off:** every path there answers 404;
-  - **Auto-Deploy is "After CI Checks Pass", not Off.** Syncing the Blueprint set it from `render.yaml`, and the dashboard now offers only "On Commit" and "After CI Checks Pass". A push to `master` that passes CI deploys by itself. To make it Off: set `autoDeployTrigger: off` in `render.yaml` and sync the Blueprint (the owner's call).
+  - **At the time, Auto-Deploy was "After CI Checks Pass", not Off** (it was set to Off later on 4 Dec; see the earlier verdict above). Syncing the Blueprint set it from `render.yaml`, and the dashboard now offers only "On Commit" and "After CI Checks Pass". A push to `master` that passes CI deploys by itself. To make it Off: set `autoDeployTrigger: off` in `render.yaml` and sync the Blueprint (the owner's call).
 - **Cloudflare Access:** an owner-only application for `bibleever.com` and `www.bibleever.com`, with a bypass only for certificate renewal and the email logo. The shared sign-in page keeps its defaults; the other applications in the team are unchanged.
 - **Supabase:** the Site URL is `https://bibleever.com`, and `https://bibleever.com/**` is an allowed redirect.
 - **Unauthorized-access test (55/55):**
