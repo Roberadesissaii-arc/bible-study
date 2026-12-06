@@ -415,7 +415,7 @@ cmd_release() {
   mkdir -p "$_tmp/.data"; chmod -R a+rX "$_tmp"
   mv "$_tmp" "$REL/$_id"; trap - EXIT
   RELEASE_ID=$_id
-  say "release $_id installed (filled in $_n files for $PUBLIC_URL); current is ${_cur:-$(current_id)}"
+  _c=${_cur:-$(current_id)}; say "release $_id installed (filled in $_n files for $PUBLIC_URL); current is ${_c:-none yet}"
 }
 refill_current() { refill "$(current_id)"; }
 refill() { # release-id: unpack it again from its stored bundle and fill in this install's address and keys
