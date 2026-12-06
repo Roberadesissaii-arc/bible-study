@@ -52,6 +52,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .node-version, cache: npm }
       - run: npm ci
+      - name: Build the server (hardening-test starts one against the install)
+        run: npm run build && npm run build:server
+        env:
+          VITE_SUPABASE_URL: https://be-supabase-url.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: be-supabase-public-key-placeholder
       - uses: actions/download-artifact@v4
         with: { name: bundles, path: /tmp/bundles }
       - name: Machine

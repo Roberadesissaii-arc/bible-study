@@ -590,7 +590,7 @@ cmd_restore() {
 # The tables a Supabase project's export carries: every app table, and the accounts with their sign-in data, so
 # passwords keep working and signed-in people (and guests) stay signed in. Media moves separately (./bibleever media).
 DUMP_ARGS="-t 'public.*' -t 'app_private.*' --exclude-table-data='app_private.migrations' -t 'auth.users' -t 'auth.identities' -t 'auth.sessions' -t 'auth.refresh_tokens' -t 'auth.refresh_tokens_id_seq' -t 'auth.mfa_amr_claims' -t 'auth.mfa_factors'"
-HASH_SQL="select coalesce(substring(encrypted_password from '^[\$][a-z0-9]+[\$]'), '(none)') || ' ' || count(*) from auth.users group by 1 order by 1"
+HASH_SQL="select f || ' ' || count(*) from (select coalesce(substring(encrypted_password from '^[\$][a-z0-9]+[\$]'), '(none)') f from auth.users) h group by f order by f"
 cmd_export_supabase() {
   need sha256sum
   _envf=$(readlink -f "${1:?usage: ./bibleever export-supabase <env-file with SUPABASE_DB_URL and SUPABASE_DB_CA> <out-dir>}")

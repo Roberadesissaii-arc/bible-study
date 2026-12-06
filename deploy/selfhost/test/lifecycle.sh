@@ -111,11 +111,15 @@ fresh)
   # the visitor's address can't be chosen by the visitor
   seen=$(curl -fsS --cacert "$STATE/caddy-root.crt" -H 'X-Forwarded-For: 6.6.6.6' -H 'CF-Connecting-IP: 7.7.7.7' -H 'X-Client-IP: 8.8.8.8' https://localhost/edge-ip)
   echo "address seen with forged headers: $seen"; case "$seen" in 6.6.6.6|7.7.7.7|8.8.8.8|'') exit 1 ;; esac
-  # the security suites, as a browser on the internet would reach the site
-  ( cd "$REPO" && export NODE_EXTRA_CA_CERTS="$STATE/caddy-root.crt" API=https://localhost PUB="$(envget "$B" ANON_KEY)" SEC="$(envget "$B" SERVICE_ROLE_KEY)"
+  # the security suites against this install's router. They refuse any address but http://127.0.0.1:<port> (so they can
+  # never be pointed at production), so a throwaway forwarder gives them one, on loopback only, for the run.
+  docker run -d --rm --name be-b-suites --network be-b_default -p 127.0.0.1:18080:18080 caddy:2.10-alpine     caddy reverse-proxy --from :18080 --to edge:8080 >/dev/null
+  for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:18080/edge-health && break; sleep 1; done
+  ( cd "$REPO" && export API=http://127.0.0.1:18080 PUB="$(envget "$B" ANON_KEY)" SEC="$(envget "$B" SERVICE_ROLE_KEY)"
     for s in hardening-test plan-views-test together-test push-test app-installs-test teaching-views-test sync-tombstones-test huddle-test; do
       echo "-- $s"; node "scripts/$s.mjs" "$API" "$PUB" "$SEC" > "$STATE/$s.log" 2>&1 && tail -n 1 "$STATE/$s.log" || { tail -n 25 "$STATE/$s.log"; echo "$s FAILED" >> "$STATE/suite-failures"; }
     done )
+  docker stop be-b-suites >/dev/null
   [ ! -f "$STATE/suite-failures" ] || { cat "$STATE/suite-failures"; exit 1; }
   "$B/bibleever" health
   ;;
