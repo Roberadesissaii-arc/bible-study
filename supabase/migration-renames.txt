@@ -1,0 +1,9 @@
+# Migrations renamed after a database had already applied them under their earlier name.
+# One per line: <current file name> <earlier file name>
+# Every runner (scripts/db-migrate.mjs, deploy/selfhost/bibleever migrate) treats a database that recorded the earlier
+# name as having applied the current file. History rows are never rewritten or deleted.
+#
+# 5 Dec 2026: dashboard_audience was applied to production as 20261211000000_… while 20261211000000_grants_hardening.sql
+# already had that version. Two files with one version break the Supabase CLI and version-keyed runners, so it moved to
+# 20261214000000 (after 20261212 and 20261213, which it doesn't touch).
+20261214000000_dashboard_audience.sql 20261211000000_dashboard_audience.sql

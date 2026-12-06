@@ -1,0 +1,739 @@
+#!/bin/sh
+# bibleever: install, run, upgrade, back up, restore and move a self-hosted Bible Ever (see README.md in this folder).
+# POSIX sh. Needs Docker with Compose v2, openssl, and permission to use Docker. The same on linux/amd64 and linux/arm64.
+# Reads ./.env (or $BIBLEEVER_ENV). Prints names, counts and checks, never a secret's value.
+#
+#   ./bibleever init [--public-url URL] [--data-root DIR] [--ingress tunnel|https|none] [--site-mode public|private]
+#   ./bibleever check                    validate .env, the disks, Docker and the installed release
+#   ./bibleever install <bundle.tar.gz>  first install: release, start, migrate, health
+#   ./bibleever up | down | restart | status | logs [service]
+#   ./bibleever health                   every service, the router's routes, the app's readiness
+#   ./bibleever bundle [--profile public|private-personal]   build a release bundle from this git checkout
+#   ./bibleever release <bundle.tar.gz>  unpack a bundle as a new release (doesn't switch to it)
+#   ./bibleever upgrade <bundle.tar.gz>  backup, release, migrate, switch the app, health; switches back on failure
+#   ./bibleever rollback [release]       switch the app back to the previous (or a named) release
+#   ./bibleever migrate [--dry]          apply the current release's database migrations that are missing
+#   ./bibleever backup                   database (physical + logical), media, release, settings, checksums, counts
+#   ./bibleever verify-backup <dir>      checksums and that the database dump is readable
+#   ./bibleever restore <dir> --yes      replace this install's data with a backup (this server or another one)
+#   ./bibleever export-supabase <env-file> <out-dir>   read-only export of a Supabase project's users and app data
+#   ./bibleever import-supabase <export-dir> --yes     load that export into this (fresh) install
+#   ./bibleever media copy|verify|list ...             media between Supabase, local copies and this install
+#   ./bibleever monitor [URL]            one health probe (for cron); alerts ALERT_WEBHOOK_URL when it fails
+set -eu
+
+HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+ENV_FILE=${BIBLEEVER_ENV:-$HERE/.env}
+NODE_IMAGE=node:24.22.3-bookworm-slim
+PGTOOLS_IMAGE=${PGTOOLS_IMAGE:-postgres:18-alpine}
+# the settings that belong to the data: a restore carries them over, an init never changes an existing one
+DATA_SECRETS="POSTGRES_PASSWORD JWT_SECRET ANON_KEY SERVICE_ROLE_KEY SECRET_KEY_BASE REALTIME_DB_ENC_KEY DASHBOARD_PASSWORD VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT"
+PLACEHOLDER_URL=https://be-supabase-url.invalid
+PLACEHOLDER_KEY=be-supabase-public-key-placeholder
+PLACEHOLDER_VAPID=be-vapid-public-key-placeholder
+
+# sets a user.* extended attribute on a new file and reads it back (Storage's file backend needs them)
+XATTR_PL='use POSIX; my $m = (POSIX::uname())[4]; my %s = (x86_64 => 188, aarch64 => 5); my %g = (x86_64 => 191, aarch64 => 8);
+my ($p, $k, $v) = ($ARGV[0], "user.bibleever", "ok42"); open(my $f, ">", $p) or exit 2; close $f;
+my $r = syscall($s{$m}, $p, $k, $v, length($v), 0); my $b = "\0" x 16; my $n = syscall($g{$m}, $p, $k, $b, 16); unlink $p;
+exit($r == 0 && $n == 4 && substr($b, 0, 4) eq "ok42" ? 0 : 1);'
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'bibleever: %s\n' "$*" >&2; exit 1; }
+now() { date -u +%Y-%m-%dT%H-%M-%SZ; }
+need() { for c in "$@"; do command -v "$c" >/dev/null 2>&1 || die "$c is required"; done; }
+
+load_env() {
+  [ -f "$ENV_FILE" ] || die "$ENV_FILE not found: run ./bibleever init"
+  set -a; . "$ENV_FILE"; set +a
+  COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-bibleever}
+  DATA_ROOT=${DATA_ROOT:-}
+  MEDIA_ROOT=${MEDIA_ROOT:-$DATA_ROOT/storage}
+  BACKUP_DIR=${BACKUP_DIR:-$DATA_ROOT/backups}
+  SITE_HOST=$(printf '%s' "${PUBLIC_URL:-}" | sed -E 's#^[a-zA-Z]+://##; s#[:/].*$##')
+  INGRESS=${INGRESS:-tunnel}
+  case "$INGRESS" in tunnel|https) COMPOSE_PROFILES=$INGRESS ;; *) COMPOSE_PROFILES= ;; esac
+  REL="$DATA_ROOT/releases"
+  export COMPOSE_PROJECT_NAME MEDIA_ROOT BACKUP_DIR SITE_HOST COMPOSE_PROFILES
+}
+dc() { docker compose -f "$HERE/docker-compose.yml" --env-file "$ENV_FILE" -p "$COMPOSE_PROJECT_NAME" "$@"; }
+net() { printf '%s_default' "$COMPOSE_PROJECT_NAME"; }
+psql_db() { dc exec -T db psql -X -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres "$@"; }
+sql() { psql_db -At -c "$1"; }
+# a throwaway root container that sees the given host paths at the same paths (files the services own are root's)
+as_root() { _m=""; while [ "$#" -gt 1 ] && [ "$1" != "--" ]; do _m="$_m -v $1:$1"; shift; done; shift
+  # shellcheck disable=SC2086
+  docker run --rm -i $_m "$NODE_IMAGE" sh -c "$*"; }
+
+# set KEY=VALUE in the env file, keeping its other lines and its mode (the value is passed through the environment)
+setenv() {
+  V=$2 awk -v k="$1" 'BEGIN { v = ENVIRON["V"] } !d && index($0, k "=") == 1 { print k "=" v; d = 1; next } { print } END { if (!d) print k "=" v }' "$ENV_FILE" > "$ENV_FILE.tmp"
+  cat "$ENV_FILE.tmp" > "$ENV_FILE"; rm -f "$ENV_FILE.tmp"
+}
+getenv_from() { sed -n "s/^$2=//p" "$1" | tail -n 1 | sed -E 's/^"(.*)"$/\1/'; }
+
+b64url() { openssl enc -base64 -A | tr '+/' '-_' | tr -d '='; }
+jwt() { # role secret
+  _h=$(printf '%s' '{"alg":"HS256","typ":"JWT"}' | b64url)
+  _iat=$(date +%s); _exp=$((_iat + 10 * 365 * 24 * 3600))
+  _p=$(printf '{"role":"%s","iss":"supabase","iat":%s,"exp":%s}' "$1" "$_iat" "$_exp" | b64url)
+  printf '%s.%s.%s' "$_h" "$_p" "$(printf '%s' "$_h.$_p" | openssl dgst -binary -sha256 -hmac "$2" | b64url)"
+}
+jwt_ok() { # token secret role: signature and role claim
+  _h=${1%%.*}; _r=${1#*.}; _p=${_r%%.*}; _s=${_r#*.}
+  [ "$(printf '%s' "$_h.$_p" | openssl dgst -binary -sha256 -hmac "$2" | b64url)" = "$_s" ] || return 1
+  _pad=$(printf '%s' "$_p" | tr '_-' '/+'); while [ $((${#_pad} % 4)) -ne 0 ]; do _pad="$_pad="; done
+  printf '%s' "$_pad" | openssl base64 -d -A 2>/dev/null | grep -q "\"role\":\"$3\""
+}
+
+# ---------------------------------------------------------------------------------------------------------------- init
+cmd_init() {
+  need openssl awk
+  _url="" _root="" _ingress="" _mode=""
+  while [ $# -gt 0 ]; do case "$1" in
+    --public-url) _url=$2; shift 2 ;; --data-root) _root=$2; shift 2 ;;
+    --ingress) _ingress=$2; shift 2 ;; --site-mode) _mode=$2; shift 2 ;; *) die "init: unknown option $1" ;; esac; done
+  umask 077
+  if [ -e "$ENV_FILE" ]; then
+    # an existing install (or an older layout): add the settings it lacks, never change one it has
+    _added=""
+    while IFS= read -r line; do
+      case "$line" in ''|\#*) continue ;; esac
+      k=${line%%=*}
+      grep -q "^$k=" "$ENV_FILE" || { printf '%s\n' "$line" >> "$ENV_FILE"; _added="$_added $k"; }
+    done < "$HERE/.env.example"
+    say "kept every existing setting in $ENV_FILE; added:${_added:- nothing}"
+  else
+    cp "$HERE/.env.example" "$ENV_FILE"; chmod 600 "$ENV_FILE"
+    _jwt=$(openssl rand -hex 32)
+    setenv POSTGRES_PASSWORD "$(openssl rand -hex 24)"
+    setenv JWT_SECRET "$_jwt"
+    setenv ANON_KEY "$(jwt anon "$_jwt")"
+    setenv SERVICE_ROLE_KEY "$(jwt service_role "$_jwt")"
+    setenv SECRET_KEY_BASE "$(openssl rand -hex 48)"
+    setenv REALTIME_DB_ENC_KEY "$(openssl rand -hex 8)"
+    setenv DASHBOARD_PASSWORD "$(openssl rand -hex 24)"
+    say "wrote $ENV_FILE (mode 600) with fresh secrets"
+  fi
+  [ -n "$_url" ] && setenv PUBLIC_URL "$_url"
+  [ -n "$_root" ] && setenv DATA_ROOT "$_root"
+  [ -n "$_ingress" ] && setenv INGRESS "$_ingress"
+  [ -n "$_mode" ] && setenv SITE_MODE "$_mode"
+  load_env
+  if [ -n "$DATA_ROOT" ] && [ -d "$DATA_ROOT" ]; then
+    umask 022
+    mkdir -p "$DATA_ROOT/db/data" "$DATA_ROOT/db/config" "$REL/bundles" "$DATA_ROOT/https" "$MEDIA_ROOT" "$BACKUP_DIR"
+    say "folders ready under $DATA_ROOT"
+  else
+    say "DATA_ROOT ${DATA_ROOT:-(empty)} doesn't exist yet: mount the data disk, set DATA_ROOT, and run ./bibleever init again"
+  fi
+  say "next: edit $ENV_FILE (the lines marked EDIT), then ./bibleever check"
+}
+
+# --------------------------------------------------------------------------------------------------------------- check
+CHECK_ERRORS=0
+ok() { say "  ok    $*"; }
+warn() { say "  note  $*"; }
+bad() { say "  FAIL  $*"; CHECK_ERRORS=$((CHECK_ERRORS + 1)); }
+release_profile() { [ -f "$1/BUNDLE_PROFILE" ] && cat "$1/BUNDLE_PROFILE" || printf 'unknown'; }
+
+cmd_check() {
+  load_env; CHECK_ERRORS=0
+  say "settings ($ENV_FILE)"
+  [ "$(stat -c %a "$ENV_FILE" 2>/dev/null || echo 600)" = 600 ] && ok ".env is private (mode 600)" || bad ".env must be mode 600 (chmod 600 $ENV_FILE)"
+  for k in PUBLIC_URL DATA_ROOT POSTGRES_PASSWORD JWT_SECRET ANON_KEY SERVICE_ROLE_KEY SECRET_KEY_BASE REALTIME_DB_ENC_KEY DASHBOARD_PASSWORD; do
+    eval "v=\${$k:-}"; [ -n "$v" ] || bad "$k is empty"
+  done
+  case "${PUBLIC_URL:-}" in
+    https://*/*) bad "PUBLIC_URL must be only https://host, without a path or trailing slash" ;;
+    https://?*) ok "address $PUBLIC_URL" ;;
+    http://localhost*|http://127.0.0.1*) [ "$INGRESS" = none ] && warn "address $PUBLIC_URL (test install)" || bad "PUBLIC_URL must be https:// (http://localhost only with INGRESS=none)" ;;
+    *) bad "PUBLIC_URL must start with https://" ;;
+  esac
+  [ "${#POSTGRES_PASSWORD}" -ge 24 ] || bad "POSTGRES_PASSWORD is shorter than 24 characters"
+  [ "${#JWT_SECRET}" -ge 32 ] || bad "JWT_SECRET is shorter than 32 characters"
+  if [ -n "${JWT_SECRET:-}" ]; then
+    jwt_ok "${ANON_KEY:-x.x.x}" "$JWT_SECRET" anon && ok "ANON_KEY is signed with JWT_SECRET" || bad "ANON_KEY isn't a valid anon key for JWT_SECRET"
+    jwt_ok "${SERVICE_ROLE_KEY:-x.x.x}" "$JWT_SECRET" service_role && ok "SERVICE_ROLE_KEY is signed with JWT_SECRET" || bad "SERVICE_ROLE_KEY isn't a valid service_role key for JWT_SECRET"
+  fi
+
+  say "site mode and the way in"
+  case "${SITE_MODE:-public}" in
+    public)
+      [ -z "${ACCESS_TEAM_DOMAIN:-}${ACCESS_AUD:-}" ] && ok "public site: open to visitors and registered users" || bad "SITE_MODE=public but ACCESS_TEAM_DOMAIN/ACCESS_AUD are set (that would let only Access users in)"
+      [ -z "${MEDIA_PROFILE:-}" ] && ok "every media hold applies" || bad "MEDIA_PROFILE=$MEDIA_PROFILE is only for SITE_MODE=private"
+      if [ "${ENABLE_EMAIL_AUTOCONFIRM:-false}" != true ] && [ -z "${SMTP_HOST:-}" ]; then bad "a public site needs email for sign-up confirmations: set SMTP_HOST/SMTP_USER/SMTP_PASS/SMTP_ADMIN_EMAIL"
+      elif [ "${ENABLE_EMAIL_AUTOCONFIRM:-false}" = true ]; then warn "ENABLE_EMAIL_AUTOCONFIRM=true: accounts work without confirming an email address"
+      else [ -n "${SMTP_PASS:-}" ] && [ -n "${SMTP_ADMIN_EMAIL:-}" ] && ok "email through $SMTP_HOST" || bad "SMTP_HOST is set but SMTP_PASS or SMTP_ADMIN_EMAIL is empty"; fi ;;
+    private)
+      [ -n "${ACCESS_TEAM_DOMAIN:-}" ] && [ -n "${ACCESS_AUD:-}" ] && ok "private site behind Cloudflare Access" || bad "SITE_MODE=private needs ACCESS_TEAM_DOMAIN and ACCESS_AUD"
+      case "${MEDIA_PROFILE:-}" in ""|private-personal) ok "media profile ${MEDIA_PROFILE:-public}" ;; *) bad "unknown MEDIA_PROFILE $MEDIA_PROFILE" ;; esac ;;
+    *) bad "SITE_MODE must be public or private" ;;
+  esac
+  case "$INGRESS" in
+    tunnel) [ -n "${TUNNEL_TOKEN:-}" ] && ok "Cloudflare Tunnel (no open ports)" || bad "INGRESS=tunnel needs TUNNEL_TOKEN" ;;
+    https) [ -n "${ACME_EMAIL:-}" ] && ok "Caddy with automatic HTTPS for $SITE_HOST on ports 80 and 443" || bad "INGRESS=https needs ACME_EMAIL"
+      if [ "$SITE_HOST" = localhost ]; then warn "https://localhost: Caddy's own test certificate (for tests only)"
+      elif printf '%s' "$SITE_HOST" | grep -Eq '^[0-9.]+$'; then bad "INGRESS=https needs a host name in PUBLIC_URL, not an IP address"; fi ;;
+    none) warn "INGRESS=none: nothing outside this server can reach the site" ;;
+    *) bad "INGRESS must be tunnel, https or none" ;;
+  esac
+
+  say "data ($DATA_ROOT)"
+  case "$DATA_ROOT" in /*) ;; *) bad "DATA_ROOT must be an absolute path" ;; esac
+  if [ -d "$DATA_ROOT" ]; then
+    for d in "$DATA_ROOT/db/data" "$DATA_ROOT/db/config" "$MEDIA_ROOT" "$REL" "$BACKUP_DIR" "$DATA_ROOT/https"; do
+      [ -d "$d" ] || bad "$d is missing (./bibleever init creates it)"; done
+    if _t=$(mktemp "$DATA_ROOT/.write-test.XXXXXX" 2>/dev/null); then rm -f "$_t"; ok "DATA_ROOT is writable"; else bad "DATA_ROOT isn't writable by $(id -un)"; fi
+    _mnt=$(df -P "$DATA_ROOT" | awk 'NR==2 { print $6 }')
+    if [ "$_mnt" = / ]; then
+      [ "${REQUIRE_DATA_MOUNT:-false}" = true ] && bad "DATA_ROOT is on the system disk (/), and REQUIRE_DATA_MOUNT=true" || warn "DATA_ROOT is on the system disk (/); a separate SSD is recommended"
+    else ok "DATA_ROOT is on its own filesystem ($_mnt)"; fi
+    _free=$(df -Pk "$DATA_ROOT" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
+    [ "$_free" -ge "${MIN_FREE_GB:-5}" ] && ok "${_free} GB free" || bad "only ${_free} GB free under DATA_ROOT (MIN_FREE_GB=${MIN_FREE_GB:-5})"
+    if [ -d "$MEDIA_ROOT" ]; then
+      as_root "$MEDIA_ROOT" -- "perl -e '$XATTR_PL' '$MEDIA_ROOT/.xattr-test'" >/dev/null 2>&1 && ok "media folder keeps extended attributes" \
+        || bad "MEDIA_ROOT's filesystem doesn't keep extended attributes (Storage keeps each file's type in them): use ext4, xfs or btrfs"
+    fi
+  else bad "DATA_ROOT $DATA_ROOT doesn't exist (mount the disk first)"; fi
+
+  say "docker"
+  if docker info >/dev/null 2>&1; then ok "docker $(docker version -f '{{.Server.Version}}') on $(docker info -f '{{.Architecture}}'), $(docker info -f '{{.NCPU}}') CPUs, $(docker info -f '{{.MemTotal}}' | awk '{ printf "%.1f", $1 / 1073741824 }') GB memory"
+    docker compose version >/dev/null 2>&1 && ok "$(docker compose version --short | sed 's/^/compose /')" || bad "docker compose (v2) is missing"
+    dc config -q 2>/dev/null && ok "docker-compose.yml with this .env is valid" || bad "docker compose config failed: $(dc config -q 2>&1 | head -n 3)"
+    _mem=$(docker info -f '{{.MemTotal}}' | awk '{ printf "%d", $1 / 1048576 }')
+    [ "$_mem" -ge 3500 ] || warn "less than 4 GB of memory: see README → Resources"
+    _ports=$(dc config 2>/dev/null | awk '/published:/ { print $2 }' | tr -d '"' | sort -u | tr '\n' ' ')
+    case "$INGRESS" in https) [ "$_ports" = "443 80 " ] || [ "$_ports" = "80 443 " ] && ok "only ports 80 and 443 are published" || bad "unexpected published ports: $_ports" ;;
+      *) [ -z "$_ports" ] && ok "no port is published on the host" || bad "ports published on the host: $_ports" ;; esac
+  else bad "can't talk to Docker (is it running, and is $(id -un) in the docker group?)"; fi
+
+  say "release"
+  if [ -e "$REL/current" ]; then
+    _cur=$(basename "$(readlink -f "$REL/current")"); _prof=$(release_profile "$REL/current")
+    if [ "$_prof" = unknown ]; then
+      # bundles from before the profile was recorded: the self-host ones were built private-personal
+      [ "${SITE_MODE:-public}" = private ] && warn "current release $_cur doesn't record its media profile (older bundle); fine for a private site"         || bad "current release $_cur doesn't record its media profile (older bundles held private recordings): install a new bundle"
+    else
+      ok "current release $_cur (built with media profile $_prof)"
+      [ "$_prof" = "${MEDIA_PROFILE:-public}" ] || bad "the release was built for media profile $_prof but MEDIA_PROFILE is ${MEDIA_PROFILE:-public}"
+    fi
+    grep -rqs -e "$PLACEHOLDER_URL" -e "$PLACEHOLDER_KEY" "$REL/current/dist" && bad "the release still has placeholders (install it with ./bibleever release)"
+    grep -rqs -F "$PUBLIC_URL" "$REL/current/dist/assets" && ok "the release points at $PUBLIC_URL" || bad "the release was filled in for another address: ./bibleever release --refill"
+  else warn "no release installed yet (./bibleever install <bundle>)"; fi
+
+  [ "$CHECK_ERRORS" -eq 0 ] && { say "check passed"; return 0; }
+  say "check failed: $CHECK_ERRORS problem(s)"; return 1
+}
+
+# ------------------------------------------------------------------------------------------------------ run and health
+wait_healthy() { # seconds
+  _end=$(( $(date +%s) + ${1:-600} ))
+  while :; do
+    _pending=""
+    for id in $(dc ps -q); do
+      _s=$(docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id")
+      case "$_s" in *" running healthy"|*" running none") ;; *) _pending="$_pending ${_s#/}" ;; esac
+    done
+    [ -z "$_pending" ] && return 0
+    [ "$(date +%s)" -ge "$_end" ] && { say "not healthy after ${1:-600} s:$_pending"; return 1; }
+    sleep 5
+  done
+}
+BACKEND="db auth rest realtime storage api-gw"
+pending_migrations() { cmd_migrate --dry 2>/dev/null | awk '/would apply/ { n++ } END { print n + 0 }'; }
+cmd_up() {
+  cmd_check >/dev/null || { cmd_check; die "fix the problems above first"; }
+  [ -e "$REL/current" ] || die "no release installed (./bibleever install <bundle>)"
+  # shellcheck disable=SC2086
+  dc up -d --remove-orphans $BACKEND
+  wait_healthy 600
+  _n=$(pending_migrations)
+  [ "$_n" -eq 0 ] || die "$_n database migration(s) pending: ./bibleever backup, then ./bibleever migrate, then ./bibleever up"
+  dc up -d --remove-orphans
+  wait_healthy 300
+  cmd_health
+}
+probe() { # path expected-status [key]: a request through the internal router, from inside the network
+  if [ -n "${3:-}" ]; then _c=$(dc exec -T edge wget -S -q -O /dev/null --header "apikey: $ANON_KEY" "http://127.0.0.1:8080$1" 2>&1 | awk '/HTTP\// { c = $2 } END { print c + 0 }')
+  else _c=$(dc exec -T edge wget -S -q -O /dev/null "http://127.0.0.1:8080$1" 2>&1 | awk '/HTTP\// { c = $2 } END { print c + 0 }'); fi
+  [ "$_c" = "$2" ] && say "  ok    $1 → $_c" || { say "  FAIL  $1 → $_c (expected $2)"; HEALTH_FAIL=1; }
+}
+cmd_health() {
+  load_env; HEALTH_FAIL=0
+  say "services"
+  _svc=$(for id in $(dc ps -aq); do docker inspect -f '{{.Name}} {{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}} {{.State.ExitCode}}' "$id"; done | sed 's#^/##' | sort)
+  _bad=$(printf '%s\n' "$_svc" | awk 'NF && !(($2 == "running" && ($3 == "healthy" || $3 == "-")) || ($2 == "exited" && $4 == 0))')
+  printf '%s\n' "$_svc" | awk 'NF { print "  " (($2 == "running" && ($3 == "healthy" || $3 == "-")) || ($2 == "exited" && $4 == 0) ? "ok    " : "FAIL  ") $1 " " $2 ($3 == "-" ? "" : " " $3) }'
+  [ -z "$_bad" ] || HEALTH_FAIL=1
+  if dc ps --status running -q edge | grep -q .; then
+    say "routes (through the internal router)"
+    probe /edge-health 200
+    probe /api/ready 200
+    probe /auth/v1/health 200 key
+    probe "/rest/v1/published_plans?select=*&limit=1" 200 key
+    probe /storage/v1/status 200 key
+    # a private site answers only people Access lets in (the readiness check is exempt)
+    [ "${SITE_MODE:-public}" = public ] && probe / 200
+  else say "  FAIL  the internal router isn't running"; HEALTH_FAIL=1; fi
+  [ "$HEALTH_FAIL" -eq 0 ]
+}
+
+# -------------------------------------------------------------------------------------------------------------- bundle
+cmd_bundle() {
+  need git tar
+  _profile=public
+  while [ $# -gt 0 ]; do case "$1" in --profile) _profile=$2; shift 2 ;; *) die "bundle: unknown option $1" ;; esac; done
+  case "$_profile" in public|private-personal) ;; *) die "--profile must be public or private-personal" ;; esac
+  _root=$(git -C "$HERE" rev-parse --show-toplevel); _sha=$(git -C "$_root" rev-parse HEAD)
+  [ -z "$(git -C "$_root" status --porcelain)" ] || say "note: uncommitted changes are NOT in the bundle (it is built from commit ${_sha%"${_sha#???????}"})"
+  _out=${BUNDLE_OUT:-$PWD}; _work=$(mktemp -d); trap 'as_root "$_work" -- "rm -rf $_work/src"; rm -rf "$_work"' EXIT
+  mkdir "$_work/src"; git -C "$_root" archive --format=tar HEAD | tar -x -C "$_work/src"
+  _mp=; [ "$_profile" = private-personal ] && _mp=private-personal
+  docker run --rm -v "$_work/src:/src" -w /src -e VITE_SUPABASE_URL=$PLACEHOLDER_URL -e VITE_SUPABASE_PUBLISHABLE_KEY=$PLACEHOLDER_KEY \
+    -e VITE_VAPID_PUBLIC_KEY=$PLACEHOLDER_VAPID -e MEDIA_PROFILE="$_mp" -e RELEASE_SHA="$_sha" -e PROFILE="$_profile" "$NODE_IMAGE" sh -ec '
+      npm ci --no-audit --no-fund >/dev/null
+      npm run build >/dev/null && npm run build:server >/dev/null
+      rm -rf node_modules && npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null
+      echo "$RELEASE_SHA" > RELEASE; echo "$PROFILE" > BUNDLE_PROFILE
+      tar -czf /src/bundle.tar.gz RELEASE BUNDLE_PROFILE package.json dist dist-server node_modules supabase/migrations supabase/rollback supabase/migration-renames.txt'
+  _name="bibleever-$(printf '%s' "$_sha" | cut -c1-7)-$_profile.tar.gz"
+  cp "$_work/src/bundle.tar.gz" "$_out/$_name"
+  ( cd "$_out" && sha256sum "$_name" > "$_name.sha256" )
+  say "built $_out/$_name ($(du -h "$_out/$_name" | cut -f1))"
+}
+
+# ------------------------------------------------------------------------------------------------------------- release
+# fill the bundle's placeholders (or, with --refill, the values filled in for another address) with this install's
+FILL_JS='
+const fs = require("fs"), path = require("path"), zlib = require("zlib");
+const pairs = JSON.parse(process.env.PAIRS).filter(([a, b]) => a && a !== b);
+let n = 0;
+(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), s = fs.statSync(p);
+  if (s.isDirectory()) { walk(p); continue; }
+  if (!/\.(js|mjs|html|json|css|webmanifest)$/.test(f)) continue;
+  const t = fs.readFileSync(p, "utf8"); let out = t;
+  for (const [a, b] of pairs) out = out.split(a).join(b);
+  if (out === t) continue;
+  fs.writeFileSync(p, out); n++;
+  const buf = Buffer.from(out);
+  if (fs.existsSync(p + ".br")) fs.writeFileSync(p + ".br", zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }));
+  if (fs.existsSync(p + ".gz")) fs.writeFileSync(p + ".gz", zlib.gzipSync(buf, { level: 9 }));
+} })("dist");
+console.log(String(n));
+'
+fill_release() { # dir pairs-json
+  docker run --rm --user "$(id -u):$(id -g)" -v "$1:/r" -w /r -e PAIRS="$2" "$NODE_IMAGE" node -e "$FILL_JS"
+}
+pairs_json() { # from-url to-url from-key to-key from-vapid to-vapid
+  docker run --rm -e A="$1" -e B="$2" -e C="$3" -e D="$4" -e E="$5" -e F="$6" "$NODE_IMAGE" \
+    node -e 'const e = process.env; console.log(JSON.stringify([[e.A, e.B], [e.C, e.D], [e.E, e.F]]))'
+}
+current_id() { [ -e "$REL/current" ] && basename "$(readlink -f "$REL/current")" || printf ''; }
+switch_to() { # release-id
+  # the first switch with this tool also records the release that was running, so rollback can return to it
+  [ -f "$REL/history" ] || { _was=$(current_id); [ -n "$_was" ] && printf '%s %s
+' "$(now)" "$_was" > "$REL/history"; }
+  ln -sfn "$REL/$1" "$REL/current.new" && mv -T "$REL/current.new" "$REL/current"
+  printf '%s %s\n' "$(now)" "$1" >> "$REL/history"
+}
+cmd_release() {
+  load_env; need tar sha256sum
+  [ "${1:-}" = --refill ] && { refill_current; return; }
+  _tb=$(readlink -f "${1:?usage: ./bibleever release <bundle.tar.gz>}")
+  [ -f "$_tb" ] || die "no such bundle: $1"
+  if [ -f "$_tb.sha256" ]; then ( cd "$(dirname "$_tb")" && sha256sum -c --quiet "$(basename "$_tb").sha256" ) || die "the bundle's checksum doesn't match"; fi
+  umask 022; mkdir -p "$REL/bundles"
+  _tmp=$(mktemp -d "$REL/.incoming.XXXXXX"); trap 'rm -rf "$_tmp"' EXIT
+  tar -xzf "$_tb" -C "$_tmp"
+  [ -f "$_tmp/RELEASE" ] && [ -d "$_tmp/dist" ] && [ -d "$_tmp/dist-server" ] || die "$1 isn't a Bible Ever bundle"
+  _prof=$(release_profile "$_tmp")
+  if [ "$_prof" = unknown ]; then
+    [ -n "${BUNDLE_PROFILE:-}" ] || die "this bundle doesn't say which media profile it was built with (older bundles were private-personal): set BUNDLE_PROFILE=public or private-personal"
+    _prof=$BUNDLE_PROFILE; printf '%s\n' "$_prof" > "$_tmp/BUNDLE_PROFILE"
+  fi
+  [ "$_prof" = "${MEDIA_PROFILE:-public}" ] || die "the bundle was built for media profile $_prof, this install is ${MEDIA_PROFILE:-public}: build one with ./bibleever bundle --profile ${MEDIA_PROFILE:-public}"
+  _id=$(cut -c1-7 "$_tmp/RELEASE"); [ "$_prof" = private-personal ] && _id="$_id-private"
+  [ -e "$REL/$_id" ] && { say "release $_id is already installed"; RELEASE_ID=$_id; rm -rf "$_tmp"; trap - EXIT; return 0; }
+  _n=$(fill_release "$_tmp" "$(pairs_json "$PLACEHOLDER_URL" "$PUBLIC_URL" "$PLACEHOLDER_KEY" "$ANON_KEY" "$PLACEHOLDER_VAPID" "${VAPID_PUBLIC_KEY:-}")")
+  [ "$_n" -gt 0 ] || die "no placeholders found in the bundle: is it a self-host bundle?"
+  cp "$_tb" "$REL/bundles/$_id.tar.gz"
+  mkdir -p "$_tmp/.data"; chmod -R a+rX "$_tmp"
+  mv "$_tmp" "$REL/$_id"; trap - EXIT
+  RELEASE_ID=$_id
+  say "release $_id installed (filled in $_n files for $PUBLIC_URL); current is ${_cur:-$(current_id)}"
+}
+refill_current() { refill "$(current_id)"; }
+refill() { # release-id: unpack it again from its stored bundle and fill in this install's address and keys
+  _id=$1; [ -n "$_id" ] || die "no current release"
+  [ -f "$REL/bundles/$_id.tar.gz" ] || die "release $_id has no stored bundle to refill from; install a bundle again with ./bibleever release"
+  _tmp=$(mktemp -d "$REL/.incoming.XXXXXX"); tar -xzf "$REL/bundles/$_id.tar.gz" -C "$_tmp"
+  [ -f "$_tmp/BUNDLE_PROFILE" ] || { [ -d "$REL/$_id" ] && release_profile "$REL/$_id" || printf 'unknown'; } > "$_tmp/BUNDLE_PROFILE"
+  fill_release "$_tmp" "$(pairs_json "$PLACEHOLDER_URL" "$PUBLIC_URL" "$PLACEHOLDER_KEY" "$ANON_KEY" "$PLACEHOLDER_VAPID" "${VAPID_PUBLIC_KEY:-}")" >/dev/null
+  mkdir -p "$_tmp/.data"; chmod -R a+rX "$_tmp"
+  [ -d "$REL/$_id" ] && mv "$REL/$_id" "$REL/.replaced-$_id-$(now)"
+  mv "$_tmp" "$REL/$_id"; switch_to "$_id"
+  say "release $_id filled in for $PUBLIC_URL"
+}
+# every service to this compose file (recreating any whose settings changed, including an older layout's containers),
+# then the app again: its release is a symlink that Docker resolves only when the container is created
+restart_app() { dc up -d --remove-orphans; dc up -d --no-deps --force-recreate app; wait_healthy 300; }
+
+cmd_install() {
+  cmd_check || die "fix the problems above first"
+  RELEASE_ID=""; cmd_release "$1"
+  switch_to "$RELEASE_ID"
+  # shellcheck disable=SC2086
+  dc up -d --remove-orphans $BACKEND
+  wait_healthy 600
+  cmd_migrate
+  dc up -d --remove-orphans
+  wait_healthy 300
+  cmd_health
+  say "installed. Back up nightly: ./bibleever backup (README → Backups)"
+}
+
+cmd_upgrade() {
+  load_env
+  _from=$(current_id); [ -n "$_from" ] || die "nothing installed yet: use ./bibleever install"
+  cmd_backup
+  RELEASE_ID=""; cmd_release "$1"
+  [ "$RELEASE_ID" != "$_from" ] || { say "already running $_from"; return 0; }
+  cmd_migrate || { say "a migration failed (each runs in one transaction, so it left nothing half done); the app still runs $_from"; return 1; }
+  switch_to "$RELEASE_ID"
+  if restart_app && cmd_health; then say "upgraded $_from → $RELEASE_ID"; return 0; fi
+  say "the new release isn't healthy: switching the app back to $_from"
+  switch_to "$_from"; restart_app; cmd_health || true
+  die "upgrade failed; $_from runs again. Migrations already applied stay (they are written to work with the previous release)."
+}
+
+cmd_rollback() {
+  load_env
+  _cur=$(current_id)
+  if [ -n "${1:-}" ]; then _to=$1
+  else _to=$(awk '{ print $2 }' "$REL/history" 2>/dev/null | grep -vx "$_cur" | tail -n 1); fi
+  [ -n "$_to" ] && [ -d "$REL/$_to" ] || die "no release to go back to (installed: $(ls -1 "$REL" | grep -v -e '^current' -e '^bundles$' -e '^history$' -e '^\.' | tr '\n' ' '))"
+  _p=$(release_profile "$REL/$_to"); [ "$_p" = unknown ] || [ "$_p" = "${MEDIA_PROFILE:-public}" ] || die "release $_to was built for media profile $_p"
+  switch_to "$_to"; restart_app; cmd_health
+  say "the app runs $_to again (was $_cur). The database keeps every migration (each works with the release before it)."
+}
+
+# ------------------------------------------------------------------------------------------------------------- migrate
+# History by file name in app_private.migrations, the same table production's scripts/db-migrate.mjs writes. Installs
+# made with the older migrate.sh recorded versions in supabase_migrations.schema_migrations: those are copied over
+# (insert only; the old table is left as it is). A file renamed after a database applied it (supabase/migration-renames.txt)
+# counts as applied where its earlier name is recorded.
+cmd_migrate() {
+  load_env
+  _dry=false; _only=""
+  while [ $# -gt 0 ]; do case "$1" in --dry) _dry=true; shift ;; --only) _only=$2; shift 2 ;; *) die "migrate: unknown option $1" ;; esac; done
+  _dir="$REL/current/supabase/migrations"; _ren="$REL/current/supabase/migration-renames.txt"
+  [ -d "$_dir" ] || die "no migrations in the current release"
+  _dups=$(ls "$_dir" | grep -E '^[0-9]{14}_.*\.sql$' | cut -c1-14 | sort | uniq -d)
+  [ -z "$_dups" ] || die "two migration files share a version ($_dups); fix the release"
+  [ "$(sql "select to_regclass('storage.buckets') is not null")" = t ] || die "Storage hasn't set up its tables yet (is the storage service healthy?)"
+  _has=$(sql "select to_regclass('app_private.migrations') is not null")
+  if [ "$_dry" = false ]; then
+    sql "create schema if not exists app_private; create table if not exists app_private.migrations (name text primary key, applied_at timestamptz not null default now());" >/dev/null
+    _has=t
+    if [ "$(sql "select to_regclass('supabase_migrations.schema_migrations') is not null")" = t ]; then
+      for v in $(sql "select version from supabase_migrations.schema_migrations order by version"); do
+        _f=$(ls "$_dir" | grep "^${v}_.*\.sql$" || true)
+        [ -n "$_f" ] || { say "  note: the old history has version $v, which isn't in this release"; continue; }
+        [ "$(sql "insert into app_private.migrations (name) values ('$_f') on conflict do nothing returning 1")" = 1 ] && say "  recorded $_f (from the old history, version $v)"
+      done
+    fi
+  fi
+  _done=$(mktemp); trap 'rm -f "$_done"' EXIT
+  [ "$_has" = t ] && sql "select name from app_private.migrations" > "$_done"
+  _n=0
+  for f in $(ls "$_dir" | grep -E '^[0-9]{14}_.*\.sql$' | sort); do
+    _rec=""
+    if grep -qx "$f" "$_done"; then _rec=$f
+    elif [ -f "$_ren" ]; then
+      for old in $(awk -v f="$f" '!/^#/ && $1 == f { for (i = 2; i <= NF; i++) print $i }' "$_ren"); do grep -qx "$old" "$_done" && _rec=$old; done
+    fi
+    if [ -n "$_only" ]; then # apply only the files a given list names (by their current or earlier name)
+      _want=false; grep -qx "$f" "$_only" && _want=true
+      [ -f "$_ren" ] && for old in $(awk -v f="$f" '!/^#/ && $1 == f { for (i = 2; i <= NF; i++) print $i }' "$_ren"); do grep -qx "$old" "$_only" && _want=true; done
+      [ "$_want" = true ] || continue
+    fi
+    if [ -n "$_rec" ]; then [ "$_rec" = "$f" ] || say "  already applied  $f (recorded as $_rec)"; continue; fi
+    _n=$((_n + 1))
+    if [ "$_dry" = true ]; then say "  would apply      $f"; continue; fi
+    { echo "begin;"; cat "$_dir/$f"; echo; echo "insert into app_private.migrations (name) values ('$f');"; echo "commit;"; } | psql_db >/dev/null \
+      || die "migration $f failed (rolled back; nothing from it was kept)"
+    say "  applied          $f"
+  done
+  rm -f "$_done"; trap - EXIT
+  [ "$_dry" = true ] && say "$_n migration(s) would be applied" || say "$_n migration(s) applied"
+}
+
+# -------------------------------------------------------------------------------------------------------------- backup
+COUNT_SQL="select format('%I.%I', n.nspname, c.relname) || '	' || (xpath('/row/n/text()', query_to_xml(format('select count(*) n from %I.%I', n.nspname, c.relname), false, true, '')))[1]::text
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where c.relkind in ('r', 'p') and (n.nspname in ('public', 'app_private')
+    or (n.nspname = 'auth' and c.relname in ('users', 'identities', 'sessions', 'refresh_tokens'))
+    or (n.nspname = 'storage' and c.relname in ('buckets', 'objects')))
+  order by 1"
+media_list() { # sorted "path size" for every file under MEDIA_ROOT (Storage keeps one file per object version)
+  as_root "$MEDIA_ROOT" -- "cd '$MEDIA_ROOT' && find . -type f ! -path './.before-restore-*' -printf '%P %s\n' | LC_ALL=C sort"
+}
+cmd_backup() {
+  load_env; need sha256sum
+  _free=$(df -Pk "$BACKUP_DIR" | awk 'NR==2 { printf "%d", $4 / 1048576 }')
+  [ "$_free" -ge "${MIN_FREE_GB:-5}" ] || die "only ${_free} GB free in $BACKUP_DIR"
+  _out="$BACKUP_DIR/$(now)"; umask 077; mkdir -p "$_out"
+  dc exec -T db pg_basebackup -U supabase_admin -D - -Ft -X fetch -z > "$_out/base.tar.gz"
+  dc exec -T db pg_dumpall -U supabase_admin --roles-only --no-role-passwords > "$_out/roles.sql"
+  dc exec -T db pg_dump -U supabase_admin -d postgres -Fc -Z 6 > "$_out/postgres.dump"
+  dc exec -T db pg_restore --list < "$_out/postgres.dump" > "$_out/postgres.list"
+  sql "$COUNT_SQL" > "$_out/counts.tsv"
+  if [ "$(sql "select to_regclass('app_private.migrations') is not null")" = t ]; then sql "select name from app_private.migrations order by name" > "$_out/migrations.txt"
+  else : > "$_out/migrations.txt"; fi # an install made with the older migrate.sh: ./bibleever migrate starts this history
+  as_root "$DATA_ROOT/db/config" "$_out" -- "tar -C '$DATA_ROOT/db/config' -cf '$_out/dbconfig.tar' . && chown $(id -u):$(id -g) '$_out/dbconfig.tar'"
+  as_root "$MEDIA_ROOT" "$_out" -- "tar --xattrs --xattrs-include='user.*' -C '$MEDIA_ROOT' --exclude='./.before-restore-*' -cf '$_out/storage.tar' . && chown $(id -u):$(id -g) '$_out/storage.tar'"
+  media_list > "$_out/storage.list"
+  _id=$(current_id); printf '%s\n' "$_id" > "$_out/release"
+  tar -C "$REL" -czf "$_out/release.tar.gz" "$_id"
+  [ -f "$REL/bundles/$_id.tar.gz" ] && cp "$REL/bundles/$_id.tar.gz" "$_out/bundle.tar.gz"
+  cp "$ENV_FILE" "$_out/env"; cp "$HERE/docker-compose.yml" "$_out/"
+  { echo "format 2"; echo "arch $(docker info -f '{{.Architecture}}')"; echo "postgres $(sql 'show server_version')"; echo "image $(docker inspect -f '{{.Config.Image}}' "$(dc ps -q db)")"; } > "$_out/BACKUP"
+  ( cd "$_out" && sha256sum $(ls | grep -v SHA256SUMS) > SHA256SUMS )
+  say "$(date -u +%FT%TZ) backup ok: $_out $(du -sh "$_out" | cut -f1), $(wc -l < "$_out/counts.tsv") tables, $(wc -l < "$_out/storage.list") media files, release $_id"
+  ls -1d "$BACKUP_DIR"/20*/ 2>/dev/null | sort | head -n -"${BACKUP_KEEP:-14}" | while read -r old; do rm -rf "$old"; done
+  for m in "$DATA_ROOT" "$BACKUP_DIR"; do
+    _use=$(df -P "$m" | awk 'NR==2 { gsub("%", "", $5); print $5 }')
+    [ "$_use" -lt 85 ] || say "WARNING: disk under $m is ${_use}% full" >&2
+  done
+}
+cmd_verify_backup() {
+  _b=$(readlink -f "${1:?usage: ./bibleever verify-backup <dir>}")
+  ( cd "$_b" && sha256sum -c --quiet SHA256SUMS ) || die "checksums don't match in $_b"
+  docker run --rm -i "$PGTOOLS_IMAGE" pg_restore --list < "$_b/postgres.dump" > /dev/null || die "postgres.dump isn't readable"
+  tar -tzf "$_b/base.tar.gz" >/dev/null || die "base.tar.gz isn't readable"
+  say "backup $_b: checksums match, the database dump and the physical copy are readable$( [ -f "$_b/counts.tsv" ] && printf ', %s tables counted' "$(wc -l < "$_b/counts.tsv")")"
+}
+
+# ------------------------------------------------------------------------------------------------------------- restore
+is_mount() { [ "$(df -P "$1" | awk 'NR==2 { print $6 }')" = "$(cd "$1" && pwd -P)" ]; }
+set_aside() { # dir stamp: keep what was there (never delete), leave the dir empty
+  if [ -z "$(ls -A "$1" 2>/dev/null)" ]; then return 0; fi
+  if is_mount "$1"; then as_root "$1" -- "cd '$1' && mkdir '.before-restore-$2' && for e in * .[!.]* ..?*; do [ -e \"\$e\" ] && [ \"\$e\" != '.before-restore-$2' ] && mv \"\$e\" '.before-restore-$2/'; done; true"
+  else as_root "$(dirname "$1")" -- "mv '$1' '$1.before-restore-$2' && mkdir '$1' && chown $(id -u):$(id -g) '$1'"; fi
+  say "  kept the previous contents of $1 (…before-restore-$2)"
+}
+compare_counts() { # expected-file: a missing table fails; other differences are rows saved while the backup ran
+  sql "$COUNT_SQL" > "$1.now"
+  if diff "$1" "$1.now" >/dev/null; then say "  ok    every table's row count matches ($(wc -l < "$1") tables)"; rm -f "$1.now"; return 0; fi
+  _gone=$(cut -f1 "$1" | while read -r t; do grep -q "^$t	" "$1.now" || printf '%s ' "$t"; done)
+  if [ -n "$_gone" ]; then say "  FAIL  tables missing after the restore: $_gone"; rm -f "$1.now"; return 1; fi
+  say "  note  row counts differ from the ones taken after the copy (rows saved while the backup ran):"
+  diff "$1" "$1.now" | grep "^[<>]" | sed 's/^/        /' | head -n 20; rm -f "$1.now"; return 0
+}
+cmd_restore() {
+  load_env; need sha256sum tar
+  _b=$(readlink -f "${1:?usage: ./bibleever restore <backup-dir> --yes}")
+  [ "${2:-}" = --yes ] || die "restore replaces this install's database and media (the old ones are kept aside): add --yes"
+  cmd_verify_backup "$_b"
+  _ts=$(now); _id=$(cat "$_b/release")
+  say "restoring $_b (release $_id) into $DATA_ROOT"
+  dc down --remove-orphans >/dev/null 2>&1 || true
+  # settings that belong to the data come from the backup; this server's own (paths, address, way in) stay
+  cp -p "$ENV_FILE" "$ENV_FILE.before-restore-$_ts"
+  _old_url=$(getenv_from "$_b/env" PUBLIC_URL); _old_key=$(getenv_from "$_b/env" ANON_KEY); _old_vapid=$(getenv_from "$_b/env" VAPID_PUBLIC_KEY)
+  for k in $DATA_SECRETS; do _v=$(getenv_from "$_b/env" "$k"); [ -n "$_v" ] && setenv "$k" "$_v"; done
+  load_env
+  say "  settings: the database secrets and keys come from the backup (this server's previous .env: $ENV_FILE.before-restore-$_ts)"
+  set_aside "$DATA_ROOT/db/data" "$_ts"; set_aside "$DATA_ROOT/db/config" "$_ts"; set_aside "$MEDIA_ROOT" "$_ts"
+  as_root "$DATA_ROOT/db" "$_b" -- "tar -xzf '$_b/base.tar.gz' --same-owner --numeric-owner -C '$DATA_ROOT/db/data'"
+  [ -f "$_b/dbconfig.tar" ] && as_root "$DATA_ROOT/db" "$_b" -- "tar -xf '$_b/dbconfig.tar' --same-owner --numeric-owner -C '$DATA_ROOT/db/config'"
+  # older backups (backup.sh) hold storage/<files>; newer ones the files themselves
+  _strip=0; tar -tf "$_b/storage.tar" | head -n 1 | grep -q '^storage/' && _strip=1
+  as_root "$MEDIA_ROOT" "$_b" -- "tar --xattrs --xattrs-include='user.*' --same-owner --numeric-owner --strip-components=$_strip -xf '$_b/storage.tar' -C '$MEDIA_ROOT'"
+  say "  database files, database settings and media restored"
+  # the release, filled in for this server's address and the restored keys: from its bundle when there is one
+  mkdir -p "$REL/bundles"
+  [ -f "$REL/bundles/$_id.tar.gz" ] || [ ! -f "$_b/bundle.tar.gz" ] || cp "$_b/bundle.tar.gz" "$REL/bundles/$_id.tar.gz"
+  if [ -f "$REL/bundles/$_id.tar.gz" ]; then refill "$_id"
+  else # an older backup without its bundle: the running copy, with the backup's address and keys swapped
+    [ -d "$REL/$_id" ] && mv "$REL/$_id" "$REL/.replaced-$_id-$_ts"
+    tar -xzf "$_b/release.tar.gz" -C "$REL"; switch_to "$_id"
+    _n=$(fill_release "$REL/$_id" "$(pairs_json "$_old_url" "$PUBLIC_URL" "$_old_key" "$ANON_KEY" "$_old_vapid" "${VAPID_PUBLIC_KEY:-}")")
+    say "  release $_id filled in again for $PUBLIC_URL ($_n files)"
+  fi
+  # shellcheck disable=SC2086
+  dc up -d --remove-orphans $BACKEND
+  wait_healthy 600
+  _fail=0
+  if [ -f "$_b/counts.tsv" ]; then compare_counts "$_b/counts.tsv" || _fail=1; fi
+  if [ -s "$_b/migrations.txt" ]; then
+    sql "select name from app_private.migrations order by name" | diff -q "$_b/migrations.txt" - >/dev/null && say "  ok    migration history matches ($(wc -l < "$_b/migrations.txt"))" || { say "  FAIL  migration history differs"; _fail=1; }
+  fi
+  if [ -f "$_b/storage.list" ]; then
+    if media_list | diff -q "$_b/storage.list" - >/dev/null; then say "  ok    media files and sizes match ($(wc -l < "$_b/storage.list"))"
+    else _miss=$(media_list | diff "$_b/storage.list" - | grep -c "^<" || true); [ "$_miss" = 0 ] && say "  note  media has files added while the backup ran" || { say "  FAIL  $_miss media files missing or different"; _fail=1; }; fi
+  fi
+  [ "$_fail" -eq 0 ] || die "the restored data doesn't match the backup (nothing was deleted: the previous data is kept aside)"
+  cmd_migrate
+  dc up -d --remove-orphans
+  wait_healthy 300
+  cmd_health
+  say "restore finished"
+}
+
+# --------------------------------------------------------------------------------------------- Supabase export/import
+# The tables a Supabase project's export carries: every app table, and the accounts with their sign-in data, so
+# passwords keep working and signed-in people (and guests) stay signed in. Media moves separately (./bibleever media).
+DUMP_ARGS="-t 'public.*' -t 'app_private.*' --exclude-table-data='app_private.migrations' -t 'auth.users' -t 'auth.identities' -t 'auth.sessions' -t 'auth.refresh_tokens' -t 'auth.refresh_tokens_id_seq' -t 'auth.mfa_amr_claims' -t 'auth.mfa_factors'"
+HASH_SQL="select coalesce(substring(encrypted_password from '^[\$][a-z0-9]+[\$]'), '(none)') || ' ' || count(*) from auth.users group by 1 order by 1"
+cmd_export_supabase() {
+  need sha256sum
+  _envf=$(readlink -f "${1:?usage: ./bibleever export-supabase <env-file with SUPABASE_DB_URL and SUPABASE_DB_CA> <out-dir>}")
+  _out=${2:?give an output folder}
+  _url=$(getenv_from "$_envf" SUPABASE_DB_URL); _ca=$(getenv_from "$_envf" SUPABASE_DB_CA)
+  [ -n "$_url" ] || die "SUPABASE_DB_URL is empty in $_envf"
+  [ -f "$_ca" ] || die "SUPABASE_DB_CA (the project's CA certificate) is missing: the export only connects with a verified certificate"
+  umask 077; mkdir -p "$_out"; _out=$(readlink -f "$_out")
+  [ -z "$(ls -A "$_out")" ] || die "$_out isn't empty"
+  _run() { docker run --rm -i -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/ca.crt -e U="$_url" -e Q="${2:-}" -v "$_ca:/ca.crt:ro" -v "$_out:/out" "$PGTOOLS_IMAGE" sh -c "$1"; }
+  _q='psql "$U" -X -At -v ON_ERROR_STOP=1 -c "$Q"'
+  _run "$_q" "show server_version" > "$_out/server_version"
+  _run "$_q" "select name from app_private.migrations order by name" > "$_out/migrations.txt"
+  _run "$_q" "$COUNT_SQL" > "$_out/counts-before.tsv"
+  # one pg_dump, so one consistent snapshot of every table
+  _run "pg_dump \"\$U\" --data-only --format=custom --no-owner $DUMP_ARGS --file /out/data.dump"
+  _run "$_q" "$COUNT_SQL" > "$_out/counts-after.tsv"
+  # the password hash formats in use, as counts (GoTrue checks bcrypt $2a$/$2b$ hashes)
+  _run "$_q" "$HASH_SQL" > "$_out/password-hashes.txt"
+  ( cd "$_out" && sha256sum data.dump migrations.txt counts-before.tsv counts-after.tsv server_version > SHA256SUMS )
+  diff -q "$_out/counts-before.tsv" "$_out/counts-after.tsv" >/dev/null || say "note: rows changed while exporting (expected unless writes are paused); the import checks against the dump itself"
+  say "exported $_out: data $(du -h "$_out/data.dump" | cut -f1), $(wc -l < "$_out/migrations.txt") migrations, PostgreSQL $(cut -d' ' -f1 "$_out/server_version"); password hashes: $(tr '\n' ' ' < "$_out/password-hashes.txt")"
+}
+dump_counts() { # rows per table inside a custom-format data dump
+  docker run --rm -i "$PGTOOLS_IMAGE" pg_restore --data-only -f - < "$1" | awk '
+    /^COPY / { t = $2; gsub(/"/, "", t); n = 0; copying = 1; next }
+    copying && /^\\\.$/ { print t "\t" n; copying = 0; next }
+    copying { n++ }' | LC_ALL=C sort
+}
+check_foreign_keys() { # every foreign key in the app and auth schemas, row by row (a data-only load runs without triggers)
+  psql_db <<'SQL'
+do $$
+declare r record; n bigint; bad text := '';
+begin
+  for r in select con.conname, format('%I.%I', cn.nspname, c.relname) child, format('%I.%I', pn.nspname, p.relname) parent,
+      (select string_agg(format('c.%I', a.attname), ', ' order by k.i) from unnest(con.conkey) with ordinality k(n, i) join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.n) ccols,
+      (select string_agg(format('p.%I', a.attname), ', ' order by k.i) from unnest(con.confkey) with ordinality k(n, i) join pg_attribute a on a.attrelid = con.confrelid and a.attnum = k.n) pcols,
+      (select string_agg(format('c.%I is not null', a.attname), ' and ' order by k.i) from unnest(con.conkey) with ordinality k(n, i) join pg_attribute a on a.attrelid = con.conrelid and a.attnum = k.n) present
+    from pg_constraint con join pg_class c on c.oid = con.conrelid join pg_namespace cn on cn.oid = c.relnamespace
+    join pg_class p on p.oid = con.confrelid join pg_namespace pn on pn.oid = p.relnamespace
+    where con.contype = 'f' and cn.nspname in ('public', 'app_private', 'auth')
+  loop
+    execute format('select count(*) from %s c where %s and not exists (select 1 from %s p where (%s) = (%s))', r.child, r.present, r.parent, r.pcols, r.ccols) into n;
+    if n > 0 then bad := bad || format('%s on %s: %s rows; ', r.conname, r.child, n); end if;
+  end loop;
+  if bad <> '' then raise exception 'foreign keys broken: %', bad; end if;
+end $$;
+SQL
+}
+renamed_to() { # earlier-name: the current name of a renamed migration, if any
+  awk -v o="$1" '!/^#/ { for (i = 2; i <= NF; i++) if ($i == o) print $1 }' "$REL/current/supabase/migration-renames.txt" 2>/dev/null | head -n 1
+}
+cmd_import_supabase() {
+  load_env; need sha256sum
+  _x=$(readlink -f "${1:?usage: ./bibleever import-supabase <export-dir> --yes}")
+  [ "${2:-}" = --yes ] || die "this loads another project's accounts and data into this install: add --yes"
+  ( cd "$_x" && sha256sum -c --quiet SHA256SUMS ) || die "the export's checksums don't match"
+  # shellcheck disable=SC2086
+  dc up -d $BACKEND; wait_healthy 600
+  [ "$(sql "select not exists (select 1 from auth.users)")" = t ] || die "this install already has accounts: import only into a fresh install"
+  say "1. schema: exactly the migrations the source has"
+  cmd_migrate --only "$_x/migrations.txt"
+  _rec=$(sql "select name from app_private.migrations"); _missing=""
+  for m in $(cat "$_x/migrations.txt"); do
+    printf '%s\n' "$_rec" | grep -qx "$m" && continue
+    _cur=$(renamed_to "$m"); [ -n "$_cur" ] && printf '%s\n' "$_rec" | grep -qx "$_cur" && continue
+    _missing="$_missing $m"
+  done
+  [ -z "$_missing" ] || die "this release lacks migrations the source has:$_missing (install a newer release)"
+  say "2. data"
+  _counts=$(mktemp); dump_counts "$_x/data.dump" > "$_counts"
+  # the migrations seed a few tables (e.g. published_plans): the source's rows replace them
+  sql "truncate $(cut -f1 "$_counts" | tr '\n' ',' | sed 's/,$//') cascade" >/dev/null
+  docker run --rm -i --network "$(net)" -e PGPASSWORD="$POSTGRES_PASSWORD" "$PGTOOLS_IMAGE" \
+    pg_restore -h db -U supabase_admin -d postgres --data-only --disable-triggers --no-owner --exit-on-error < "$_x/data.dump" \
+    || die "the data didn't load (fix the cause, then reinstall: an import needs a fresh install)"
+  say "3. checks"
+  _fail=0; _now=$(mktemp)
+  for t in $(cut -f1 "$_counts"); do printf '%s\t%s\n' "$t" "$(sql "select count(*) from $t")"; done > "$_now"
+  if diff "$_counts" "$_now" >/dev/null; then say "  ok    rows in every table equal the export ($(wc -l < "$_counts") tables, $(awk -F'\t' '$1 == "auth.users" { print $2 }' "$_counts") accounts)"
+  else say "  FAIL  row counts differ"; diff "$_counts" "$_now" | head -n 20; _fail=1; fi
+  check_foreign_keys >/dev/null && say "  ok    every foreign key holds, row by row ($(sql "select count(*) from pg_constraint con join pg_namespace n on n.oid = con.connamespace where con.contype = 'f' and n.nspname in ('public', 'app_private', 'auth')") keys)" || { say "  FAIL  foreign keys broken"; check_foreign_keys 2>&1 | tail -n 2; _fail=1; }
+  _rls=$(sql "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname = 'public' and not c.relrowsecurity")
+  [ "$_rls" = 0 ] && say "  ok    row-level security is on for every public table" || { say "  FAIL  $_rls public tables without row-level security"; _fail=1; }
+  rm -f "$_counts" "$_now"
+  [ "$_fail" -eq 0 ] || die "the import doesn't match the export"
+  say "4. this release's newer migrations"
+  cmd_migrate
+  dc up -d --remove-orphans; wait_healthy 300; cmd_health
+  say "imported. Next: the media (./bibleever media copy), then README → Moving from Supabase"
+}
+
+# --------------------------------------------------------------------------------------------------------------- media
+cmd_media() {
+  load_env
+  _mode=${1:?usage: ./bibleever media copy|verify|list [options]}; shift
+  _mounts=""; _args=""
+  while [ $# -gt 0 ]; do case "$1" in
+    --seed) _d=$(readlink -f "$2"); _mounts="$_mounts -v $_d:$_d:ro"; _args="$_args --seed $_d"; shift 2 ;;
+    --manifest|--report) _f=$(readlink -f "$2"); _dd=$(dirname "$_f"); _mounts="$_mounts -v $_dd:$_dd"; _args="$_args $1 $_f"; shift 2 ;;
+    --source-env) _f=$(readlink -f "$2"); _mounts="$_mounts -v $_f:/source.env:ro"; _args="$_args --source-env /source.env"; shift 2 ;;
+    *) _args="$_args $1"; shift ;; esac; done
+  # shellcheck disable=SC2086
+  docker run --rm --network "$(net)" -e SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" -v "$HERE/media.mjs:/media.mjs:ro" $_mounts \
+    "$NODE_IMAGE" node /media.mjs "$_mode" $_args
+}
+
+# ------------------------------------------------------------------------------------------------------------- monitor
+cmd_monitor() {
+  [ -f "$ENV_FILE" ] && load_env
+  _url=${1:-${PUBLIC_URL:-}}; [ -n "$_url" ] || die "usage: ./bibleever monitor <https://site>"
+  _state=${MONITOR_STATE:-${DATA_ROOT:-/tmp}/.monitor-state}
+  _body=$(curl -fsS --max-time 20 "$_url/api/ready" 2>&1) && _st=up || _st=down
+  _prev=$(cat "$_state" 2>/dev/null || echo up)
+  printf '%s\n' "$_st" > "$_state" 2>/dev/null || true
+  say "$(date -u +%FT%TZ) $_url $_st"
+  if [ "$_st" != "$_prev" ] && [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
+    _msg="Bible Ever $_url is $_st"; [ "$_st" = down ] && _msg="$_msg: $(printf '%s' "$_body" | head -c 200)"
+    curl -fsS --max-time 20 -H 'content-type: application/json' -d "$(printf '{"text":"%s","content":"%s"}' "$_msg" "$_msg" | tr -d '\n')" "$ALERT_WEBHOOK_URL" >/dev/null || say "the alert couldn't be sent"
+  fi
+  [ "$_st" = up ]
+}
+
+# ---------------------------------------------------------------------------------------------------------------- main
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case "$cmd" in
+  init) cmd_init "$@" ;;
+  check) cmd_check ;;
+  install) [ $# -ge 1 ] || die "usage: ./bibleever install <bundle.tar.gz>"; cmd_install "$1" ;;
+  up) load_env; cmd_up ;;
+  down) load_env; dc down --remove-orphans ;;
+  restart) load_env; dc restart "$@"; wait_healthy 300 ;;
+  status) load_env; dc ps -a ;;
+  logs) load_env; dc logs --tail 200 "$@" ;;
+  health) cmd_health ;;
+  bundle) cmd_bundle "$@" ;;
+  release) cmd_release "$@" ;;
+  upgrade) [ $# -ge 1 ] || die "usage: ./bibleever upgrade <bundle.tar.gz>"; cmd_upgrade "$1" ;;
+  rollback) cmd_rollback "$@" ;;
+  migrate) cmd_migrate "$@" ;;
+  backup) cmd_backup ;;
+  verify-backup) cmd_verify_backup "$@" ;;
+  restore) cmd_restore "$@" ;;
+  export-supabase) cmd_export_supabase "$@" ;;
+  import-supabase) cmd_import_supabase "$@" ;;
+  media) cmd_media "$@" ;;
+  monitor) cmd_monitor "$@" ;;
+  help|-h|--help) sed -n '2,/^set -eu/p' "$0" | sed '$d; s/^# \{0,1\}//' ;;
+  *) die "unknown command $cmd (./bibleever help)" ;;
+esac

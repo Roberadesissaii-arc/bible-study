@@ -1,0 +1,108 @@
+# The portable self-host stack, tested end to end on real Linux machines of both architectures (linux/amd64 and
+# linux/arm64, the Raspberry Pi 5's), with synthetic data only. One bundle, built once, runs on both.
+#   per architecture: an install in the older layout (as on Arcellite) → upgrade to the portable layout → rollback and
+#   forward → backup → a fresh https install with the security suites → restore the backup into it (a server move)
+#   → memory under load with the Raspberry Pi sized limits
+#   across architectures: each machine's backup restored on the other kind of machine
+name: Self-host portable stack
+on:
+  push:
+    branches: ["selfhost/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: The new bundle, built with ./bibleever bundle
+        run: mkdir -p out && BUNDLE_OUT=$PWD/out deploy/selfhost/bibleever bundle --profile public && mv out/bibleever-*-public.tar.gz out/new.tar.gz
+      - name: An older bundle (40f4b2f), built the way the older workflow did (no profile file, no renames file)
+        run: |
+          git worktree add -q /tmp/old 40f4b2f
+          docker run --rm -v /tmp/old:/src -w /src -e VITE_SUPABASE_URL=https://be-supabase-url.invalid \
+            -e VITE_SUPABASE_PUBLISHABLE_KEY=be-supabase-public-key-placeholder node:24.22.3-bookworm-slim sh -ec '
+              npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null && npm run build:server >/dev/null
+              rm -rf node_modules && npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null
+              git config --global --add safe.directory /src 2>/dev/null || true
+              echo 40f4b2f000000000000000000000000000000000 > RELEASE
+              tar -czf /src/old.tar.gz RELEASE package.json dist dist-server node_modules supabase/migrations supabase/rollback'
+          sudo mv /tmp/old/old.tar.gz out/old.tar.gz && ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: bundles, path: out/, retention-days: 3, compression-level: 0 }
+
+  lifecycle:
+    needs: bundles
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      STATE: /tmp/be-state
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .node-version, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: bundles, path: /tmp/bundles }
+      - name: Machine
+        run: uname -m && nproc && free -m && df -h / && docker version -f '{{.Server.Version}} {{.Server.Arch}}' && docker compose version
+      - name: 1. Install in the older layout (as on Arcellite)
+        run: deploy/selfhost/test/lifecycle.sh old-install /tmp/bundles/old.tar.gz
+      - name: 2. Upgrade to the portable layout
+        run: deploy/selfhost/test/lifecycle.sh upgrade /tmp/bundles/new.tar.gz
+      - name: 3. Rollback and forward
+        run: deploy/selfhost/test/lifecycle.sh rollback
+      - name: 4. Backup
+        run: deploy/selfhost/test/lifecycle.sh backup /tmp/move-${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with: { name: move-${{ matrix.arch }}, path: /tmp/move-${{ matrix.arch }}, retention-days: 3, compression-level: 0 }
+      - name: 5. A fresh install (https) and the security suites
+        run: deploy/selfhost/test/lifecycle.sh fresh /tmp/bundles/new.tar.gz
+      - name: 6. Restore the backup into the fresh install (a server move)
+        run: deploy/selfhost/test/lifecycle.sh restore /tmp/move-${{ matrix.arch }}
+      - name: 7. Memory under load, Raspberry Pi sized limits
+        run: deploy/selfhost/test/lifecycle.sh resources
+      - name: Logs on failure
+        if: failure()
+        run: |
+          for p in bibleever be-b; do docker ps -a --filter label=com.docker.compose.project=$p --format '{{.Names}} {{.Status}}'; done
+          for c in $(docker ps -aq); do echo "--- $(docker inspect -f '{{.Name}}' $c)"; docker logs --tail 40 $c 2>&1 | grep -v -i -e key -e secret -e password -e token || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-${{ matrix.arch }}, path: "${{ env.STATE }}/*.t*", retention-days: 14 }
+
+  cross-arch:
+    needs: lifecycle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { from: amd64, runner: ubuntu-24.04-arm }
+          - { from: arm64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: move-${{ matrix.from }}, path: /tmp/move }
+      - name: Restore the ${{ matrix.from }} machine's backup on $(uname -m)
+        run: |
+          uname -m
+          S=deploy/selfhost; sudo mkdir -p /srv/be-c && sudo chown "$(id -u):$(id -g)" /srv/be-c
+          $S/bibleever init --public-url http://localhost --data-root /srv/be-c --ingress none --site-mode public
+          sed -i 's/^ENABLE_EMAIL_AUTOCONFIRM=.*/ENABLE_EMAIL_AUTOCONFIRM=true/; s/^MIN_FREE_GB=.*/MIN_FREE_GB=2/' $S/.env
+          $S/bibleever restore /tmp/move/backup --yes
+          mkdir -p /tmp/be-state && cp /tmp/move/state.json /tmp/be-state/state.json
+          docker run --rm --network bibleever_default -v "$PWD/$S/test:/t:ro" -v /tmp/be-state:/state node:24.22.3-bookworm-slim \
+            node /t/data.mjs check http://edge:8080 "$(sed -n 's/^ANON_KEY=//p' $S/.env)" "$(sed -n 's/^SERVICE_ROLE_KEY=//p' $S/.env)" /state/state.json
+          $S/bibleever health

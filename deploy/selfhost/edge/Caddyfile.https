@@ -1,0 +1,15 @@
+# INGRESS=https: the public entrance on a server with its own address. Caddy gets and renews the certificate for
+# SITE_HOST (the host name of PUBLIC_URL; ./bibleever sets it) from Let's Encrypt, redirects http to https, and forwards
+# everything to the internal router. Here X-Forwarded-For becomes the visitor's real address, and headers that only the
+# tunnel may set are removed, so a visitor can't choose the address the site sees.
+{
+	admin off
+	email {$ACME_EMAIL}
+}
+
+{$SITE_HOST} {
+	reverse_proxy edge:8080 {
+		header_up -CF-Connecting-IP
+		header_up -X-Client-IP
+	}
+}

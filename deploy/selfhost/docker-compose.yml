@@ -1,42 +1,47 @@
-# Bible Ever, self-hosted on Arcellite: the app plus the parts of the official Supabase stack it uses
-# (Postgres, Auth, PostgREST, Realtime, Storage, the Envoy API gateway) and a Cloudflare Tunnel of its own.
-# Its own Compose project and network: nothing here touches the other containers on the host.
-#   docker compose -p bibleever --env-file .env up -d
-# Images are pinned (supabase/supabase docker/ at d65dacd, 30 Nov 2026) and all publish linux/arm64.
-# No ports are published on the host: the only way in is the tunnel, behind Cloudflare Access.
-# Persistent data lives under ${DATA_ROOT} (the USB SSD), never in Docker's root on the microSD card. Its mounts use
-# create_host_path: false, so if the SSD isn't mounted (it's 'nofail' in fstab) the containers refuse to start instead
-# of creating an empty database on the microSD card.
-name: bibleever
+# Bible Ever, self-hosted: the app plus the parts of the official Supabase stack it uses (Postgres, Auth, PostgREST,
+# Realtime, Storage, the Envoy API gateway), an internal router, and one way in: a Cloudflare Tunnel or Caddy with HTTPS.
+# Runs the same on linux/amd64 and linux/arm64 (every image below publishes both). Everything that differs between
+# servers is in .env (see .env.example and `./bibleever check`); never edit this file per server.
+#   ./bibleever up            (= docker compose --env-file .env up -d, with the ingress profile from INGRESS)
+#
+# Exposure: no service publishes a port except the `https` profile's Caddy (80 and 443). The database, Auth, PostgREST,
+# Realtime, Storage and the gateway are reachable only on this project's own Docker network. The router sends only
+# /auth/v1, /rest/v1, /realtime/v1 and /storage/v1 to the gateway; everything else goes to the app.
+#
+# Data: every byte lives under ${DATA_ROOT} (for example an NVMe SSD). The bind mounts use create_host_path: false, so if
+# that disk isn't mounted the containers refuse to start instead of creating an empty database on the system disk.
+#
+# Images are pinned (Supabase's docker/ folder at d65dacd, 30 Nov 2026; see supabase/UPSTREAM.md). Change a tag only
+# together with that folder, then test an upgrade (README → Upgrading).
 
 x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
+x-pg-image: &pg-image supabase/postgres:17.6.1.136
+
 services:
   # The image ships config in /etc/postgresql-custom that postgresql.conf includes; a bind mount (unlike the
   # upstream named volume) starts empty, so copy the image's files in once, before the first start.
   db-config-init:
-    container_name: bibleever-db-config-init
-    image: supabase/postgres:17.6.1.136
+    image: *pg-image
     restart: "no"
     logging: *logging
     entrypoint: ["sh", "-c", "[ -e /out/supautils.conf ] || cp -a /etc/postgresql-custom/. /out/"]
     volumes:
       - type: bind
-        source: ${DATA_ROOT}/db/config
+        source: ${DATA_ROOT:?set DATA_ROOT in .env}/db/config
         target: /out
         bind: { create_host_path: false }
 
   db:
-    container_name: bibleever-db
-    image: supabase/postgres:17.6.1.136
+    image: *pg-image
     restart: unless-stopped
     depends_on: { db-config-init: { condition: service_completed_successfully } }
     logging: *logging
-    shm_size: 256mb
-    mem_limit: 1536m
-    cpus: 2.0
+    shm_size: ${DB_SHM:-256mb}
+    mem_limit: ${DB_MEMORY:-1536m}
+    cpus: ${DB_CPUS:-2.0}
     volumes:
       - ./supabase/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
       - ./supabase/db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
@@ -62,20 +67,20 @@ services:
       POSTGRES_HOST: /var/run/postgresql
       PGPORT: 5432
       POSTGRES_PORT: 5432
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?run ./bibleever init}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PGDATABASE: postgres
       POSTGRES_DB: postgres
-      JWT_EXP: ${JWT_EXPIRY}
+      JWT_EXP: ${JWT_EXPIRY:-3600}
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal",
-              "-c", "shared_buffers=256MB", "-c", "effective_cache_size=768MB", "-c", "max_connections=60"]
+              "-c", "shared_buffers=${DB_SHARED_BUFFERS:-256MB}", "-c", "effective_cache_size=${DB_CACHE_SIZE:-768MB}",
+              "-c", "max_connections=${DB_MAX_CONNECTIONS:-60}"]
 
   auth:
-    container_name: bibleever-auth
     image: supabase/gotrue:v2.199.0
     restart: unless-stopped
     logging: *logging
-    mem_limit: 192m
+    mem_limit: ${AUTH_MEMORY:-192m}
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
@@ -85,42 +90,45 @@ services:
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: ${PUBLIC_URL}
+      API_EXTERNAL_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       GOTRUE_DB_MAX_POOL_SIZE: 10
       GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
       GOTRUE_SITE_URL: ${PUBLIC_URL}
       GOTRUE_URI_ALLOW_LIST: ${PUBLIC_URL}/**
-      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP}
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
-      GOTRUE_JWT_EXP: ${JWT_EXPIRY}
-      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY:-3600}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?run ./bibleever init}
       GOTRUE_JWT_ISSUER: ${PUBLIC_URL}/auth/v1
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "true"
-      GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM}
+      GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM:-false}
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
-      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL}
-      GOTRUE_SMTP_HOST: ${SMTP_HOST}
-      GOTRUE_SMTP_PORT: ${SMTP_PORT}
-      GOTRUE_SMTP_USER: ${SMTP_USER}
-      GOTRUE_SMTP_PASS: ${SMTP_PASS}
-      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-465}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Bible Ever}
       GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
       GOTRUE_RATE_LIMIT_EMAIL_SENT: ${RATE_LIMIT_EMAIL_SENT:-30}
+      # per-visitor limits: the internal router sets X-Client-IP to the visitor's address (without it, every visitor
+      # would share one limit, e.g. 30 guest sign-ins an hour for the whole site)
+      GOTRUE_RATE_LIMIT_HEADER: X-Client-IP
+      GOTRUE_RATE_LIMIT_ANONYMOUS_USERS: ${RATE_LIMIT_ANONYMOUS_USERS:-30}
 
   rest:
-    container_name: bibleever-rest
     image: postgrest/postgrest:v14.18
     restart: unless-stopped
     logging: *logging
-    mem_limit: 256m
+    mem_limit: ${REST_MEMORY:-256m}
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "postgrest", "--ready"]
@@ -136,15 +144,14 @@ services:
       PGRST_ADMIN_SERVER_PORT: 3001
       PGRST_ADMIN_SERVER_HOST: localhost
       PGRST_JWT_SECRET: ${JWT_SECRET}
-      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY}
+      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY:-3600}
     command: ["postgrest"]
 
   realtime:
-    container_name: bibleever-realtime
     image: supabase/realtime:v2.177.1
     restart: unless-stopped
     logging: *logging
-    mem_limit: 640m
+    mem_limit: ${REALTIME_MEMORY:-640m}
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD-SHELL", "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"]
@@ -160,9 +167,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DB_NAME: postgres
       DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
-      DB_ENC_KEY: ${REALTIME_DB_ENC_KEY}
+      DB_ENC_KEY: ${REALTIME_DB_ENC_KEY:?run ./bibleever init}
       API_JWT_SECRET: ${JWT_SECRET}
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?run ./bibleever init}
       METRICS_JWT_SECRET: ${JWT_SECRET}
       ERL_AFLAGS: -proto_dist inet_tcp
       GEN_RPC_SOCKET_IP: 127.0.0.1
@@ -178,11 +185,10 @@ services:
     command: ["/app/bin/server"]
 
   storage:
-    container_name: bibleever-storage
     image: supabase/storage-api:v1.98.7
     restart: unless-stopped
     logging: *logging
-    mem_limit: 384m
+    mem_limit: ${STORAGE_MEMORY:-384m}
     depends_on:
       db: { condition: service_healthy }
       rest: { condition: service_started }
@@ -193,8 +199,8 @@ services:
       retries: 3
       start_period: 20s
     environment:
-      ANON_KEY: ${ANON_KEY}
-      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      ANON_KEY: ${ANON_KEY:?run ./bibleever init}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?run ./bibleever init}
       AUTH_JWT_SECRET: ${JWT_SECRET}
       DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       STORAGE_PUBLIC_URL: ${PUBLIC_URL}
@@ -209,16 +215,15 @@ services:
       ENABLE_IMAGE_TRANSFORMATION: "false"
     volumes:
       - type: bind
-        source: ${DATA_ROOT}/storage
+        source: ${MEDIA_ROOT:-${DATA_ROOT}/storage}
         target: /var/lib/storage
         bind: { create_host_path: false }
 
   api-gw:
-    container_name: bibleever-api-gw
     image: envoyproxy/envoy:v1.39.6
     restart: unless-stopped
     logging: *logging
-    mem_limit: 192m
+    mem_limit: ${GATEWAY_MEMORY:-192m}
     networks:
       default:
         aliases: [envoy, kong]
@@ -243,18 +248,17 @@ services:
       ANON_KEY: ${ANON_KEY}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_PUBLIC_URL: ${PUBLIC_URL}
-      # the dashboard route is never reachable (no Studio container, and the tunnel only forwards /auth, /rest,
+      # the dashboard route is never reachable (no Studio container, and the router only forwards /auth, /rest,
       # /realtime and /storage); a random password keeps the gateway's basic-auth filter configured
       DASHBOARD_USERNAME: supabase
-      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?run ./bibleever init}
     entrypoint: ["/bin/sh", "/docker-entrypoint.sh"]
 
   app:
-    container_name: bibleever-app
     image: node:24.22.3-bookworm-slim
     restart: unless-stopped
     logging: *logging
-    mem_limit: 512m
+    mem_limit: ${APP_MEMORY:-512m}
     init: true
     user: "1000:1000"
     working_dir: /app
@@ -279,33 +283,84 @@ services:
       NODE_ENV: production
       PORT: 10000
       SITE_URL: ${PUBLIC_URL}
-      # the browser reaches Supabase at the site's own address (the tunnel sends /auth, /rest, /realtime and
+      # the browser reaches Supabase at the site's own address (the router sends /auth, /rest, /realtime and
       # /storage to the gateway); the server talks to the gateway directly inside the network
       VITE_SUPABASE_URL: ${PUBLIC_URL}
       SUPABASE_URL: http://api-gw:8000
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
-      ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN}
-      ACCESS_AUD: ${ACCESS_AUD}
-      # owner-only install: also plays the recordings licensed for personal, non-commercial use
-      # (src/content/media-holds.ts); the server honours it only while Access is configured above
-      MEDIA_PROFILE: private-personal
-      # paid providers stay off unless set in .env (empty budget = off, server/budget.ts)
+      # the internal router replaces X-Forwarded-For with the one visitor address it worked out (edge/Caddyfile), so
+      # the visitor is the last (only) entry (server/http.ts clientIp)
+      TRUST_PROXY_HOPS: "1"
+      # optional private site: Cloudflare Access in front, checked again by the app (server/access.ts). Leave both
+      # empty for a public site open to visitors and registered users.
+      ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN:-}
+      ACCESS_AUD: ${ACCESS_AUD:-}
+      # empty = every media hold applies (the public site). private-personal is honoured only behind Access
+      # (server/media-profile.ts) and must match the bundle's own profile (./bibleever release checks it).
+      MEDIA_PROFILE: ${MEDIA_PROFILE:-}
+      # web push (optional): the public key is also built into the site by ./bibleever release
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      # paid providers stay off unless set (an empty budget means off, server/budget.ts)
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_DAILY_TOKENS: ${DEEPSEEK_DAILY_TOKENS:-}
       DEEPSEEK_MONTHLY_TOKENS: ${DEEPSEEK_MONTHLY_TOKENS:-}
 
-  tunnel:
-    container_name: bibleever-tunnel
-    image: cloudflare/cloudflared:2026.11.2
+  # The internal router: the single place that decides what reaches the Supabase gateway. Plain HTTP on :8080,
+  # never published; the tunnel or the https proxy forwards to it.
+  edge:
+    image: caddy:2.10-alpine
     restart: unless-stopped
     logging: *logging
-    mem_limit: 128m
-    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2000", "run"]
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    mem_limit: ${EDGE_MEMORY:-96m}
+    read_only: true
+    tmpfs: ["/data", "/config"]
+    volumes:
+      - ./edge/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
       app: { condition: service_started }
+      api-gw: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/edge-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
 
-networks:
-  default:
-    name: bibleever_net
+  # INGRESS=tunnel: a Cloudflare Tunnel. In the Cloudflare dashboard give the tunnel ONE public hostname whose service
+  # is http://edge:8080 (no path rules: the router does that). No port is opened on the server.
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    profiles: [tunnel]
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: ${TUNNEL_MEMORY:-128m}
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      edge: { condition: service_started }
+
+  # INGRESS=https: Caddy with automatic HTTPS certificates for PUBLIC_URL's host name, on ports 80 and 443 only.
+  https:
+    image: caddy:2.10-alpine
+    profiles: [https]
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: ${EDGE_MEMORY:-96m}
+    ports:
+      - "${HTTPS_BIND:-0.0.0.0}:80:80"
+      - "${HTTPS_BIND:-0.0.0.0}:443:443"
+      - "${HTTPS_BIND:-0.0.0.0}:443:443/udp"
+    environment:
+      SITE_HOST: ${SITE_HOST:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./edge/Caddyfile.https:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: ${DATA_ROOT}/https
+        target: /data
+        bind: { create_host_path: false }
+    depends_on:
+      edge: { condition: service_started }

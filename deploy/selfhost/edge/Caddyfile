@@ -1,0 +1,44 @@
+# The internal router (service `edge`), plain HTTP on :8080 inside the project network. Never published on the host:
+# the Cloudflare Tunnel or the `https` Caddy forwards every request here. It is the one place that decides what may
+# reach the Supabase gateway: only the four public APIs the browser uses. Everything else goes to the app.
+#
+# The visitor's address: the tunnel and the https proxy run in this network (private addresses), so only their headers
+# are believed. Through the tunnel, Cloudflare's CF-Connecting-IP names the visitor; through the https proxy (which
+# removes any CF-Connecting-IP a visitor sends), the rightmost address in X-Forwarded-For that isn't one of ours.
+# Upstream, X-Forwarded-For and X-Client-IP are replaced by that one address: the app reads it with
+# TRUST_PROXY_HOPS=1, and Auth rate-limits by X-Client-IP, so each visitor has their own limits.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
+(visitor) {
+	header_up X-Forwarded-For {client_ip}
+	header_up X-Client-IP {client_ip}
+}
+
+:8080 {
+	handle /edge-health {
+		respond "ok" 200
+	}
+	# the address the site sees for you (to check a proxy setup)
+	handle /edge-ip {
+		respond "{client_ip}" 200
+	}
+	@supabase path_regexp supabase ^/(auth|rest|realtime|storage)/v1(/|$)
+	handle @supabase {
+		reverse_proxy api-gw:8000 {
+			import visitor
+		}
+	}
+	handle {
+		reverse_proxy app:10000 {
+			import visitor
+		}
+	}
+}

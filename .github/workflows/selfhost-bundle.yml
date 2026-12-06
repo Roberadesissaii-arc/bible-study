@@ -1,7 +1,8 @@
-# Builds the self-hosted (Arcellite) release bundle on a native ARM64 runner: the built site (dist/), the server
-# (dist-server/) and production node_modules, as one tarball artifact. No secrets: the Supabase address and public key
-# are placeholders that deploy/selfhost/release.sh fills in on the server from its own .env.
-# Never deploys anything; the server pulls the artifact (deploy/selfhost/README.md → Updating).
+# Builds the self-host release bundles: the built site (dist/), the server (dist-server/), production node_modules and
+# the database migrations, one tarball per media profile. Production dependencies are plain JavaScript, so one bundle
+# runs on linux/amd64 and linux/arm64 alike (selfhost-portable.yml runs it on both). No secrets: the Supabase address,
+# the public key and the push key are placeholders that `./bibleever release` fills in on each server.
+# Never deploys anything; a server installs a bundle with ./bibleever install|upgrade (deploy/selfhost/README.md).
 name: Self-host bundle
 on:
   push:
@@ -11,8 +12,8 @@ permissions:
   contents: read
 jobs:
   bundle:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,29 +23,21 @@ jobs:
       - run: npm ci
       - run: npx tsc -b
       - run: npx vitest run --maxWorkers=2
-      - name: Build with placeholders (filled in on the server)
-        run: npm run build && npm run build:server
+      - name: Server smoke test (a public build)
+        run: npm run build && npm run build:server && npm run test:server
         env:
           VITE_SUPABASE_URL: https://be-supabase-url.invalid
           VITE_SUPABASE_PUBLISHABLE_KEY: be-supabase-public-key-placeholder
-          # the owner-only install's listening data (src/content/media-holds.ts); never set for bibleever.com
-          MEDIA_PROFILE: private-personal
-      - name: Server smoke test
-        run: npm run test:server
-      - name: Production dependencies only
-        run: |
-          rm -rf node_modules
-          npm ci --omit=dev --ignore-scripts
-      - name: Pack
+      - name: Bundles (built in a clean copy of the commit, as any server would with ./bibleever bundle)
         run: |
           mkdir -p out
-          echo "${GITHUB_SHA}" > RELEASE
-          tar -czf "out/bibleever-${GITHUB_SHA::7}-arm64.tar.gz" RELEASE package.json dist dist-server node_modules supabase/migrations supabase/rollback
+          BUNDLE_OUT=$PWD/out deploy/selfhost/bibleever bundle --profile public
+          # the media profile for an owner-only private site (deploy/selfhost/README.md → Private site)
+          BUNDLE_OUT=$PWD/out deploy/selfhost/bibleever bundle --profile private-personal
           ls -la out
-          sha256sum out/*.tar.gz | tee out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: bibleever-arm64-${{ github.sha }}
+          name: bibleever-bundles-${{ github.sha }}
           path: out/
           retention-days: 14
           compression-level: 0

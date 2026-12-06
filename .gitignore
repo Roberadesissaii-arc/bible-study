@@ -20,3 +20,8 @@ docs/security/
 docs/private/
 /BIBLE_STUDY_*
 *.bundle
+
+# a self-hosted install's own settings and secrets (deploy/selfhost/bibleever writes them next to itself)
+deploy/selfhost/.env
+deploy/selfhost/.env.*
+!deploy/selfhost/.env.example

@@ -15,19 +15,19 @@
 // TLS (3 Dec 2026): every remote connection is verify-full against the Supabase CA, never unverified (see
 // scripts/db-connect.mjs). The env file also needs SUPABASE_DB_CA, the path to the CA certificate from
 // Dashboard → Database → Settings → SSL Configuration → Download certificate. Without it nothing connects.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import pg from "pg";
 import { assertVerified, clientConfig, isTlsFailure, loadCa, targetOf } from "./db-connect.mjs";
+import { isApplied, readMigrations } from "./migration-files.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const envFile = opt("--env") ?? ".env.local", expect = opt("--expect"), dry = args.includes("--dry");
 
-const files = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort();
-const versions = new Map();
-for (const f of files) { const v = f.slice(0, 14); versions.set(v, [...(versions.get(v) ?? []), f]); }
-const clash = [...versions.values()].filter((l) => l.length > 1);
-if (clash.length) { console.error(`Two migrations share a version; rename one first:\n  ${clash.map((l) => l.join("  and  ")).join("\n  ")}`); process.exit(1); }
+// A migration renamed after a database applied it (supabase/migration-renames.txt) counts as applied there when the
+// database recorded its earlier name. The history row is left exactly as it is.
+const { files, renames, problems } = readMigrations("supabase");
+if (problems.length) { console.error(`Stopped before connecting:\n  ${problems.join("\n  ")}`); process.exit(1); }
 
 if (!existsSync(envFile)) { console.error(`${envFile} not found.`); process.exit(1); }
 const env = readFileSync(envFile, "utf8");
@@ -82,7 +82,7 @@ if (dry) {
 }
 let applied = 0;
 for (const f of files) {
-  if (done.has(f)) { console.log(`  already applied  ${f}`); continue; }
+  if (isApplied(f, done, renames)) { console.log(`  already applied  ${f}${done.has(f) ? "" : ` (recorded as ${renames.get(f).find((b) => done.has(b))})`}`); continue; }
   if (dry) { console.log(`  would apply      ${f}`); applied++; continue; }
   const sql = readFileSync(`supabase/migrations/${f}`, "utf8");
   try {
