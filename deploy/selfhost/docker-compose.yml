@@ -300,7 +300,7 @@ services:
       MEDIA_PROFILE: ${MEDIA_PROFILE:-}
       # web push (optional): the public key is also built into the site by ./bibleever release
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-${PUBLIC_URL}}
       VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       # paid providers stay off unless set (an empty budget means off, server/budget.ts)

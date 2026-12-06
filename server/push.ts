@@ -29,7 +29,7 @@ export function mountPush(mount: (path: string, fn: Mw) => void, env: Record<str
       if (perUser.limited(uid)) return json(res, 429, { error: "too_fast" });
       const { data: subs, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth").eq("user_id", uid);
       if (error) return json(res, 500, { error: "database" });
-      webpush.setVapidDetails(env.VAPID_SUBJECT || "https://bible-study.onrender.com", env.VITE_VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
+      webpush.setVapidDetails(env.VAPID_SUBJECT || "https://bibleever.com", env.VITE_VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
       const payload = JSON.stringify({ title: "Bible Study", body: "Test notification: notifications work on this device.", url: "/check", tag: "test" });
       let sent = 0, gone = 0, failed = 0, refused = 0;
       for (const s of subs ?? []) {
