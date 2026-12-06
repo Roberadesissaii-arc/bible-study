@@ -62,9 +62,38 @@ runners with the Raspberry Pi sized limits in `.env.example`.
 | Memory | 4 GB (lower the limits, see below) | **8 GB** (Raspberry Pi 5 8 GB): the default limits add up to about 3.9 GB, leaving room for the OS, backups and other services |
 | CPU | 4 cores (Pi 5) | 4 cores or more |
 | System disk | 16 GB free for the OS and images (the images take about 3.5 GB) | 32 GB |
-| Data disk | database + media + 2 backups + 5 GB: about 15 GB with today's media | **NVMe SSD, 128 GB or more** (each backup holds a full copy of the media) |
+| Data disk | about 20 GB with today's media and `BACKUP_KEEP=3`; about **70 GB with the default `BACKUP_KEEP=14`** | **NVMe SSD, 128 GB or more** |
 
-<!-- MEASURED -->
+#### Measured (CI run of 6 Dec 2026, commit `496dc37`)
+
+Every service under its default limit, after the whole test lifecycle, then 32 clients at once for 60 s against the
+page, `/api/ready`, a REST read and an Auth call (`deploy/selfhost/test/load.mjs`):
+
+| Service (limit) | amd64 idle | amd64 peak | arm64 idle | arm64 peak |
+| --- | ---: | ---: | ---: | ---: |
+| db (1.5 GiB) | 94 MiB | 133 MiB | 94 MiB | 133 MiB |
+| realtime (640 MiB) | 213 MiB | 213 MiB | 210 MiB | 210 MiB |
+| storage (384 MiB) | 79 MiB | 79 MiB | 77 MiB | 78 MiB |
+| rest (256 MiB) | 24 MiB | 52 MiB | 62 MiB | 112 MiB |
+| app (512 MiB) | 36 MiB | 56 MiB | 39 MiB | 56 MiB |
+| api-gw (192 MiB) | 22 MiB | 30 MiB | 23 MiB | 30 MiB |
+| edge (96 MiB) | 11 MiB | 25 MiB | 12 MiB | 25 MiB |
+| auth (192 MiB) | 11 MiB | 14 MiB | 10 MiB | 15 MiB |
+| **all** | **about 490 MiB** | **about 600 MiB** | **about 530 MiB** | **about 660 MiB** |
+
+- "Peak" is each service's own highest reading, so the total is a little above any single moment. The tunnel
+  container isn't in this run (it used the router directly); it adds about 25 MiB.
+- **Load:** 0 errors on either. amd64: 3,678 requests/s, p95 13–22 ms. arm64: 7,492 requests/s, p95 5–15 ms. GitHub's
+  arm64 runner (4 Neoverse cores) is much faster than a Raspberry Pi 5 (4 Cortex-A76 at 2.4 GHz), so expect a
+  fraction of that throughput on a Pi. That is still far above what the site sees today, but it wasn't measured on a Pi.
+- **The load is short requests only.** It doesn't hold WebSockets open (Study together, Huddle), upload media or
+  stream audio. Each open live connection costs Realtime memory, and audio streams cost disk and network bandwidth.
+- **A long-running install:** the older layout on a Pi 4-class arm64 machine (Cortex-A72, 8 GB) idles at about
+  730 MiB after days of use (Realtime 223 MiB, database 121 MiB).
+- **Disk:** the images in use take about 3.1 GB (amd64) and 3.6 GB (arm64). A release bundle is about 0.67 GB. Today's
+  media is 2.9 GB (1,681 files). The database is small: the data dump is well under 1 MB. **Each backup** holds the
+  media, the bundle and the release, so it is about 4.5 GB today. The data disk needs the database, the media, about
+  three releases (about 2 GB) and `BACKUP_KEEP` backups, plus `MIN_FREE_GB`.
 
 On a 4 GB machine, lower `DB_MEMORY` to 1024m, `DB_SHARED_BUFFERS` to 128MB, `DB_CACHE_SIZE` to 512MB and
 `REALTIME_MEMORY` to 512m, and don't run other heavy services beside it. **These numbers aren't a promise about
