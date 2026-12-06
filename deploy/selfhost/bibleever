@@ -438,7 +438,7 @@ cmd_migrate() {
   [ "$(sql "select to_regclass('storage.buckets') is not null")" = t ] || die "Storage hasn't set up its tables yet (is the storage service healthy?)"
   _has=$(sql "select to_regclass('app_private.migrations') is not null")
   if [ "$_dry" = false ]; then
-    sql "create schema if not exists app_private; create table if not exists app_private.migrations (name text primary key, applied_at timestamptz not null default now());" >/dev/null
+    sql "set client_min_messages = warning; create schema if not exists app_private; create table if not exists app_private.migrations (name text primary key, applied_at timestamptz not null default now());" >/dev/null
     _has=t
     if [ "$(sql "select to_regclass('supabase_migrations.schema_migrations') is not null")" = t ]; then
       for v in $(sql "select version from supabase_migrations.schema_migrations order by version"); do
@@ -663,10 +663,27 @@ cmd_import_supabase() {
   say "2. data"
   _counts=$(mktemp); dump_counts "$_x/data.dump" > "$_counts"
   # the migrations seed a few tables (e.g. published_plans): the source's rows replace them
-  sql "truncate $(cut -f1 "$_counts" | tr '\n' ',' | sed 's/,$//') cascade" >/dev/null
+  sql "set client_min_messages = warning; truncate $(cut -f1 "$_counts" | tr '\n' ',' | sed 's/,$//') cascade" >/dev/null
+  # checks the migrations add NOT VALID cover new rows only, so the source can hold older rows they don't allow (and
+  # those rows must move unchanged). A load would refuse them: set those checks aside for the load and put each back,
+  # identical and still NOT VALID, exactly as on the source.
+  _nv=$(mktemp); _tab=$(printf '\t')
+  sql "select format('%s%s%I%s%s', conrelid::regclass, chr(9), conname, chr(9), pg_get_constraintdef(oid)) from pg_constraint
+    where contype = 'c' and not convalidated and connamespace::regnamespace::text in ('public', 'app_private') order by 1" > "$_nv"
+  while IFS="$_tab" read -r t c d; do sql "alter table $t drop constraint $c" < /dev/null >/dev/null; done < "$_nv"
   docker run --rm -i --network "$(net)" -e PGPASSWORD="$POSTGRES_PASSWORD" "$PGTOOLS_IMAGE" \
     pg_restore -h db -U supabase_admin -d postgres --data-only --disable-triggers --no-owner --exit-on-error < "$_x/data.dump" \
     || die "the data didn't load (fix the cause, then reinstall: an import needs a fresh install)"
+  while IFS="$_tab" read -r t c d; do
+    sql "alter table $t add constraint $c $d" < /dev/null >/dev/null
+    _e=${d#CHECK }; _e=${_e% NOT VALID}
+    _old=$(sql "select count(*) from $t where not $_e" < /dev/null)
+    [ "$_old" = 0 ] || say "  note  $_old row(s) in $t predate its check $c (kept unchanged, as on the source)"
+  done < "$_nv"
+  _back=$(sql "select count(*) from pg_constraint where contype = 'c' and not convalidated and connamespace::regnamespace::text in ('public', 'app_private')")
+  [ "$_back" = "$(wc -l < "$_nv" | tr -d ' ')" ] || die "the NOT VALID checks weren't all put back ($_back of $(wc -l < "$_nv" | tr -d ' '))"
+  say "  $_back NOT VALID checks set aside for the load and put back unchanged"
+  rm -f "$_nv"
   say "3. checks"
   _fail=0; _now=$(mktemp)
   for t in $(cut -f1 "$_counts"); do printf '%s\t%s\n' "$t" "$(sql "select count(*) from $t")"; done > "$_now"

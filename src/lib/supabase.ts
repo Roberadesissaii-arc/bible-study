@@ -3,6 +3,7 @@
 // They come from VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.local (the older anon key also works,
 // as VITE_SUPABASE_ANON_KEY); without them the app runs exactly as before, saving on this device only.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { adoptSession, issuedElsewhere, sessionKeyFor } from "./sessionMove";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
@@ -16,6 +17,22 @@ export const cloudEnabled = !!(url && key) && import.meta.env.MODE !== "test" &&
  *  and `code` links while it starts, so the account code reads email links from this. */
 export const openedAt = typeof window === "undefined" ? "" : window.location.href;
 
+// a site whose Supabase moved keeps its visitors signed in (sessionMove.ts)
+const storageKey = cloudEnabled ? sessionKeyFor(url!) : undefined;
+if (storageKey && typeof window !== "undefined") {
+  try {
+    adoptSession(window.localStorage, storageKey);
+  } catch {
+    /* storage blocked: supabase-js starts without a session, as it would anyway */
+  }
+}
+
 export const supabase: SupabaseClient | null = cloudEnabled
-  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } })
+  ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", ...(storageKey ? { storageKey } : {}) } })
   : null;
+
+if (supabase && typeof window !== "undefined") {
+  void supabase.auth.getSession().then(({ data }) => {
+    if (issuedElsewhere(data.session?.access_token, url!)) void supabase.auth.refreshSession();
+  });
+}
